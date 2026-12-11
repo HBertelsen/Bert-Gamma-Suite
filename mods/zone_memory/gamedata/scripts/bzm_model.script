@@ -1,0 +1,584 @@
+--[[
+	Zone Memory - bzm_model
+	The run record and every recorder that changes it. Pure Lua: recorders take plain
+	values (strings/numbers/tables), never game objects. bzm_tracker does the translation
+	from engine objects to these calls.
+--]]
+
+SCHEMA = 1
+TIMELINE_MAX = 1500
+
+-- timeline kinds that survive the cap
+MILESTONE = {
+	start = true, new_level = true, first_kill = true, first_human_kill = true,
+	near_death = true, emission = true, psi_storm = true, rank_up = true,
+	achievement = true, companion_join = true, companion_lost = true, life_lost = true,
+	first_artefact = true, death = true, retired = true, best_find = true,
+}
+
+local inc = function(t, k, n) return bzm_util.inc(t, k, n) end
+
+-------------------------------------------------------------------------------
+-- construction
+-------------------------------------------------------------------------------
+
+function new_buf(day)
+	return {
+		day = day or 1,
+		levels = {}, new_levels = {},
+		kills = {}, kill_total = 0, headshots = 0, long_shot = nil,
+		hits_taken = 0, dmg_taken = 0, attackers = {},
+		near_death = 0, near_death_by = nil,
+		artefacts = {}, stashes = 0,
+		tasks = {}, tasks_failed = 0,
+		bought = 0, sold = 0,
+		emissions = 0, psi_storms = 0, slept = 0,
+		companions_lost = {}, companions_new = {},
+		jams = 0, jam_weapon = nil,
+		rank_up = nil, achievements = {},
+		surrendered = 0, helped = 0,
+		rad_peak = 0, crafted = 0, walked = 0,
+		meds = 0, ate = 0, lives_lost = 0,
+		weather = {}, rain = false, last_weather = nil,
+	}
+end
+
+function new_run(info)
+	info = info or {}
+	local day = info.day or 1
+	local run = {
+		v = SCHEMA,
+		id = info.id,
+		status = "active",
+		created_real = info.created_real or 0,
+		updated_real = info.created_real or 0,
+		ended_real = nil,
+		playtime_s = 0,
+		mid_run_install = info.mid_run_install and true or false,
+		mode = info.mode or {},
+		who = {
+			name = info.name or "?",
+			faction = info.faction or "stalker",
+			icon = info.icon,
+			start_level = info.level,
+			start_place = info.place,
+			start_gear = info.start_gear or {},
+			start_day = day,
+			rank_start = info.rank_name,
+		},
+		now = {
+			level = info.level,
+			rank = info.rank or 0,
+			rank_name = info.rank_name,
+			reputation = info.reputation or 0,
+			money = info.money or 0,
+			day = day,
+			hour = info.hour or 0,
+			minute = info.minute or 0,
+		},
+		day = day,
+		factions = {},
+		mutants = {},
+		weapons = {},
+		hazards = {},
+		body = { by_type = {}, by_part = {}, hits = 0, under10 = 0, lowest = 1, meds = {}, food = {} },
+		places = {},
+		travel = { meters = 0, nights = 0, sleep_h = 0, emissions = 0, psi_storms = 0 },
+		econ = { earned = 0, spent = 0, max_money = info.money or 0, traders = {}, artefacts = {}, best_find = nil, stashes = 0 },
+		records = {},
+		vanilla = {},
+		timeline = {},
+		journal = {},
+		seen = { levels = {}, mutants = {}, human_kill = false, artefact = false },
+		flags = {},
+		buf = new_buf(day),
+	}
+	if info.mode then
+		run.mode.lives_lost = run.mode.lives_lost or 0
+	else
+		run.mode.lives_lost = 0
+	end
+	return run
+end
+
+-------------------------------------------------------------------------------
+-- sub-record accessors
+-------------------------------------------------------------------------------
+
+function fac(run, key)
+	key = key or "unknown"
+	local f = run.factions[key]
+	if not f then
+		f = { kills = 0, dealt = 0, taken = 0, hits_taken = 0, tasks = 0, tasks_failed = 0,
+			bought = 0, sold = 0, surrendered = 0, helped = 0, companions = 0, killed_by = 0 }
+		run.factions[key] = f
+	end
+	return f
+end
+
+function mut(run, key)
+	key = key or "unknown"
+	local m = run.mutants[key]
+	if not m then
+		m = { kills = 0, dealt = 0, taken = 0, hits_taken = 0, killed_by = 0 }
+		run.mutants[key] = m
+	end
+	return m
+end
+
+function wpn(run, sec, name)
+	sec = sec or "unknown"
+	local w = run.weapons[sec]
+	if not w then
+		w = { name = name or sec, kills = 0, shots = 0, hits = 0, headshots = 0, longest = 0, jams = 0 }
+		run.weapons[sec] = w
+	elseif name and (w.name == sec or not w.name) then
+		w.name = name
+	end
+	return w
+end
+
+function place(run, level)
+	level = level or "unknown"
+	local p = run.places[level]
+	if not p then
+		p = { secs = 0, visits = 0, kills = 0, first_day = nil }
+		run.places[level] = p
+	end
+	return p
+end
+
+local function target(run, cat, key)
+	if cat == "faction" then
+		return fac(run, key)
+	elseif cat == "mutant" then
+		return mut(run, key)
+	end
+	return nil
+end
+
+local function add_unique(list, v)
+	for i = 1, #list do
+		if list[i] == v then
+			return false
+		end
+	end
+	list[#list + 1] = v
+	return true
+end
+
+-------------------------------------------------------------------------------
+-- timeline
+-------------------------------------------------------------------------------
+
+function timeline(run, e)
+	e.day = e.day or run.day
+	if e.h == nil and run.now then
+		e.h = run.now.hour
+		e.m = run.now.minute
+	end
+	table.insert(run.timeline, e)
+	if #run.timeline > TIMELINE_MAX then
+		bzm_util.cap_list(run.timeline, TIMELINE_MAX, function(x) return MILESTONE[x.k] end)
+	end
+	return e
+end
+
+-------------------------------------------------------------------------------
+-- recorders
+-------------------------------------------------------------------------------
+
+function kill(run, k)
+	local b = run.buf
+	local t = target(run, k.cat, k.key)
+	if t then
+		t.kills = t.kills + 1
+	end
+	if k.weapon then
+		local w = wpn(run, k.weapon, k.weapon_name)
+		w.kills = w.kills + 1
+		if (k.dist or 0) > w.longest then
+			w.longest = k.dist
+		end
+	end
+	if k.level then
+		local p = place(run, k.level)
+		p.kills = p.kills + 1
+	end
+	local d = k.dist or 0
+	if d > 0 and ((not run.records.longest_kill) or d > run.records.longest_kill.d) then
+		run.records.longest_kill = { d = d, weapon = k.weapon_name or k.weapon, cat = k.cat, key = k.key, day = run.day }
+	end
+
+	-- day buffer
+	local bk = tostring(k.cat) .. ":" .. tostring(k.key)
+	local e = b.kills[bk]
+	if not e then
+		e = { cat = k.cat, key = k.key, n = 0 }
+		b.kills[bk] = e
+	end
+	e.n = e.n + 1
+	b.kill_total = b.kill_total + 1
+	if k.headshot then
+		b.headshots = b.headshots + 1
+	end
+	if d > 0 and ((not b.long_shot) or d > b.long_shot.d) then
+		b.long_shot = { d = d, cat = k.cat, key = k.key }
+	end
+
+	-- milestones
+	if k.cat == "mutant" and not run.seen.mutants[k.key] then
+		run.seen.mutants[k.key] = true
+		timeline(run, { k = "first_kill", cat = "mutant", key = k.key })
+	elseif k.cat == "faction" and not run.seen.human_kill then
+		run.seen.human_kill = true
+		timeline(run, { k = "first_human_kill", cat = "faction", key = k.key, name = k.name })
+	end
+end
+
+function damage_taken(run, d)
+	local amount = d.amount or 0
+	local body = run.body
+	body.hits = body.hits + 1
+	if d.htype then inc(body.by_type, d.htype, amount) end
+	if d.part then inc(body.by_part, d.part, amount) end
+	local t = target(run, d.cat, d.key)
+	if t then
+		t.taken = t.taken + amount
+		t.hits_taken = t.hits_taken + 1
+	elseif d.key then
+		inc(run.hazards, d.key, amount)
+	end
+	local b = run.buf
+	b.hits_taken = b.hits_taken + 1
+	b.dmg_taken = b.dmg_taken + amount
+	local ak = tostring(d.cat) .. ":" .. tostring(d.key)
+	local a = b.attackers[ak]
+	if not a then
+		a = { cat = d.cat, key = d.key, dmg = 0 }
+		b.attackers[ak] = a
+	end
+	a.dmg = a.dmg + amount
+end
+
+function damage_dealt(run, d)
+	local t = target(run, d.cat, d.key)
+	if t then
+		t.dealt = t.dealt + (d.amount or 0)
+	end
+end
+
+function shot(run, wsec, wname)
+	local w = wpn(run, wsec, wname)
+	w.shots = w.shots + 1
+end
+
+function bullet_hit(run, wsec, headshot)
+	local w = wpn(run, wsec)
+	w.hits = w.hits + 1
+	if headshot then
+		w.headshots = w.headshots + 1
+	end
+end
+
+function jam(run, wsec, wname)
+	local w = wpn(run, wsec, wname)
+	w.jams = w.jams + 1
+	run.buf.jams = run.buf.jams + 1
+	run.buf.jam_weapon = wname or w.name
+end
+
+function task(run, faction, ok, giver)
+	local f = fac(run, faction)
+	if ok then
+		f.tasks = f.tasks + 1
+		table.insert(run.buf.tasks, { giver = giver, faction = faction })
+		timeline(run, { k = "task", faction = faction, giver = giver })
+	else
+		f.tasks_failed = f.tasks_failed + 1
+		run.buf.tasks_failed = run.buf.tasks_failed + 1
+		timeline(run, { k = "task_failed", faction = faction, giver = giver })
+	end
+end
+
+function trade(run, t)
+	local amount = t.amount or 0
+	local f = t.faction and fac(run, t.faction)
+	local trader
+	if t.trader then
+		trader = run.econ.traders[t.trader]
+		if not trader then
+			trader = { bought = 0, sold = 0, faction = t.faction }
+			run.econ.traders[t.trader] = trader
+		end
+	end
+	if t.buy then
+		run.econ.spent = run.econ.spent + amount
+		if f then f.bought = f.bought + amount end
+		if trader then trader.bought = trader.bought + amount end
+		run.buf.bought = run.buf.bought + amount
+	else
+		run.econ.earned = run.econ.earned + amount
+		if f then f.sold = f.sold + amount end
+		if trader then trader.sold = trader.sold + amount end
+		run.buf.sold = run.buf.sold + amount
+	end
+end
+
+function item_used(run, sec, kind)
+	if kind == "med" or kind == "drug" then
+		inc(run.body.meds, sec)
+		run.buf.meds = run.buf.meds + 1
+	elseif kind == "food" or kind == "drink" then
+		inc(run.body.food, sec)
+		run.buf.ate = run.buf.ate + 1
+	end
+end
+
+function level_time(run, level, secs)
+	local p = place(run, level)
+	p.secs = p.secs + (secs or 0)
+end
+
+function enter_level(run, level, day)
+	local p = place(run, level)
+	p.visits = p.visits + 1
+	local b = run.buf
+	add_unique(b.levels, level)
+	if not run.seen.levels[level] then
+		run.seen.levels[level] = true
+		p.first_day = day or run.day
+		add_unique(b.new_levels, level)
+		timeline(run, { k = "new_level", level = level })
+	end
+	run.now.level = level
+end
+
+function walked(run, m)
+	run.travel.meters = run.travel.meters + (m or 0)
+	run.buf.walked = run.buf.walked + (m or 0)
+end
+
+function slept(run, hours)
+	run.travel.sleep_h = run.travel.sleep_h + (hours or 0)
+	run.buf.slept = run.buf.slept + (hours or 0)
+	timeline(run, { k = "sleep", n = hours })
+end
+
+function goodwill(run, faction, value)
+	if type(value) ~= "number" then return end
+	local f = fac(run, faction)
+	if f.gw_start == nil then f.gw_start = value end
+	if f.gw_min == nil or value < f.gw_min then f.gw_min = value end
+	if f.gw_max == nil or value > f.gw_max then f.gw_max = value end
+	f.gw_end = value
+end
+
+function money(run, value)
+	if type(value) ~= "number" then return end
+	run.now.money = value
+	if value > (run.econ.max_money or 0) then
+		run.econ.max_money = value
+		run.records.max_money = { n = value, day = run.day }
+	end
+end
+
+-- hp 0..1. attacker = {cat,key} of whoever hurt us most recently (optional)
+function health_sample(run, hp, attacker)
+	if type(hp) ~= "number" then return end
+	local body = run.body
+	if hp < body.lowest then
+		body.lowest = hp
+		run.records.lowest_hp = { hp = hp, day = run.day }
+	end
+	if hp < 0.1 then
+		if not run.flags.under10 then
+			run.flags.under10 = true
+			body.under10 = body.under10 + 1
+			run.buf.near_death = run.buf.near_death + 1
+			if attacker then
+				run.buf.near_death_by = { cat = attacker.cat, key = attacker.key }
+			end
+			timeline(run, { k = "near_death", cat = attacker and attacker.cat, key = attacker and attacker.key })
+		end
+	elseif hp > 0.3 then
+		run.flags.under10 = nil
+	end
+end
+
+function artefact(run, sec, name, value)
+	inc(run.econ.artefacts, sec)
+	table.insert(run.buf.artefacts, name or sec)
+	value = tonumber(value) or 0
+	local best = run.econ.best_find
+	if (not best) or value > (best.value or 0) then
+		run.econ.best_find = { sec = sec, name = name, value = value, day = run.day }
+		if best then
+			timeline(run, { k = "best_find", item = name or sec, n = value })
+		end
+	end
+	if not run.seen.artefact then
+		run.seen.artefact = true
+		timeline(run, { k = "first_artefact", item = name or sec })
+	else
+		timeline(run, { k = "artefact", item = name or sec })
+	end
+end
+
+function stash(run)
+	run.econ.stashes = run.econ.stashes + 1
+	run.buf.stashes = run.buf.stashes + 1
+	timeline(run, { k = "stash" })
+end
+
+function emission(run)
+	run.travel.emissions = run.travel.emissions + 1
+	run.buf.emissions = run.buf.emissions + 1
+	timeline(run, { k = "emission" })
+end
+
+function psi_storm(run)
+	run.travel.psi_storms = run.travel.psi_storms + 1
+	run.buf.psi_storms = run.buf.psi_storms + 1
+	timeline(run, { k = "psi_storm" })
+end
+
+function companion(run, event, name, faction)
+	if event == "join" then
+		local f = fac(run, faction)
+		f.companions = f.companions + 1
+		table.insert(run.buf.companions_new, name)
+		timeline(run, { k = "companion_join", name = name, faction = faction })
+	elseif event == "lost" then
+		table.insert(run.buf.companions_lost, name)
+		timeline(run, { k = "companion_lost", name = name, faction = faction })
+	end
+end
+
+function surrendered(run, faction)
+	local f = fac(run, faction)
+	f.surrendered = f.surrendered + 1
+	run.buf.surrendered = run.buf.surrendered + 1
+end
+
+function helped(run, faction)
+	local f = fac(run, faction)
+	f.helped = f.helped + 1
+	run.buf.helped = run.buf.helped + 1
+end
+
+function rank(run, value, name)
+	local old = run.now.rank_name
+	run.now.rank = value
+	if name and old and name ~= old then
+		run.buf.rank_up = name
+		timeline(run, { k = "rank_up", rank = name })
+	end
+	run.now.rank_name = name or old
+end
+
+function achievement(run, id, name)
+	table.insert(run.buf.achievements, name or id)
+	timeline(run, { k = "achievement", id = id, item = name or id })
+end
+
+function radiation(run, rad)
+	if type(rad) == "number" and rad > run.buf.rad_peak then
+		run.buf.rad_peak = rad
+	end
+end
+
+function crafted(run, n)
+	run.buf.crafted = run.buf.crafted + (n or 1)
+end
+
+function life_lost(run, info)
+	run.mode.lives_lost = (run.mode.lives_lost or 0) + 1
+	run.buf.lives_lost = run.buf.lives_lost + 1
+	timeline(run, { k = "life_lost", cat = info and info.cat, key = info and info.key })
+end
+
+function weather(run, cat)
+	if not cat then return end
+	run.buf.weather[cat] = true
+	run.buf.last_weather = cat
+	if cat == "rain" or cat == "storm" then
+		run.buf.rain = true
+	end
+end
+
+function killed_by(run, cat, key)
+	local t = target(run, cat, key)
+	if t then
+		t.killed_by = t.killed_by + 1
+	end
+end
+
+-------------------------------------------------------------------------------
+-- days
+-------------------------------------------------------------------------------
+
+function daybuf(run)
+	return run.buf
+end
+
+function roll_day(run, newday)
+	local old = run.buf
+	local best = run.records.best_day
+	if old.kill_total > 0 and ((not best) or old.kill_total > best.n) then
+		run.records.best_day = { n = old.kill_total, day = old.day }
+	end
+	run.travel.nights = run.travel.nights + 1
+	run.day = newday
+	run.now.day = newday
+	run.buf = new_buf(newday)
+	return old
+end
+
+-------------------------------------------------------------------------------
+-- derived
+-------------------------------------------------------------------------------
+
+function total_taken(run)
+	local s = bzm_util.sum(run.factions, "taken") + bzm_util.sum(run.mutants, "taken")
+	s = s + bzm_util.sum(run.hazards)
+	return s
+end
+
+function total_kills(run)
+	return bzm_util.sum(run.factions, "kills") + bzm_util.sum(run.mutants, "kills")
+end
+
+function highlights(run)
+	local hl = {}
+	local blood = bzm_util.top(run.factions, "kills", 1)[1]
+	if blood then
+		hl.blood = { key = blood.key, n = blood.value }
+	end
+	local emp = bzm_util.top(run.factions, "tasks", 1)[1]
+	if emp then
+		hl.employer = { key = emp.key, n = emp.value }
+	end
+	local total = total_taken(run)
+	if total > 0 then
+		local best, cat = nil, nil
+		for k, f in pairs(run.factions) do
+			if f.taken > 0 and ((not best) or f.taken > best.value) then
+				best, cat = { key = k, value = f.taken }, "faction"
+			end
+		end
+		for k, m in pairs(run.mutants) do
+			if m.taken > 0 and ((not best) or m.taken > best.value) then
+				best, cat = { key = k, value = m.taken }, "mutant"
+			end
+		end
+		if best then
+			hl.enemy = { key = best.key, cat = cat, share = best.value / total }
+		end
+	end
+	local mk = bzm_util.top(run.mutants, "kills", 1)[1]
+	if mk then
+		hl.prey = { key = mk.key, n = mk.value }
+	end
+	return hl
+end
