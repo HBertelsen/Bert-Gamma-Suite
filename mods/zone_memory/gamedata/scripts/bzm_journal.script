@@ -1,0 +1,463 @@
+--[[
+	Zone Memory - bzm_journal
+	Writes the character's diary entries from a day buffer (see bzm_model.new_buf) and a
+	context table describing the character's state at the time of writing.
+
+	Templates live in configs/text/eng/st_bzm_journal.xml, catalog in
+	docs/zone_memory/templates.md. tr(id) must return id itself when a string is missing.
+
+	ctx fields: level, hour, minute, weather ("clear"|"cloudy"|"rain"|"storm"|"fog"),
+	psy, health (0..1), bleeding (bool), hunger, thirst, sleep (0..1, 1 = worst),
+	money, alone (bool), days_alone, lifetime_kills, day, max_events (optional)
+--]]
+
+FACTION_KEYS = { "stalker", "bandit", "dolg", "freedom", "csky", "ecolog", "killer", "army",
+	"monolith", "renegade", "greh", "isg", "zombied", "trader", "unknown" }
+
+MUTANT_KEYS = { "blind_dog", "pseudodog", "psydog", "bloodsucker", "boar", "burer", "cat",
+	"chimera", "controller", "crow", "flesh", "fracture", "pseudogiant", "snork", "tushkano",
+	"zombie", "karlik", "lurker", "poltergeist", "pyrogeist", "pseudogeist", "psysucker",
+	"rat", "bear", "unknown" }
+
+HAZARD_KEYS = { "electric", "burner", "chemical", "gravity", "radiation", "psy", "emission",
+	"psi_storm", "fall", "fire", "explosion", "bleeding", "hunger", "thirst", "unknown" }
+
+BOSSES = { bloodsucker = true, controller = true, chimera = true, pseudogiant = true,
+	burer = true, psysucker = true, poltergeist = true, karlik = true, bear = true }
+
+WEATHERS = { "clear", "cloudy", "rain", "storm", "fog" }
+
+LAST_CAUSES = { mutant = "mutant", stalker = "stalker", anomaly = "anomaly",
+	radiation = "radiation", psy = "psy", psi_storm = "psy", emission = "emission",
+	bleeding = "bleeding", fall = "fall", hunger = "hunger", thirst = "hunger",
+	unknown = "unknown" }
+
+-- every base the engine may request (used by tests and by the coverage check)
+REQUESTED_BASES = {
+	"bzm_j_open_clear", "bzm_j_open_cloudy", "bzm_j_open_rain", "bzm_j_open_storm",
+	"bzm_j_open_fog", "bzm_j_open_tired",
+	"bzm_j_ev_newlevel", "bzm_j_ev_travel", "bzm_j_ev_kill_faction_one",
+	"bzm_j_ev_kill_faction_many", "bzm_j_ev_kill_mutant_one", "bzm_j_ev_kill_mutant_many",
+	"bzm_j_ev_kill_boss", "bzm_j_ev_massacre", "bzm_j_ev_neardeath",
+	"bzm_j_ev_neardeath_unknown", "bzm_j_ev_hurt", "bzm_j_ev_artefact_one",
+	"bzm_j_ev_artefact_many", "bzm_j_ev_stash", "bzm_j_ev_task_one", "bzm_j_ev_task_many",
+	"bzm_j_ev_taskfail", "bzm_j_ev_trade_sold", "bzm_j_ev_trade_bought",
+	"bzm_j_ev_emission", "bzm_j_ev_psistorm", "bzm_j_ev_slept",
+	"bzm_j_ev_companion_lost", "bzm_j_ev_companion_new", "bzm_j_ev_jam",
+	"bzm_j_ev_longshot", "bzm_j_ev_headshots", "bzm_j_ev_rankup", "bzm_j_ev_achievement",
+	"bzm_j_ev_surrender", "bzm_j_ev_helped", "bzm_j_ev_radiation", "bzm_j_ev_crafted",
+	"bzm_j_ev_lifelost", "bzm_j_ev_walked", "bzm_j_ev_meds",
+	"bzm_j_mood_psy_low", "bzm_j_mood_tired", "bzm_j_mood_hurt", "bzm_j_mood_hungry",
+	"bzm_j_mood_thirsty", "bzm_j_mood_hardened", "bzm_j_mood_lonely", "bzm_j_mood_rich",
+	"bzm_j_mood_broke", "bzm_j_mood_calm",
+	"bzm_j_psy",
+	"bzm_j_close_generic", "bzm_j_close_night", "bzm_j_close_plan", "bzm_j_close_tired",
+	"bzm_j_quiet",
+	"bzm_j_last_mutant", "bzm_j_last_stalker", "bzm_j_last_anomaly", "bzm_j_last_radiation",
+	"bzm_j_last_psy", "bzm_j_last_emission", "bzm_j_last_bleeding", "bzm_j_last_fall",
+	"bzm_j_last_hunger", "bzm_j_last_unknown",
+}
+
+local MOOD_PRIORITY = { "psy_low", "hurt", "tired", "hungry", "thirsty", "hardened", "lonely", "broke", "rich" }
+
+-------------------------------------------------------------------------------
+-- template access
+-------------------------------------------------------------------------------
+
+local variant_cache = {}
+
+function reset_cache()
+	variant_cache = {}
+end
+
+function count_variants(base, tr)
+	local key = base
+	local c = variant_cache[key]
+	if c and c.tr == tr then
+		return c.n
+	end
+	local n = 0
+	while n < 200 do
+		local id = base .. "_" .. (n + 1)
+		if tr(id) == id then
+			break
+		end
+		n = n + 1
+	end
+	variant_cache[key] = { tr = tr, n = n }
+	return n
+end
+
+-- pick a variant of base and fill it; returns nil when the base has no variants
+function pick(base, vars, tr, r)
+	local n = count_variants(base, tr)
+	if n == 0 then
+		return nil
+	end
+	local id = base .. "_" .. r(n)
+	return bzm_util.fill(tr(id), vars)
+end
+
+-- noun("faction","bandit",plural,tr) -> "a bandit" / "bandits"
+function noun(cat, key, plural, tr)
+	local prefix = (cat == "mutant") and "bzm_mut_" or ((cat == "hazard" or cat == "anomaly") and "bzm_haz_" or "bzm_fac_")
+	local suffix = ""
+	if prefix ~= "bzm_haz_" then
+		suffix = plural and "_many" or "_one"
+	end
+	local id = prefix .. tostring(key) .. suffix
+	local s = tr(id)
+	if s ~= id then
+		return s
+	end
+	local fallback = prefix .. "unknown" .. suffix
+	return tr(fallback)
+end
+
+function level_name(level, tr)
+	if not level then
+		return ""
+	end
+	return tr(level)
+end
+
+-------------------------------------------------------------------------------
+-- mood
+-------------------------------------------------------------------------------
+
+function mood(ctx, buf)
+	ctx = ctx or {}
+	local m = {}
+	m.psy_low = (ctx.psy or 1) < 0.5
+	m.hurt = (ctx.health or 1) < 0.4 or (ctx.bleeding and true or false)
+	m.tired = (ctx.sleep or 0) >= 0.7
+	m.hungry = (ctx.hunger or 0) >= 0.7
+	m.thirsty = (ctx.thirst or 0) >= 0.7
+	m.hardened = ((buf and buf.kill_total) or 0) >= 5 or (ctx.lifetime_kills or 0) >= 100
+	m.lonely = (ctx.alone and true or false) and (ctx.days_alone or 0) >= 4
+	m.broke = (ctx.money or 0) < 1000
+	m.rich = (ctx.money or 0) >= 75000
+	m.primary = "calm"
+	for _, k in ipairs(MOOD_PRIORITY) do
+		if m[k] then
+			m.primary = k
+			break
+		end
+	end
+	return m
+end
+
+-------------------------------------------------------------------------------
+-- events
+-------------------------------------------------------------------------------
+
+-- order = position in the written entry, score = how worth mentioning
+local function add(list, base, vars, score, order)
+	list[#list + 1] = { base = base, vars = vars or {}, score = score, order = order }
+end
+
+local function top_attacker(buf)
+	local best
+	for _, a in pairs(buf.attackers or {}) do
+		if (a.cat == "faction" or a.cat == "mutant") and ((not best) or a.dmg > best.dmg) then
+			best = a
+		end
+	end
+	return best
+end
+
+function collect_events(buf, ctx, tr)
+	local ev = {}
+	local and_word = tr("bzm_and")
+	if and_word == "bzm_and" then and_word = "and" end
+
+	if (buf.lives_lost or 0) > 0 then
+		add(ev, "bzm_j_ev_lifelost", {}, 100, 1)
+	end
+
+	-- places
+	if #(buf.new_levels or {}) > 0 then
+		add(ev, "bzm_j_ev_newlevel", { level = level_name(buf.new_levels[1], tr) }, 55, 2)
+	elseif #(buf.levels or {}) >= 2 then
+		local names = {}
+		for i = 1, math.min(#buf.levels, 4) do
+			names[#names + 1] = level_name(buf.levels[i], tr)
+		end
+		add(ev, "bzm_j_ev_travel", { levels = bzm_util.join_list(names, and_word) }, 40, 2)
+	end
+
+	if (buf.emissions or 0) > 0 then
+		add(ev, "bzm_j_ev_emission", {}, 65, 3)
+	end
+	if (buf.psi_storms or 0) > 0 then
+		add(ev, "bzm_j_ev_psistorm", {}, 64, 3)
+	end
+
+	-- kills
+	local kills = {}
+	local boss
+	for _, k in pairs(buf.kills or {}) do
+		kills[#kills + 1] = k
+		if k.cat == "mutant" and BOSSES[k.key] and ((not boss) or k.n > boss.n) then
+			boss = k
+		end
+	end
+	table.sort(kills, function(a, b)
+		if a.n == b.n then
+			return tostring(a.cat) .. tostring(a.key) < tostring(b.cat) .. tostring(b.key)
+		end
+		return a.n > b.n
+	end)
+	if boss then
+		add(ev, "bzm_j_ev_kill_boss", { target = noun("mutant", boss.key, false, tr) }, 80, 4)
+	end
+	if (buf.kill_total or 0) >= 6 then
+		add(ev, "bzm_j_ev_massacre", { count = buf.kill_total }, 75, 4)
+	end
+	local kill_lines = 0
+	for _, k in ipairs(kills) do
+		if kill_lines >= 2 then break end
+		if not (boss and k == boss and k.n == 1) then
+			local cat = (k.cat == "mutant") and "mutant" or "faction"
+			local base = "bzm_j_ev_kill_" .. cat .. (k.n > 1 and "_many" or "_one")
+			add(ev, base, {
+				target = noun(cat, k.key, false, tr),
+				targets = noun(cat, k.key, true, tr),
+				count = k.n,
+			}, 60 + math.min(k.n, 10), 5)
+			kill_lines = kill_lines + 1
+		end
+	end
+	if buf.long_shot and (buf.long_shot.d or 0) >= 150 then
+		add(ev, "bzm_j_ev_longshot", {
+			dist = math.floor(buf.long_shot.d),
+			target = noun(buf.long_shot.cat == "mutant" and "mutant" or "faction", buf.long_shot.key, false, tr),
+		}, 42, 6)
+	end
+	if (buf.headshots or 0) >= 3 then
+		add(ev, "bzm_j_ev_headshots", { count = buf.headshots }, 30, 6)
+	end
+
+	-- pain
+	if (buf.near_death or 0) > 0 then
+		local by = buf.near_death_by or top_attacker(buf)
+		if by and (by.cat == "faction" or by.cat == "mutant") then
+			add(ev, "bzm_j_ev_neardeath", { attacker = noun(by.cat, by.key, false, tr) }, 90, 7)
+		else
+			add(ev, "bzm_j_ev_neardeath_unknown", {}, 88, 7)
+		end
+	elseif (buf.hits_taken or 0) >= 5 then
+		local by = top_attacker(buf)
+		if by then
+			add(ev, "bzm_j_ev_hurt", { attacker = noun(by.cat, by.key, false, tr) }, 50, 7)
+		end
+	end
+
+	-- people
+	if #(buf.companions_lost or {}) > 0 then
+		add(ev, "bzm_j_ev_companion_lost", { companion = buf.companions_lost[1] }, 85, 8)
+	end
+	if #(buf.companions_new or {}) > 0 then
+		add(ev, "bzm_j_ev_companion_new", { companion = buf.companions_new[1] }, 45, 8)
+	end
+
+	-- finds
+	local arts = buf.artefacts or {}
+	if #arts == 1 then
+		add(ev, "bzm_j_ev_artefact_one", { item = arts[1] }, 50, 9)
+	elseif #arts > 1 then
+		add(ev, "bzm_j_ev_artefact_many", { count = #arts }, 52, 9)
+	end
+	if (buf.stashes or 0) > 0 then
+		add(ev, "bzm_j_ev_stash", { count = buf.stashes }, 40, 9)
+	end
+
+	-- work and trade
+	local tasks = buf.tasks or {}
+	if #tasks == 1 then
+		add(ev, "bzm_j_ev_task_one", {
+			giver = tasks[1].giver or "",
+			faction = tasks[1].faction and tr(tasks[1].faction) or "",
+		}, 45, 10)
+	elseif #tasks > 1 then
+		add(ev, "bzm_j_ev_task_many", { count = #tasks }, 47, 10)
+	end
+	if (buf.tasks_failed or 0) > 0 then
+		add(ev, "bzm_j_ev_taskfail", {}, 40, 10)
+	end
+	if (buf.surrendered or 0) > 0 then
+		add(ev, "bzm_j_ev_surrender", { count = buf.surrendered }, 35, 11)
+	end
+	if (buf.helped or 0) > 0 then
+		add(ev, "bzm_j_ev_helped", { count = buf.helped }, 38, 11)
+	end
+	if (buf.sold or 0) >= 1000 then
+		add(ev, "bzm_j_ev_trade_sold", { money = bzm_util.fmt_int(buf.sold) }, 30, 12)
+	end
+	if (buf.bought or 0) >= 1000 then
+		add(ev, "bzm_j_ev_trade_bought", { money = bzm_util.fmt_int(buf.bought) }, 28, 12)
+	end
+	if (buf.crafted or 0) > 0 then
+		add(ev, "bzm_j_ev_crafted", { count = buf.crafted }, 20, 12)
+	end
+
+	-- self
+	if buf.rank_up then
+		add(ev, "bzm_j_ev_rankup", { rank = tr("st_rank_" .. tostring(buf.rank_up)) }, 58, 13)
+	end
+	if #(buf.achievements or {}) > 0 then
+		add(ev, "bzm_j_ev_achievement", { item = buf.achievements[1] }, 45, 13)
+	end
+	if (buf.rad_peak or 0) >= 0.5 then
+		add(ev, "bzm_j_ev_radiation", {}, 44, 14)
+	end
+	if (buf.jams or 0) >= 2 then
+		add(ev, "bzm_j_ev_jam", { weapon = buf.jam_weapon or "", count = buf.jams }, 30, 14)
+	end
+	if (buf.meds or 0) >= 3 then
+		add(ev, "bzm_j_ev_meds", { count = buf.meds }, 25, 14)
+	end
+	if (buf.walked or 0) >= 8000 then
+		add(ev, "bzm_j_ev_walked", { km = bzm_util.fmt_km(buf.walked) }, 22, 15)
+	end
+	if (buf.slept or 0) >= 4 then
+		add(ev, "bzm_j_ev_slept", { hours = math.floor(buf.slept) }, 18, 16)
+	end
+	return ev
+end
+
+local function select_events(ev, max)
+	table.sort(ev, function(a, b)
+		if a.score == b.score then
+			return a.base < b.base
+		end
+		return a.score > b.score
+	end)
+	local chosen = {}
+	for i = 1, math.min(max, #ev) do
+		chosen[#chosen + 1] = ev[i]
+	end
+	table.sort(chosen, function(a, b)
+		if a.order == b.order then
+			return a.score > b.score
+		end
+		return a.order < b.order
+	end)
+	return chosen
+end
+
+-------------------------------------------------------------------------------
+-- composition
+-------------------------------------------------------------------------------
+
+local function psy_distort(parts, r, tr)
+	local out = {}
+	local inserted = false
+	for i, s in ipairs(parts) do
+		if r(3) == 1 then
+			s = s:gsub("%.%s*$", "...")
+		end
+		out[#out + 1] = s
+		if i < #parts and r(2) == 1 then
+			local frag = pick("bzm_j_psy", {}, tr, r)
+			if frag then
+				out[#out + 1] = frag
+				inserted = true
+			end
+		end
+	end
+	if not inserted then
+		local frag = pick("bzm_j_psy", {}, tr, r)
+		if frag then
+			table.insert(out, math.min(#out + 1, 2), frag)
+		end
+	end
+	return out
+end
+
+function compose_day(buf, ctx, tr, seed)
+	ctx = ctx or {}
+	local r = bzm_util.rng(seed or 1)
+	local m = mood(ctx, buf)
+	local lvl = level_name(ctx.level, tr)
+	local parts = {}
+	local function put(s)
+		if s and s ~= "" then
+			parts[#parts + 1] = s
+		end
+	end
+
+	local ev = collect_events(buf, ctx, tr)
+	if #ev == 0 then
+		put(pick("bzm_j_quiet", { level = lvl }, tr, r))
+		if m.primary ~= "calm" then
+			put(pick("bzm_j_mood_" .. m.primary, {}, tr, r))
+		end
+		if m.psy_low then
+			parts = psy_distort(parts, r, tr)
+		end
+		return table.concat(parts, " ")
+	end
+
+	-- opener
+	if m.tired then
+		put(pick("bzm_j_open_tired", { level = lvl }, tr, r))
+	else
+		local w = ctx.weather
+		local valid = false
+		for _, x in ipairs(WEATHERS) do
+			if x == w then valid = true end
+		end
+		put(pick("bzm_j_open_" .. (valid and w or "cloudy"), { level = lvl }, tr, r))
+	end
+
+	-- events
+	local max = ctx.max_events or 4
+	if m.tired then
+		max = math.min(max, 2)
+	end
+	for _, e in ipairs(select_events(ev, max)) do
+		put(pick(e.base, e.vars, tr, r))
+	end
+
+	-- mood
+	put(pick("bzm_j_mood_" .. m.primary, {}, tr, r))
+
+	-- closer
+	local hour = ctx.hour or 12
+	if m.tired then
+		put(pick("bzm_j_close_tired", { level = lvl }, tr, r))
+	elseif (hour >= 21 or hour < 4) and r(2) == 1 then
+		put(pick("bzm_j_close_night", { level = lvl }, tr, r))
+	elseif r(3) == 1 then
+		put(pick("bzm_j_close_plan", { level = lvl }, tr, r))
+	else
+		put(pick("bzm_j_close_generic", { level = lvl }, tr, r))
+	end
+
+	if m.psy_low then
+		parts = psy_distort(parts, r, tr)
+	end
+	return table.concat(parts, " ")
+end
+
+function compose_last(buf, ctx, cause, tr, seed)
+	ctx = ctx or {}
+	local r = bzm_util.rng(seed or 1)
+	local parts = {}
+	local ev = collect_events(buf or bzm_model.new_buf(1), ctx, tr)
+	for _, e in ipairs(select_events(ev, 2)) do
+		local s = pick(e.base, e.vars, tr, r)
+		if s and s ~= "" then
+			parts[#parts + 1] = s
+		end
+	end
+	local cat = LAST_CAUSES[cause] or "unknown"
+	local last = pick("bzm_j_last_" .. cat, {}, tr, r) or pick("bzm_j_last_unknown", {}, tr, r)
+	if last then
+		-- the very last words must stay unfinished
+		last = last:gsub("[%s%.!%?]+$", "")
+		parts[#parts + 1] = last
+	end
+	return table.concat(parts, " ")
+end

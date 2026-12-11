@@ -1,0 +1,187 @@
+--[[
+	Zone Memory - bzm_obituary
+	Obituary, headline and cause-of-death text for a run record.
+	run.death = { cat, key, name, level, place, hour, minute, weather, money, weapon, ... }
+	cat is one of CAUSES; key is a faction key (stalker), mutant key (mutant) or hazard key.
+--]]
+
+CAUSES = { "stalker", "mutant", "anomaly", "radiation", "psy", "emission", "psi_storm",
+	"bleeding", "fall", "explosion", "fire", "hunger", "thirst", "self", "unknown" }
+
+local CAUSE_SET = {}
+for _, c in ipairs(CAUSES) do CAUSE_SET[c] = true end
+
+REQUESTED_BASES = {
+	"bzm_ob_intro", "bzm_ob_days_short", "bzm_ob_days_mid", "bzm_ob_days_long",
+	"bzm_ob_days_legend", "bzm_ob_cause_retired",
+	"bzm_ob_stat_kills", "bzm_ob_stat_mutants", "bzm_ob_stat_employer",
+	"bzm_ob_stat_artefacts", "bzm_ob_stat_longshot", "bzm_ob_stat_pacifist",
+	"bzm_ob_stat_stashes", "bzm_ob_stat_walked",
+	"bzm_ob_legacy_money", "bzm_ob_legacy_nothing", "bzm_ob_closing",
+	"bzm_hl_retired", "bzm_hl_alive",
+}
+for _, c in ipairs(CAUSES) do
+	table.insert(REQUESTED_BASES, "bzm_ob_cause_" .. c)
+	table.insert(REQUESTED_BASES, "bzm_hl_" .. c)
+end
+
+local function cause_of(death)
+	local c = death and death.cat
+	if c and CAUSE_SET[c] then
+		return c
+	end
+	return "unknown"
+end
+
+function killer_text(death, tr)
+	if not death then
+		return ""
+	end
+	local cat = cause_of(death)
+	if cat == "stalker" then
+		local n = bzm_journal.noun("faction", death.key, false, tr)
+		if death.name and death.name ~= "" then
+			return death.name .. ", " .. n
+		end
+		return n
+	elseif cat == "mutant" then
+		return bzm_journal.noun("mutant", death.key, false, tr)
+	elseif cat == "anomaly" then
+		return bzm_journal.noun("hazard", death.key or "unknown", false, tr)
+	end
+	return bzm_journal.noun("hazard", cat, false, tr)
+end
+
+local function weather_phrase(w, tr)
+	if not w then
+		return ""
+	end
+	local id = "bzm_weather_" .. tostring(w)
+	local s = tr(id)
+	if s == id then
+		return ""
+	end
+	return s
+end
+
+function vars(run, tr)
+	local d = run.death or {}
+	local who = run.who or {}
+	local now = run.now or {}
+	local level = d.level or now.level
+	local lname = level and tr(level) or ""
+	local rank = now.rank_name or who.rank_start or "novice"
+	return {
+		name = who.name or "?",
+		rank = tr("st_rank_" .. tostring(rank)),
+		faction = tr(who.faction or "stalker"),
+		days = run.day or 1,
+		killer = killer_text(run.death, tr),
+		level = lname,
+		place = (d.place and d.place ~= "") and d.place or lname,
+		time = bzm_util.fmt_time(d.hour or now.hour, d.minute or now.minute),
+		weather = weather_phrase(d.weather, tr),
+		money = bzm_util.fmt_int(d.money or now.money or 0),
+		weapon = d.weapon or "",
+	}
+end
+
+local function stat_lines(run, tr)
+	local lines = {}
+	local top_fac = bzm_util.top(run.factions or {}, "kills", 1)[1]
+	if top_fac and top_fac.value >= 3 then
+		lines[#lines + 1] = { "bzm_ob_stat_kills", {
+			count = top_fac.value,
+			targets = bzm_journal.noun("faction", top_fac.key, true, tr),
+		} }
+	end
+	local top_mut = bzm_util.top(run.mutants or {}, "kills", 1)[1]
+	if top_mut and top_mut.value >= 3 then
+		lines[#lines + 1] = { "bzm_ob_stat_mutants", {
+			count = top_mut.value,
+			targets = bzm_journal.noun("mutant", top_mut.key, true, tr),
+		} }
+	end
+	local emp = bzm_util.top(run.factions or {}, "tasks", 1)[1]
+	if emp and emp.value >= 3 then
+		lines[#lines + 1] = { "bzm_ob_stat_employer", { count = emp.value, faction = tr(emp.key) } }
+	end
+	local arts = bzm_util.sum((run.econ or {}).artefacts or {})
+	if arts >= 3 then
+		lines[#lines + 1] = { "bzm_ob_stat_artefacts", { count = arts } }
+	end
+	local lk = (run.records or {}).longest_kill
+	if lk and (lk.d or 0) >= 200 then
+		lines[#lines + 1] = { "bzm_ob_stat_longshot", { dist = math.floor(lk.d), weapon = lk.weapon or "" } }
+	end
+	local stashes = (run.econ or {}).stashes or 0
+	if stashes >= 3 then
+		lines[#lines + 1] = { "bzm_ob_stat_stashes", { count = stashes } }
+	end
+	local meters = (run.travel or {}).meters or 0
+	if meters >= 50000 then
+		lines[#lines + 1] = { "bzm_ob_stat_walked", { km = bzm_util.fmt_km(meters) } }
+	end
+	if bzm_model.total_kills(run) == 0 then
+		lines[#lines + 1] = { "bzm_ob_stat_pacifist", {} }
+	end
+	return lines
+end
+
+function compose(run, tr, seed)
+	local r = bzm_util.rng(seed or bzm_util.hash(run.id))
+	local v = vars(run, tr)
+	local pick = bzm_journal.pick
+	local parts = {}
+	local function put(s)
+		if s and s ~= "" then
+			parts[#parts + 1] = s
+		end
+	end
+
+	put(pick("bzm_ob_intro", v, tr, r))
+
+	local days = v.days
+	local bracket = (days <= 3 and "short") or (days <= 14 and "mid") or (days <= 60 and "long") or "legend"
+	put(pick("bzm_ob_days_" .. bracket, v, tr, r))
+
+	if run.status == "retired" then
+		put(pick("bzm_ob_cause_retired", v, tr, r))
+	elseif run.status == "dead" then
+		put(pick("bzm_ob_cause_" .. cause_of(run.death), v, tr, r))
+	end
+
+	local stats = stat_lines(run, tr)
+	for i = 1, math.min(2, #stats) do
+		put(pick(stats[i][1], stats[i][2], tr, r))
+	end
+
+	local d = run.death or {}
+	local money = d.money or (run.now and run.now.money) or 0
+	if (money and money > 0) or (d.weapon and d.weapon ~= "") then
+		put(pick("bzm_ob_legacy_money", v, tr, r))
+	else
+		put(pick("bzm_ob_legacy_nothing", v, tr, r))
+	end
+	put(pick("bzm_ob_closing", v, tr, r))
+	return table.concat(parts, " ")
+end
+
+local function hl(base, v, tr)
+	local id = base .. "_1"
+	return bzm_util.fill(tr(id), v)
+end
+
+function headline(run, tr)
+	local v = vars(run, tr)
+	if run.status == "dead" then
+		return hl("bzm_hl_" .. cause_of(run.death), v, tr)
+	elseif run.status == "retired" then
+		return hl("bzm_hl_retired", v, tr)
+	end
+	return hl("bzm_hl_alive", v, tr)
+end
+
+function cause_line(run, tr)
+	return headline(run, tr)
+end

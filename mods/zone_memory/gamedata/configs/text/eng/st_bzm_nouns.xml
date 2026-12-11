@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<!-- Zone Memory: nouns used by the journal, obituaries and stats -->
+	<string id="bzm_and">
+		<text>and</text>
+	</string>
+	<string id="bzm_fac_stalker_one">
+		<text>a loner</text>
+	</string>
+	<string id="bzm_fac_stalker_many">
+		<text>loners</text>
+	</string>
+	<string id="bzm_fac_bandit_one">
+		<text>a bandit</text>
+	</string>
+	<string id="bzm_fac_bandit_many">
+		<text>bandits</text>
+	</string>
+	<string id="bzm_fac_dolg_one">
+		<text>a Duty soldier</text>
+	</string>
+	<string id="bzm_fac_dolg_many">
+		<text>Duty soldiers</text>
+	</string>
+	<string id="bzm_fac_freedom_one">
+		<text>a Freedom fighter</text>
+	</string>
+	<string id="bzm_fac_freedom_many">
+		<text>Freedom fighters</text>
+	</string>
+	<string id="bzm_fac_csky_one">
+		<text>a Clear Sky fighter</text>
+	</string>
+	<string id="bzm_fac_csky_many">
+		<text>Clear Sky fighters</text>
+	</string>
+	<string id="bzm_fac_ecolog_one">
+		<text>an ecologist</text>
+	</string>
+	<string id="bzm_fac_ecolog_many">
+		<text>ecologists</text>
+	</string>
+	<string id="bzm_fac_killer_one">
+		<text>a mercenary</text>
+	</string>
+	<string id="bzm_fac_killer_many">
+		<text>mercenaries</text>
+	</string>
+	<string id="bzm_fac_army_one">
+		<text>a soldier</text>
+	</string>
+	<string id="bzm_fac_army_many">
+		<text>soldiers</text>
+	</string>
+	<string id="bzm_fac_monolith_one">
+		<text>a Monolith fanatic</text>
+	</string>
+	<string id="bzm_fac_monolith_many">
+		<text>Monolith fanatics</text>
+	</string>
+	<string id="bzm_fac_renegade_one">
+		<text>a renegade</text>
+	</string>
+	<string id="bzm_fac_renegade_many">
+		<text>renegades</text>
+	</string>
+	<string id="bzm_fac_greh_one">
+		<text>a Sin follower</text>
+	</string>
+	<string id="bzm_fac_greh_many">
+		<text>Sin followers</text>
+	</string>
+	<string id="bzm_fac_isg_one">
+		<text>an ISG operative</text>
+	</string>
+	<string id="bzm_fac_isg_many">
+		<text>ISG operatives</text>
+	</string>
+	<string id="bzm_fac_zombied_one">
+		<text>a zombified stalker</text>
+	</string>
+	<string id="bzm_fac_zombied_many">
+		<text>zombified stalkers</text>
+	</string>
+	<string id="bzm_fac_trader_one">
+		<text>a trader</text>
+	</string>
+	<string id="bzm_fac_trader_many">
+		<text>traders</text>
+	</string>
+	<string id="bzm_fac_unknown_one">
+		<text>a stranger</text>
+	</string>
+	<string id="bzm_fac_unknown_many">
+		<text>strangers</text>
+	</string>
+	<string id="bzm_mut_blind_dog_one">
+		<text>a blind dog</text>
+	</string>
+	<string id="bzm_mut_blind_dog_many">
+		<text>blind dogs</text>
+	</string>
+	<string id="bzm_mut_pseudodog_one">
+		<text>a pseudodog</text>
+	</string>
+	<string id="bzm_mut_pseudodog_many">
+		<text>pseudodogs</text>
+	</string>
+	<string id="bzm_mut_psydog_one">
+		<text>a psy-dog</text>
+	</string>
+	<string id="bzm_mut_psydog_many">
+		<text>psy-dogs</text>
+	</string>
+	<string id="bzm_mut_bloodsucker_one">
+		<text>a bloodsucker</text>
+	</string>
+	<string id="bzm_mut_bloodsucker_many">
+		<text>bloodsuckers</text>
+	</string>
+	<string id="bzm_mut_boar_one">
+		<text>a boar</text>
+	</string>
+	<string id="bzm_mut_boar_many">
+		<text>boars</text>
+	</string>
+	<string id="bzm_mut_burer_one">
+		<text>a burer</text>
+	</string>
+	<string id="bzm_mut_burer_many">
+		<text>burers</text>
+	</string>
+	<string id="bzm_mut_cat_one">
+		<text>a cat</text>
+	</string>
+	<string id="bzm_mut_cat_many">
+		<text>cats</text>
+	</string>
+	<string id="bzm_mut_chimera_one">
+		<text>a chimera</text>
+	</string>
+	<string id="bzm_mut_chimera_many">
+		<text>chimeras</text>
+	</string>
+	<string id="bzm_mut_controller_one">
+		<text>a controller</text>
+	</string>
+	<string id="bzm_mut_controller_many">
+		<text>controllers</text>
+	</string>
+	<string id="bzm_mut_crow_one">
+		<text>a crow</text>
+	</string>
+	<string id="bzm_mut_crow_many">
+		<text>crows</text>
+	</string>
+	<string id="bzm_mut_flesh_one">
+		<text>a flesh</text>
+	</string>
+	<string id="bzm_mut_flesh_many">
+		<text>fleshes</text>
+	</string>
+	<string id="bzm_mut_fracture_one">
+		<text>a fracture</text>
+	</string>
+	<string id="bzm_mut_fracture_many">
+		<text>fractures</text>
+	</string>
+	<string id="bzm_mut_pseudogiant_one">
+		<text>a pseudogiant</text>
+	</string>
+	<string id="bzm_mut_pseudogiant_many">
+		<text>pseudogiants</text>
+	</string>
+	<string id="bzm_mut_snork_one">
+		<text>a snork</text>
+	</string>
+	<string id="bzm_mut_snork_many">
+		<text>snorks</text>
+	</string>
+	<string id="bzm_mut_tushkano_one">
+		<text>a tushkano</text>
+	</string>
+	<string id="bzm_mut_tushkano_many">
+		<text>tushkanos</text>
+	</string>
+	<string id="bzm_mut_zombie_one">
+		<text>a zombie</text>
+	</string>
+	<string id="bzm_mut_zombie_many">
+		<text>zombies</text>
+	</string>
+	<string id="bzm_mut_karlik_one">
+		<text>a karlik</text>
+	</string>
+	<string id="bzm_mut_karlik_many">
+		<text>karliks</text>
+	</string>
+	<string id="bzm_mut_lurker_one">
+		<text>a lurker</text>
+	</string>
+	<string id="bzm_mut_lurker_many">
+		<text>lurkers</text>
+	</string>
+	<string id="bzm_mut_poltergeist_one">
+		<text>a poltergeist</text>
+	</string>
+	<string id="bzm_mut_poltergeist_many">
+		<text>poltergeists</text>
+	</string>
+	<string id="bzm_mut_pyrogeist_one">
+		<text>a pyrogeist</text>
+	</string>
+	<string id="bzm_mut_pyrogeist_many">
+		<text>pyrogeists</text>
+	</string>
+	<string id="bzm_mut_pseudogeist_one">
+		<text>a pseudogeist</text>
+	</string>
+	<string id="bzm_mut_pseudogeist_many">
+		<text>pseudogeists</text>
+	</string>
+	<string id="bzm_mut_psysucker_one">
+		<text>a psysucker</text>
+	</string>
+	<string id="bzm_mut_psysucker_many">
+		<text>psysuckers</text>
+	</string>
+	<string id="bzm_mut_rat_one">
+		<text>a rat</text>
+	</string>
+	<string id="bzm_mut_rat_many">
+		<text>rats</text>
+	</string>
+	<string id="bzm_mut_bear_one">
+		<text>a bear</text>
+	</string>
+	<string id="bzm_mut_bear_many">
+		<text>bears</text>
+	</string>
+	<string id="bzm_mut_unknown_one">
+		<text>a mutant</text>
+	</string>
+	<string id="bzm_mut_unknown_many">
+		<text>mutants</text>
+	</string>
+	<string id="bzm_haz_electric">
+		<text>an Electro anomaly</text>
+	</string>
+	<string id="bzm_haz_burner">
+		<text>a Burner anomaly</text>
+	</string>
+	<string id="bzm_haz_chemical">
+		<text>a chemical anomaly</text>
+	</string>
+	<string id="bzm_haz_gravity">
+		<text>a gravitational anomaly</text>
+	</string>
+	<string id="bzm_haz_radiation">
+		<text>radiation</text>
+	</string>
+	<string id="bzm_haz_psy">
+		<text>a psy-field</text>
+	</string>
+	<string id="bzm_haz_emission">
+		<text>the Emission</text>
+	</string>
+	<string id="bzm_haz_psi_storm">
+		<text>a psi storm</text>
+	</string>
+	<string id="bzm_haz_fall">
+		<text>a bad fall</text>
+	</string>
+	<string id="bzm_haz_fire">
+		<text>fire</text>
+	</string>
+	<string id="bzm_haz_explosion">
+		<text>an explosion</text>
+	</string>
+	<string id="bzm_haz_bleeding">
+		<text>blood loss</text>
+	</string>
+	<string id="bzm_haz_hunger">
+		<text>starvation</text>
+	</string>
+	<string id="bzm_haz_thirst">
+		<text>thirst</text>
+	</string>
+	<string id="bzm_haz_unknown">
+		<text>the Zone</text>
+	</string>
+	<string id="bzm_weather_clear">
+		<text>under a clear sky</text>
+	</string>
+	<string id="bzm_weather_cloudy">
+		<text>under a grey sky</text>
+	</string>
+	<string id="bzm_weather_rain">
+		<text>in the rain</text>
+	</string>
+	<string id="bzm_weather_storm">
+		<text>in a thunderstorm</text>
+	</string>
+	<string id="bzm_weather_fog">
+		<text>in the fog</text>
+	</string>
+</string_table>
