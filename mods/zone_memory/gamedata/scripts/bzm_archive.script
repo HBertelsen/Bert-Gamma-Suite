@@ -1,0 +1,394 @@
+--[[
+	Zone Memory - bzm_archive
+	Run records live outside the save files (ironman deletes saves), as Lua literal files
+	in $app_data_root$:
+		zone_memory_index.bzm         list of run summaries (fast list for the menu)
+		zone_memory_run_<id>.bzm      full run record
+		zone_memory_<name>_<id>.txt   plain-text export
+--]]
+
+INDEX_FILE = "zone_memory_index.bzm"
+RUN_PREFIX = "zone_memory_run_"
+RUN_EXT = ".bzm"
+
+local base_override = nil
+local clock_override = nil
+local lister_override = nil
+local index_cache = nil
+
+-------------------------------------------------------------------------------
+-- seams (tests)
+-------------------------------------------------------------------------------
+
+function set_base_path(p)
+	base_override = p
+	index_cache = nil
+end
+
+function set_clock(fn)
+	clock_override = fn
+end
+
+function set_lister(fn)
+	lister_override = fn
+end
+
+function now_real()
+	if clock_override then
+		return clock_override()
+	end
+	if os and os.time then
+		return os.time()
+	end
+	return 0
+end
+
+function base_path()
+	if base_override then
+		return base_override
+	end
+	local ok, p = pcall(function()
+		return getFS():update_path("$app_data_root$", "")
+	end)
+	if ok and type(p) == "string" then
+		return p
+	end
+	return ""
+end
+
+local function safe_name(s)
+	return (tostring(s or ""):gsub("[^%w_%-]", "_"))
+end
+
+function run_file(id)
+	return base_path() .. RUN_PREFIX .. safe_name(id) .. RUN_EXT
+end
+
+function index_file()
+	return base_path() .. INDEX_FILE
+end
+
+-------------------------------------------------------------------------------
+-- file io
+-------------------------------------------------------------------------------
+
+local function log(fmt, ...)
+	if printf then
+		printf("!BZM archive: " .. fmt, ...)
+	end
+end
+
+function read_file(path)
+	local f = io.open(path, "rb")
+	if not f then
+		return nil
+	end
+	local s = f:read("*a")
+	f:close()
+	return s
+end
+
+function write_file(path, content)
+	local tmp = path .. ".tmp"
+	local f = io.open(tmp, "wb")
+	if f then
+		f:write(content)
+		f:close()
+		if os and os.rename then
+			if os.remove then
+				os.remove(path)
+			end
+			local ok = os.rename(tmp, path)
+			if ok then
+				return true
+			end
+		end
+	end
+	-- fallback: direct write
+	local g = io.open(path, "wb")
+	if not g then
+		log("cannot write %s", tostring(path))
+		return false
+	end
+	g:write(content)
+	g:close()
+	if os and os.remove then
+		os.remove(tmp)
+	end
+	return true
+end
+
+local function remove_file(path)
+	if os and os.remove then
+		os.remove(path)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- summaries
+-------------------------------------------------------------------------------
+
+local function tr_fn()
+	if game and game.translate_string then
+		return game.translate_string
+	end
+	return function(id) return id end
+end
+
+function summary(run, tr)
+	tr = tr or tr_fn()
+	local death = run.death or {}
+	local now = run.now or {}
+	local headline = ""
+	if bzm_obituary then
+		headline = bzm_util.safe("archive.headline", bzm_obituary.headline, run, tr) or ""
+	end
+	return {
+		id = run.id,
+		v = run.v,
+		name = run.who and run.who.name,
+		faction = run.who and run.who.faction,
+		icon = run.who and run.who.icon,
+		status = run.status,
+		days = run.day,
+		headline = headline,
+		level = death.level or now.level,
+		place = death.place,
+		created_real = run.created_real,
+		updated_real = run.updated_real,
+		ended_real = run.ended_real,
+		kills = bzm_model.total_kills(run),
+		playtime_s = run.playtime_s,
+		rank = now.rank_name,
+		money = now.money,
+		max_money = run.econ and run.econ.max_money,
+		cause_cat = death.cat,
+		killer_key = death.key,
+		killer_name = death.name,
+		ironman = run.mode and run.mode.ironman,
+		lives_lost = run.mode and run.mode.lives_lost,
+		mid_run_install = run.mid_run_install,
+		artefacts = bzm_util.sum((run.econ or {}).artefacts or {}),
+		tasks = bzm_util.sum(run.factions or {}, "tasks"),
+		meters = run.travel and run.travel.meters,
+		journal_count = #(run.journal or {}),
+		epitaph = run.epitaph,
+		under10 = run.body and run.body.under10,
+	}
+end
+
+local function sort_runs(runs)
+	table.sort(runs, function(a, b)
+		local ta = a.ended_real or a.updated_real or 0
+		local tb = b.ended_real or b.updated_real or 0
+		if ta == tb then
+			return tostring(a.id) > tostring(b.id)
+		end
+		return ta > tb
+	end)
+end
+
+-------------------------------------------------------------------------------
+-- index
+-------------------------------------------------------------------------------
+
+local function valid_run(t, id)
+	return type(t) == "table" and type(t.v) == "number" and t.id ~= nil
+		and (id == nil or tostring(t.id) == tostring(id))
+end
+
+local function list_run_files()
+	if lister_override then
+		return lister_override()
+	end
+	local names = {}
+	local ok = pcall(function()
+		local fs = getFS()
+		local flist = fs:file_list_open_ex("$app_data_root$", bit_or(FS.FS_ListFiles, FS.FS_RootOnly), RUN_PREFIX .. "*" .. RUN_EXT)
+		for i = 0, flist:Size() - 1 do
+			names[#names + 1] = flist:GetAt(i):NameFull()
+		end
+	end)
+	return names
+end
+
+function rebuild_index()
+	local idx = { v = 1, runs = {} }
+	for _, name in ipairs(list_run_files()) do
+		local id = name:match("^" .. RUN_PREFIX .. "(.+)%" .. RUN_EXT .. "$")
+		if id then
+			local run = load_run(id)
+			if run then
+				table.insert(idx.runs, summary(run))
+			end
+		end
+	end
+	sort_runs(idx.runs)
+	write_file(index_file(), bzm_util.serialize(idx))
+	return idx
+end
+
+function load_index(force)
+	if index_cache and not force and not base_override then
+		return index_cache
+	end
+	local s = read_file(index_file())
+	local idx
+	if s then
+		local t, err = bzm_util.deserialize(s)
+		if t and type(t.runs) == "table" then
+			idx = t
+		else
+			log("index unreadable (%s), rebuilding", tostring(err))
+		end
+	end
+	if not idx then
+		if s then
+			idx = rebuild_index()
+		else
+			idx = { v = 1, runs = {} }
+		end
+	end
+	local clean = {}
+	for _, r in ipairs(idx.runs) do
+		if type(r) == "table" and r.id ~= nil then
+			clean[#clean + 1] = r
+		end
+	end
+	idx.runs = clean
+	sort_runs(idx.runs)
+	index_cache = idx
+	return idx
+end
+
+local function write_index(idx)
+	sort_runs(idx.runs)
+	index_cache = idx
+	return write_file(index_file(), bzm_util.serialize(idx))
+end
+
+-------------------------------------------------------------------------------
+-- runs
+-------------------------------------------------------------------------------
+
+function save_run(run, tr)
+	if type(run) ~= "table" or run.id == nil then
+		return false
+	end
+	run.updated_real = now_real()
+	local ok = write_file(run_file(run.id), bzm_util.serialize(run))
+	local idx = load_index(true)
+	local sum = summary(run, tr)
+	local replaced = false
+	for i, r in ipairs(idx.runs) do
+		if tostring(r.id) == tostring(run.id) then
+			idx.runs[i] = sum
+			replaced = true
+			break
+		end
+	end
+	if not replaced then
+		table.insert(idx.runs, sum)
+	end
+	write_index(idx)
+	return ok
+end
+
+function load_run(id)
+	local s = read_file(run_file(id))
+	if not s then
+		return nil
+	end
+	local t, err = bzm_util.deserialize(s)
+	if not valid_run(t, id) then
+		log("run %s unreadable: %s", tostring(id), tostring(err or "invalid record"))
+		return nil
+	end
+	return t
+end
+
+function delete_run(id)
+	remove_file(run_file(id))
+	local idx = load_index(true)
+	for i = #idx.runs, 1, -1 do
+		if tostring(idx.runs[i].id) == tostring(id) then
+			table.remove(idx.runs, i)
+		end
+	end
+	write_index(idx)
+	return true
+end
+
+function set_epitaph(id, text)
+	local run = load_run(id)
+	if not run then
+		return false
+	end
+	run.epitaph = bzm_util.trim(text)
+	return save_run(run)
+end
+
+function get_summary(id)
+	for _, r in ipairs(load_index().runs) do
+		if tostring(r.id) == tostring(id) then
+			return r
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- export
+-------------------------------------------------------------------------------
+
+local function strip_tags(s)
+	s = tostring(s or "")
+	s = s:gsub("%%c%[[^%]]*%]", "")
+	s = s:gsub("\\n", "\n")
+	return s
+end
+
+function export_text(id, tr)
+	tr = tr or tr_fn()
+	local run = load_run(id)
+	if not run then
+		return nil
+	end
+	local out = {}
+	local function line(s) out[#out + 1] = strip_tags(s or "") end
+	line("ZONE MEMORY - " .. tostring(run.who and run.who.name))
+	line(string.rep("=", 60))
+	line(bzm_obituary and bzm_util.safe("export.headline", bzm_obituary.headline, run, tr) or "")
+	line("")
+	if run.obituary then
+		line(run.obituary)
+		line("")
+	end
+	if run.epitaph and run.epitaph ~= "" then
+		line('"' .. run.epitaph .. '"')
+		line("")
+	end
+	if bzm_views and bzm_views.export_sections then
+		local sections = bzm_util.safe("export.sections", bzm_views.export_sections, run, tr) or {}
+		for _, sec in ipairs(sections) do
+			line(sec.title)
+			line(string.rep("-", 60))
+			for _, l in ipairs(sec.lines or {}) do
+				line(l)
+			end
+			line("")
+		end
+	else
+		line("JOURNAL")
+		line(string.rep("-", 60))
+		for _, e in ipairs(run.journal or {}) do
+			line(string.format("Day %s  %s", tostring(e.day), bzm_util.fmt_time(e.h, e.m)))
+			line(e.text)
+			line("")
+		end
+	end
+	local path = base_path() .. "zone_memory_" .. safe_name(run.who and run.who.name) .. "_" .. safe_name(run.id) .. ".txt"
+	if write_file(path, table.concat(out, "\r\n")) then
+		return path
+	end
+	return nil
+end

@@ -39,9 +39,11 @@ for _, name in ipairs(files) do
 				for _, tname in ipairs(names) do
 					H.unload_all()
 					H.install_base()
-					if suite.setup then suite.setup() end
 					if tname ~= "setup" then
-						local tok, err = xpcall(suite[tname], debug.traceback)
+						local tok, err = xpcall(function()
+							if suite.setup then suite.setup() end
+							suite[tname]()
+						end, debug.traceback)
 						if tok then
 							passed = passed + 1
 							print("PASS " .. name .. "." .. tname)
