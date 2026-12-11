@@ -1,0 +1,344 @@
+--[[
+	Zone Memory - bzm_util
+	Pure helpers (no engine calls except printf for error logging).
+	Part of Bert's Zone Memory addon for S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
+--]]
+
+local string_format = string.format
+local floor = math.floor
+local table_insert = table.insert
+local table_sort = table.sort
+
+-------------------------------------------------------------------------------
+-- Serialization (Lua literal, deterministic)
+-------------------------------------------------------------------------------
+
+local function key_less(a, b)
+	local ta, tb = type(a), type(b)
+	if ta == tb then
+		if ta == "number" or ta == "string" then
+			return a < b
+		end
+		return tostring(a) < tostring(b)
+	end
+	return ta == "number"
+end
+
+function sorted_keys(t)
+	local keys = {}
+	for k in pairs(t) do
+		table_insert(keys, k)
+	end
+	table_sort(keys, key_less)
+	return keys
+end
+
+local function num_literal(v)
+	if v ~= v or v == math.huge or v == -math.huge then
+		return "0"
+	end
+	if floor(v) == v and math.abs(v) < 2^53 then
+		return string_format("%d", v)
+	end
+	return string_format("%.10g", v)
+end
+
+local function ser(v, out, depth, seen)
+	local tv = type(v)
+	if tv == "string" then
+		out[#out + 1] = string_format("%q", v)
+	elseif tv == "number" then
+		out[#out + 1] = num_literal(v)
+	elseif tv == "boolean" then
+		out[#out + 1] = v and "true" or "false"
+	elseif tv == "table" then
+		if seen[v] then
+			error("bzm_util.serialize: cycle detected")
+		end
+		if depth > 40 then
+			error("bzm_util.serialize: too deep")
+		end
+		seen[v] = true
+		out[#out + 1] = "{"
+		local n = #v
+		for i = 1, n do
+			ser(v[i], out, depth + 1, seen)
+			out[#out + 1] = ","
+		end
+		for _, k in ipairs(sorted_keys(v)) do
+			local skip = (type(k) == "number" and k >= 1 and k <= n and floor(k) == k)
+			if not skip then
+				local tk = type(k)
+				if tk == "string" and k:match("^[%a_][%w_]*$") then
+					out[#out + 1] = k
+				elseif tk == "string" then
+					out[#out + 1] = "[" .. string_format("%q", k) .. "]"
+				elseif tk == "number" then
+					out[#out + 1] = "[" .. num_literal(k) .. "]"
+				else
+					k = nil
+				end
+				if k ~= nil then
+					out[#out + 1] = "="
+					ser(v[k], out, depth + 1, seen)
+					out[#out + 1] = ","
+				end
+			end
+		end
+		out[#out + 1] = "}"
+		seen[v] = nil
+	else
+		-- functions, userdata, nil inside tables are dropped
+		out[#out + 1] = "nil"
+	end
+end
+
+function serialize(v)
+	local out = { "return " }
+	ser(v, out, 0, {})
+	return table.concat(out)
+end
+
+function deserialize(s)
+	if type(s) ~= "string" or s == "" then
+		return nil, "empty input"
+	end
+	local chunk, err = loadstring(s, "=bzm_data")
+	if not chunk then
+		return nil, err
+	end
+	setfenv(chunk, {})
+	local ok, res = pcall(chunk)
+	if not ok then
+		return nil, res
+	end
+	if type(res) ~= "table" then
+		return nil, "not a table"
+	end
+	return res
+end
+
+-------------------------------------------------------------------------------
+-- Templates
+-------------------------------------------------------------------------------
+
+function fill(template, vars)
+	if type(template) ~= "string" then
+		return ""
+	end
+	vars = vars or {}
+	return (template:gsub("%$([%a_]+)", function(k)
+		local v = vars[k]
+		if v == nil then
+			return "$" .. k
+		end
+		return tostring(v)
+	end))
+end
+
+-------------------------------------------------------------------------------
+-- Deterministic random
+-------------------------------------------------------------------------------
+
+function hash(str)
+	str = tostring(str or "")
+	local h = 5381
+	for i = 1, #str do
+		h = (h * 33 + str:byte(i)) % 2147483647
+	end
+	return h
+end
+
+-- Park-Miller minimal standard generator; returns fn(n) -> 1..n
+function rng(seed)
+	local state = floor(tonumber(seed) or 1) % 2147483647
+	if state <= 0 then
+		state = state + 2147483646
+	end
+	return function(n)
+		state = (state * 48271) % 2147483647
+		n = floor(n or 1)
+		if n < 1 then
+			return 1
+		end
+		return (state % n) + 1
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Formatting
+-------------------------------------------------------------------------------
+
+function fmt_int(n)
+	n = tonumber(n) or 0
+	local neg = n < 0
+	n = floor(math.abs(n) + 0.5)
+	local s = tostring(n)
+	local out = s:reverse():gsub("(%d%d%d)", "%1 "):reverse()
+	out = out:gsub("^ ", "")
+	return (neg and "-" or "") .. out
+end
+
+function fmt_km(m)
+	return string_format("%.1f", (tonumber(m) or 0) / 1000)
+end
+
+function fmt_dur(sec)
+	sec = floor(tonumber(sec) or 0)
+	local d = floor(sec / 86400)
+	local h = floor((sec % 86400) / 3600)
+	local m = floor((sec % 3600) / 60)
+	if d > 0 then
+		return string_format("%dd %dh", d, h)
+	elseif h > 0 then
+		return string_format("%dh %dm", h, m)
+	end
+	return string_format("%dm", m)
+end
+
+function fmt_pct(x)
+	x = tonumber(x) or 0
+	return string_format("%d%%", floor(x * 100 + 0.5))
+end
+
+function fmt_time(h, m)
+	return string_format("%02d:%02d", tonumber(h) or 0, tonumber(m) or 0)
+end
+
+-------------------------------------------------------------------------------
+-- Misc
+-------------------------------------------------------------------------------
+
+function clamp(v, lo, hi)
+	if v < lo then return lo end
+	if v > hi then return hi end
+	return v
+end
+
+function trim(s)
+	return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+function inc(t, k, n)
+	t[k] = (t[k] or 0) + (n or 1)
+	return t[k]
+end
+
+-- top(t, field, n): entries {key, value} sorted by value desc, zero/nil values skipped.
+-- With field == nil the values of t are numbers.
+function top(t, field, n)
+	local list = {}
+	for k, v in pairs(t or {}) do
+		local val = field and (type(v) == "table" and v[field]) or (not field and v)
+		if type(val) == "number" and val > 0 then
+			table_insert(list, { key = k, value = val })
+		end
+	end
+	table_sort(list, function(a, b)
+		if a.value == b.value then
+			return key_less(a.key, b.key)
+		end
+		return a.value > b.value
+	end)
+	if n then
+		while #list > n do
+			table.remove(list)
+		end
+	end
+	return list
+end
+
+function sum(t, field)
+	local s = 0
+	for _, v in pairs(t or {}) do
+		local val = field and (type(v) == "table" and v[field]) or (not field and v)
+		if type(val) == "number" then
+			s = s + val
+		end
+	end
+	return s
+end
+
+-- Remove oldest entries until #list <= max. Entries for which keep_fn returns true are
+-- removed last.
+function cap_list(list, max, keep_fn)
+	if #list <= max then
+		return list
+	end
+	local i = 1
+	while #list > max and i <= #list do
+		if keep_fn and keep_fn(list[i]) then
+			i = i + 1
+		else
+			table.remove(list, i)
+		end
+	end
+	while #list > max do
+		table.remove(list, 1)
+	end
+	return list
+end
+
+function join_list(list, and_word)
+	local n = #list
+	if n == 0 then return "" end
+	if n == 1 then return tostring(list[1]) end
+	local head = {}
+	for i = 1, n - 1 do
+		head[#head + 1] = tostring(list[i])
+	end
+	return table.concat(head, ", ") .. " " .. (and_word or "and") .. " " .. tostring(list[n])
+end
+
+function deep_copy(t, seen)
+	if type(t) ~= "table" then
+		return t
+	end
+	seen = seen or {}
+	if seen[t] then
+		return seen[t]
+	end
+	local c = {}
+	seen[t] = c
+	for k, v in pairs(t) do
+		c[deep_copy(k, seen)] = deep_copy(v, seen)
+	end
+	return c
+end
+
+-------------------------------------------------------------------------------
+-- Error guard
+-------------------------------------------------------------------------------
+
+local reported = {}
+
+local function pack(...)
+	return { n = select("#", ...), ... }
+end
+
+function safe(where, fn, ...)
+	if type(fn) ~= "function" then
+		return nil
+	end
+	local r = pack(pcall(fn, ...))
+	if r[1] then
+		return unpack(r, 2, r.n)
+	end
+	if not reported[where] then
+		reported[where] = true
+		if printf then
+			printf("!BZM %s: %s", tostring(where), tostring(r[2]))
+		end
+		if bzm_debug_traceback and debug and debug.traceback then
+			printf("%s", debug.traceback())
+		end
+	end
+	return nil
+end
+
+-- Wrap a function so every call goes through safe()
+function guard(where, fn)
+	return function(...)
+		return safe(where, fn, ...)
+	end
+end
