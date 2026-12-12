@@ -51,6 +51,8 @@ local function patch(xml_obj)
 end
 
 function on_xml_read()
+	-- the main menu exists before any game is loaded: hook its button now
+	pcall(function() bzm_mainmenu.register() end)
 	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
 		if xml_file_name == [[ui\ui_mm_main.xml]] or xml_file_name == [[ui\ui_mm_main_16.xml]] then
 			local ok, err = pcall(patch, xml_obj)

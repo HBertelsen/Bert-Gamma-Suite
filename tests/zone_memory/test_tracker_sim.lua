@@ -273,4 +273,57 @@ function T.rumours_of_the_fallen_reach_a_new_character()
 	H.eq(#M.news, 0, "told once")
 end
 
+function T.achievements_use_the_game_name()
+	local run = boot({})
+	H.strings["st_achievement_15_name"] = "Bookworm Food"
+	M.fire("actor_on_achievement_earned", "bookworm_food", "st_achievement_15_unlock")
+	H.eq(run.buf.achievements[1], "Bookworm Food")
+end
+
+function T.save_without_data_adopts_the_archived_ironman_run()
+	-- installed mid-run, archived, then the player reloads a save from before the install
+	local im = { uuid = "u77", death_count = 0, death_limit = 1 }
+	local run = boot({ ironman = im, stats = { level_changes = 3 } })
+	local id = run.id
+	bzm_model.kill(run, { cat = "faction", key = "bandit", weapon = "w", dist = 5 })
+	M.fire("save_state", {})
+	run = reboot({}, { ironman = im, stats = { level_changes = 3 } })
+	H.eq(run.id, id, "same run adopted")
+	H.eq(run.factions.bandit.kills, 1, "data kept")
+	H.eq(#bzm_archive.load_index(true).runs, 1, "no duplicate")
+end
+
+function T.save_without_data_adopts_a_normal_mid_run_by_name_and_game_start()
+	local run = boot({ stats = { level_changes = 3 } })
+	local id = run.id
+	M.fire("save_state", {})
+	run = reboot({}, { stats = { level_changes = 3 } })
+	H.eq(run.id, id, "adopted")
+	-- a brand new game with the same name must NOT adopt
+	run = reboot({}, { stats = { level_changes = 0 } })
+	H.ok(run.id ~= id, "new game gets a new run")
+end
+
+function T.rumour_errors_are_guarded()
+	M.install({})
+	local dir = H.fresh_dir("rumour_guard")
+	bzm_archive.set_base_path(dir)
+	local old = bzm_model.new_run({ id = "o2", name = "Old", faction = "stalker", level = "l01_escape", day = 1 })
+	old.status = "dead"; old.death = { cat = "mutant", key = "dog", level = "l01_escape" }; old.ended_real = 1
+	bzm_archive.save_run(old)
+	H.unload_all()
+	M.install({ level = "l01_escape" })
+	bzm_archive.set_base_path(dir)
+	bzm_tracker.on_game_start()
+	M.fire("load_state", {})
+	M.fire("actor_on_first_update")
+	bzm_obituary.killer_text = function() error("boom") end
+	for _, ev in ipairs(M.time_events or {}) do
+		local ok, res = pcall(ev.f, unpack(ev.p))
+		H.ok(ok, "time event must not raise")
+		H.eq(res, true, "and must finish")
+	end
+	H.ok(H.log_contains("!BZM"), "logged")
+end
+
 return T

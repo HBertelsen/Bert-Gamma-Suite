@@ -481,10 +481,47 @@ local function make_id()
 	return string.format("%d_%d", tonumber(t) or 0, r)
 end
 
+local function is_mid_run()
+	return stat_count("level_changes") > 0 or (stat_count("killed_stalkers") + stat_count("killed_monsters")) > 0
+end
+
+-- identifies one playthrough: the game's start date/time
+local function start_key()
+	local st = try(level.get_start_time)
+	if not st then return nil end
+	local y, m, d, h, mi = date_of(st)
+	return string.format("%04d-%02d-%02d-%02d-%02d", y, m, d, h, mi)
+end
+
+-- a save without Zone Memory data (made before the addon was installed) may belong to a
+-- run that is already in the archive: adopt it instead of starting a duplicate
+local function find_adoptable()
+	local im = ironman_state()
+	local a = actor()
+	local name = a and try(a.character_name, a)
+	local key = start_key()
+	local mid = is_mid_run()
+	local best
+	for _, sum in ipairs(bzm_archive.load_index(true).runs or {}) do
+		if sum.status == "active" then
+			local match = false
+			if im and im.uuid then
+				match = sum.ironman_uuid == im.uuid
+			elseif mid and key then
+				match = (not sum.ironman_uuid) and sum.game_start == key and sum.name == name
+			end
+			if match and ((not best) or (sum.updated_real or 0) > (best.updated_real or 0)) then
+				best = sum
+			end
+		end
+	end
+	return best and bzm_archive.load_run(best.id) or nil
+end
+
 local function create_run()
 	local a = actor()
 	local h, mi = clock()
-	local mid = stat_count("level_changes") > 0 or (stat_count("killed_stalkers") + stat_count("killed_monsters")) > 0
+	local mid = is_mid_run()
 	local comm = try(get_actor_true_community) or try(character_community, a)
 	local lvl = try(level.name)
 	local info = {
@@ -506,6 +543,7 @@ local function create_run()
 		start_gear = gear_list(),
 	}
 	local run = bzm_model.new_run(info)
+	run.who.game_start = start_key()
 	bzm_model.timeline(run, { k = "start", level = lvl, mid = mid or nil })
 	bzm_model.enter_level(run, lvl, run.day)
 	return run
@@ -544,7 +582,17 @@ local function on_first_update()
 			bzm_model.enter_level(RUN, lvl, RUN.day)
 		end
 	else
-		RUN = create_run()
+		local adopted = find_adoptable()
+		if adopted then
+			RUN = adopted
+			reconcile(RUN)
+			local lvl = try(level.name)
+			if lvl and RUN.now.level ~= lvl then
+				bzm_model.enter_level(RUN, lvl, RUN.day)
+			end
+		else
+			RUN = create_run()
+		end
 	end
 	LOADED = nil
 	RUN.flags = RUN.flags or {}
@@ -882,9 +930,20 @@ end
 
 local function on_achievement(id, message)
 	if not RUN then return end
-	local name = tr("st_achievement_" .. tostring(id))
-	if name == "st_achievement_" .. tostring(id) then
-		name = type(message) == "string" and message or tostring(id)
+	local name
+	if type(message) == "string" then
+		-- Anomaly sends "st_achievement_15_unlock"; the title is "st_achievement_15_name"
+		local nid = (message:gsub("_unlock$", "_name"))
+		local n = tr(nid)
+		if n ~= nid then
+			name = n
+		else
+			local m = tr(message)
+			if m ~= message then name = m end
+		end
+	end
+	if not name then
+		name = (tostring(id):gsub("_", " "):gsub("^%l", string.upper))
 	end
 	bzm_model.achievement(RUN, id, name)
 end

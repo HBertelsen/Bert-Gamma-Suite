@@ -49,7 +49,12 @@ local function stub()
 		if k == "GetWidth" then return function() return data.w end end
 		if k == "GetHeight" then return function() return data.h end end
 		if k == "_data" then return data end
-		return function() return stub() end
+		return function(_, ...)
+			data.calls = data.calls or {}
+			table.insert(data.calls, k)
+			if k == "SetTextColor" then data.color_set = true end
+			return stub()
+		end
 	end })
 end
 
@@ -63,8 +68,16 @@ local function make_xml()
 				if k == "InitListBox" then
 					local lb = stub()
 					local items = {}
-					rawset(lb, "AddExistingItem", function(_, it) table.insert(items, it) end)
-					rawset(lb, "RemoveAll", function() for i = #items, 1, -1 do items[i] = nil end end)
+					rawset(lb, "AddExistingItem", function(_, it)
+						local c = rawget(it, "_calls") or {}
+						rawset(it, "_calls", c)
+						table.insert(c, "<added>")
+						table.insert(items, it)
+					end)
+					rawset(lb, "RemoveAll", function()
+						rawset(lb, "_removeall", (rawget(lb, "_removeall") or 0) + 1)
+						for i = #items, 1, -1 do items[i] = nil end
+					end)
 					rawset(lb, "GetSelectedItem", function() return lb._sel end)
 					rawset(lb, "GetSize", function() return #items end)
 					rawset(lb, "_items", items)
@@ -120,7 +133,12 @@ local function install_ui()
 			if k == "OnKeyboard" then return function() return false end end
 			-- luabind: unknown lowercase fields are nil; engine methods are CamelCase
 			if type(k) == "string" and k:find("^%u") then
-				return function() return stub() end
+				return function(self, ...)
+					local c = rawget(self, "_calls") or {}
+					rawset(self, "_calls", c)
+					table.insert(c, k)
+					return stub()
+				end
 			end
 			return nil
 		end
@@ -375,6 +393,75 @@ function T.dxml_inserts_button_into_gamma_main_menu()
 	local count = 0
 	for _ in (again:match("<menu_main[ >].-</menu_main>") or ""):gmatch("btn_bzm_past_runs") do count = count + 1 end
 	H.eq(count, 1, "no duplicates")
+end
+
+local function index_of(list, v)
+	for i, x in ipairs(list or {}) do if x == v then return i end end
+end
+
+function T.past_runs_button_works_on_a_fresh_launch()
+	-- at a fresh launch on_game_start has not run yet; DXML's on_xml_read has
+	setup_runs()
+	modxml_bzm_mainmenu.on_xml_read()
+	local menu = setmetatable({ _cb = {} }, { __index = function(t, k)
+		if k == "AddCallback" then return function(self, id, ev, fn, obj) self._cb[id .. "#" .. ev] = function() fn(obj) end end end
+		return function() return stub() end
+	end })
+	M.fire("main_menu_on_init", menu)
+	click(menu, "btn_bzm_past_runs")
+	H.ok(ui_bzm_past_runs.get_dialog(), "opened without on_game_start")
+	-- registering again from on_game_start must not add a second handler
+	bzm_mainmenu.on_game_start()
+	local n = 0
+	for _ in pairs(M.callbacks["main_menu_on_init"] or {}) do n = n + 1 end
+	H.eq(n, 1, "one main_menu_on_init handler")
+end
+
+function T.list_rows_are_sized_coloured_and_show_details()
+	setup_runs()
+	local dlg = ui_bzm_past_runs.open(stub())
+	local item = dlg.list._items[1]
+	H.ok(item, "row")
+	local calls = rawget(item, "_calls")
+	local added = index_of(calls, "<added>")
+	local sized = index_of(calls, "SetWndSize")
+	H.ok(sized and added and sized < added, "row sized before it is added")
+	local ti = rawget(item, "_ti")
+	H.ok(index_of(ti._data.calls, "SetWndSize"), "text field sized")
+	local colour_after = false
+	for i = added + 1, #calls do if calls[i] == "SetTextColor" then colour_after = true end end
+	H.ok(colour_after, "status colour set after adding")
+	H.ok(item.sub, "second line")
+	H.contains(item.sub:GetText(), "Day 30")
+end
+
+function T.clicking_a_row_does_not_rebuild_the_list()
+	setup_runs()
+	local dlg = ui_bzm_past_runs.open(stub())
+	local before = rawget(dlg.list, "_removeall") or 0
+	dlg.list._sel = dlg.list._items[1]
+	click(dlg, "bzm_list", ui_events.LIST_ITEM_CLICKED)
+	H.eq(rawget(dlg.list, "_removeall") or 0, before, "no RemoveAll inside the click")
+end
+
+function T.malformed_run_still_opens_the_menu()
+	setup_runs()
+	local f = io.open(bzm_archive.run_file("bad1"), "w")
+	f:write('return { v = 1, id = "bad1", status = "dead", factions = "oops", who = 5, journal = 7 }')
+	f:close()
+	local idx = bzm_archive.load_index(true)
+	table.insert(idx.runs, 1, { id = "bad1", name = "Broken", status = "dead", days = 3, ended_real = 99999 })
+	local g = io.open(bzm_archive.index_file(), "w")
+	g:write(bzm_util.serialize(idx))
+	g:close()
+	local dlg = ui_bzm_past_runs.open(stub())
+	H.ok(dlg and dlg:IsShown(), "dialog shown")
+	dlg.list._sel = dlg.list._items[1]
+	click(dlg, "bzm_list", ui_events.LIST_ITEM_CLICKED)
+	for _, tab in ipairs({ "t_story", "t_journal", "t_timeline", "t_stats", "t_gear" }) do
+		click(dlg, "bzm_btn_" .. tab)
+	end
+	H.ok(dlg:IsShown(), "still open")
 end
 
 return T

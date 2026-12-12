@@ -121,4 +121,48 @@ function T.ids_are_sanitized_for_file_names()
 	H.eq(bzm_archive.run_file("../evil id"), dir .. "zone_memory_run____evil_id.bzm")
 end
 
+function T.missing_index_is_rebuilt_from_run_files()
+	bzm_archive.save_run(make_run("m1", "M1", 2))
+	bzm_archive.save_run(make_run("m2", "M2", 3))
+	os.remove(dir .. "zone_memory_index.bzm")
+	bzm_archive.set_lister(function()
+		return { "zone_memory_run_m1.bzm", "zone_memory_run_m2.bzm" }
+	end)
+	H.eq(#bzm_archive.load_index(true).runs, 2)
+end
+
+function T.index_tmp_is_recovered()
+	bzm_archive.save_run(make_run("t1", "T1", 2))
+	os.rename(dir .. "zone_memory_index.bzm", dir .. "zone_memory_index.bzm.tmp")
+	bzm_archive.set_lister(function() return {} end)
+	H.eq(#bzm_archive.load_index(true).runs, 1, "recovered from .tmp")
+end
+
+function T.three_hundred_day_run_stays_small_and_list_reads_only_the_index()
+	local m = bzm_model
+	local run = make_run("long", "Long", 1)
+	for d = 1, 300 do
+		for k = 1, 30 do
+			m.kill(run, { cat = k % 2 == 0 and "faction" or "mutant", key = k % 2 == 0 and "bandit" or "blind_dog", weapon = "wpn_ak74", weapon_name = "AK-74", dist = 30, level = "l01_escape" })
+			m.task(run, "stalker", true, "Sidorovich")
+		end
+		table.insert(run.journal, { day = d, h = 23, m = 0, kind = "day", text = string.rep("Rain over Cordon. ", 30) })
+		m.roll_day(run, d + 1)
+	end
+	H.eq(#run.timeline, m.TIMELINE_MAX, "timeline capped")
+	bzm_archive.save_run(run)
+	local f = io.open(bzm_archive.run_file("long"), "rb")
+	local size = f:seek("end")
+	f:close()
+	H.ok(size < 900 * 1024, "run file under 900 KB, got " .. size)
+	-- the list only needs the index
+	local reads = 0
+	local real = bzm_archive.read_file
+	bzm_archive.read_file = function(p) if p:find("zone_memory_run_", 1, true) then reads = reads + 1 end return real(p) end
+	local idx = bzm_archive.load_index(true)
+	bzm_archive.read_file = real
+	H.eq(#idx.runs, 1)
+	H.eq(reads, 0, "no run file read for the list")
+end
+
 return T

@@ -1,6 +1,11 @@
 --[[
 	Zone Memory - main menu hook: wires the "Past Runs" button (added by
 	modxml_bzm_mainmenu) to the Past Runs screen.
+
+	axr_main.on_game_start only runs when a game is started or loaded, not at a fresh
+	launch to the menu. So register() is also called from modxml_bzm_mainmenu.on_xml_read,
+	which dxml_core runs before the main menu XML is parsed. The handler is one stable
+	function, so registering twice keeps a single entry.
 --]]
 
 local function open_from(menu)
@@ -14,6 +19,12 @@ local function on_menu_init(menu)
 	end, menu)
 end
 
+local HANDLER = bzm_util.guard("mainmenu.init", on_menu_init)
+
+function register()
+	RegisterScriptCallback("main_menu_on_init", HANDLER)
+end
+
 function on_game_start()
-	RegisterScriptCallback("main_menu_on_init", bzm_util.guard("mainmenu.init", on_menu_init))
+	register()
 end

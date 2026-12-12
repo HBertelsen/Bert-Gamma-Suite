@@ -19,7 +19,7 @@ local function pick_variant(base, seed)
 	return tr(base .. "_" .. ((seed % n) + 1))
 end
 
-local function tell(run_id, sum)
+local function tell_now(run_id, sum)
 	local run = bzm_tracker.get_run()
 	if not (run and run.id == run_id and db and db.actor) then return true end
 	local tpl = pick_variant("ui_bzm_rumour", bzm_util.hash(tostring(sum.id) .. tostring(run_id)))
@@ -31,6 +31,12 @@ local function tell(run_id, sum)
 		epitaph = sum.epitaph or "",
 	}))
 	pcall(db.actor.give_game_news, db.actor, tr("ui_bzm_rumour_sender"), text, "ui_inGame2_PD_Otmecheniy_zonoy", 0, 10000)
+	return true
+end
+
+-- time events are not guarded by the engine: never raise, always finish
+local function tell(run_id, sum)
+	bzm_util.safe("rumours.tell", tell_now, run_id, sum)
 	return true
 end
 

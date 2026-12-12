@@ -166,6 +166,8 @@ function summary(run, tr)
 		killer_key = death.key,
 		killer_name = death.name,
 		ironman = run.mode and run.mode.ironman,
+		ironman_uuid = run.mode and run.mode.ironman_uuid,
+		game_start = run.who and run.who.game_start,
 		lives_lost = run.mode and run.mode.lives_lost,
 		mid_run_install = run.mid_run_install,
 		artefacts = bzm_util.sum((run.econ or {}).artefacts or {}),
@@ -233,6 +235,10 @@ function load_index(force)
 		return index_cache
 	end
 	local s = read_file(index_file())
+	if not s then
+		-- a crash between writing the new index and renaming it leaves only the .tmp
+		s = read_file(index_file() .. ".tmp")
+	end
 	local idx
 	if s then
 		local t, err = bzm_util.deserialize(s)
@@ -243,7 +249,7 @@ function load_index(force)
 		end
 	end
 	if not idx then
-		if s then
+		if s or #list_run_files() > 0 then
 			idx = rebuild_index()
 		else
 			idx = { v = 1, runs = {} }

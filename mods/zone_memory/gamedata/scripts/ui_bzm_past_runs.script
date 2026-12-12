@@ -6,6 +6,7 @@
 --]]
 
 local JOURNAL_PAGE = 20
+local ROW_H = 40
 local TIMELINE_PAGE = 120
 
 local function tr(id)
@@ -164,23 +165,43 @@ end
 function UIBzmPastRuns:FillList()
 	self.list:RemoveAll()
 	self.visible = {}
-	local h = 26
+	local w = self.list:GetWidth()
 	for _, sum in ipairs(self.index.runs or {}) do
 		local keep = self.filter == "all"
 			or (self.filter == "fallen" and sum.status == "dead")
 			or (self.filter == "alive" and sum.status ~= "dead")
 		if keep then
-			local row = bzm_views.list_row(sum, tr)
-			local item = bzm_run_item(h)
-			item.run_id = sum.id
-			local mark = sum.status == "dead" and "+ " or (sum.status == "retired" and "- " or "o ")
-			item.txt:SetText(mark .. row.title .. "  (" .. bzm_util.fill(L("day_n"), { day = sum.days or "?" }) .. ")")
-			local c = STATUS_COLOR[sum.status] or STATUS_COLOR.active
-			item:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
-			self.list:AddExistingItem(item)
-			self.visible[#self.visible + 1] = sum
+			bzm_util.safe("past_runs.row", self.AddRow, self, sum, w, ROW_H)
 		end
 	end
+	self:UpdateFilterButtons()
+end
+
+-- two-line row: "+ Name" and "Faction - Day N - headline"
+function UIBzmPastRuns:AddRow(sum, w, h)
+	local row = bzm_views.list_row(sum, tr)
+	local item = bzm_run_item(h)
+	item.run_id = sum.id
+	item:SetWndSize(vector2():set(w, h))
+	item.txt:SetWndPos(vector2():set(4, 1))
+	item.txt:SetWndSize(vector2():set(w - 8, 20))
+	local mark = sum.status == "dead" and "+ " or (sum.status == "retired" and "- " or "o ")
+	item.txt:SetText(mark .. tostring(row.title))
+	item.sub = item:AddTextField(row.sub, w - 18)
+	item.sub:SetFont(GetFontLetterica16Russian())
+	item.sub:SetWndPos(vector2():set(14, 20))
+	item.sub:SetWndSize(vector2():set(w - 18, 18))
+	item.sub:SetEllipsis(true)
+	item.sub:SetText(row.sub)
+	self.list:AddExistingItem(item)
+	-- colours after adding: the list applies its own text colour on insert
+	local c = STATUS_COLOR[sum.status] or STATUS_COLOR.active
+	item:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+	item.sub:SetTextColor(GetARGB(255, 150, 150, 150))
+	self.visible[#self.visible + 1] = sum
+end
+
+function UIBzmPastRuns:UpdateFilterButtons()
 	for k, b in pairs({ all = self.btn.f_all, fallen = self.btn.f_fallen, alive = self.btn.f_alive }) do
 		ui_bzm_render.set_tab_state(b, self.mode == "run" and self.filter == k)
 	end
@@ -229,7 +250,8 @@ function UIBzmPastRuns:OnListClicked()
 	if item and item.run_id then
 		self.mode = "run"
 		self:ShowRun(item.run_id)
-		self:FillList()
+		-- never rebuild the list from inside its own click: only restyle the buttons
+		self:UpdateFilterButtons()
 	end
 end
 
@@ -276,14 +298,20 @@ end
 function UIBzmPastRuns:ShowRun(id)
 	local run = self:GetRun(id)
 	self.selected = id
-	if not run then
-		self.render:clear()
-		self.render:text("h2", L("unreadable"))
-		self:UpdateControls(nil)
-		return
-	end
 	self.mode = "run"
 	self.render:clear()
+	local ok = run and bzm_util.safe("past_runs.render", self.RenderRun, self, run, id)
+	if not ok then
+		-- unreadable or malformed record: say so, keep the screen usable
+		self.render:clear()
+		self.render:text("h2", L("unreadable"))
+		bzm_util.safe("past_runs.controls", self.UpdateControls, self, nil)
+		return
+	end
+	bzm_util.safe("past_runs.controls", self.UpdateControls, self, run)
+end
+
+function UIBzmPastRuns:RenderRun(run, id)
 	local tab = self.tab
 	if tab == "story" then
 		self.render:items(bzm_views.story(run, tr))
@@ -314,8 +342,8 @@ function UIBzmPastRuns:ShowRun(id)
 		self.render:items(bzm_views.gear(run, tr))
 	end
 	self.render:top()
-	self.epitaph:SetText(run.epitaph or "")
-	self:UpdateControls(run)
+	self.epitaph:SetText(type(run.epitaph) == "string" and run.epitaph or "")
+	return true
 end
 
 function UIBzmPastRuns:ShowGraveyard()
@@ -324,7 +352,7 @@ function UIBzmPastRuns:ShowGraveyard()
 	self.render:text("h1", L("graveyard_title"))
 	self.render:sections(bzm_views.graveyard(self.index or bzm_archive.load_index(true), tr).sections)
 	self.render:top()
-	self:FillList()
+	self:UpdateFilterButtons()
 	self:UpdateControls(nil)
 end
 
@@ -428,7 +456,7 @@ function open(owner)
 		DLG = UIBzmPastRuns()
 	end
 	DLG.owner = owner
-	DLG:Refresh()
+	bzm_util.safe("past_runs.refresh", DLG.Refresh, DLG)
 	DLG:ShowDialog(true)
 	if owner then
 		owner:HideDialog()
