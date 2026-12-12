@@ -76,7 +76,7 @@ function UIBzmPastRuns:InitControls()
 
 	self.btn = {}
 	local buttons = { "f_all", "f_fallen", "f_alive", "graveyard", "t_story", "t_journal",
-		"t_timeline", "t_stats", "t_gear", "prev", "next", "epitaph", "export", "delete",
+		"t_timeline", "t_stats", "t_gear", "t_progress", "prev", "next", "epitaph", "export", "delete",
 		"retire", "close" }
 	for _, b in ipairs(buttons) do
 		self.btn[b] = xml:Init3tButton("main:btn_" .. b, self.dialog)
@@ -117,6 +117,7 @@ function UIBzmPastRuns:InitCallBacks()
 	on("t_timeline", function(s) s:SetTab("timeline") end)
 	on("t_stats", function(s) s:SetTab("stats") end)
 	on("t_gear", function(s) s:SetTab("gear") end)
+	on("t_progress", function(s) s:SetTab("progress") end)
 	on("prev", function(s) s:Page(-1) end)
 	on("next", function(s) s:Page(1) end)
 	on("epitaph", function(s) s:SaveEpitaph() end)
@@ -272,7 +273,7 @@ end
 
 function UIBzmPastRuns:UpdateControls(run)
 	local has = run ~= nil and self.mode == "run"
-	for _, t in ipairs({ "story", "journal", "timeline", "stats", "gear" }) do
+	for _, t in ipairs({ "story", "journal", "timeline", "stats", "gear", "progress" }) do
 		ui_bzm_render.set_tab_state(self.btn["t_" .. t], has and self.tab == t)
 		self.btn["t_" .. t]:Enable(has)
 	end
@@ -340,6 +341,9 @@ function UIBzmPastRuns:RenderRun(run, id)
 		self.render:sections(bzm_views.stats(run, tr).sections)
 	elseif tab == "gear" then
 		self.render:items(bzm_views.gear(run, tr))
+	elseif tab == "progress" then
+		local live = bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+		self.render:items(bzm_views.progress(run, tr, { live = live ~= nil and live.id == run.id }))
 	end
 	self.render:top()
 	self.epitaph:SetText(type(run.epitaph) == "string" and run.epitaph or "")
@@ -379,6 +383,8 @@ end
 function UIBzmPastRuns:Export()
 	if not self.selected then return end
 	local path = bzm_archive.export_text(self.selected, tr)
+	-- next to the full text: a short card to paste into Discord
+	bzm_util.safe("past_runs.card", bzm_archive.export_card, self.selected, tr)
 	if path then
 		self:SetStatus(bzm_util.fill(L("exported"), { file = path:match("[^\\/]+$") or path }))
 	else

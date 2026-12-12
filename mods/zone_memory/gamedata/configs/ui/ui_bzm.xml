@@ -46,26 +46,30 @@
 			<font font="letterica16" r="210" g="210" b="210"/>
 		</list>
 
-		<btn_t_story x="332" y="72" width="110" height="26" stretch="1">
+		<btn_t_story x="332" y="72" width="96" height="26" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_story</text>
 		</btn_t_story>
-		<btn_t_journal x="446" y="72" width="110" height="26" stretch="1">
+		<btn_t_journal x="432" y="72" width="96" height="26" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_journal</text>
 		</btn_t_journal>
-		<btn_t_timeline x="560" y="72" width="110" height="26" stretch="1">
+		<btn_t_timeline x="532" y="72" width="96" height="26" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_timeline</text>
 		</btn_t_timeline>
-		<btn_t_stats x="674" y="72" width="110" height="26" stretch="1">
+		<btn_t_stats x="632" y="72" width="96" height="26" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_stats</text>
 		</btn_t_stats>
-		<btn_t_gear x="788" y="72" width="110" height="26" stretch="1">
+		<btn_t_gear x="732" y="72" width="96" height="26" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_gear</text>
 		</btn_t_gear>
+		<btn_t_progress x="832" y="72" width="96" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bzm_tab_progress</text>
+		</btn_t_progress>
 
 		<btn_prev x="332" y="104" width="40" height="22" stretch="1">
 			<texture>ui_button_ordinary</texture>
@@ -147,6 +151,10 @@
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_stats</text>
 		</btn_t_stats>
+		<btn_t_progress x="516" y="66" width="120" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bzm_tab_progress</text>
+		</btn_t_progress>
 		<btn_prev x="20" y="98" width="40" height="22" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_btn_prev</text>
@@ -213,6 +221,10 @@
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_tab_stats</text>
 		</btn_t_stats>
+		<btn_t_progress x="496" y="62" width="116" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bzm_tab_progress</text>
+		</btn_t_progress>
 		<btn_prev x="16" y="94" width="40" height="22" stretch="1">
 			<texture>ui_button_ordinary</texture>
 			<text font="letterica16" align="c">ui_bzm_btn_prev</text>
@@ -291,5 +303,8 @@
 			<text font="letterica16" r="215" g="185" b="120" align="l" vert_align="c" x="2" y="0"/>
 		</cell_head>
 		<spacer width="600" height="8"/>
+		<bar width="4" height="4" stretch="1">
+			<texture r="205" g="175" b="115" a="235">ui_icons_PDA_tooltips</texture>
+		</bar>
 	</tpl>
 </w>

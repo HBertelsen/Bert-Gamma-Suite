@@ -43,7 +43,7 @@ function UIBzmJournal:InitControls()
 	self.subtitle = xml:InitTextWnd(p .. ":subtitle", self.dialog)
 	self.icon = xml:InitStatic(p .. ":icon", self.dialog)
 	self.btn = {}
-	for _, b in ipairs({ "t_journal", "t_today", "t_timeline", "t_stats", "prev", "next", "note", "retire", "close" }) do
+	for _, b in ipairs({ "t_journal", "t_today", "t_timeline", "t_stats", "t_progress", "prev", "next", "note", "retire", "close" }) do
 		self.btn[b] = xml:Init3tButton(p .. ":btn_" .. b, self.dialog)
 		self:Register(self.btn[b], "bzmj_btn_" .. b)
 	end
@@ -68,6 +68,7 @@ function UIBzmJournal:InitCallBacks()
 	on("t_today", function(s) s:SetTab("today") end)
 	on("t_timeline", function(s) s:SetTab("timeline") end)
 	on("t_stats", function(s) s:SetTab("stats") end)
+	on("t_progress", function(s) s:SetTab("progress") end)
 	on("prev", function(s) s:Page(-1) end)
 	on("next", function(s) s:Page(1) end)
 	on("note", function(s) s:AddNote() end)
@@ -100,7 +101,7 @@ end
 function UIBzmJournal:Refresh()
 	local run = bzm_tracker.get_run()
 	self.render:clear()
-	for _, t in ipairs({ "journal", "today", "timeline", "stats" }) do
+	for _, t in ipairs({ "journal", "today", "timeline", "stats", "progress" }) do
 		ui_bzm_render.set_tab_state(self.btn["t_" .. t], self.tab == t)
 	end
 	if not run then
@@ -143,6 +144,11 @@ function UIBzmJournal:Refresh()
 		paged = pages > 1
 	elseif self.tab == "stats" then
 		self.render:sections(bzm_views.stats(run, tr).sections)
+	elseif self.tab == "progress" then
+		self.render:items(bzm_views.progress(run, tr, { live = true }))
+		local g = bzm_remember and bzm_remember.get_ghost and bzm_remember.get_ghost()
+		local grun = g and self:GhostRun(g.id)
+		self.render:items(bzm_views.ghost(run, g, grun, tr))
 	end
 	if self.tab == "journal" then
 		self.render:bottom()
@@ -152,6 +158,15 @@ function UIBzmJournal:Refresh()
 	self:ShowPaging(paged)
 	local ironman = run.mode and run.mode.ironman
 	self.btn.retire:Show((not ironman) and run.status == "active")
+end
+
+-- the best former life, read from the archive once per window
+function UIBzmJournal:GhostRun(id)
+	self.ghost_cache = self.ghost_cache or {}
+	if self.ghost_cache[id] == nil then
+		self.ghost_cache[id] = bzm_archive.load_run(id) or false
+	end
+	return self.ghost_cache[id] or nil
 end
 
 function UIBzmJournal:ShowPaging(on)

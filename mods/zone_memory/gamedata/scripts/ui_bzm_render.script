@@ -66,9 +66,39 @@ function Renderer:kv(key, value)
 	row:SetAutoDelete(true)
 end
 
+-- one row: label, a bar per value (0..1), first -> last value
+function Renderer:bars(label, values, first, last)
+	local h = 40
+	local row = self.xml:InitStatic("tpl:row", nil)
+	local lw = math.floor(self.width * 0.26)
+	local vw = 160
+	local area = self.width - 8 - lw - vw
+	local k = self.xml:InitTextWnd("tpl:kv_key", row)
+	k:SetWndPos(vector2():set(0, 12))
+	k:SetWndSize(vector2():set(lw - 4, 20))
+	k:SetText(tostring(label or ""))
+	local count = #(values or {})
+	local bw = math.max(2, math.floor(area / math.max(count, 1)) - 1)
+	for i, v in ipairs(values or {}) do
+		local bh = math.max(1, math.floor((tonumber(v) or 0) * (h - 6) + 0.5))
+		local b = self.xml:InitStatic("tpl:bar", row)
+		b:SetWndPos(vector2():set(lw + (i - 1) * (bw + 1), h - 2 - bh))
+		b:SetWndSize(vector2():set(bw, bh))
+	end
+	local val = self.xml:InitTextWnd("tpl:kv_value", row)
+	val:SetWndPos(vector2():set(lw + area + 8, 12))
+	val:SetWndSize(vector2():set(vw - 8, 20))
+	val:SetText(tostring(first or "") .. " -> " .. tostring(last or ""))
+	row:SetWndSize(vector2():set(self.width - 8, h))
+	self.scroll:AddWindow(row, true)
+	row:SetAutoDelete(true)
+end
+
 function Renderer:items(list)
 	for _, it in ipairs(list or {}) do
-		if it.style == "kv" then
+		if it.style == "bars" then
+			self:bars(it.key, it.values, it.first, it.last)
+		elseif it.style == "kv" then
 			self:kv(it.key, it.value)
 		elseif it.style == "bullet" then
 			self:text("bullet", "- " .. tostring(it.text or ""))

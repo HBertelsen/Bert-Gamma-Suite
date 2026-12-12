@@ -222,10 +222,11 @@ function T.past_runs_dialog_opens_and_every_tab_renders()
 	dlg.list._sel = dead_item
 	click(dlg, "bzm_list", ui_events.LIST_ITEM_CLICKED)
 	H.eq(dlg.selected, "dead1")
-	for _, tab in ipairs({ "t_story", "t_journal", "t_timeline", "t_stats", "t_gear" }) do
+	for _, tab in ipairs({ "t_story", "t_journal", "t_timeline", "t_stats", "t_gear", "t_progress" }) do
 		click(dlg, "bzm_btn_" .. tab)
 		H.ok(#dlg.scroll._kids > 0, "content for " .. tab)
 	end
+	H.eq(dlg.tab, "progress")
 	click(dlg, "bzm_btn_t_journal")
 	H.eq(dlg.pages["dead1:journal"], 2, "opens on the last page")
 	click(dlg, "bzm_btn_prev")
@@ -260,9 +261,12 @@ function T.journal_window_and_pda_tab()
 	ui_bzm_journal.on_game_start()
 	local dlg = ui_bzm_journal.open_dialog()
 	H.ok(dlg and dlg:IsShown(), "dialog shown")
-	for _, tab in ipairs({ "t_today", "t_timeline", "t_stats", "t_journal" }) do
+	for _, tab in ipairs({ "t_today", "t_timeline", "t_stats", "t_progress", "t_journal" }) do
 		click(dlg, "bzmj_btn_" .. tab)
 	end
+	click(dlg, "bzmj_btn_t_progress")
+	H.eq(dlg.tab, "progress")
+	H.ok(#dlg.scroll._kids > 0, "live progress content")
 	dlg.note:SetText("Buried the stash under the water tower.")
 	click(dlg, "bzmj_btn_note")
 	H.eq(bzm_tracker.get_run().journal[1].text, "Buried the stash under the water tower.")
@@ -274,14 +278,30 @@ function T.journal_window_and_pda_tab()
 	H.eq(H.log_contains("!BZM"), false, "no guarded errors: " .. table.concat(H.log, " | "))
 end
 
+function T.bar_rows_draw_one_static_per_bar()
+	requested = {}
+	install_ui()
+	local xml = make_xml()
+	xml:ParseFile("ui_bzm.xml")
+	local scroll = xml:InitScrollView("main:scroll", nil)
+	local r = ui_bzm_render.Renderer(xml, scroll, 600)
+	r:items({ { style = "bars", key = "Money", values = { 0, 0.5, 1 }, first = "0 RU", last = "9k RU" } })
+	local bars = 0
+	for _, q in ipairs(requested) do if q.path == "tpl:bar" then bars = bars + 1 end end
+	H.eq(bars, 3)
+	H.eq(#scroll._kids, 1, "one row in the scroll")
+end
+
 function T.every_xml_node_requested_by_the_ui_exists()
 	setup_runs()
 	requested = {}
 	bzm_tracker.on_game_start()
 	M.fire("load_state", {})
 	M.fire("actor_on_first_update")
-	ui_bzm_past_runs.open(stub())
-	ui_bzm_journal.open_dialog()
+	local dlg = ui_bzm_past_runs.open(stub())
+	click(dlg, "bzm_btn_t_progress")
+	local jd = ui_bzm_journal.open_dialog()
+	click(jd, "bzmj_btn_t_progress")
 	ui_bzm_journal.get_pda_ui()
 	local paths = xml_paths(read(H.ROOT .. "/configs/ui/ui_bzm.xml"))
 	local missing = {}

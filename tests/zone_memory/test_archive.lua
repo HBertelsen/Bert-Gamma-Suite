@@ -216,4 +216,18 @@ function T.delete_removes_the_backup_too()
 	H.eq(exists(dir .. "zone_memory_run_r7.bzm.bak"), false)
 end
 
+function T.card_export_is_short_markdown()
+	local run = make_run("c1", "Krot", 9)
+	bzm_archive.save_run(run)
+	local path = bzm_archive.export_card("c1")
+	H.ok(path and path:find("_card.txt", 1, true), "card path")
+	local f = io.open(path, "rb")
+	local s = f:read("*a")
+	f:close()
+	H.contains(s, "**Krot**")
+	H.ok(#s < 2000, "short")
+	H.eq(exists(path .. ".bak"), false, "no backup for exports")
+	H.eq(bzm_archive.export_card("nope"), nil)
+end
+
 return T

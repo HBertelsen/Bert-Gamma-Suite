@@ -435,3 +435,17 @@ function export_text(id, tr)
 	end
 	return nil
 end
+
+-- a short card (Discord markdown) next to the full export
+function export_card(id, tr)
+	local run = load_run(id)
+	if not run then return nil end
+	tr = tr or tr_fn()
+	local text = bzm_views.card_text(run, tr)
+	local path = base_path() .. "zone_memory_" .. safe_name(run.who and run.who.name) .. "_" .. safe_name(run.id) .. "_card.txt"
+	local crlf = text:gsub("\n", "\r\n")
+	if write_file(path, crlf) then
+		return path
+	end
+	return nil
+end
