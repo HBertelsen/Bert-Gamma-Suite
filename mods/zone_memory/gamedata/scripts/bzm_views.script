@@ -846,7 +846,7 @@ local function story_items(run, out)
 		if s.finished then
 			v = v .. " - " .. F("story_finished", { day = s.last_day or "?" })
 		elseif s.current then
-			v = v .. " - " .. TR(s.current)
+			v = v .. " - " .. bzm_story.step_name(TR, s.key, s.current)
 		end
 		out[#out + 1] = kv(TR(s.title), v)
 	end
@@ -890,7 +890,7 @@ local function chapter_text(c)
 	if c.reason == "story_step" then
 		local l
 		for _, x in ipairs(bzm_story.LINES) do if x.key == d.line then l = x end end
-		return F("ch_story", { line = l and TR(l.title) or "?", step = TR(tostring(d.title)) })
+		return F("ch_story", { line = l and TR(l.title) or "?", step = bzm_story.step_name(TR, d.line, d.title) })
 	end
 	if c.reason == "story" then return F("ch_story_many", { n = d.n or 0 }) end
 	if c.reason == "invictus" then

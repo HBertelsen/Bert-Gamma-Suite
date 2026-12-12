@@ -17,6 +17,31 @@ local VANILLA = {
 	st_rank_master = "Master", st_rank_legend = "Legend", st_tip = "Tip",
 }
 
+-- the game's own task titles for the Lost to the Zone storylines (G.A.M.M.A. text files)
+local function load_game_titles()
+	local dirs = {
+		"/home/user/grokitach/stalker_gamma",
+		"/home/user/tosox/stalker-anomaly-gamedata/gamedata/configs/text/eng",
+	}
+	for _, d in ipairs(dirs) do
+		local p = io.popen("grep -rl --include=*.xml 'id=\"lttz_' '" .. d .. "' 2>/dev/null | grep -i '/eng/'")
+		if p then
+			for file in p:lines() do
+				local f = io.open(file, "rb")
+				if f then
+					local src = f:read("*a")
+					f:close()
+					for id, text in src:gmatch('<string%s+id="(lttz_[%w_]+)"%s*>%s*<text>(.-)</text>') do
+						if not VANILLA[id] and not text:find("[\128-\255]") then VANILLA[id] = text end
+					end
+				end
+			end
+			p:close()
+		end
+	end
+end
+load_game_titles()
+
 local function tr(id)
 	return H.strings[id] or VANILLA[id] or id
 end
@@ -55,11 +80,24 @@ local function boot(seed)
 	H.install_base()
 	_G.game.translate_string = tr
 	bzm_archive.set_base_path(H.fresh_dir("pages"))
+	_G.game_difficulties = { get_game_factor = function() return 3 end, get_eco_factor = function() return 3 end }
+	-- a former character, so the ghost and the memorial have someone to remember
+	local old = bzm_model.new_run({ id = "former1", name = "Ivan Krotov", faction = "dolg", level = "l01_escape", day = 1, created_real = 10, money = 900, rank_name = "veteran" })
+	old.status = "dead"
+	old.day = 61
+	old.death = { level = "l03_agroprom", pos = { x = 999, y = 0, z = 999 }, day = 61, cat = "mutant", key = "chimera" }
+	old.story = { ll = { 2, 4, 9, 15, 20, 31, 40 }, ms = { 12, 22, 30 } }
+	old.invictus = { attempt = true, status = "fallen" }
+	for d = 1, 61 do
+		bzm_progress.add_snapshot(old, d, { rank = d * 40, money = d * 900, worth = d * 1500, kills = d * 4, story = math.floor(d / 6), meters = d * 3000 })
+	end
+	bzm_archive.save_run(old, tr)
 	local values = { ["last_words/chance"] = 100, ["last_words/stash_chance"] = 100, ["dreams/chance"] = 100,
 		["dreams/fallen_chance"] = 0, ["acquaintances/greet_chance"] = 100 }
 	_G.ui_mcm = { get = function(k) return values[k] end }
 	math.randomseed(seed or 7)
 	bzm_tracker.on_game_start()
+	bzm_remember.on_game_start()
 	blw_lastwords.on_game_start()
 	bac_tracker.on_game_start()
 	bdr_dreams.on_game_start()
@@ -116,6 +154,10 @@ M.fire("actor_on_item_take", M.spawn("af_medusa", { sec = "af_medusa" }))
 M.fire("actor_on_item_use", M.spawn("bread", { sec = "bread" }), "bread")
 
 to_day(2)
+M.info.living_legend_doctor = true
+M.info.lttz_ll_visit_agro_ug_task_done = true
+M.actor._money = 7400
+M.advance(1, 6000, 2)
 _G.dynamic_news_helper.GetPointDescription = function() return "in Cordon, by the railway embankment," end
 M.rain = 0.9
 local bs = M.monster("bloodsucker_strong")
@@ -153,6 +195,11 @@ local d = bdr_dreams.get_data().last
 out.bdr.nightmare = d
 
 to_day(3)
+M.info.living_legend_barkeep = true
+M.info.mortal_sin_red_forest = true
+M.actor._rank = 900
+M.actor._money = 11800
+M.advance(2, 12000, 2)
 -- meet Sidorovich again a day later
 sid._pos = M.vec(3, 0, 0)
 actor._pos = M.vec(0, 0, 0)
@@ -161,8 +208,33 @@ for _, n in ipairs(M.news) do
 	if n[1] == "Sidorovich" then out.bac.sid_greeting = n[2] end
 end
 M.level_name = "l02_garbage"
+bzm_model.enter_level(bzm_tracker.get_run(), "l02_garbage", 3)
 _G.dynamic_news_helper.GetPointDescription = function() return "in Garbage, near the train depot," end
 to_day(4)
+M.info.living_legend_breakthrough = true
+M.advance(2, 12000, 2)
+-- the live Progress tab, just before the end
+local live = bzm_tracker.get_run()
+local function plain(items)
+	local out = {}
+	for _, it in ipairs(items) do
+		out[#out + 1] = { style = it.style, text = it.text, key = it.key, value = it.value, values = it.values, first = it.first, last = it.last }
+	end
+	return out
+end
+out.zm.progress_live = plain(bzm_views.progress(live, tr, { live = true }))
+local g = bzm_remember.get_ghost()
+out.zm.ghost = plain(bzm_views.ghost(live, g, g and bzm_archive.load_run(g.id), tr))
+-- the last two minutes: a pack of dogs, a bandage, a bloodsucker
+M.advance(1, 200000, 4)
+local dogs = { M.monster("dog_weak"), M.monster("dog_weak") }
+M.fire("actor_on_hit_callback", M.actor, 0.12, M.vec(), dogs[1], 3)
+M.advance(1, 4000)
+M.fire("monster_on_death_callback", dogs[1], M.actor)
+M.fire("actor_on_hit_callback", M.actor, 0.09, M.vec(), dogs[2], 3)
+M.fire("actor_on_item_use", M.spawn("bandage", { sec = "bandage" }), "bandage")
+M.advance(1, 9000)
+M.actor._inv = { M.spawn("medkit", { sec = "medkit" }), M.spawn("medkit", { sec = "medkit" }), M.spawn("bread", { sec = "bread" }) }
 
 -- death
 local bs2 = M.monster("bloodsucker_strong")
@@ -171,6 +243,9 @@ actor.health = 0
 M.fire("actor_on_before_death", bs2:id(), { ret_value = true })
 M.fire("actor_on_death")
 local saved = bzm_archive.load_run(run.id)
+out.zm.last_minute = plain(bzm_views.last_minute(saved, tr))
+out.zm.memorial = {}
+for _, r in ipairs(bzm_views.memorial(bzm_archive.load_index(true), tr)[1].rows) do out.zm.memorial[#out.zm.memorial + 1] = r.cells end
 out.zm.journal = {}
 for _, e in ipairs(bzm_views.journal(saved, tr)) do
 	out.zm.journal[#out.zm.journal + 1] = { header = e.header, text = e.text, kind = e.kind }

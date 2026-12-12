@@ -79,6 +79,14 @@ function Obj:money() return self._money or 0 end
 function Obj:active_item() return self._active end
 function Obj:item_in_slot(n) return self._slots and self._slots[n] end
 function Obj:iterate_belt(fn) for _, o in ipairs(self._belt or {}) do fn(self, o) end end
+function Obj:iterate_inventory(fn)
+	if self._inv then
+		for _, o in ipairs(self._inv) do fn(self, o) end
+		return
+	end
+	for _, o in pairs(self._slots or {}) do fn(self, o) end
+	for _, o in ipairs(self._belt or {}) do fn(self, o) end
+end
 function Obj:condition() return self._cond or 1 end
 function Obj:clsid() return self._cls or 0 end
 function Obj:give_game_news(...) table.insert(M.news, { ... }) end

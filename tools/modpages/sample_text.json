@@ -5,11 +5,11 @@
         "dead": false,
         "details": [
           "First met: day 1, Cordon",
-          "Last seen: day 3, Cordon",
-          "Meetings: 2",
+          "Last seen: day 4, Garbage",
+          "Meetings: 3",
           "Conversations: 1",
           "Days you traded: 1",
-          "Greetings: 1"
+          "Greetings: 2"
         ],
         "faction": "the traders",
         "name": "Sidorovich",
@@ -115,12 +115,56 @@
   },
   "zm": {
     "days": 4,
+    "ghost": [
+      {
+        "style": "h2",
+        "text": "Your best former life"
+      },
+      {
+        "style": "body",
+        "text": "Ivan Krotov reached day 61. Torn apart by a chimera, Agroprom"
+      },
+      {
+        "style": "muted",
+        "text": "Day 4: you / Ivan Krotov on the same day"
+      },
+      {
+        "key": "Rank",
+        "style": "kv",
+        "value": "900  /  160"
+      },
+      {
+        "key": "Money",
+        "style": "kv",
+        "value": "12k RU  /  3 600 RU"
+      },
+      {
+        "key": "Carried value",
+        "style": "kv",
+        "value": "1 500 RU  /  6 000 RU"
+      },
+      {
+        "key": "Kills",
+        "style": "kv",
+        "value": "6  /  16"
+      },
+      {
+        "key": "Story steps",
+        "style": "kv",
+        "value": "4  /  0"
+      },
+      {
+        "key": "Walked",
+        "style": "kv",
+        "value": "0.3 km  /  12.0 km"
+      }
+    ],
     "headline": "Torn apart by a bloodsucker, Garbage",
     "journal": [
       {
         "header": "Day 1",
         "kind": "day",
-        "text": "Rain in Cordon turned every road into brown soup and every puddle into a question. Crossed into Cordon for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. One more name I'll never know: a bandit, face down in the grass. Put down a blind dog near the road. The flies arrived before I'd finished reloading. Crawled close to the hiss and came back with Jellyfish. Fingers still tingling. Nothing hurts, nothing chases me. Writing this slowly, so it lasts. Past midnight. The dogs are howling again, closer than last night."
+        "text": "Rain on Cordon since morning. Boots soaked through within the hour, and even the Geiger counter sounded drowned. So this is Cordon. Smaller than the stories, and uglier. A short, ugly fight with a bandit. The silence after was the worst part. Killed a blind dog. Its eyes stayed open; closed them with the toe of my boot. Picked up something the traders will want: Jellyfish, glowing faintly in my glove like it knew my name. Calm tonight. The fire crackles, somebody's guitar at the next camp is out of tune, and it's perfect. Still breathing. I write that down every night, just in case."
       },
       {
         "header": "Day 2, 00:11  (found note)",
@@ -140,34 +184,266 @@
       {
         "header": "Day 2",
         "kind": "day",
-        "text": "Rain on Cordon since morning. Boots soaked through within the hour, and even the Geiger counter sounded drowned. Brought down a bloodsucker -- the kind of thing veterans tell stories about in the bar. Now I have one of my own. Got cornered by blind dogs in a ditch. Shot 3 before the rest lost their nerve. Picked off a bloodsucker across 295 metres of open field. Never even saw the face. Slept 7 hours on a pile of rags. No dreams, thank God. A rare quiet evening. Tea in a tin mug, stars overhead, nothing trying to kill me. Midnight, cold tea, a stub of candle. The Zone sounds different in the dark. Hungrier."
+        "text": "Rain hammered Cordon from first light. The ditches ran full, and something dead floated past in one of them. Faced a bloodsucker and lived. Hands didn't stop shaking for an hour. Got cornered by blind dogs in a ditch. Shot 3 before the rest lost their nerve. Took a bloodsucker at 295 metres with the wind pushing at the barrel. Lucky or good; I'll take either. Slept 7 hours with one ear open. Something scratched at the door around midnight. Quiet. Even the counter has nothing to say. Savouring it. Still breathing. I write that down every night, just in case."
       },
       {
         "header": "Day 3",
         "kind": "day",
-        "text": "An empty day in Garbage -- cards, weak tea and old stories told badly."
+        "text": "Rain in Garbage turned every road into brown soup and every puddle into a question. Crossed into Garbage for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. Word gets around in the Zone. Apparently I'm Experienced now -- a fancier word for still alive. Calm tonight. The fire crackles, somebody's guitar at the next camp is out of tune, and it's perfect. Past midnight. The dogs are howling again, closer than last night."
       },
       {
         "header": "Day 4, 00:10  (last entry)",
         "kind": "last",
-        "text": "It's in the room with me. Can't see it, but the air is wrong, right ther"
+        "text": "Killed a blind dog and cut off what the traders pay for. Left the rest steaming in the grass. It's in the room with me. Can't see it, but the air is wrong, right ther"
+      }
+    ],
+    "last_minute": [
+      {
+        "style": "h2",
+        "text": "The last minute"
+      },
+      {
+        "style": "bullet",
+        "text": "-13.0 s  Hit by a blind dog: 12%, health 80%"
+      },
+      {
+        "style": "bullet",
+        "text": "-9.0 s  Killed a blind dog"
+      },
+      {
+        "style": "bullet",
+        "text": "-9.0 s  Hit by a blind dog: 9%, health 80%"
+      },
+      {
+        "style": "bullet",
+        "text": "-9.0 s  Used bandage"
+      },
+      {
+        "style": "bullet",
+        "text": "-0.0 s  Hit by a bloodsucker: 90%, health 80%"
+      },
+      {
+        "key": "Still in the backpack",
+        "style": "kv",
+        "value": "Medkit x2"
       }
     ],
     "list_row": {
-      "sub": "Loners - Day 4 - Ironman  |  Torn apart by a bloodsucker, Garbage",
-      "title": "Sasha Krot"
+      "sub": "Duty - Day 61 - Invictus: fallen  |  Torn apart by a chimera, Agroprom",
+      "title": "Ivan Krotov"
     },
+    "memorial": [
+      [
+        "Ivan Krotov",
+        "61",
+        "10/50",
+        "Invictus: fallen",
+        "Torn apart by a chimera, Agroprom"
+      ],
+      [
+        "Sasha Krot",
+        "4",
+        "5/50",
+        "Invictus: fallen",
+        "Torn apart by a bloodsucker, Garbage"
+      ]
+    ],
     "name": "Sasha Krot",
-    "obituary": "In memory of Sasha Krot, who wore the Loners colours and earned the title Novice the hard way. The Zone allowed 4 days. The Zone always sets the terms. Became a meal for a bloodsucker in Garbage, near the train depot, at 00:10. Mutant tally, mostly blind dogs: 4. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. All that remained: 2 500 roubles and the AK-74, still loaded. Good hunting, wherever the road goes now.",
+    "obituary": "Sasha Krot of the Loners, a stalker of Experienced standing, is gone from the campfires now. 4 days in the Zone. Long enough to stop being a rookie, not long enough to get lucky. Fell to a bloodsucker in the rain in Garbage, near the train depot, around 00:10. Not much was left to bury. Mutant tally, mostly blind dogs: 5. Longest shot on record: 295 metres, made with the AK-74. Left behind 11 800 roubles and a battered AK-74. May the emissions pass gently, wherever the road ends.",
+    "progress_live": [
+      {
+        "style": "h2",
+        "text": "Invictus"
+      },
+      {
+        "style": "body",
+        "text": "Standing. Every condition has held since day 1."
+      },
+      {
+        "key": "Story mode",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "Ironman",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "Never died twice",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "Hardest gameplay difficulty",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "Hardest progression difficulty",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "Difficulty never changed",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "key": "No debug mode",
+        "style": "kv",
+        "value": "holds"
+      },
+      {
+        "style": "h2",
+        "text": "Lost to the Zone"
+      },
+      {
+        "key": "Living Legend",
+        "style": "kv",
+        "value": "4 / 19 - Breakthrough"
+      },
+      {
+        "key": "Mortal Sin",
+        "style": "kv",
+        "value": "1 / 21 - Red Forester"
+      },
+      {
+        "key": "Operation Afterglow",
+        "style": "kv",
+        "value": "0 / 10 - Encrypted Transmission"
+      },
+      {
+        "style": "h2",
+        "text": "Growth"
+      },
+      {
+        "style": "muted",
+        "text": "From day 1 to day 3. Each bar is the end of a stretch of days."
+      },
+      {
+        "first": "0",
+        "key": "Rank",
+        "last": "900",
+        "style": "bars",
+        "values": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "first": "2 500 RU",
+        "key": "Money",
+        "last": "12k RU",
+        "style": "bars",
+        "values": [
+          0.21186440677966,
+          0.6271186440678,
+          1
+        ]
+      },
+      {
+        "first": "1 500 RU",
+        "key": "Carried value",
+        "last": "1 500 RU",
+        "style": "bars",
+        "values": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "first": "2",
+        "key": "Kills",
+        "last": "6",
+        "style": "bars",
+        "values": [
+          0.33333333333333,
+          1,
+          1
+        ]
+      },
+      {
+        "first": "0",
+        "key": "Story steps",
+        "last": "4",
+        "style": "bars",
+        "values": [
+          0,
+          0.5,
+          1
+        ]
+      },
+      {
+        "first": "0.3 km",
+        "key": "Walked",
+        "last": "0.3 km",
+        "style": "bars",
+        "values": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "style": "h2",
+        "text": "The road"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 1  Arrived in the Zone at Cordon"
+      },
+      {
+        "style": "muted",
+        "text": "Carried: AK-74 80%, Jellyfish 100%"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 2  Living Legend: Old Friend"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 2  Living Legend: Underground Hideout"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 3  Living Legend: Following the Trail"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 3  Mortal Sin: Mysterious Envoy"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 3  Became Experienced"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 4  First time in Garbage"
+      },
+      {
+        "style": "entry_head",
+        "text": "Day 4  Living Legend: Call of the North"
+      }
+    ],
     "timeline": [
       "Day 1, 08:00  Arrived in the Zone at Cordon.",
       "Day 1, 08:00  First time in Cordon.",
       "Day 1, 08:05  First human kill: a bandit.",
       "Day 1, 08:05  Killed a blind dog for the first time.",
       "Day 1, 08:05  First artefact: Jellyfish.",
+      "Day 2, 00:10  Living Legend: Old Friend.",
+      "Day 2, 00:10  Living Legend: Underground Hideout.",
       "Day 2, 00:10  Killed a bloodsucker for the first time.",
       "Day 2, 00:10  Petro Shmel, someone you knew, died in Cordon.",
       "Day 2, 00:11  Slept 7 hours.",
+      "Day 3, 00:10  Became Experienced.",
+      "Day 3, 00:10  Living Legend: Following the Trail.",
+      "Day 3, 00:10  Mortal Sin: Mysterious Envoy.",
+      "Day 3, 00:10  First time in Garbage.",
+      "Day 4, 00:10  Living Legend: Call of the North.",
       "Day 4, 00:10  Killed by a bloodsucker in Garbage."
     ]
   }

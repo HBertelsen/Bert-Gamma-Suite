@@ -152,3 +152,18 @@ function total_steps()
 	for _, l in ipairs(LINES) do n = n + #l.steps end
 	return n
 end
+
+-- the game's task titles often start with the storyline ("Living Legend: Breakthrough");
+-- shown next to the storyline name, that prefix is dropped
+function step_name(tr, line_key, title_id)
+	local name = tr(tostring(title_id))
+	for _, l in ipairs(LINES) do
+		if l.key == line_key then
+			local prefix = tr(l.title)
+			if prefix ~= "" and name:sub(1, #prefix + 1) == prefix .. ":" then
+				name = name:sub(#prefix + 2):gsub("^%s+", "")
+			end
+		end
+	end
+	return name
+end

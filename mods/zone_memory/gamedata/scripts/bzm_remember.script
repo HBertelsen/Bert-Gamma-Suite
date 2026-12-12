@@ -133,7 +133,7 @@ local function check_story(r, quiet)
 	end
 	for _, s in ipairs(steps) do
 		local line_name = tr(LINE_TITLE[s.line] or s.line)
-		local step_name = tr(s.title)
+		local step_name = bzm_story.step_name(tr, s.line, s.title)
 		bzm_model.timeline(r, { k = "story_step", name = line_name, item = step_name })
 		bzm_progress.chapter(r, "story_step", { line = s.line, index = s.index, title = s.title }, gear(), r.day)
 		notify(bzm_util.fill(tr("ui_bzm_story_news_step"), { line = line_name, step = step_name }))

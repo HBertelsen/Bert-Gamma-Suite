@@ -78,4 +78,16 @@ function T.every_step_has_a_title_and_a_condition()
 	end
 end
 
+function T.step_names_drop_the_storyline_prefix_the_game_already_has()
+	local tr = function(id)
+		if id == "ui_bzm_story_ll" then return "Living Legend" end
+		if id == "lttz_ll_breakthrough_task_name" then return "Living Legend: Breakthrough" end
+		if id == "lttz_oa_report_name" then return "Report" end
+		return id
+	end
+	H.eq(bzm_story.step_name(tr, "ll", "lttz_ll_breakthrough_task_name"), "Breakthrough")
+	H.eq(bzm_story.step_name(tr, "oa", "lttz_oa_report_name"), "Report")
+	H.eq(bzm_story.step_name(tr, "zz", "x"), "x")
+end
+
 return T
