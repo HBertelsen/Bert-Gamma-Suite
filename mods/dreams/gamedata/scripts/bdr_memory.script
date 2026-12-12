@@ -1,0 +1,118 @@
+--[[
+	Dreams - bdr_memory
+	A small memory of the last few in-game days (what you killed, what nearly killed you,
+	who died, where you were) and the "signals" a dream is woven from. Pure Lua.
+--]]
+
+SPAN = 3            -- days a dream looks back
+MAX_EVENTS = 150
+
+BOSSES = { chimera = true, pseudogiant = true, controller = true, burer = true }
+
+function new_memory()
+	return { events = {} }
+end
+
+function prune(mem, day)
+	local keep = {}
+	for _, e in ipairs(mem.events) do
+		if (e.d or 0) > day - SPAN then keep[#keep + 1] = e end
+	end
+	while #keep > MAX_EVENTS do table.remove(keep, 1) end
+	mem.events = keep
+end
+
+-- kind: "kill" {cat="mutant"|"human", key} | "neardeath" {cat, key} |
+--       "companion" {name} | "place" {level} | "emission" | "psi" | "artefact" {name} |
+--       "money" {n} | "rain"
+function record(mem, kind, data, day)
+	local e = { k = kind, d = day }
+	for k, v in pairs(data or {}) do e[k] = v end
+	table.insert(mem.events, e)
+	prune(mem, day)
+	return e
+end
+
+-- record only if nothing of this kind (and field value) was recorded that day
+function record_once(mem, kind, data, day, field)
+	for _, e in ipairs(mem.events) do
+		if e.k == kind and e.d == day and (not field or e[field] == (data or {})[field]) then
+			return nil
+		end
+	end
+	return record(mem, kind, data, day)
+end
+
+-- add n to a numeric field of today's event of this kind (creates it if needed)
+function add(mem, kind, field, n, day)
+	for _, e in ipairs(mem.events) do
+		if e.k == kind and e.d == day then
+			e[field] = (tonumber(e[field]) or 0) + n
+			return e
+		end
+	end
+	return record(mem, kind, { [field] = n }, day)
+end
+
+function recent(mem, day, span)
+	span = span or SPAN
+	local out = {}
+	for _, e in ipairs(mem.events) do
+		if (e.d or 0) > day - span and (e.d or 0) <= day then out[#out + 1] = e end
+	end
+	return out
+end
+
+local function sorted_counts(t)
+	local list = {}
+	for key, n in pairs(t) do list[#list + 1] = { key = key, n = n } end
+	table.sort(list, function(a, b)
+		if a.n ~= b.n then return a.n > b.n end
+		return tostring(a.key) < tostring(b.key)
+	end)
+	return list
+end
+
+-- extra: { psy_low, fallen = { name, level } } from the engine side
+function signals(mem, day, extra)
+	local s = { kills_mutant = {}, kills_human = {}, places = {}, mutant_total = 0, human_total = 0 }
+	local km, kh, seen = {}, {}, {}
+	local money = 0
+	for _, e in ipairs(recent(mem, day)) do
+		if e.k == "kill" then
+			if e.cat == "human" then
+				kh[e.key or "stalker"] = (kh[e.key or "stalker"] or 0) + 1
+				s.human_total = s.human_total + 1
+			else
+				km[e.key or "unknown"] = (km[e.key or "unknown"] or 0) + 1
+				s.mutant_total = s.mutant_total + 1
+				if BOSSES[e.key] then s.boss = e.key end
+			end
+		elseif e.k == "neardeath" then
+			s.neardeath = { cat = e.cat, key = e.key }
+		elseif e.k == "companion" then
+			s.companion_dead = e.name
+		elseif e.k == "place" and e.level and not seen[e.level] then
+			seen[e.level] = true
+			table.insert(s.places, 1, e.level)
+		elseif e.k == "emission" or e.k == "psi" then
+			s.emission = true
+		elseif e.k == "artefact" then
+			s.artefact = e.name
+		elseif e.k == "money" then
+			money = money + (tonumber(e.n) or 0)
+		elseif e.k == "rain" then
+			s.rain = true
+		end
+	end
+	s.kills_mutant = sorted_counts(km)
+	s.kills_human = sorted_counts(kh)
+	if money >= 2000 then s.money = money end
+	s.bloody = (s.mutant_total + s.human_total) >= 8 or s.human_total >= 3
+	s.quiet = (s.mutant_total + s.human_total) == 0 and not s.neardeath
+		and not s.companion_dead and not s.emission
+	extra = extra or {}
+	s.psy_low = extra.psy_low and true or false
+	s.fallen = extra.fallen
+	return s
+end

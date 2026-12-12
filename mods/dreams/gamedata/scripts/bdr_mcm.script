@@ -1,0 +1,38 @@
+--[[
+	Dreams & Nightmares - MCM options (defaults work without MCM).
+--]]
+
+DEFAULTS = {
+	chance = 60,            -- % chance to remember a dream after sleeping
+	min_hours = 3,          -- shorter naps are dreamless
+	psy_cost = true,        -- nightmares cost a little psy health
+	psy_power = 10,         -- strength of that psy hit (%)
+	fallen = true,          -- dream of your fallen former characters (needs Zone Memory)
+	fallen_chance = 30,     -- % of dreams that may reach back to them
+	journal = true,         -- write dreams into Zone Memory's journal (if installed)
+	last_dream_key = -1,    -- hotkey to see the last dream again (-1 = none)
+}
+
+function get(key)
+	if ui_mcm and ui_mcm.get then
+		local ok, v = pcall(ui_mcm.get, "dreams/" .. key)
+		if ok and v ~= nil then return v end
+	end
+	return DEFAULTS[key]
+end
+
+function on_mcm_load()
+	return {
+		id = "dreams", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_dreams_title", size = { 512, 50 }, spacing = 20 },
+			{ id = "chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = DEFAULTS.chance },
+			{ id = "min_hours", type = "track", val = 2, min = 1, max = 12, step = 1, def = DEFAULTS.min_hours },
+			{ id = "psy_cost", type = "check", val = 1, def = DEFAULTS.psy_cost },
+			{ id = "psy_power", type = "track", val = 2, min = 0, max = 50, step = 5, def = DEFAULTS.psy_power },
+			{ id = "fallen", type = "check", val = 1, def = DEFAULTS.fallen },
+			{ id = "fallen_chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = DEFAULTS.fallen_chance },
+			{ id = "journal", type = "check", val = 1, def = DEFAULTS.journal },
+			{ id = "last_dream_key", type = "key_bind", val = 2, def = DEFAULTS.last_dream_key },
+		},
+	}
+end

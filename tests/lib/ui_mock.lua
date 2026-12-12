@@ -131,6 +131,12 @@ function U.install_ui()
 			return nil
 		end
 		cls.__init = function(self) rawset(self, "_cb", {}) end
+		-- static calls like CUIScriptWnd.OnKeyboard(self, ...) / CUIScriptWnd.Update(self)
+		setmetatable(cls, { __index = function(_, k)
+			if k == "OnKeyboard" then return function() return false end end
+			if type(k) == "string" and k:find("^%u") then return function() end end
+			return nil
+		end })
 		return cls
 	end
 	_G.CUIScriptWnd = base_class("CUIScriptWnd")

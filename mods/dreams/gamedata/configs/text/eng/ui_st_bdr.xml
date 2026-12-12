@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_bdr_hint">
+		<text>Click or press any key</text>
+	</string>
+	<string id="ui_mcm_menu_dreams">
+		<text>Dreams and Nightmares</text>
+	</string>
+	<string id="ui_mcm_dreams_title">
+		<text>Dreams and Nightmares - the days follow you to sleep</text>
+	</string>
+	<string id="ui_mcm_dreams_chance">
+		<text>Dream chance (%)</text>
+	</string>
+	<string id="ui_mcm_dreams_chance_desc">
+		<text>Chance to wake up remembering a dream after a real sleep.</text>
+	</string>
+	<string id="ui_mcm_dreams_min_hours">
+		<text>Minimum sleep (hours)</text>
+	</string>
+	<string id="ui_mcm_dreams_min_hours_desc">
+		<text>Shorter naps are dreamless.</text>
+	</string>
+	<string id="ui_mcm_dreams_psy_cost">
+		<text>Nightmares cost psy health</text>
+	</string>
+	<string id="ui_mcm_dreams_psy_cost_desc">
+		<text>Waking from a nightmare leaves you a little shaken (a small psy hit).</text>
+	</string>
+	<string id="ui_mcm_dreams_psy_power">
+		<text>Nightmare psy cost (%)</text>
+	</string>
+	<string id="ui_mcm_dreams_psy_power_desc">
+		<text>How hard a nightmare hits your psy health.</text>
+	</string>
+	<string id="ui_mcm_dreams_fallen">
+		<text>Dream of fallen characters</text>
+	</string>
+	<string id="ui_mcm_dreams_fallen_desc">
+		<text>With Zone Memory installed, you may dream of your own dead characters from earlier runs, without knowing why the face is familiar.</text>
+	</string>
+	<string id="ui_mcm_dreams_fallen_chance">
+		<text>Fallen characters (%)</text>
+	</string>
+	<string id="ui_mcm_dreams_fallen_chance_desc">
+		<text>How often a dream may reach back to them.</text>
+	</string>
+	<string id="ui_mcm_dreams_journal">
+		<text>Write dreams in the journal</text>
+	</string>
+	<string id="ui_mcm_dreams_journal_desc">
+		<text>Dreams are added to the Zone Memory journal (only if Zone Memory is installed).</text>
+	</string>
+	<string id="ui_mcm_dreams_last_dream_key">
+		<text>Last dream key</text>
+	</string>
+	<string id="ui_mcm_dreams_last_dream_key_desc">
+		<text>Shows the last dream again.</text>
+	</string>
+</string_table>

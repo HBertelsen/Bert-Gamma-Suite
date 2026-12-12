@@ -16,7 +16,11 @@ function V:distance_to_sqr(o)
 	local d = self:distance_to(o)
 	return d * d
 end
-function V:set(o) self.x, self.y, self.z = o.x, o.y, o.z return self end
+function V:set(o, y, z)
+	if type(o) == "number" then self.x, self.y, self.z = o, y or 0, z or 0 return self end
+	self.x, self.y, self.z = o.x, o.y, o.z
+	return self
+end
 
 ---------------------------------------------------------------------------
 -- calendar time

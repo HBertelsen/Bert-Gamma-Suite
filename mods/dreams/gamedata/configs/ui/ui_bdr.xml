@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Dreams & Nightmares: the dream screen shown on waking (1024x768 UI space, stock textures). -->
+<w>
+	<dream x="0" y="0" width="1024" height="768">
+		<back x="-200" y="-100" width="1424" height="968" stretch="1">
+			<texture>ui_new_game_black_back</texture>
+		</back>
+		<shade x="-200" y="-100" width="1424" height="968" stretch="1">
+			<texture r="0" g="0" b="0" a="255">ui_icons_PDA_tooltips</texture>
+		</shade>
+		<title x="162" y="140" width="700" height="50">
+			<text font="graffiti22" r="185" g="165" b="135" align="c" vert_align="c"/>
+		</title>
+		<text x="162" y="200" width="700" height="400">
+			<text font="letterica18" complex_mode="1" r="215" g="210" b="200" align="c" vert_align="c"/>
+		</text>
+		<hint x="162" y="680" width="700" height="24">
+			<text font="letterica16" r="105" g="105" b="105" align="c" vert_align="c">ui_bdr_hint</text>
+		</hint>
+	</dream>
+</w>

@@ -1,0 +1,338 @@
+--[[
+	Dreams & Nightmares - engine glue.
+	Remembers the last few days, and after a real sleep the player may wake up remembering a
+	dream woven from them. The dream is shown only after waking (info "sleep_active" gone).
+	Data lives in the save (m_data.bdr).
+--]]
+
+local DATA = nil
+local LOADED = nil
+local PENDING = nil           -- { dream, ready_at }
+
+local UPDATE_MS = 2000
+local SHOW_DELAY_MS = 1500
+local NEARDEATH_HP = 0.2
+local ATTACKER_MS = 15000
+
+local next_update = 0
+local LAST_SIGNALS = nil
+local S = {}                  -- session state: last_attacker, money, nd_day
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+local function opt(key, def)
+	if bdr_mcm and bdr_mcm.get then
+		local v = bdr_mcm.get(key)
+		if v ~= nil then return v end
+	end
+	return def
+end
+
+local function try(fn, ...)
+	local ok, a, b = pcall(fn, ...)
+	if ok then return a, b end
+	return nil
+end
+
+local function now_ms()
+	return tonumber(try(time_global)) or 0
+end
+
+local function day_now()
+	local ok, d = pcall(function()
+		return math.floor(game.get_game_time():diffSec(level.get_start_time()) / 86400) + 1
+	end)
+	return ok and d or 1
+end
+
+local function id_of(o)
+	if not o then return nil end
+	local id = o.id
+	if type(id) == "function" then return try(id, o) end
+	return id
+end
+
+local function is_actor(o)
+	return o ~= nil and id_of(o) == AC_ID
+end
+
+local function norm_faction(comm)
+	comm = tostring(comm or "stalker"):gsub("^actor_", "")
+	return comm
+end
+
+local MUT_ALIAS = {
+	dog = "blind_dog", blind_dog = "blind_dog", pseudodog = "pseudodog", psy_dog = "psydog",
+	giant = "pseudogiant", pseudogiant = "pseudogiant", bird = "crow", sm_karlik = "karlik",
+	sm_lurker = "lurker", sm_polter_g = "poltergeist", sm_pyro_g = "pyrogeist",
+	sm_pseudo_g = "pseudogeist", sm_psysucker = "psysucker", sm_bloodsucker = "bloodsucker",
+	bloodsucker = "bloodsucker", boar = "boar", burer = "burer", cat = "cat",
+	chimera = "chimera", controller = "controller", flesh = "flesh", fracture = "fracture",
+	snork = "snork", tushkano = "tushkano", zombie = "zombie", rat = "rat", rotan = "rat",
+	bear = "bear", poltergeist = "poltergeist", karlik = "karlik", lurker = "lurker",
+	psysucker = "psysucker",
+}
+
+local function mutant_key(sec)
+	sec = tostring(sec or "")
+	if sec:lower():find("psy_dog") then return "psydog" end
+	for _, field in ipairs({ "kind", "species" }) do
+		local v = ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, field)
+		if v and MUT_ALIAS[v:lower()] then return MUT_ALIAS[v:lower()] end
+	end
+	return "unknown"
+end
+
+local function hazard_key(sec)
+	sec = tostring(sec or ""):lower()
+	if sec:find("electr") or sec:find("witches") then return "electric" end
+	if sec:find("therm") or sec:find("zhar") or sec:find("fire") or sec:find("flame") then return "burner" end
+	if sec:find("acid") or sec:find("chem") or sec:find("buzz") then return "chemical" end
+	if sec:find("grav") or sec:find("mosquito") or sec:find("vortex") or sec:find("funnel") then return "gravity" end
+	if sec:find("radio") then return "radiation" end
+	return "unknown"
+end
+
+local function source_of(who)
+	if who and not is_actor(who) then
+		if try(IsStalker, who) then
+			return { cat = "faction", key = norm_faction(try(who.character_community, who)) }
+		elseif try(IsMonster, who) then
+			return { cat = "mutant", key = mutant_key(try(who.section, who)) }
+		end
+		return { cat = "hazard", key = hazard_key(try(who.section, who)) }
+	end
+	if try(surge_manager.is_started) then return { cat = "hazard", key = "emission" } end
+	if try(psi_storm_manager.is_started) then return { cat = "hazard", key = "psi_storm" } end
+	return { cat = "hazard", key = "unknown" }
+end
+
+-------------------------------------------------------------------------------
+-- public
+-------------------------------------------------------------------------------
+
+function get_data()
+	return DATA
+end
+
+function pending()
+	return PENDING
+end
+
+function last_signals()
+	return LAST_SIGNALS
+end
+
+-------------------------------------------------------------------------------
+-- memory from callbacks
+-------------------------------------------------------------------------------
+
+local function is_companion(npc)
+	local squad = try(get_object_squad, npc)
+	local squads = axr_companions and axr_companions.companion_squads
+	return squad ~= nil and type(squads) == "table" and squads[squad.id] ~= nil
+end
+
+local function on_npc_death(victim, who)
+	if not (DATA and victim) then return end
+	local day = day_now()
+	if try(IsStalker, victim) and is_companion(victim) then
+		bdr_memory.record(DATA.mem, "companion", { name = try(victim.character_name, victim) }, day)
+	end
+	if not is_actor(who) then return end
+	if try(IsStalker, victim) then
+		bdr_memory.record(DATA.mem, "kill", { cat = "human", key = norm_faction(try(victim.character_community, victim)) }, day)
+	elseif try(IsMonster, victim) then
+		bdr_memory.record(DATA.mem, "kill", { cat = "mutant", key = mutant_key(try(victim.section, victim)) }, day)
+	end
+end
+
+local function on_before_hit(shit, bone_id, flags)
+	if not (DATA and shit) then return end
+	local who = shit.draftsman
+	if who and is_actor(who) then return end
+	local src = source_of(who)
+	src.t = now_ms()
+	S.last_attacker = src
+end
+
+local function on_item_take(obj)
+	if not (DATA and obj and try(IsArtefact, obj)) then return end
+	local sec = try(obj.section, obj)
+	local name = sec and (try(ui_item.get_sec_name, sec) or sec)
+	if name then
+		bdr_memory.record_once(DATA.mem, "artefact", { name = name }, day_now(), "name")
+	end
+end
+
+local function observe(t)
+	local actor = db.actor
+	local day = day_now()
+	local mem = DATA.mem
+	-- near death
+	local hp = tonumber(actor.health) or 1
+	if hp < NEARDEATH_HP and S.nd_day ~= day then
+		local a = S.last_attacker
+		local src = (a and t - a.t < ATTACKER_MS) and a or source_of(nil)
+		bdr_memory.record(mem, "neardeath", { cat = src.cat, key = src.key }, day)
+		S.nd_day = day
+	end
+	-- where we are, what is happening
+	local lvl = try(level.name)
+	if lvl then bdr_memory.record_once(mem, "place", { level = lvl }, day, "level") end
+	if try(surge_manager.is_started) then bdr_memory.record_once(mem, "emission", {}, day) end
+	if try(psi_storm_manager.is_started) then bdr_memory.record_once(mem, "psi", {}, day) end
+	if (tonumber(try(level.rain_factor)) or 0) > 0.3 then bdr_memory.record_once(mem, "rain", {}, day) end
+	-- money earned
+	local m = tonumber(try(actor.money, actor))
+	if m then
+		if S.money and m > S.money then
+			bdr_memory.add(mem, "money", "n", m - S.money, day)
+		end
+		S.money = m
+	end
+end
+
+-------------------------------------------------------------------------------
+-- dreams
+-------------------------------------------------------------------------------
+
+-- one of the player's own fallen characters, from Zone Memory's archive
+local function fallen_character()
+	if not opt("fallen", true) then return nil end
+	if math.random(1, 100) > (tonumber(opt("fallen_chance", 30)) or 30) then return nil end
+	local ok, arch = pcall(function() return bzm_archive end)
+	if not (ok and arch and arch.load_index) then return nil end
+	local idx = try(arch.load_index)
+	if not (idx and type(idx.runs) == "table") then return nil end
+	local current
+	local okt, trk = pcall(function() return bzm_tracker end)
+	if okt and trk and trk.get_run then
+		local run = try(trk.get_run)
+		current = run and run.id
+	end
+	local list = {}
+	for _, r in ipairs(idx.runs) do
+		if r.status == "dead" and r.name and r.id ~= current then list[#list + 1] = r end
+	end
+	if #list == 0 then return nil end
+	local r = list[math.random(1, #list)]
+	return { name = r.name, level = r.level }
+end
+
+local function weave()
+	local day = day_now()
+	local psy = tonumber(db.actor.psy_health) or 1
+	local s = bdr_memory.signals(DATA.mem, day, { psy_low = psy < 0.5, fallen = fallen_character() })
+	LAST_SIGNALS = s
+	DATA.seq = (DATA.seq or 0) + 1
+	local seed = bdr_util.hash(tostring(day) .. ":" .. DATA.seq .. ":" .. math.random(1, 100000))
+	return bdr_weaver.compose(s, tr, seed)
+end
+
+local function on_sleep(hours)
+	if not DATA or PENDING then return end
+	hours = tonumber(hours) or 0
+	if hours < (tonumber(opt("min_hours", 3)) or 3) then return end
+	if math.random(1, 100) > (tonumber(opt("chance", 60)) or 60) then return end
+	local d = weave()
+	if d and d.text ~= "" then
+		PENDING = { dream = d }
+	end
+end
+
+local function psy_hit(power)
+	local h = hit()
+	h.type = hit.telepatic
+	h.power = power
+	h.impulse = 0
+	h.direction = vector():set(0, 0, 0)
+	h.draftsman = db.actor
+	db.actor:hit(h)
+end
+
+local function show(d)
+	local day = day_now()
+	ui_bdr_dream.open(d)
+	DATA.count = (DATA.count or 0) + 1
+	DATA.moods = DATA.moods or {}
+	DATA.moods[d.mood] = (DATA.moods[d.mood] or 0) + 1
+	DATA.last = { day = day, mood = d.mood, title = d.title, text = d.text }
+	if d.mood == "nightmare" and opt("psy_cost", true) then
+		local p = (tonumber(opt("psy_power", 10)) or 10) / 100
+		if p > 0 then bdr_util.safe("dreams.psy_hit", psy_hit, p) end
+	end
+	if opt("journal", true) then
+		local ok, bzm = pcall(function() return bzm_tracker end)
+		if ok and bzm and bzm.add_entry then
+			pcall(bzm.add_entry, "dream", (d.title ~= "" and (d.title .. ". ") or "") .. d.text)
+		end
+	end
+end
+
+local function on_update()
+	if not DATA then return end
+	local t = now_ms()
+	if PENDING then
+		if has_alife_info("sleep_active") then
+			PENDING.ready_at = nil
+		elseif not PENDING.ready_at then
+			PENDING.ready_at = t + SHOW_DELAY_MS
+		elseif t >= PENDING.ready_at then
+			local d = PENDING.dream
+			PENDING = nil
+			show(d)
+		end
+	end
+	if t >= next_update then
+		next_update = t + UPDATE_MS
+		bdr_util.safe("dreams.observe", observe, t)
+	end
+end
+
+local function on_key_press(key)
+	local want = opt("last_dream_key", -1)
+	if want and want >= 0 and key == want and DATA and DATA.last then
+		ui_bdr_dream.open(DATA.last)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- data and registration
+-------------------------------------------------------------------------------
+
+local function init_data()
+	DATA = (type(LOADED) == "table" and LOADED.mem) and LOADED or { v = 1, mem = bdr_memory.new_memory(), count = 0, moods = {}, seq = 0 }
+	LOADED = nil
+	bdr_memory.prune(DATA.mem, day_now())
+	PENDING = nil
+	S = {}
+	next_update = 0
+end
+
+local function save_state(m)
+	if DATA then m.bdr = DATA end
+end
+
+local function load_state(m)
+	LOADED = m and m.bdr
+end
+
+local function reg(name, fn)
+	RegisterScriptCallback(name, bdr_util.guard("dreams." .. name, fn))
+end
+
+function on_game_start()
+	reg("save_state", save_state)
+	reg("load_state", load_state)
+	reg("actor_on_first_update", init_data)
+	reg("actor_on_update", on_update)
+	reg("actor_on_sleep", on_sleep)
+	reg("npc_on_death_callback", on_npc_death)
+	reg("monster_on_death_callback", on_npc_death)
+	reg("actor_on_before_hit", on_before_hit)
+	reg("actor_on_item_take", on_item_take)
+	reg("on_key_press", on_key_press)
+end
