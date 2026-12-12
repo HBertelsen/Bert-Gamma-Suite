@@ -873,4 +873,97 @@
 	<string id="ui_bzm_day_only">
 		<text>Day $day</text>
 	</string>
+	<string id="ui_bzm_tzr_title">
+		<text>The Zone Remembers</text>
+	</string>
+	<string id="ui_bzm_iv_news_broken">
+		<text>Invictus is lost: $cond. The run goes on.</text>
+	</string>
+	<string id="ui_bzm_iv_news_achieved">
+		<text>Invictus. You did the impossible.</text>
+	</string>
+	<string id="ui_bzm_iv_c_story">
+		<text>story mode was turned off</text>
+	</string>
+	<string id="ui_bzm_iv_c_ironman">
+		<text>ironman is not on</text>
+	</string>
+	<string id="ui_bzm_iv_c_died_twice">
+		<text>you died twice</text>
+	</string>
+	<string id="ui_bzm_iv_c_gameplay">
+		<text>gameplay difficulty is not the hardest</text>
+	</string>
+	<string id="ui_bzm_iv_c_economy">
+		<text>progression difficulty is not the hardest</text>
+	</string>
+	<string id="ui_bzm_iv_c_unchanged">
+		<text>difficulty settings were changed</text>
+	</string>
+	<string id="ui_bzm_iv_c_debug">
+		<text>debug mode was used</text>
+	</string>
+	<string id="ui_bzm_story_ll">
+		<text>Living Legend</text>
+	</string>
+	<string id="ui_bzm_story_ms">
+		<text>Mortal Sin</text>
+	</string>
+	<string id="ui_bzm_story_oa">
+		<text>Operation Afterglow</text>
+	</string>
+	<string id="ui_bzm_story_news_step">
+		<text>$line: $step.</text>
+	</string>
+	<string id="ui_bzm_story_news_many">
+		<text>Story progress recorded: $n steps.</text>
+	</string>
+	<string id="ui_bzm_grave">
+		<text>You stand where $name died, on day $day of that life.</text>
+	</string>
+	<string id="ui_bzm_ghost_days">
+		<text>Day $day. You have now lived longer than $name ($days days).</text>
+	</string>
+	<string id="ui_bzm_ghost_story">
+		<text>Further in the story than $name ever got.</text>
+	</string>
+	<string id="ui_bzm_tl_story_step">
+		<text>$name: $item.</text>
+	</string>
+	<string id="ui_bzm_tl_story_catch_up">
+		<text>Story progress recorded: $n steps.</text>
+	</string>
+	<string id="ui_bzm_tl_invictus_broken">
+		<text>Invictus lost: $item.</text>
+	</string>
+	<string id="ui_bzm_tl_invictus_achieved">
+		<text>Invictus achieved.</text>
+	</string>
+	<string id="ui_bzm_tl_grave">
+		<text>Stood where $name died.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_invictus">
+		<text>Invictus watch</text>
+	</string>
+	<string id="ui_mcm_zone_memory_invictus_desc">
+		<text>Checks the Invictus conditions while you play and tells you the moment one is lost. Reads only; it never changes anything in your game.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_ghost">
+		<text>Ghost of your best run</text>
+	</string>
+	<string id="ui_mcm_zone_memory_ghost_desc">
+		<text>Compares this run with your furthest former character and tells you when you pass it.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_graves">
+		<text>Where they fell</text>
+	</string>
+	<string id="ui_mcm_zone_memory_graves_desc">
+		<text>A message when you stand where one of your former characters died.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_blackbox">
+		<text>Last minute</text>
+	</string>
+	<string id="ui_mcm_zone_memory_blackbox_desc">
+		<text>Keeps the last two minutes before death: hits, health, medicine, kills, and what was left in the backpack.</text>
+	</string>
 </string_table>

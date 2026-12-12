@@ -71,6 +71,15 @@ function Obj:money() return self._money or 0 end
 function Obj:active_item() return self._active end
 function Obj:item_in_slot(n) return self._slots and self._slots[n] end
 function Obj:iterate_belt(fn) for _, o in ipairs(self._belt or {}) do fn(self, o) end end
+function Obj:iterate_inventory(fn)
+	if self._inv then
+		for _, o in ipairs(self._inv) do fn(self, o) end
+		return
+	end
+	-- by default the inventory is what is in the slots and on the belt
+	for _, o in pairs(self._slots or {}) do fn(self, o) end
+	for _, o in ipairs(self._belt or {}) do fn(self, o) end
+end
 function Obj:condition() return self._cond or 1 end
 function Obj:clsid() return self._cls or 0 end
 function Obj:give_game_news(...) table.insert(M.news, { ... }) end
@@ -195,6 +204,17 @@ function M.install(opts)
 	_G.task_manager = { get_task_manager = function() return M.tm end }
 	M.tm = { task_info = {} }
 	_G.ui_mcm = nil
+	-- infos and the Invictus inputs (The Zone Remembers)
+	M.info = {}
+	for k, v in pairs(opts.info or {}) do M.info[k] = v end
+	_G.has_alife_info = function(k) return M.info[k] and true or false end
+	M.diff = { game = opts.game_type or 3, eco = opts.eco_type or 3 }
+	_G.game_difficulties = {
+		get_game_factor = function(k) if k == "type" then return M.diff.game end end,
+		get_eco_factor = function(k) if k == "type" then return M.diff.eco end end,
+	}
+	M.achievements = {}
+	_G.game_achievements = { has_achievement = function(k) return M.achievements[k] and true or false end }
 	-- modded exes present (actor_on_death, actor_on_item_buy/sell, actor_on_task_callback),
 	-- but no bullet callbacks unless a test asks for them
 	_G.callbacks_gameobject = {}

@@ -185,6 +185,11 @@ function summary(run, tr)
 		journal_count = #(run.journal or {}),
 		epitaph = run.epitaph,
 		under10 = run.body and run.body.under10,
+		invictus = run.invictus and run.invictus.status,
+		invictus_attempt = run.invictus and run.invictus.attempt,
+		story = bzm_story.counts(run),
+		story_done = bzm_story.total_done(run),
+		pos = death.pos or (run.legacy and run.legacy.pos),
 	}
 end
 

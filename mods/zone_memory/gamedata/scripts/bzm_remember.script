@@ -1,0 +1,398 @@
+--[[
+	The Zone Remembers - bzm_remember
+	Engine glue for the 0.2 features on top of bzm_tracker's live run: Invictus watch,
+	story progress, daily snapshots, chapters with loadouts, the black box, graves of former
+	characters and the ghost of the best former life. Read-only towards the game: it never
+	gives or removes infos and never touches difficulty, ironman state or debug.
+	bzm_tracker calls on_day(old_day, new_day) and on_death(snap).
+--]]
+
+local S = { started = false }
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+local function try(fn, ...)
+	local ok, a, b = pcall(fn, ...)
+	if ok then return a, b end
+	return nil
+end
+
+local function opt(key, def)
+	if bzm_tracker and bzm_tracker.opt then
+		local v = bzm_tracker.opt(key, def)
+		if v ~= nil then return v end
+	end
+	return def
+end
+
+local function run()
+	local r = bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+	if r and r.status == "active" and not (r.flags and r.flags.retired) then return r end
+	return nil
+end
+
+local function actor()
+	return db and db.actor
+end
+
+local function is_actor(o)
+	return o ~= nil and try(o.id, o) == AC_ID
+end
+
+local function now_s()
+	return (tonumber(try(time_global)) or 0) / 1000
+end
+
+local function has(info)
+	return try(has_alife_info, info) and true or false
+end
+
+local function notify(text)
+	local a = actor()
+	if a and a.give_game_news and text and text ~= "" then
+		pcall(a.give_game_news, a, tr("ui_bzm_tzr_title"), text, "ui_inGame2_PD_Otmecheniy_zonoy", 0, 9000)
+	end
+end
+
+local function when(r)
+	return { day = r.day, h = r.now and r.now.hour, m = r.now and r.now.minute }
+end
+
+local function gear()
+	return (bzm_tracker.gear_list and try(bzm_tracker.gear_list)) or {}
+end
+
+local function count_keys(t)
+	local n = 0
+	for _ in pairs(t or {}) do n = n + 1 end
+	return n
+end
+
+-------------------------------------------------------------------------------
+-- Invictus
+-------------------------------------------------------------------------------
+
+local function achieved()
+	-- globals are read inside the pcall: a missing script must not raise
+	if try(function() return game_achievements.has_achievement("invictus") end) then return true end
+	return try(function() return game_statistics.actor_achievements.invictus.unlocked end) and true or false
+end
+
+-- the same checks as G.A.M.M.A.'s game_achievements.invictus_requirements
+function read_flags()
+	return {
+		story_disabled = has("story_mode_disabled"),
+		ironman = try(IsHardcoreMode) and true or false,
+		ironman_off = has("ironman_flag_off"),
+		died_twice = has("ironman_flag_died"),
+		game_type = try(function() return game_difficulties.get_game_factor("type") end),
+		eco_type = try(function() return game_difficulties.get_eco_factor("type") end),
+		game_changed = has("diff_gameplay_flag_change"),
+		eco_changed = has("diff_economy_flag_change"),
+		debug = has("debug_mode_flag_on"),
+		achieved = achieved(),
+	}
+end
+
+local function check_invictus(r)
+	if not opt("invictus", true) then return end
+	local ev = bzm_invictus.update(r, read_flags(), when(r))
+	if ev == "broken" then
+		local cond = tr("ui_bzm_iv_c_" .. tostring(r.invictus.broken.cond))
+		notify(bzm_util.fill(tr("ui_bzm_iv_news_broken"), { cond = cond }))
+		bzm_model.timeline(r, { k = "invictus_broken", item = cond })
+		bzm_progress.chapter(r, "invictus", { cond = r.invictus.broken.cond }, nil, r.day)
+	elseif ev == "achieved" then
+		notify(tr("ui_bzm_iv_news_achieved"))
+		bzm_model.timeline(r, { k = "invictus_achieved" })
+		bzm_progress.chapter(r, "invictus", { achieved = true }, gear(), r.day)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- story
+-------------------------------------------------------------------------------
+
+local LINE_TITLE = {}
+for _, l in ipairs(bzm_story.LINES) do LINE_TITLE[l.key] = l.title end
+
+local function check_story(r, quiet)
+	local res = bzm_story.update(r, has, r.day)
+	local steps = res.steps
+	if #steps == 0 then return end
+	if quiet or #steps > 3 then
+		-- steps done before the addon saw them (install mid-run): one line, no flood
+		bzm_model.timeline(r, { k = "story_catch_up", n = #steps })
+		bzm_progress.chapter(r, "story", { n = #steps }, nil, r.day)
+		if not quiet then
+			notify(bzm_util.fill(tr("ui_bzm_story_news_many"), { n = #steps }))
+		end
+		return
+	end
+	for _, s in ipairs(steps) do
+		local line_name = tr(LINE_TITLE[s.line] or s.line)
+		local step_name = tr(s.title)
+		bzm_model.timeline(r, { k = "story_step", name = line_name, item = step_name })
+		bzm_progress.chapter(r, "story_step", { line = s.line, index = s.index, title = s.title }, gear(), r.day)
+		notify(bzm_util.fill(tr("ui_bzm_story_news_step"), { line = line_name, step = step_name }))
+	end
+end
+
+-------------------------------------------------------------------------------
+-- growth
+-------------------------------------------------------------------------------
+
+local function inventory_worth()
+	local a = actor()
+	local sum = 0
+	if not a then return 0 end
+	pcall(function()
+		a:iterate_inventory(function(owner, obj)
+			local sec = obj:section()
+			local cost = ini_sys and tonumber(try(ini_sys.r_float_ex, ini_sys, sec, "cost")) or 0
+			sum = sum + (cost or 0)
+		end)
+	end)
+	return sum
+end
+
+local function values(r)
+	local a = actor()
+	local hk = 0
+	for _, f in pairs(r.factions or {}) do hk = hk + (f.kills or 0) end
+	local arts = 0
+	for _, n in pairs((r.econ and r.econ.artefacts) or {}) do arts = arts + (tonumber(n) or 0) end
+	return {
+		rank = r.now and r.now.rank or 0,
+		rep = a and try(a.character_reputation, a) or (r.now and r.now.reputation) or 0,
+		money = a and try(a.money, a) or (r.now and r.now.money) or 0,
+		worth = inventory_worth(),
+		kills = bzm_model.total_kills(r),
+		hkills = hk,
+		arts = arts,
+		levels = count_keys(r.seen and r.seen.levels),
+		story = bzm_story.total_done(r),
+		meters = r.travel and r.travel.meters or 0,
+		near = r.body and r.body.under10 or 0,
+	}
+end
+
+function on_day(old_day, new_day)
+	local r = run()
+	if not r then return end
+	bzm_progress.add_snapshot(r, old_day, values(r))
+end
+
+local function check_chapters(r)
+	local rank = r.now and r.now.rank_name
+	if S.rank and rank and rank ~= S.rank then
+		bzm_progress.chapter(r, "rank_up", { rank = rank }, gear(), r.day)
+	end
+	S.rank = rank
+	local lv = count_keys(r.seen and r.seen.levels)
+	if S.levels and lv > S.levels then
+		bzm_progress.chapter(r, "new_level", { level = try(level.name) }, gear(), r.day)
+	end
+	S.levels = lv
+end
+
+-------------------------------------------------------------------------------
+-- former lives
+-------------------------------------------------------------------------------
+
+local function check_graves(r)
+	if not opt("graves", true) then return end
+	local a = actor()
+	local pos = a and try(a.position, a)
+	local lvl = try(level.name)
+	if not (pos and lvl) then return end
+	r.flags.graves = r.flags.graves or {}
+	for _, g in ipairs(S.graves or {}) do
+		if g.level == lvl and not r.flags.graves[g.id] then
+			local dx, dy, dz = pos.x - g.pos.x, pos.y - g.pos.y, pos.z - g.pos.z
+			if dx * dx + dy * dy + dz * dz <= 30 * 30 then
+				r.flags.graves[g.id] = true
+				notify(bzm_util.fill(tr("ui_bzm_grave"), { name = g.name, day = g.day }))
+				bzm_model.timeline(r, { k = "grave", name = g.name })
+			end
+		end
+	end
+end
+
+local function check_ghost(r)
+	local g = S.ghost
+	if not (g and opt("ghost", true)) then return end
+	r.flags.ghost = r.flags.ghost or {}
+	if r.day > (g.days or 0) and not r.flags.ghost.days then
+		r.flags.ghost.days = true
+		notify(bzm_util.fill(tr("ui_bzm_ghost_days"), { day = r.day, name = g.name, days = g.days }))
+	end
+	local mine = bzm_story.total_done(r)
+	if (g.story_done or 0) > 0 and mine > g.story_done and not r.flags.ghost.story then
+		r.flags.ghost.story = true
+		notify(bzm_util.fill(tr("ui_bzm_ghost_story"), { name = g.name }))
+	end
+end
+
+function get_ghost()
+	return S.ghost
+end
+
+-------------------------------------------------------------------------------
+-- black box
+-------------------------------------------------------------------------------
+
+local function bb(ev)
+	if not opt("blackbox", true) then return end
+	S.bb = S.bb or {}
+	bzm_progress.bb_push(S.bb, ev, now_s())
+end
+
+local function source(who)
+	if who and not is_actor(who) then
+		if try(IsStalker, who) then
+			return "faction", bzm_tracker.norm_faction(try(character_community, who)), try(who.character_name, who)
+		elseif try(IsMonster, who) then
+			return "mutant", bzm_tracker.mutant_key(who)
+		end
+	end
+	return "hazard", nil
+end
+
+local function on_hit(obj, amount, dir, who, bone)
+	if not (S.started and run()) then return end
+	amount = tonumber(amount) or 0
+	if amount <= 0 then return end
+	local cat, key, name = source(who)
+	local a = actor()
+	bb({ k = "hit", cat = cat, key = key, name = name, amount = math.floor(amount * 1000 + 0.5) / 1000,
+		hp = a and tonumber(a.health) })
+end
+
+local function on_use(obj, sec)
+	if not (S.started and run()) then return end
+	sec = sec or (obj and try(obj.section, obj))
+	if sec then bb({ k = "use", item = bzm_tracker.item_name(sec) }) end
+end
+
+local function on_kill(victim, who)
+	if not (S.started and run() and victim and is_actor(who)) then return end
+	if try(IsStalker, victim) then
+		bb({ k = "kill", cat = "faction", key = bzm_tracker.norm_faction(try(character_community, victim)) })
+	else
+		bb({ k = "kill", cat = "mutant", key = bzm_tracker.mutant_key(victim) })
+	end
+end
+
+local function is_med(sec)
+	local kind = tostring(ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "kind") or ""):lower()
+	local cls = tostring(ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "class") or ""):upper()
+	return kind:find("med") ~= nil or cls == "II_MEDKI" or cls == "II_BANDAGE" or cls == "II_ANTIRAD"
+end
+
+local function unused_meds()
+	local counts, order = {}, {}
+	local a = actor()
+	if a then
+		pcall(function()
+			a:iterate_inventory(function(owner, obj)
+				local sec = obj:section()
+				if sec and is_med(sec) then
+					local name = bzm_tracker.item_name(sec)
+					if not counts[name] then order[#order + 1] = name end
+					counts[name] = (counts[name] or 0) + 1
+				end
+			end)
+		end)
+	end
+	local out = {}
+	for _, name in ipairs(order) do out[#out + 1] = { name = name, n = counts[name] } end
+	table.sort(out, function(x, y) return x.n > y.n end)
+	return out
+end
+
+-- called by bzm_tracker when the run ends in death (before the archive is written)
+function on_death(snap)
+	local r = bzm_tracker.get_run()
+	if not r then return end
+	snap = snap or {}
+	if opt("blackbox", true) then
+		r.blackbox = { events = bzm_progress.bb_finish(S.bb or {}, now_s()), unused = unused_meds() }
+	end
+	bzm_invictus.on_death(r)
+	bzm_progress.add_snapshot(r, r.day, values(r))
+	bzm_progress.chapter(r, "death", { level = snap.level, cat = snap.cat, key = snap.key }, snap.gear, r.day)
+end
+
+-------------------------------------------------------------------------------
+-- start and ticks
+-------------------------------------------------------------------------------
+
+local function start(r)
+	S.started = true
+	S.bb = {}
+	S.rank = r.now and r.now.rank_name
+	S.levels = count_keys(r.seen and r.seen.levels)
+	r.flags = r.flags or {}
+	-- former lives, from the archive index
+	local idx = try(bzm_archive.load_index) or { runs = {} }
+	S.graves = {}
+	for _, s in ipairs(idx.runs or {}) do
+		if s.id ~= r.id and s.status == "dead" and type(s.pos) == "table" and s.level and #S.graves < 50 then
+			S.graves[#S.graves + 1] = { id = s.id, name = s.name or "?", day = s.days or 0, level = s.level, pos = s.pos }
+		end
+	end
+	S.ghost = bzm_progress.best_ghost(idx.runs, r.id)
+	if not r.progress then
+		bzm_progress.chapter(r, "start", { level = try(level.name) }, gear(), r.day)
+	end
+	bzm_progress.add_snapshot(r, r.day, values(r))
+	check_invictus(r)
+	check_story(r, r.story == nil)
+end
+
+local function tick5(r)
+	check_invictus(r)
+	check_story(r, false)
+	check_chapters(r)
+	check_graves(r)
+	check_ghost(r)
+end
+
+local function on_update()
+	local r = run()
+	if not r then return end
+	if not S.started then
+		bzm_util.safe("remember.start", start, r)
+		return
+	end
+	local t = tonumber(try(time_global)) or 0
+	if t - (S.t1 or 0) >= 1000 then
+		S.t1 = t
+		local a = actor()
+		local hp = a and tonumber(a.health)
+		if hp and math.abs(hp - (S.hp or hp)) >= 0.05 then
+			bb({ k = "hp", v = math.floor(hp * 100 + 0.5) / 100 })
+		end
+		S.hp = hp
+	end
+	if t - (S.t5 or 0) >= 5000 then
+		S.t5 = t
+		bzm_util.safe("remember.tick", tick5, r)
+	end
+end
+
+local function reg(name, fn)
+	RegisterScriptCallback(name, bzm_util.guard("remember." .. name, fn))
+end
+
+function on_game_start()
+	S = { started = false }
+	reg("actor_on_update", on_update)
+	reg("actor_on_hit_callback", on_hit)
+	reg("actor_on_item_use", on_use)
+	reg("npc_on_death_callback", on_kill)
+	reg("monster_on_death_callback", on_kill)
+end

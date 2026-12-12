@@ -408,6 +408,14 @@ local function notify(title_id, text)
 	end
 end
 
+-- The Zone Remembers (bzm_remember) hooks
+local function remember(name, ...)
+	local ok, m = pcall(function() return bzm_remember end)
+	if ok and m and m[name] then
+		bzm_util.safe("remember." .. name, m[name], ...)
+	end
+end
+
 local function write_day_entry(old)
 	if not opt("journal", true) then
 		return
@@ -439,6 +447,7 @@ local function check_day()
 			RUN.flags.days_alone = 0
 		end
 		write_day_entry(old)
+		remember("on_day", old.day, d)
 	end
 end
 
@@ -1055,6 +1064,7 @@ local function finalize_dead(snap)
 	local last = bzm_journal.compose_last(RUN.buf, ctx, snap.cat, tr, seed_for(RUN.day, "last"))
 	table.insert(RUN.journal, { day = RUN.day, h = snap.hour, m = snap.minute, kind = "last", text = last or "" })
 	RUN.legacy = { level = snap.level, pos = snap.pos, place = snap.place, name = RUN.who.name, day = RUN.day }
+	remember("on_death", snap)
 	RUN.obituary = bzm_obituary.compose(RUN, tr)
 	flush()
 end

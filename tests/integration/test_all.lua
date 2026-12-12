@@ -14,6 +14,7 @@ local function boot()
 	_G.ui_mcm = { get = function(k) return values[k] end }
 	math.randomseed(7)
 	bzm_tracker.on_game_start()
+	bzm_remember.on_game_start()
 	blw_lastwords.on_game_start()
 	bac_tracker.on_game_start()
 	bdr_dreams.on_game_start()

@@ -13,6 +13,10 @@ DEFAULTS = {
 	rumours = true,          -- rumours of fallen former characters
 	archive_interval = 10,   -- minutes between automatic archive writes (0 = only on save)
 	debug = false,
+	invictus = true,         -- watch the Invictus conditions for the live run
+	ghost = true,            -- compare with the best former life, message when you pass it
+	graves = true,           -- message where a former character died
+	blackbox = true,         -- keep the last two minutes before death
 }
 
 function get(key)
@@ -38,6 +42,10 @@ function on_mcm_load()
 			{ id = "count_deaths", type = "check", val = 1, def = DEFAULTS.count_deaths },
 			{ id = "rumours", type = "check", val = 1, def = DEFAULTS.rumours },
 			{ id = "archive_interval", type = "track", val = 2, min = 0, max = 60, step = 5, def = DEFAULTS.archive_interval },
+			{ id = "invictus", type = "check", val = 1, def = DEFAULTS.invictus },
+			{ id = "ghost", type = "check", val = 1, def = DEFAULTS.ghost },
+			{ id = "graves", type = "check", val = 1, def = DEFAULTS.graves },
+			{ id = "blackbox", type = "check", val = 1, def = DEFAULTS.blackbox },
 			{ id = "debug", type = "check", val = 1, def = DEFAULTS.debug },
 		},
 	}
