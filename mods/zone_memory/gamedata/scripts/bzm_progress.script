@@ -1,0 +1,229 @@
+--[[
+	The Zone Remembers - bzm_progress
+	How a run grows: one snapshot per in-game day, chapters with loadouts, the ghost of the
+	best former life, personal records, bar rows for the UI and the black box (the last two
+	minutes before death). Pure Lua.
+--]]
+
+FIELDS = { "rank", "rep", "money", "worth", "kills", "hkills", "arts", "levels", "story", "meters", "near" }
+MAX_DAYS = 365
+MAX_CHAPTERS = 60
+MAX_LOADOUTS = 30
+BB_MAX = 80
+BB_SECONDS = 120
+
+local function ensure(run)
+	run.progress = run.progress or {}
+	run.progress.days = run.progress.days or {}
+	run.progress.chapters = run.progress.chapters or {}
+	return run.progress
+end
+
+-------------------------------------------------------------------------------
+-- daily snapshots
+-------------------------------------------------------------------------------
+
+-- halve the older part until the list fits; the first and the newest entries stay
+local function thin(list)
+	while #list > MAX_DAYS do
+		local out = { list[1] }
+		local half = math.floor(#list / 2)
+		for i = 2, #list do
+			if i > half or i % 2 == 1 then out[#out + 1] = list[i] end
+		end
+		if #out == #list then break end
+		for i = #list, 1, -1 do list[i] = nil end
+		for i, v in ipairs(out) do list[i] = v end
+	end
+end
+
+function add_snapshot(run, day, vals)
+	local p = ensure(run)
+	vals = vals or {}
+	local snap = { d = day }
+	for _, f in ipairs(FIELDS) do snap[f] = tonumber(vals[f]) or 0 end
+	local last = p.days[#p.days]
+	if last and last.d == day then
+		p.days[#p.days] = snap
+	else
+		p.days[#p.days + 1] = snap
+	end
+	thin(p.days)
+	return snap
+end
+
+function series(run, field)
+	local days, values = {}, {}
+	for _, s in ipairs((run and run.progress and run.progress.days) or {}) do
+		days[#days + 1] = s.d
+		values[#values + 1] = tonumber(s[field]) or 0
+	end
+	return { days = days, values = values }
+end
+
+-- the snapshot of `day`, or the nearest earlier one
+function at_day(run, day)
+	local best
+	for _, s in ipairs((run and run.progress and run.progress.days) or {}) do
+		if s.d <= day then best = s else break end
+	end
+	return best
+end
+
+-------------------------------------------------------------------------------
+-- chapters and loadouts
+-------------------------------------------------------------------------------
+
+local function gear_key(g)
+	local keys = {}
+	for _, it in ipairs(g or {}) do keys[#keys + 1] = tostring(it.slot) .. "=" .. tostring(it.sec) end
+	table.sort(keys)
+	return table.concat(keys, ";")
+end
+
+local function compact(g)
+	local out = {}
+	for _, it in ipairs(g or {}) do
+		local c = tonumber(it.cond)
+		out[#out + 1] = { slot = it.slot, sec = it.sec, name = it.name, cond = c and math.floor(c * 100 + 0.5) / 100 or nil }
+	end
+	return out
+end
+
+local function last_gear(chapters)
+	for i = #chapters, 1, -1 do
+		if chapters[i].gear then return chapters[i].gear end
+	end
+	return nil
+end
+
+local function count_gear(chapters)
+	local n = 0
+	for _, c in ipairs(chapters) do if c.gear then n = n + 1 end end
+	return n
+end
+
+-- reason: start | rank_up | story_step | new_level | invictus | death
+function chapter(run, reason, data, gear, day)
+	local p = ensure(run)
+	local ch = { day = day, reason = reason, data = data or {} }
+	if gear and #gear > 0 then
+		local prev = last_gear(p.chapters)
+		if not prev or gear_key(prev) ~= gear_key(gear) then
+			ch.gear = compact(gear)
+		end
+	end
+	p.chapters[#p.chapters + 1] = ch
+	while #p.chapters > MAX_CHAPTERS do
+		table.remove(p.chapters, 2)
+	end
+	-- keep the first loadout and the newest ones
+	while count_gear(p.chapters) > MAX_LOADOUTS do
+		local first = true
+		for _, c in ipairs(p.chapters) do
+			if c.gear then
+				if first then
+					first = false
+				else
+					c.gear = nil
+					break
+				end
+			end
+		end
+	end
+	return ch
+end
+
+-------------------------------------------------------------------------------
+-- across runs
+-------------------------------------------------------------------------------
+
+-- the furthest former life: most days, then most story steps
+function best_ghost(summaries, current_id)
+	local best
+	for _, s in ipairs(summaries or {}) do
+		if s.id ~= current_id and (s.days or 0) > 0 then
+			if not best or (s.days or 0) > (best.days or 0)
+				or ((s.days or 0) == (best.days or 0) and (s.story_done or 0) > (best.story_done or 0)) then
+				best = s
+			end
+		end
+	end
+	return best
+end
+
+RECORD_KEYS = { "days", "story_done", "kills", "max_money", "artefacts" }
+
+function records(summaries)
+	local out = {}
+	for _, key in ipairs(RECORD_KEYS) do
+		local top
+		for _, s in ipairs(summaries or {}) do
+			local v = tonumber(s[key]) or 0
+			if v > 0 and (not top or v > (tonumber(top[key]) or 0)) then top = s end
+		end
+		if top then out[#out + 1] = { key = key, name = top.name or "?", value = tonumber(top[key]) } end
+	end
+	return out
+end
+
+-------------------------------------------------------------------------------
+-- bar rows
+-------------------------------------------------------------------------------
+
+-- at most n bars, each the last value of its stretch of days, scaled 0..1
+function bars(values, n)
+	values = values or {}
+	n = math.max(1, n or 40)
+	local picked = {}
+	if #values <= n then
+		for i, v in ipairs(values) do picked[i] = tonumber(v) or 0 end
+	else
+		for b = 1, n do
+			local idx = math.floor(b * #values / n)
+			picked[b] = tonumber(values[math.max(1, idx)]) or 0
+		end
+	end
+	local lo, hi
+	for _, v in ipairs(picked) do
+		lo = (lo == nil or v < lo) and v or lo
+		hi = (hi == nil or v > hi) and v or hi
+	end
+	local out = {}
+	lo = math.min(lo or 0, 0)
+	local span = (hi or 0) - lo
+	for i, v in ipairs(picked) do
+		out[i] = span > 0 and (v - lo) / span or 0
+	end
+	return out
+end
+
+-------------------------------------------------------------------------------
+-- black box
+-------------------------------------------------------------------------------
+
+-- t in seconds
+function bb_push(bb, ev, t)
+	bb.events = bb.events or {}
+	local e = {}
+	for k, v in pairs(ev or {}) do e[k] = v end
+	e.t = t
+	bb.events[#bb.events + 1] = e
+	local keep = {}
+	for _, x in ipairs(bb.events) do
+		if x.t >= t - BB_SECONDS then keep[#keep + 1] = x end
+	end
+	while #keep > BB_MAX do table.remove(keep, 1) end
+	bb.events = keep
+end
+
+function bb_finish(bb, t_death)
+	local out = {}
+	for _, x in ipairs((bb and bb.events) or {}) do
+		local e = {}
+		for k, v in pairs(x) do if k ~= "t" then e[k] = v end end
+		e.ago = math.floor(((t_death or x.t) - x.t) * 10 + 0.5) / 10
+		out[#out + 1] = e
+	end
+	return out
+end
