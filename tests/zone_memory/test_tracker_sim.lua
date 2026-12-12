@@ -1,0 +1,226 @@
+local H = require("harness")
+local M = require("mock_engine")
+local T = {}
+
+local dir
+
+local function boot(opts, m_data)
+	M.install(opts)
+	dir = H.fresh_dir("sim")
+	bzm_archive.set_base_path(dir)
+	bzm_tracker.on_game_start()
+	M.fire("load_state", m_data or {})
+	M.fire("actor_on_first_update")
+	return bzm_tracker.get_run()
+end
+
+local function reboot(m_data, opts)
+	-- same Lua state is gone after a load in the real game; emulate by reloading modules
+	local base = dir
+	H.unload_all()
+	M.install(opts)
+	bzm_archive.set_base_path(base)
+	bzm_tracker.on_game_start()
+	M.fire("load_state", m_data)
+	M.fire("actor_on_first_update")
+	return bzm_tracker.get_run()
+end
+
+local function play_day_one()
+	local actor = M.actor
+	-- walk 300 m
+	for i = 1, 30 do
+		actor._pos = M.vec(actor._pos.x + 10, 0, 0)
+		M.advance(10, 1000)
+	end
+	-- kill a bandit with a headshot
+	local bandit = M.stalker("Vasya Gnoy", "bandit", M.vec(actor._pos.x + 40, 0, 0))
+	M.fire("actor_on_weapon_fired", actor, actor._active, 29, 0, 0, 0)
+	M.fire("npc_on_hit_callback", bandit, 0.9, M.vec(), actor, 15)
+	bandit._dead = true
+	M.fire("npc_on_death_callback", bandit, actor)
+	-- a dog bites me
+	local dog = M.monster("dog_weak")
+	M.fire("actor_on_before_hit", { type = 5, power = 0.3, draftsman = dog }, 3, { ret_value = true })
+	M.fire("actor_on_hit_callback", actor, 0.3, M.vec(), dog, 3)
+	dog._dead = true
+	M.fire("monster_on_death_callback", dog, actor)
+	-- trade and a task
+	local sid = M.stalker("Sidorovich", "trader")
+	M.fire("actor_on_item_buy", M.spawn("bread", { sec = "bread" }), 300, sid)
+	M.fire("actor_on_item_sell", M.spawn("af_fireball", { sec = "af_fireball" }), 4000, sid)
+	M.tm.task_info["t1"] = { task_giver_id = sid._id }
+	M.fire("actor_on_task_callback", { get_id = function() return "t1" end }, task.completed, M.tm, "t1")
+	-- found an artefact
+	M.fire("actor_on_item_take", M.spawn("af_medusa", { sec = "af_medusa" }))
+	-- ate something
+	M.fire("actor_on_item_use", M.spawn("bread", { sec = "bread" }), "bread")
+end
+
+local function to_next_day(m_day)
+	M.set_clock(2012, 5, m_day, 0, 10)
+	M.advance(0, 3000, 3)
+end
+
+function T.ironman_run_from_start_to_death()
+	local run = boot({ ironman = { uuid = "u1", death_count = 0, death_limit = 1 } })
+	H.ok(run, "run created")
+	H.eq(run.status, "active")
+	H.eq(run.mode.ironman, true)
+	H.eq(run.mid_run_install, false)
+	H.eq(run.day, 1)
+	H.eq(run.who.name, "Sasha Krot")
+	H.eq(run.who.faction, "stalker")
+	H.ok(run.seen.levels.l01_escape, "start level visited")
+
+	play_day_one()
+	H.eq(run.factions.bandit.kills, 1)
+	H.eq(run.weapons.wpn_ak74.kills, 2, "bandit and dog both killed with the AK")
+	H.eq(run.weapons.wpn_ak74.shots, 1)
+	H.eq(run.weapons.wpn_ak74.headshots, 1, "headshot via hit bone")
+	H.eq(run.mutants.blind_dog.kills, 1)
+	H.eq(run.mutants.blind_dog.taken, 0.3)
+	H.eq(run.body.by_part.leftleg, 0.3)
+	H.eq(run.body.by_type.wound, 0.3)
+	H.eq(run.econ.spent, 300)
+	H.eq(run.econ.earned, 4000)
+	H.eq(run.econ.traders.Sidorovich.sold, 4000)
+	H.eq(run.factions.trader.tasks, 1)
+	H.eq(run.econ.artefacts.af_medusa, 1)
+	H.eq(run.body.food.bread, 1)
+	H.ok(run.travel.meters >= 250 and run.travel.meters <= 310, "walked ~300m, got " .. run.travel.meters)
+	H.ok(run.places.l01_escape.secs >= 30, "time on level counted")
+	H.ok(run.playtime_s >= 30, "playtime counted")
+
+	-- level change: save, load on new level
+	M.fire("on_level_changing")
+	local m = {}
+	M.fire("save_state", m)
+	H.ok(m.bzm_run, "saved into m_data")
+	run = reboot(m, { ironman = { uuid = "u1", death_count = 0, death_limit = 1 }, level = "l02_garbage" })
+	H.eq(run.places.l02_garbage.visits, 1)
+	H.eq(run.places.l01_escape.visits, 1, "reload on same run did not double count")
+	H.eq(run.factions.bandit.kills, 1, "state survived save/load")
+
+	to_next_day(13)
+	H.eq(run.day, 2)
+	H.eq(#run.journal, 1)
+	H.eq(run.journal[1].day, 1)
+	H.eq(run.journal[1].kind, "day")
+	to_next_day(14)
+	to_next_day(15)
+	H.eq(run.day, 4)
+	H.eq(#run.journal, 3, "one entry per closed day")
+
+	-- save mirrors to the archive
+	M.fire("save_state", {})
+	local idx = bzm_archive.load_index(true)
+	H.eq(#idx.runs, 1)
+	H.eq(idx.runs[1].status, "active")
+
+	-- death by bloodsucker
+	local bs = M.monster("bloodsucker_strong")
+	M.fire("actor_on_before_hit", { type = 5, power = 0.9, draftsman = bs }, 15, { ret_value = true })
+	M.fire("actor_on_hit_callback", M.actor, 0.9, M.vec(), bs, 15)
+	M.actor.health = 0
+	local flags = { ret_value = true }
+	M.fire("actor_on_before_death", bs:id(), flags)
+	M.fire("actor_on_death")
+	idx = bzm_archive.load_index(true)
+	H.eq(idx.runs[1].status, "dead")
+	local saved = bzm_archive.load_run(run.id)
+	H.eq(saved.status, "dead")
+	H.eq(saved.death.cat, "mutant")
+	H.eq(saved.death.key, "bloodsucker")
+	H.eq(saved.death.level, "l02_garbage")
+	H.ok(saved.death.gear and #saved.death.gear >= 1, "gear snapshot")
+	H.eq(saved.journal[#saved.journal].kind, "last")
+	H.eq(#saved.journal, 4)
+	H.ok(type(saved.obituary) == "string", "obituary stored")
+	H.eq(saved.mutants.bloodsucker.killed_by, 1)
+	H.ok(saved.legacy and saved.legacy.level == "l02_garbage", "legacy stored")
+	H.ok(saved.ended_real ~= nil, "ended")
+end
+
+function T.ironman_extra_life_keeps_run_active_and_reconciles()
+	local im = { uuid = "u2", death_count = 0, death_limit = 2 }
+	local run = boot({ ironman = im })
+	local m = {}
+	M.fire("save_state", m)
+	local bs = M.monster("bloodsucker_strong")
+	M.fire("actor_on_before_death", bs:id(), { ret_value = true })
+	M.fire("actor_on_death")
+	local idx = bzm_archive.load_index(true)
+	H.eq(idx.runs[1].status, "active", "not final")
+	H.eq(idx.runs[1].lives_lost, 1)
+	-- player continues from the save made before death
+	run = reboot(m, { ironman = { uuid = "u2", death_count = 1, death_limit = 2 } })
+	H.eq(run.mode.lives_lost, 1, "reconciled from archive")
+	local found = false
+	for _, e in ipairs(run.timeline) do if e.k == "life_lost" then found = true end end
+	H.ok(found, "life_lost on the timeline")
+	H.eq(run.buf.lives_lost, 1, "journal will mention it")
+end
+
+function T.mid_run_install_is_flagged()
+	local run = boot({ stats = { level_changes = 4, killed_stalkers = 12 }, offset_sec = 9 * 86400 })
+	H.eq(run.mid_run_install, true)
+	H.eq(run.day, 10, "zone day from game start date")
+end
+
+function T.normal_run_reload_does_not_duplicate()
+	local run = boot({})
+	local id = run.id
+	local m = {}
+	M.fire("save_state", m)
+	run = reboot(m, {})
+	H.eq(run.id, id)
+	M.fire("save_state", {})
+	H.eq(#bzm_archive.load_index(true).runs, 1)
+	-- a death in a normal run is a lost life, the run stays active
+	M.fire("actor_on_before_death", 0, { ret_value = true })
+	M.fire("actor_on_death")
+	local idx = bzm_archive.load_index(true)
+	H.eq(idx.runs[1].status, "active")
+	H.eq(idx.runs[1].lives_lost, 1)
+end
+
+function T.retire_archives_and_stops()
+	local run = boot({})
+	bzm_tracker.retire()
+	local saved = bzm_archive.load_run(run.id)
+	H.eq(saved.status, "retired")
+	H.ok(type(saved.obituary) == "string")
+	H.eq(bzm_archive.load_index(true).runs[1].status, "retired")
+end
+
+function T.player_notes_are_added()
+	local run = boot({})
+	bzm_tracker.add_note("Hid the good rifle under the bridge.")
+	H.eq(run.journal[1].kind, "note")
+	H.eq(run.journal[1].text, "Hid the good rifle under the bridge.")
+	bzm_tracker.add_note("   ")
+	H.eq(#run.journal, 1, "blank note ignored")
+end
+
+function T.companion_join_and_loss_are_detected()
+	local run = boot({})
+	local npc = M.add_companion("Petro", "stalker")
+	M.advance(5, 6000)
+	H.eq(run.buf.companions_new[1], "Petro")
+	npc._dead = true
+	for k in pairs(M.companions) do M.companions[k] = nil end
+	M.advance(5, 6000)
+	H.eq(run.buf.companions_lost[1], "Petro")
+end
+
+function T.callback_errors_never_escape()
+	local run = boot({})
+	-- garbage arguments must not raise
+	M.fire("npc_on_death_callback", nil, nil)
+	M.fire("actor_on_hit_callback", nil, "x", nil, {}, nil)
+	M.fire("actor_on_item_take", {})
+	H.ok(true)
+end
+
+return T

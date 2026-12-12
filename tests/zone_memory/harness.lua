@@ -10,6 +10,15 @@ H.ROOT = H.REPO .. "/mods/zone_memory/gamedata"
 H.TMP = os.getenv("BZM_TMP") or "/tmp/claude-0/s/749406268754/scratchpad/bzm_test"
 os.execute("mkdir -p '" .. H.TMP .. "'")
 
+local dir_counter = 0
+-- a fresh, empty, unique directory (ends with "/")
+function H.fresh_dir(prefix)
+	dir_counter = dir_counter + 1
+	local d = string.format("%s/%s_%d_%d_%d/", H.TMP, prefix or "t", os.time(), math.floor(os.clock() * 1e6), dir_counter)
+	os.execute("rm -rf '" .. d .. "' && mkdir -p '" .. d .. "'")
+	return d
+end
+
 local loaded = {}
 local extra_paths = {}
 

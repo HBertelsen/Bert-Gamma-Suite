@@ -74,7 +74,7 @@ function vars(run, tr)
 	return {
 		name = who.name or "?",
 		rank = tr("st_rank_" .. tostring(rank)),
-		faction = tr(who.faction or "stalker"),
+		faction = bzm_journal.faction_name(who.faction or "stalker", tr),
 		days = run.day or 1,
 		killer = killer_text(run.death, tr),
 		level = lname,
@@ -104,7 +104,7 @@ local function stat_lines(run, tr)
 	end
 	local emp = bzm_util.top(run.factions or {}, "tasks", 1)[1]
 	if emp and emp.value >= 3 then
-		lines[#lines + 1] = { "bzm_ob_stat_employer", { count = emp.value, faction = tr(emp.key) } }
+		lines[#lines + 1] = { "bzm_ob_stat_employer", { count = emp.value, faction = bzm_journal.faction_name(emp.key, tr) } }
 	end
 	local arts = bzm_util.sum((run.econ or {}).artefacts or {})
 	if arts >= 3 then
@@ -164,12 +164,12 @@ function compose(run, tr, seed)
 		put(pick("bzm_ob_legacy_nothing", v, tr, r))
 	end
 	put(pick("bzm_ob_closing", v, tr, r))
-	return table.concat(parts, " ")
+	return bzm_util.tidy(table.concat(parts, " "))
 end
 
 local function hl(base, v, tr)
 	local id = base .. "_1"
-	return bzm_util.fill(tr(id), v)
+	return bzm_util.tidy(bzm_util.fill(tr(id), v))
 end
 
 function headline(run, tr)

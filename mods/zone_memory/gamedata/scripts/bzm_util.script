@@ -136,6 +136,15 @@ function fill(template, vars)
 	end))
 end
 
+-- collapse runs of spaces and remove spaces before punctuation
+function tidy(s)
+	s = tostring(s or "")
+	s = s:gsub("[ \t]+", " ")
+	s = s:gsub(" ([,%.!%?;:])", "%1")
+	s = s:gsub("^ ", ""):gsub(" $", "")
+	return s
+end
+
 -------------------------------------------------------------------------------
 -- Deterministic random
 -------------------------------------------------------------------------------

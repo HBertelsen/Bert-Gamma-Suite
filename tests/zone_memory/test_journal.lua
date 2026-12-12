@@ -195,6 +195,9 @@ function T.real_nouns_exist_for_known_keys()
 			if not H.strings["bzm_mut_" .. k .. s] then table.insert(missing, "bzm_mut_" .. k .. s) end
 		end
 	end
+	for _, k in ipairs(bzm_journal.FACTION_KEYS) do
+		if not H.strings["bzm_facname_" .. k] then table.insert(missing, "bzm_facname_" .. k) end
+	end
 	for _, k in ipairs(bzm_journal.HAZARD_KEYS) do
 		if not H.strings["bzm_haz_" .. k] then table.insert(missing, "bzm_haz_" .. k) end
 	end
@@ -281,6 +284,56 @@ function T.real_obituaries_render_for_every_cause()
 		end
 	end
 	H.eq(#bad, 0, "bad obituary renders, first: " .. tostring(bad[1]))
+end
+
+function T.real_text_has_no_double_spaces_with_empty_weather()
+	local bad = {}
+	for i, cat in ipairs(bzm_obituary.CAUSES) do
+		for seed = 1, 6 do
+			local run = dead_run()
+			run.death.cat = cat
+			run.death.weather = nil
+			run.death.place = nil
+			local s = bzm_obituary.compose(run, H.tr, seed) .. " | " .. bzm_obituary.headline(run, H.tr)
+			if s:find("  ", 1, true) or s:find(" %.") or s:find(" ,") then table.insert(bad, s) end
+		end
+	end
+	H.eq(#bad, 0, "untidy: " .. tostring(bad[1]))
+end
+
+function T.tidy_collapses_spaces_before_punctuation()
+	H.eq(bzm_util.tidy("Shot  dead  , in Cordon ."), "Shot dead, in Cordon.")
+	H.eq(bzm_util.tidy("  x  "), "x")
+end
+
+function T.psy_fragments_do_not_repeat_within_an_entry()
+	local frags = {}
+	local n = 1
+	while H.strings["bzm_j_psy_" .. n] do table.insert(frags, H.strings["bzm_j_psy_" .. n]); n = n + 1 end
+	H.ok(#frags > 0)
+	for seed = 1, 300 do
+		local text = bzm_journal.compose_day(busy_buf(), calm_ctx({ psy = 0.1 }), H.tr, seed)
+		for _, f in ipairs(frags) do
+			local count, pos = 0, 1
+			while true do
+				local a, b = text:find(f, pos, true)
+				if not a then break end
+				count = count + 1
+				pos = b + 1
+			end
+			H.ok(count <= 1, "repeated psy fragment (seed " .. seed .. "): " .. f)
+		end
+	end
+end
+
+function T.faction_group_names_are_used_for_faction_placeholders()
+	local tr = function(id)
+		if id == "bzm_facname_stalker" then return "the Loners" end
+		return fake_tr(id)
+	end
+	local run = dead_run()
+	H.eq(bzm_obituary.vars(run, tr).faction, "the Loners")
+	H.eq(bzm_journal.faction_name("dolg", fake_tr), "dolg", "falls back to the vanilla faction string")
 end
 
 return T

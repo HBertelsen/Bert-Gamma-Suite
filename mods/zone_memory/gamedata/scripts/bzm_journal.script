@@ -114,6 +114,35 @@ function noun(cat, key, plural, tr)
 	return tr(fallback)
 end
 
+-- group name of a faction ("the Loners"), falls back to the vanilla faction string
+function faction_name(key, tr)
+	key = tostring(key or "unknown")
+	local id = "bzm_facname_" .. key
+	local s = tr(id)
+	if s ~= id then
+		return s
+	end
+	return tr(key)
+end
+
+-- like pick(), but never returns a variant already in used (a set of ids)
+function pick_unique(base, vars, tr, r, used)
+	local n = count_variants(base, tr)
+	if n == 0 then
+		return nil
+	end
+	local start = r(n)
+	for i = 0, n - 1 do
+		local idx = ((start - 1 + i) % n) + 1
+		local id = base .. "_" .. idx
+		if not used[id] then
+			used[id] = true
+			return bzm_util.fill(tr(id), vars)
+		end
+	end
+	return nil
+end
+
 function level_name(level, tr)
 	if not level then
 		return ""
@@ -277,7 +306,7 @@ function collect_events(buf, ctx, tr)
 	if #tasks == 1 then
 		add(ev, "bzm_j_ev_task_one", {
 			giver = tasks[1].giver or "",
-			faction = tasks[1].faction and tr(tasks[1].faction) or "",
+			faction = tasks[1].faction and faction_name(tasks[1].faction, tr) or "",
 		}, 45, 10)
 	elseif #tasks > 1 then
 		add(ev, "bzm_j_ev_task_many", { count = #tasks }, 47, 10)
@@ -353,13 +382,14 @@ end
 local function psy_distort(parts, r, tr)
 	local out = {}
 	local inserted = false
+	local used = {}
 	for i, s in ipairs(parts) do
 		if r(3) == 1 then
 			s = s:gsub("%.%s*$", "...")
 		end
 		out[#out + 1] = s
 		if i < #parts and r(2) == 1 then
-			local frag = pick("bzm_j_psy", {}, tr, r)
+			local frag = pick_unique("bzm_j_psy", {}, tr, r, used)
 			if frag then
 				out[#out + 1] = frag
 				inserted = true
@@ -367,7 +397,7 @@ local function psy_distort(parts, r, tr)
 		end
 	end
 	if not inserted then
-		local frag = pick("bzm_j_psy", {}, tr, r)
+		local frag = pick_unique("bzm_j_psy", {}, tr, r, used)
 		if frag then
 			table.insert(out, math.min(#out + 1, 2), frag)
 		end
@@ -396,7 +426,7 @@ function compose_day(buf, ctx, tr, seed)
 		if m.psy_low then
 			parts = psy_distort(parts, r, tr)
 		end
-		return table.concat(parts, " ")
+		return bzm_util.tidy(table.concat(parts, " "))
 	end
 
 	-- opener
@@ -438,7 +468,7 @@ function compose_day(buf, ctx, tr, seed)
 	if m.psy_low then
 		parts = psy_distort(parts, r, tr)
 	end
-	return table.concat(parts, " ")
+	return bzm_util.tidy(table.concat(parts, " "))
 end
 
 function compose_last(buf, ctx, cause, tr, seed)
@@ -459,5 +489,5 @@ function compose_last(buf, ctx, cause, tr, seed)
 		last = last:gsub("[%s%.!%?]+$", "")
 		parts[#parts + 1] = last
 	end
-	return table.concat(parts, " ")
+	return bzm_util.tidy(table.concat(parts, " "))
 end

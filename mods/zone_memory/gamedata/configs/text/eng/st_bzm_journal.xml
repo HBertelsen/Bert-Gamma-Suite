@@ -1,0 +1,1203 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="bzm_j_open_clear_1">
+		<text>Clear sky over $level. Too clear. The Zone is never this quiet for free.</text>
+	</string>
+	<string id="bzm_j_open_clear_2">
+		<text>The sun came up hard and white over $level, and the dew on the rusted fences steamed like something breathing.</text>
+	</string>
+	<string id="bzm_j_open_clear_3">
+		<text>Not a cloud above $level -- you can see the anomalies shimmer a hundred metres off, which is about the only kindness the Zone offers.</text>
+	</string>
+	<string id="bzm_j_open_clear_4">
+		<text>Blue sky, dry boots, $level. Writing that down because it won't last.</text>
+	</string>
+	<string id="bzm_j_open_clear_5">
+		<text>Morning sun found every broken window in $level and set them burning.</text>
+	</string>
+	<string id="bzm_j_open_clear_6">
+		<text>Fine weather in $level. Old-timers say that's when the Zone takes a breath before it bites.</text>
+	</string>
+	<string id="bzm_j_open_clear_7">
+		<text>Warm light on $level, crows on the wires, the counter barely ticking. Almost felt like a normal place.</text>
+	</string>
+	<string id="bzm_j_open_clear_8">
+		<text>Didn't shave this morning -- bad luck before a run, everybody knows that. Clear skies over $level anyway.</text>
+	</string>
+	<string id="bzm_j_open_clear_9">
+		<text>$level under a clean sky. Hung my socks on a branch to dry and pretended, for an hour, to be somewhere else.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_1">
+		<text>Grey lid over $level all day, low and heavy, like the sky was leaning on the rooftops.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_2">
+		<text>Overcast in $level. Everything the colour of wet ash -- the grass, the concrete, my own hands.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_3">
+		<text>No sun over $level, just a flat grey ceiling and the crows complaining about it.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_4">
+		<text>Clouds sat on $level from dawn and never moved. Even the wind seemed tired.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_5">
+		<text>A dull, colourless day in $level, the kind where you can't tell noon from evening without a watch.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_6">
+		<text>Sky like dirty dishwater over $level. Smelled rain all day; it never came.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_7">
+		<text>$level, grey on grey. Anomalies are harder to spot in flat light, so I threw twice as many bolts.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_8">
+		<text>The clouds hung so low over $level that the old chimneys disappeared into them.</text>
+	</string>
+	<string id="bzm_j_open_cloudy_9">
+		<text>Heavy sky over $level and a wind that couldn't make up its mind. Kept looking up for no reason at all.</text>
+	</string>
+	<string id="bzm_j_open_rain_1">
+		<text>Rain on $level since morning. Boots soaked through within the hour, and even the Geiger counter sounded drowned.</text>
+	</string>
+	<string id="bzm_j_open_rain_2">
+		<text>It rained on $level all day -- that thin, cold, endless rain that gets under the collar and stays there.</text>
+	</string>
+	<string id="bzm_j_open_rain_3">
+		<text>Wet day in $level. Rain drumming on rusted roofs, water running red down the concrete.</text>
+	</string>
+	<string id="bzm_j_open_rain_4">
+		<text>Rain in $level turned every road into brown soup and every puddle into a question.</text>
+	</string>
+	<string id="bzm_j_open_rain_5">
+		<text>$level was drowning. Water dripping off my hood into my eyes, rifle wrapped in a plastic bag.</text>
+	</string>
+	<string id="bzm_j_open_rain_6">
+		<text>Rain over $level made everything hiss -- or maybe that was the anomalies. Hard to tell, and that's the trouble.</text>
+	</string>
+	<string id="bzm_j_open_rain_7">
+		<text>Rain hammered $level from first light. The ditches ran full, and something dead floated past in one of them.</text>
+	</string>
+	<string id="bzm_j_open_rain_8">
+		<text>Drizzle over $level, never quite enough to call rain, never quite stopping. Smoked under a bridge and listened to it.</text>
+	</string>
+	<string id="bzm_j_open_rain_9">
+		<text>Cold rain in $level. Rainwater here tastes of iron, and I caught some in a cup anyway.</text>
+	</string>
+	<string id="bzm_j_open_storm_1">
+		<text>Thunder rolled over $level all day, and every flash lit up the anomalies like ghosts.</text>
+	</string>
+	<string id="bzm_j_open_storm_2">
+		<text>Storm over $level. Lightning struck the old power lines twice and the whole field sang with it.</text>
+	</string>
+	<string id="bzm_j_open_storm_3">
+		<text>The sky over $level split open around noon -- thunder so loud I couldn't hear my own counter.</text>
+	</string>
+	<string id="bzm_j_open_storm_4">
+		<text>$level under a thunderstorm. Spent half the day pressed against a concrete wall, counting seconds between flash and boom.</text>
+	</string>
+	<string id="bzm_j_open_storm_5">
+		<text>A real storm hit $level: black clouds, sideways rain, lightning walking across the hills like it was looking for someone.</text>
+	</string>
+	<string id="bzm_j_open_storm_6">
+		<text>Thunder over $level. The dogs went quiet, which is worse than when they howl.</text>
+	</string>
+	<string id="bzm_j_open_storm_7">
+		<text>Lightning over $level all afternoon. Every flash showed a figure standing in the field; every next flash, it was gone.</text>
+	</string>
+	<string id="bzm_j_open_fog_1">
+		<text>Fog lay thick over $level, milk-white, so dense I could hear my own breath come back at me.</text>
+	</string>
+	<string id="bzm_j_open_fog_2">
+		<text>$level was swallowed by mist. Walked by the counter and by memory, throwing bolts into nothing.</text>
+	</string>
+	<string id="bzm_j_open_fog_3">
+		<text>Thick fog in $level. Voices carried strangely; twice someone called out, and twice there was no one.</text>
+	</string>
+	<string id="bzm_j_open_fog_4">
+		<text>Mist over $level, low and wet, curling round the ankles like something alive.</text>
+	</string>
+	<string id="bzm_j_open_fog_5">
+		<text>Couldn't see twenty metres in $level. The fog smelled of rust and wet earth.</text>
+	</string>
+	<string id="bzm_j_open_fog_6">
+		<text>Fog in $level until noon, and every shape in it was a man until it was a bush.</text>
+	</string>
+	<string id="bzm_j_open_fog_7">
+		<text>White murk over $level all day. Shapes in it, sounds in it. Tried not to look too long.</text>
+	</string>
+	<string id="bzm_j_open_tired_1">
+		<text>$level. Too tired for weather.</text>
+	</string>
+	<string id="bzm_j_open_tired_2">
+		<text>Barely keeping my eyes open. $level, somewhere.</text>
+	</string>
+	<string id="bzm_j_open_tired_3">
+		<text>Writing this half asleep in $level.</text>
+	</string>
+	<string id="bzm_j_open_tired_4">
+		<text>$level. Hands shaking, pencil heavy.</text>
+	</string>
+	<string id="bzm_j_open_tired_5">
+		<text>Dead on my feet in $level.</text>
+	</string>
+	<string id="bzm_j_open_tired_6">
+		<text>Short one tonight -- $level wrung me out.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_1">
+		<text>First time in $level. Everyone talks about the place; nobody mentioned the smell.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_2">
+		<text>Set foot in $level for the first time -- unfamiliar ground, so every step was a bolt and a prayer.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_3">
+		<text>Made it to $level at last. Stood at the edge a long while, just looking, before going in.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_4">
+		<text>New ground: $level. Marked on the map where the counter screamed and where the dead lay.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_5">
+		<text>So this is $level. Smaller than the stories, and uglier.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_6">
+		<text>Crossed into $level for the first time, the old stalkers' warnings going round my head like a song I couldn't shake.</text>
+	</string>
+	<string id="bzm_j_ev_newlevel_7">
+		<text>$level, first visit. Everything here watches you before you see it.</text>
+	</string>
+	<string id="bzm_j_ev_travel_1">
+		<text>Covered a lot of ground: $levels, one after another, with no time to sit.</text>
+	</string>
+	<string id="bzm_j_ev_travel_2">
+		<text>Walked through $levels. Legs like wood by the end of it.</text>
+	</string>
+	<string id="bzm_j_ev_travel_3">
+		<text>The road ran through $levels, and every border crossing felt like stepping into a stranger's house.</text>
+	</string>
+	<string id="bzm_j_ev_travel_4">
+		<text>Moved fast across $levels, sticking to the paths I know and cursing the ones I don't.</text>
+	</string>
+	<string id="bzm_j_ev_travel_5">
+		<text>A long march -- $levels. Saw a lot of rust, a lot of dead, a lot of nothing.</text>
+	</string>
+	<string id="bzm_j_ev_travel_6">
+		<text>Passed through $levels without stopping longer than it took to change a bandage.</text>
+	</string>
+	<string id="bzm_j_ev_travel_7">
+		<text>$levels, all in one day. My boots will never forgive me.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_1">
+		<text>Killed $target. Didn't get a good look at the face; didn't want to.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_2">
+		<text>Shot $target near some ruins. It was quick, mostly.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_3">
+		<text>Had to put down $target. It was them or me, and I'm the one writing.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_4">
+		<text>Traded fire with $target and won. Took the ammo, left the rest for the crows.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_5">
+		<text>Out from behind a wall stepped $target, rifle up. Mine was faster.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_6">
+		<text>One more name I'll never know: $target, face down in the grass.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_7">
+		<text>Dropped $target with two shots, then sat down and couldn't get the lighter to work.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_8">
+		<text>A short, ugly fight with $target. The silence after was the worst part.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_one_9">
+		<text>Killed $target over nothing much -- a wrong word, a raised barrel. The Zone makes short work of manners.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_1">
+		<text>Killed $count $targets. Counted them twice to be sure none were still breathing.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_2">
+		<text>$count $targets tried their luck. It ran out before my ammo did.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_3">
+		<text>A firefight with $targets -- $count of them stayed down when it ended.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_4">
+		<text>Put down $count $targets in one long, loud stretch of shooting. Ears still ringing.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_5">
+		<text>Ambush. $count $targets dead, and nothing worse for me than a hole in my sleeve.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_6">
+		<text>Left $count $targets in the mud. Looted what was worth looting and didn't look back.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_7">
+		<text>The $targets came as a group. $count of them won't be going home.</text>
+	</string>
+	<string id="bzm_j_ev_kill_faction_many_8">
+		<text>Cleared out a nest of $targets: $count bodies, and the stink of cordite in everything.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_1">
+		<text>Shot $target that had been following me since the treeline.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_2">
+		<text>Killed $target. Its eyes stayed open; closed them with the toe of my boot.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_3">
+		<text>Ran into $target by an old barn. Took a full magazine to make it lie still.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_4">
+		<text>Put down $target near the road. The flies arrived before I'd finished reloading.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_5">
+		<text>Something rustled in the reeds -- $target, as it turned out. It turned out badly for it.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_6">
+		<text>Killed $target and cut off what the traders pay for. Left the rest steaming in the grass.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_7">
+		<text>Met $target on a narrow path, and only one of us walked on.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_8">
+		<text>A shotgun blast at close range finished $target. Too close. Far too close.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_one_9">
+		<text>Brought down $target in the tall grass, and heard it breathing for a long time after.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_1">
+		<text>Dusk brought $targets out of the trees. $count of them won't hunt again.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_2">
+		<text>Killed $count $targets. The howling stopped, and the quiet after was almost worse.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_3">
+		<text>$count $targets in one day. The barrel was too hot to touch by the end.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_4">
+		<text>Fought off $targets until my hands shook -- $count carcasses in the grass.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_5">
+		<text>Got cornered by $targets in a ditch. Shot $count before the rest lost their nerve.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_6">
+		<text>Left $count $targets for the crows. The crows here are fat for a reason.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_7">
+		<text>The $targets wouldn't stop coming. Counted $count afterwards, more by smell than by sight.</text>
+	</string>
+	<string id="bzm_j_ev_kill_mutant_many_8">
+		<text>Emptied magazine after magazine into $targets: $count dead, and one reload far too close.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_1">
+		<text>Killed $target. Writing it down so I'll believe it tomorrow.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_2">
+		<text>Faced $target and lived. Hands didn't stop shaking for an hour.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_3">
+		<text>Brought down $target -- the kind of thing veterans tell stories about in the bar. Now I have one of my own.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_4">
+		<text>Took down $target. Emptied everything I had into it; it kept coming until, all at once, it didn't.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_5">
+		<text>There was $target in the dark ahead. Somehow I'm alive and it isn't.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_6">
+		<text>Killed $target, then sat beside the carcass a long time, just to be sure it stayed dead.</text>
+	</string>
+	<string id="bzm_j_ev_kill_boss_7">
+		<text>Went toe to toe with $target and walked out. Left behind a lot of ammo and part of my nerve.</text>
+	</string>
+	<string id="bzm_j_ev_massacre_1">
+		<text>$count dead by my hand. The Zone ran red and I was holding the brush.</text>
+	</string>
+	<string id="bzm_j_ev_massacre_2">
+		<text>A slaughter: $count bodies. Not sure anymore who started it, or whether it matters.</text>
+	</string>
+	<string id="bzm_j_ev_massacre_3">
+		<text>Counted $count dead around me when the shooting stopped. Felt nothing, and that scares me more than the shooting did.</text>
+	</string>
+	<string id="bzm_j_ev_massacre_4">
+		<text>A bloody day -- $count kills. The rifle has never been this hot, or my hands this cold.</text>
+	</string>
+	<string id="bzm_j_ev_massacre_5">
+		<text>Lost count of the dead somewhere past five and had to go back and check. $count. God forgive me.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_1">
+		<text>Almost didn't make it -- $attacker had me down and bleeding, and only luck got me back up.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_2">
+		<text>Came within a breath of dying to $attacker. Still don't know how I crawled out of it.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_3">
+		<text>Lay in the dirt with $attacker over me and thought: so this is it. It wasn't. Not yet.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_4">
+		<text>Nearly ended there and then, courtesy of $attacker. Stitched myself up with shaking hands.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_5">
+		<text>Saw the dark at the edge of my eyes; $attacker put it there.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_6">
+		<text>Close call with $attacker. Too close -- the kind you only get so many of in the Zone.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_7">
+		<text>My blood is still on the ground where $attacker caught me. Some of it, anyway.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_8">
+		<text>Should be dead. Lord knows $attacker tried hard enough.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_1">
+		<text>Nearly died, and couldn't tell you what did it. One moment walking, the next on my back with the world going grey.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_2">
+		<text>The world went black for a while. Woke in the grass with blood in my mouth and no idea why.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_3">
+		<text>Almost bought it -- something in the air, or the ground, or my own carelessness. The Zone doesn't explain itself.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_4">
+		<text>Came very close to the end. The counter was screaming, my legs gave out, and I crawled until it stopped.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_5">
+		<text>Something nearly took me. No teeth, no gun -- just the Zone deciding I'd had enough.</text>
+	</string>
+	<string id="bzm_j_ev_neardeath_unknown_6">
+		<text>Blacked out somewhere on the road. Came to with my face in a puddle, alive by maybe a minute.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_1">
+		<text>Took a beating from $attacker. Nothing broken, I think. I hope.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_2">
+		<text>Got chewed up by $attacker. The bandages are holding; the pride isn't.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_3">
+		<text>Traded blood with $attacker and came out the lighter for it.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_4">
+		<text>Bruised and cut, thanks to $attacker. Could have been worse -- out here it usually is.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_5">
+		<text>Ran into $attacker and paid for it in bandages.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_6">
+		<text>Collected a few new scars from $attacker. The Zone's way of signing its name.</text>
+	</string>
+	<string id="bzm_j_ev_hurt_7">
+		<text>Spent the evening picking grit out of wounds, a souvenir from $attacker.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_1">
+		<text>Found an artefact: $item, humming softly in its lead box. Won't sleep well with it so close.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_2">
+		<text>Fished $item out of an anomaly field -- three bolts, one long breath and a lot of luck.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_3">
+		<text>Picked up something the traders will want: $item, glowing faintly in my glove like it knew my name.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_4">
+		<text>The detector finally sang. $item, half buried in mud between two burned trees.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_5">
+		<text>An artefact -- $item. Worth a good meal and a week of drinking, if I live to sell it.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_6">
+		<text>Crawled close to the hiss and came back with $item. Fingers still tingling.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_one_7">
+		<text>Pulled $item from the edge of an anomaly. Someone else died trying; found their boots nearby.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_many_1">
+		<text>Good hunting: $count artefacts in the container tonight, and the counter won't shut up about it.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_many_2">
+		<text>Came back with $count artefacts. The anomaly fields were generous -- which makes me nervous.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_many_3">
+		<text>$count artefacts. Enough to make the trader smile, which is the most frightening thing I can think of.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_many_4">
+		<text>Pulled $count artefacts out of the anomalies. Each one cost a little more nerve than the last.</text>
+	</string>
+	<string id="bzm_j_ev_artefact_many_5">
+		<text>The detector led me to $count artefacts. Wrapped them in lead and walked carefully, like carrying eggs.</text>
+	</string>
+	<string id="bzm_j_ev_stash_1">
+		<text>Crossed $count off the stash list. Dead men's savings, now mine.</text>
+	</string>
+	<string id="bzm_j_ev_stash_2">
+		<text>Stashes found: $count. Mostly rusted tins and damp cartridges, but I'm not complaining.</text>
+	</string>
+	<string id="bzm_j_ev_stash_3">
+		<text>Pried up a loose board and found somebody's hiding place. Stash count for the day: $count.</text>
+	</string>
+	<string id="bzm_j_ev_stash_4">
+		<text>Followed old coordinates from a dead man's PDA. Stashes turned up: $count. The dead keep the Zone's best secrets.</text>
+	</string>
+	<string id="bzm_j_ev_stash_5">
+		<text>Stash hunting paid off -- $count on the day. Somebody's last hopes, wrapped in plastic.</text>
+	</string>
+	<string id="bzm_j_ev_stash_6">
+		<text>Dug through other people's caches under rubble and roots; the tally reads $count. Some poor sod won't be coming back for theirs.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_1">
+		<text>Finished a job for $giver -- $faction business. Paid fair, which around here counts as a miracle.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_2">
+		<text>Did what $giver asked. $faction money spends the same as anyone's.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_3">
+		<text>Closed out a contract for $giver. Whatever $faction wants with it is none of my business.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_4">
+		<text>Reported back to $giver, job done. $faction will remember the name, for better or worse.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_5">
+		<text>Work for $giver, done and paid. It doesn't pay to ask $faction too many questions.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_6">
+		<text>Wrapped up the task $giver gave me. A nod, a handshake and a fat envelope, courtesy of $faction.</text>
+	</string>
+	<string id="bzm_j_ev_task_one_7">
+		<text>$giver got what was asked for, and I got paid. That's as close to friendship as $faction gets.</text>
+	</string>
+	<string id="bzm_j_ev_task_many_1">
+		<text>Closed out $count jobs. Feels like running errands for the whole Zone.</text>
+	</string>
+	<string id="bzm_j_ev_task_many_2">
+		<text>$count contracts done and paid. Almost honest work, if you squint.</text>
+	</string>
+	<string id="bzm_j_ev_task_many_3">
+		<text>Ticked $count jobs off the list -- every one of them a reason to be somewhere dangerous.</text>
+	</string>
+	<string id="bzm_j_ev_task_many_4">
+		<text>A day of errands: $count jobs finished, and nobody shot me over any of them.</text>
+	</string>
+	<string id="bzm_j_ev_task_many_5">
+		<text>Delivered, fetched, killed, reported -- $count jobs in all. The traders love me tonight. Tomorrow they'll forget.</text>
+	</string>
+	<string id="bzm_j_ev_taskfail_1">
+		<text>Failed a job. Somebody's going to remember that, and not kindly.</text>
+	</string>
+	<string id="bzm_j_ev_taskfail_2">
+		<text>Botched the work I'd been given. Spent the evening composing excuses nobody will believe.</text>
+	</string>
+	<string id="bzm_j_ev_taskfail_3">
+		<text>The job went wrong -- too late, too slow, too unlucky. Word travels fast in the bars.</text>
+	</string>
+	<string id="bzm_j_ev_taskfail_4">
+		<text>Let a contract slip through my fingers. My name's worth a little less tonight.</text>
+	</string>
+	<string id="bzm_j_ev_taskfail_5">
+		<text>Didn't deliver what I promised. Out here, a broken word costs more than a broken leg.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_1">
+		<text>Sold a sack of junk for $money roubles. The trader grinned the whole time, so I was robbed.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_2">
+		<text>Made $money roubles at the counter. Felt rich for almost a whole minute.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_3">
+		<text>Unloaded my finds for $money roubles -- a fair price, the trader said, which means it wasn't.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_4">
+		<text>Turned loot into $money roubles: dead men's boots and rusted rifles, all of it.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_5">
+		<text>Got $money roubles for what I hauled in, and counted it twice in the dark.</text>
+	</string>
+	<string id="bzm_j_ev_trade_sold_6">
+		<text>$money roubles richer after a long haggle over a sticky counter.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_1">
+		<text>Spent $money roubles at the trader's. Ammo, bandages, a tin of stew -- the Zone's holy trinity.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_2">
+		<text>Handed over $money roubles for gear. The money was never really mine anyway.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_3">
+		<text>Blew $money roubles on supplies, every rouble a bet that I'll live long enough to use them.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_4">
+		<text>Parted with $money roubles over the counter. The trader didn't even pretend to haggle.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_5">
+		<text>$money roubles gone on cartridges and medicine. Cheaper than a funeral.</text>
+	</string>
+	<string id="bzm_j_ev_trade_bought_6">
+		<text>Paid $money roubles for things I'll probably drop in a swamp next week.</text>
+	</string>
+	<string id="bzm_j_ev_emission_1">
+		<text>An emission rolled over. Hid in a cellar with the rats and a dead man, listening to the sky scream.</text>
+	</string>
+	<string id="bzm_j_ev_emission_2">
+		<text>Blowout. The sky went red, the ground hummed, and I prayed in a basement to a god I don't believe in.</text>
+	</string>
+	<string id="bzm_j_ev_emission_3">
+		<text>Survived another emission. Came out after and the whole world smelled burnt, like a fuse after a short.</text>
+	</string>
+	<string id="bzm_j_ev_emission_4">
+		<text>The siren, then the red sky. Made it under concrete with minutes to spare. Others didn't.</text>
+	</string>
+	<string id="bzm_j_ev_emission_5">
+		<text>Rode out a blowout curled up in a drainage pipe. My teeth still ache from the noise.</text>
+	</string>
+	<string id="bzm_j_ev_emission_6">
+		<text>Emission -- that roar that comes up out of the ground and goes straight through the skull. Still here, somehow.</text>
+	</string>
+	<string id="bzm_j_ev_emission_7">
+		<text>The Zone breathed out. Watched through a crack in the wall as the sky turned to blood; found bodies in the open afterwards.</text>
+	</string>
+	<string id="bzm_j_ev_psistorm_1">
+		<text>A psi storm swept through. Huddled in shelter with my hands over my ears while something whispered my name.</text>
+	</string>
+	<string id="bzm_j_ev_psistorm_2">
+		<text>Psi storm. The air went violet and heavy, and the lightning didn't sound like lightning. Made it inside by a hair.</text>
+	</string>
+	<string id="bzm_j_ev_psistorm_3">
+		<text>Waited out a psi storm in a ruined house, teeth clenched, trying to remember my mother's face.</text>
+	</string>
+	<string id="bzm_j_ev_psistorm_4">
+		<text>Survived a psi storm. For an hour afterwards I wasn't sure which thoughts were mine.</text>
+	</string>
+	<string id="bzm_j_ev_psistorm_5">
+		<text>The sky came down in purple strokes. Psi storm. Found a stalker afterwards, sitting upright, eyes open, gone.</text>
+	</string>
+	<string id="bzm_j_ev_slept_1">
+		<text>Slept $hours hours on a pile of rags. No dreams, thank God.</text>
+	</string>
+	<string id="bzm_j_ev_slept_2">
+		<text>Got $hours hours of sleep, rifle in my arms like a lover.</text>
+	</string>
+	<string id="bzm_j_ev_slept_3">
+		<text>Crashed for $hours hours. Woke up stiff, cold and alive. I'll take it.</text>
+	</string>
+	<string id="bzm_j_ev_slept_4">
+		<text>Slept $hours hours with one ear open. Something scratched at the door around midnight.</text>
+	</string>
+	<string id="bzm_j_ev_slept_5">
+		<text>$hours hours of sleep, and in every one of them the Monolith was singing.</text>
+	</string>
+	<string id="bzm_j_ev_slept_6">
+		<text>Closed my eyes for what felt like a minute; the watch says $hours hours.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_1">
+		<text>Lost $companion. Buried what I could. Kept the lighter.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_2">
+		<text>$companion is dead. Was talking about going home only this morning.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_3">
+		<text>Watched $companion go down and couldn't do a damned thing. Scratched the name on a wall so somebody remembers.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_4">
+		<text>The Zone took $companion. We shared the last cigarette before it happened; didn't know it was the last.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_5">
+		<text>Said goodbye to $companion in a ditch beside the road. No priest, no vodka left to pour. Just me.</text>
+	</string>
+	<string id="bzm_j_ev_companion_lost_6">
+		<text>$companion didn't make it. The quiet where the jokes used to be is very loud.</text>
+	</string>
+	<string id="bzm_j_ev_companion_new_1">
+		<text>$companion walks with me now. An extra pair of eyes, and an extra mouth to feed.</text>
+	</string>
+	<string id="bzm_j_ev_companion_new_2">
+		<text>Picked up a companion: $companion. Seems decent, which in the Zone means hasn't shot me yet.</text>
+	</string>
+	<string id="bzm_j_ev_companion_new_3">
+		<text>Teamed up with $companion. Good to hear another voice at the fire, even when it's complaining.</text>
+	</string>
+	<string id="bzm_j_ev_companion_new_4">
+		<text>Shook hands with $companion and agreed to watch each other's backs. We'll see how long that lasts.</text>
+	</string>
+	<string id="bzm_j_ev_companion_new_5">
+		<text>Got company -- $companion. Snores like a pseudodog, shoots like a sniper. Fair trade.</text>
+	</string>
+	<string id="bzm_j_ev_jam_1">
+		<text>The $weapon jammed $count times. Swore at it in every language I know.</text>
+	</string>
+	<string id="bzm_j_ev_jam_2">
+		<text>$count jams from the $weapon. One more and it goes in a swamp.</text>
+	</string>
+	<string id="bzm_j_ev_jam_3">
+		<text>That cursed $weapon seized up $count times, and each time I heard my own funeral.</text>
+	</string>
+	<string id="bzm_j_ev_jam_4">
+		<text>Cleared the $weapon by feel with something closing in, then again, and again: $count jams in all.</text>
+	</string>
+	<string id="bzm_j_ev_jam_5">
+		<text>The $weapon is sick -- $count misfires. Clean it or bury it; haven't decided which.</text>
+	</string>
+	<string id="bzm_j_ev_longshot_1">
+		<text>Dropped $target from $dist metres. Held my breath until the body hit the grass.</text>
+	</string>
+	<string id="bzm_j_ev_longshot_2">
+		<text>A long shot -- $dist metres, and $target never heard it coming.</text>
+	</string>
+	<string id="bzm_j_ev_longshot_3">
+		<text>$dist metres, one round, $target down. The rifle and I understood each other for a moment.</text>
+	</string>
+	<string id="bzm_j_ev_longshot_4">
+		<text>Took $target at $dist metres with the wind pushing at the barrel. Lucky or good; I'll take either.</text>
+	</string>
+	<string id="bzm_j_ev_longshot_5">
+		<text>Picked off $target across $dist metres of open field. Never even saw the face.</text>
+	</string>
+	<string id="bzm_j_ev_headshots_1">
+		<text>$count clean headshots. My hands are steadier than my conscience.</text>
+	</string>
+	<string id="bzm_j_ev_headshots_2">
+		<text>Put $count rounds exactly where they needed to go. The old hunters would be proud, or sick.</text>
+	</string>
+	<string id="bzm_j_ev_headshots_3">
+		<text>Head, head, head -- $count of them. Somewhere along the way it stopped feeling like luck.</text>
+	</string>
+	<string id="bzm_j_ev_headshots_4">
+		<text>Cleaned the scope afterwards like it was holy. $count headshots will do that.</text>
+	</string>
+	<string id="bzm_j_ev_rankup_1">
+		<text>People at the fire call me $rank now. Not sure I earned it; not sure I want it.</text>
+	</string>
+	<string id="bzm_j_ev_rankup_2">
+		<text>Heard someone say "$rank" when I walked past. Took a moment to realise they meant me.</text>
+	</string>
+	<string id="bzm_j_ev_rankup_3">
+		<text>Word gets around in the Zone. Apparently I'm $rank now -- a fancier word for still alive.</text>
+	</string>
+	<string id="bzm_j_ev_rankup_4">
+		<text>The bar treats me differently these days. $rank, they say. Drinks come a little faster.</text>
+	</string>
+	<string id="bzm_j_ev_achievement_1">
+		<text>Something worth remembering: $item. Wrote it on the inside of my helmet.</text>
+	</string>
+	<string id="bzm_j_ev_achievement_2">
+		<text>Marked a milestone -- $item. Nobody to tell but this notebook.</text>
+	</string>
+	<string id="bzm_j_ev_achievement_3">
+		<text>$item. The kind of thing old stalkers nod about over vodka.</text>
+	</string>
+	<string id="bzm_j_ev_achievement_4">
+		<text>Chalked one up for myself: $item. The Zone doesn't hand out medals, so ink will have to do.</text>
+	</string>
+	<string id="bzm_j_ev_surrender_1">
+		<text>Someone threw down their weapon and begged. Surrenders on the day: $count. Let them walk away without their boots.</text>
+	</string>
+	<string id="bzm_j_ev_surrender_2">
+		<text>Hands up, faces in the dirt -- $count gave up before I pulled the trigger. Took the ammo, spared the rest.</text>
+	</string>
+	<string id="bzm_j_ev_surrender_3">
+		<text>Saw honest fear on someone's knees in the mud. Surrendered to me: $count. Took the guns, kept my bullets.</text>
+	</string>
+	<string id="bzm_j_ev_surrender_4">
+		<text>Mercy, for once. Surrender tally: $count. Let them go, and hope I don't regret it.</text>
+	</string>
+	<string id="bzm_j_ev_helped_1">
+		<text>Found a stalker bleeding in the grass and did what I could. Wounded helped: $count. Maybe the Zone keeps score.</text>
+	</string>
+	<string id="bzm_j_ev_helped_2">
+		<text>Medkits given away to strangers: $count. Somebody has to.</text>
+	</string>
+	<string id="bzm_j_ev_helped_3">
+		<text>Stopped for the wounded -- $count on the day. Bandaged hands, shared water, didn't ask names.</text>
+	</string>
+	<string id="bzm_j_ev_radiation_1">
+		<text>Soaked up far too many roentgens. The counter wouldn't stop crackling and my gums taste of metal.</text>
+	</string>
+	<string id="bzm_j_ev_radiation_2">
+		<text>Took a heavy dose. Drank vodka like medicine and felt the fever crawl up my spine.</text>
+	</string>
+	<string id="bzm_j_ev_radiation_3">
+		<text>Radiation got into me. Hands tingling, head swimming, the Geiger counter laughing at me in clicks.</text>
+	</string>
+	<string id="bzm_j_ev_radiation_4">
+		<text>Walked through a hot spot without meaning to. Now my skin itches from the inside.</text>
+	</string>
+	<string id="bzm_j_ev_radiation_5">
+		<text>The rads caught up with me. Threw up behind a shed, swallowed pills, stared at nothing for a while.</text>
+	</string>
+	<string id="bzm_j_ev_crafted_1">
+		<text>Spent hours at the workbench, oil to the elbows. Pieces fixed or built: $count.</text>
+	</string>
+	<string id="bzm_j_ev_crafted_2">
+		<text>Bench work by lamplight. Things patched, filed or tightened: $count. A good toolkit is worth more than a friend.</text>
+	</string>
+	<string id="bzm_j_ev_crafted_3">
+		<text>Tinkered with my gear until my knuckles bled. The tally on the bench reads $count.</text>
+	</string>
+	<string id="bzm_j_ev_crafted_4">
+		<text>Repairs, the endless chore -- $count on the day, and everything still smells of solvent.</text>
+	</string>
+	<string id="bzm_j_ev_lifelost_1">
+		<text>I died. I remember it -- the cold, the dark, the ground coming up. Then I woke, and I don't know why.</text>
+	</string>
+	<string id="bzm_j_ev_lifelost_2">
+		<text>Should be dead. I remember dying, the taste of it. The Zone spat me back out, and I don't think it was a gift.</text>
+	</string>
+	<string id="bzm_j_ev_lifelost_3">
+		<text>Something in me ended and something else started up again. I remember the dark too well to call it a dream.</text>
+	</string>
+	<string id="bzm_j_ev_lifelost_4">
+		<text>Woke with dirt in my mouth and a clear memory of my own death. The Zone gave me back. It will want something for that.</text>
+	</string>
+	<string id="bzm_j_ev_walked_1">
+		<text>Walked $km kilometres. Feet are blisters held together by socks.</text>
+	</string>
+	<string id="bzm_j_ev_walked_2">
+		<text>$km kilometres on foot through mud and rubble. My legs remember every one.</text>
+	</string>
+	<string id="bzm_j_ev_walked_3">
+		<text>Covered $km kilometres. The Zone is bigger on foot than on any map.</text>
+	</string>
+	<string id="bzm_j_ev_walked_4">
+		<text>The PDA says $km kilometres. My knees say more.</text>
+	</string>
+	<string id="bzm_j_ev_meds_1">
+		<text>Went through $count doses of medicine -- bandages, pills, the works. The kit is nearly empty.</text>
+	</string>
+	<string id="bzm_j_ev_meds_2">
+		<text>$count meds used. Patched, injected and swallowed my way through the day.</text>
+	</string>
+	<string id="bzm_j_ev_meds_3">
+		<text>Burned through $count medical supplies. At this rate I'll go broke before I go dead.</text>
+	</string>
+	<string id="bzm_j_ev_meds_4">
+		<text>Swallowed, stabbed, wrapped: $count times I reached for the medkit. Running out of places to bandage.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_1">
+		<text>The whispers came back tonight. They sound like my own voice, only patient.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_2">
+		<text>Keep seeing someone at the edge of the firelight. When I look, it's a stump. It's always a stump.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_3">
+		<text>My head feels full of wet cotton. Thoughts arrive from somewhere else, and they aren't mine.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_4">
+		<text>Something is counting in the back of my skull. It's past a hundred now. I don't know what happens at the end.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_5">
+		<text>Heard my name in the radio static again. Switched it off; still heard it.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_6">
+		<text>Can't trust my own eyes tonight. The walls breathe if I stare too long.</text>
+	</string>
+	<string id="bzm_j_mood_psy_low_7">
+		<text>The voices are kind tonight. That's how I know it's bad.</text>
+	</string>
+	<string id="bzm_j_mood_tired_1">
+		<text>So tired the letters keep sliding off the page.</text>
+	</string>
+	<string id="bzm_j_mood_tired_2">
+		<text>Every bone feels like wet sand. Sleep, soon, wherever I fall.</text>
+	</string>
+	<string id="bzm_j_mood_tired_3">
+		<text>Eyes burning, head heavy. Could sleep standing up, like a horse.</text>
+	</string>
+	<string id="bzm_j_mood_tired_4">
+		<text>Exhausted past the point of fear, which is a bad place to be in the Zone.</text>
+	</string>
+	<string id="bzm_j_mood_tired_5">
+		<text>Bone-tired. Even the dogs howling can't keep my eyes open.</text>
+	</string>
+	<string id="bzm_j_mood_hurt_1">
+		<text>Everything hurts. The bandages are soaked through already.</text>
+	</string>
+	<string id="bzm_j_mood_hurt_2">
+		<text>Limping badly. Every step reminds me where I got hit.</text>
+	</string>
+	<string id="bzm_j_mood_hurt_3">
+		<text>Bleeding slower now. Not stopped. Slower.</text>
+	</string>
+	<string id="bzm_j_mood_hurt_4">
+		<text>Hurts to breathe on the left side. Hurts to think about it, so I won't.</text>
+	</string>
+	<string id="bzm_j_mood_hurt_5">
+		<text>Pain keeps me company now -- quiet, constant, awake whenever I am.</text>
+	</string>
+	<string id="bzm_j_mood_hungry_1">
+		<text>Stomach growling louder than the dogs. Would kill for a tin of stew right now.</text>
+	</string>
+	<string id="bzm_j_mood_hungry_2">
+		<text>Hungry. Dreaming of fried potatoes and black bread like they're lost relatives.</text>
+	</string>
+	<string id="bzm_j_mood_hungry_3">
+		<text>Belly empty, hands weak. Even pseudodog meat is starting to sound like an idea.</text>
+	</string>
+	<string id="bzm_j_mood_hungry_4">
+		<text>Haven't eaten properly in too long. Living on spit and cigarette smoke.</text>
+	</string>
+	<string id="bzm_j_mood_thirsty_1">
+		<text>Thirsty enough to drink from a puddle, and out here that's how people die.</text>
+	</string>
+	<string id="bzm_j_mood_thirsty_2">
+		<text>Mouth like sandpaper. Rationing the last of the water a capful at a time.</text>
+	</string>
+	<string id="bzm_j_mood_thirsty_3">
+		<text>Tongue stuck to the roof of my mouth. Would trade a full magazine for a cold bottle.</text>
+	</string>
+	<string id="bzm_j_mood_thirsty_4">
+		<text>Dry as an old bolt. Every stream I pass sets the counter clicking.</text>
+	</string>
+	<string id="bzm_j_mood_hardened_1">
+		<text>Killing comes easier now. I don't like how little it costs me.</text>
+	</string>
+	<string id="bzm_j_mood_hardened_2">
+		<text>Went through a body's pockets without even checking the face first. When did that start?</text>
+	</string>
+	<string id="bzm_j_mood_hardened_3">
+		<text>Used to throw up after a fight. Now I eat right after. Maybe the Zone is winning.</text>
+	</string>
+	<string id="bzm_j_mood_hardened_4">
+		<text>My hands don't shake anymore. Not sure that's a good sign.</text>
+	</string>
+	<string id="bzm_j_mood_hardened_5">
+		<text>Caught myself whistling while I dragged a corpse off the road. Something in me has gone cold.</text>
+	</string>
+	<string id="bzm_j_mood_lonely_1">
+		<text>Haven't spoken to anyone in days. Caught myself talking to the stove.</text>
+	</string>
+	<string id="bzm_j_mood_lonely_2">
+		<text>Nothing but dogs and wind for company lately. I'd give a lot for a bad joke from a stranger.</text>
+	</string>
+	<string id="bzm_j_mood_lonely_3">
+		<text>Lonely. Sang an old song by the fire just to hear something human.</text>
+	</string>
+	<string id="bzm_j_mood_lonely_4">
+		<text>Days without another soul. The Zone is crowded with ghosts and empty of people.</text>
+	</string>
+	<string id="bzm_j_mood_lonely_5">
+		<text>Nobody to share the fire with. Opened a tin for two out of habit, then remembered.</text>
+	</string>
+	<string id="bzm_j_mood_rich_1">
+		<text>Pockets heavy with roubles. Keep checking over my shoulder -- money draws bandits like blood draws dogs.</text>
+	</string>
+	<string id="bzm_j_mood_rich_2">
+		<text>Rich, for now. Bought the good vodka and drank it with my back to the wall.</text>
+	</string>
+	<string id="bzm_j_mood_rich_3">
+		<text>Feeling lucky, which usually means something is about to go very wrong.</text>
+	</string>
+	<string id="bzm_j_mood_rich_4">
+		<text>More money than sense in my pack tonight. Sleeping on it, literally.</text>
+	</string>
+	<string id="bzm_j_mood_broke_1">
+		<text>Counted my money twice. Didn't take long either time.</text>
+	</string>
+	<string id="bzm_j_mood_broke_2">
+		<text>Nearly broke. In the Zone, empty pockets are just a slower way of dying.</text>
+	</string>
+	<string id="bzm_j_mood_broke_3">
+		<text>Down to a handful of coins and a tin of beans. The trader won't even look at me.</text>
+	</string>
+	<string id="bzm_j_mood_broke_4">
+		<text>Broke. Trying to decide which piece of gear I can live without. None, is the answer.</text>
+	</string>
+	<string id="bzm_j_mood_calm_1">
+		<text>A rare quiet evening. Tea in a tin mug, stars overhead, nothing trying to kill me.</text>
+	</string>
+	<string id="bzm_j_mood_calm_2">
+		<text>Peaceful, for once. Watched the sunset through a broken roof and didn't think about anything.</text>
+	</string>
+	<string id="bzm_j_mood_calm_3">
+		<text>Calm tonight. The fire crackles, somebody's guitar at the next camp is out of tune, and it's perfect.</text>
+	</string>
+	<string id="bzm_j_mood_calm_4">
+		<text>Nothing hurts, nothing chases me. Writing this slowly, so it lasts.</text>
+	</string>
+	<string id="bzm_j_mood_calm_5">
+		<text>A moment of peace. The anomalies glow softly across the field, like a town seen from a night train.</text>
+	</string>
+	<string id="bzm_j_mood_calm_6">
+		<text>Quiet. Even the counter has nothing to say. Savouring it.</text>
+	</string>
+	<string id="bzm_j_psy_1">
+		<text>They know my name now.</text>
+	</string>
+	<string id="bzm_j_psy_2">
+		<text>The trees were closer this morning.</text>
+	</string>
+	<string id="bzm_j_psy_3">
+		<text>Who keeps knocking?</text>
+	</string>
+	<string id="bzm_j_psy_4">
+		<text>Don't look at the window.</text>
+	</string>
+	<string id="bzm_j_psy_5">
+		<text>It's singing again. Under the ground.</text>
+	</string>
+	<string id="bzm_j_psy_6">
+		<text>My hands were someone else's for a minute.</text>
+	</string>
+	<string id="bzm_j_psy_7">
+		<text>Count the bolts. Count the bolts.</text>
+	</string>
+	<string id="bzm_j_psy_8">
+		<text>The Monolith said yes.</text>
+	</string>
+	<string id="bzm_j_psy_9">
+		<text>Somebody else wrote this line. Not me.</text>
+	</string>
+	<string id="bzm_j_psy_10">
+		<text>Stop whispering. Please.</text>
+	</string>
+	<string id="bzm_j_psy_11">
+		<text>The dead don't stay where you leave them.</text>
+	</string>
+	<string id="bzm_j_psy_12">
+		<text>Blood tastes like batteries.</text>
+	</string>
+	<string id="bzm_j_close_generic_1">
+		<text>The Zone keeps its own counsel. Tomorrow will be whatever it wants.</text>
+	</string>
+	<string id="bzm_j_close_generic_2">
+		<text>Another day survived. That's the only score that counts here.</text>
+	</string>
+	<string id="bzm_j_close_generic_3">
+		<text>Enough for today. The pencil is blunt and so am I.</text>
+	</string>
+	<string id="bzm_j_close_generic_4">
+		<text>Still breathing. I write that down every night, just in case.</text>
+	</string>
+	<string id="bzm_j_close_generic_5">
+		<text>Tomorrow, the same: bolts, bullets, prayers.</text>
+	</string>
+	<string id="bzm_j_close_generic_6">
+		<text>That's the day. Not good, not bad -- survived.</text>
+	</string>
+	<string id="bzm_j_close_generic_7">
+		<text>Spat three times over my left shoulder and knocked on the rifle stock. Superstition is cheaper than armour.</text>
+	</string>
+	<string id="bzm_j_close_generic_8">
+		<text>One more day in the Zone. Or one fewer, depending on how you count.</text>
+	</string>
+	<string id="bzm_j_close_generic_9">
+		<text>Whatever comes tomorrow, it'll find me awake and armed.</text>
+	</string>
+	<string id="bzm_j_close_generic_10">
+		<text>The fire is dying, and so is the pencil. Good night, Zone.</text>
+	</string>
+	<string id="bzm_j_close_generic_11">
+		<text>If someone finds this notebook: I tried. That's all.</text>
+	</string>
+	<string id="bzm_j_close_generic_12">
+		<text>Thought of home tonight -- the kitchen, the radio, the smell of bread. Should never have come here.</text>
+	</string>
+	<string id="bzm_j_close_night_1">
+		<text>Writing by firelight. Something howled out past the trees and the whole camp went quiet.</text>
+	</string>
+	<string id="bzm_j_close_night_2">
+		<text>Past midnight. The dogs are howling again, closer than last night.</text>
+	</string>
+	<string id="bzm_j_close_night_3">
+		<text>Late now. The stars here are too bright, and some of them move.</text>
+	</string>
+	<string id="bzm_j_close_night_4">
+		<text>Night. Can't sleep, so I write. Somewhere out there someone is screaming -- or something that learned how.</text>
+	</string>
+	<string id="bzm_j_close_night_5">
+		<text>Midnight, cold tea, a stub of candle. The Zone sounds different in the dark. Hungrier.</text>
+	</string>
+	<string id="bzm_j_close_night_6">
+		<text>Small hours. The sentry is nodding off, so I'm the one watching the dark.</text>
+	</string>
+	<string id="bzm_j_close_night_7">
+		<text>Didn't say the word "last" all day. Not going to start now, at midnight.</text>
+	</string>
+	<string id="bzm_j_close_plan_1">
+		<text>Tomorrow: $level. Need ammo, bandages and a lot of luck.</text>
+	</string>
+	<string id="bzm_j_close_plan_2">
+		<text>Plan for tomorrow is simple -- get through $level in one piece.</text>
+	</string>
+	<string id="bzm_j_close_plan_3">
+		<text>First light, out into $level again, if the Zone lets me.</text>
+	</string>
+	<string id="bzm_j_close_plan_4">
+		<text>Morning belongs to $level, whatever it wants from me.</text>
+	</string>
+	<string id="bzm_j_close_plan_5">
+		<text>Will try $level tomorrow. Checked the rifle twice, the gas mask once, my nerve not at all.</text>
+	</string>
+	<string id="bzm_j_close_plan_6">
+		<text>Before $level tomorrow: no shaving, no goodbyes, no counting bullets out loud. The rules are the rules.</text>
+	</string>
+	<string id="bzm_j_close_plan_7">
+		<text>Tomorrow I'll see what $level is hiding. Hopefully not my grave.</text>
+	</string>
+	<string id="bzm_j_close_tired_1">
+		<text>Can't keep my eyes open. Will finish this in the...</text>
+	</string>
+	<string id="bzm_j_close_tired_2">
+		<text>Too tired. The pencil keeps wandering off the line and I...</text>
+	</string>
+	<string id="bzm_j_close_tired_3">
+		<text>Have to remember to check the... no. Tomorrow.</text>
+	</string>
+	<string id="bzm_j_close_tired_4">
+		<text>So tired. Rest now. The Zone can wait until...</text>
+	</string>
+	<string id="bzm_j_close_tired_5">
+		<text>Writing with my eyes shut now. If this makes no sense, it's because...</text>
+	</string>
+	<string id="bzm_j_close_tired_6">
+		<text>Need to clean the rifle before I sleep, need to...</text>
+	</string>
+	<string id="bzm_j_quiet_1">
+		<text>Nothing worth writing down happened in $level. In the Zone, that's a good day.</text>
+	</string>
+	<string id="bzm_j_quiet_2">
+		<text>A quiet day in $level. Ate, cleaned the rifle, watched the clouds. Suspicious.</text>
+	</string>
+	<string id="bzm_j_quiet_3">
+		<text>Spent the day in $level doing nothing much. Mended a sleeve and listened to the radio crackle.</text>
+	</string>
+	<string id="bzm_j_quiet_4">
+		<text>$level was quiet: no shooting, no howling, no blowout. Felt like holding my breath for twelve hours.</text>
+	</string>
+	<string id="bzm_j_quiet_5">
+		<text>Nothing happened in $level. Wrote that sentence twice to make sure it's true.</text>
+	</string>
+	<string id="bzm_j_quiet_6">
+		<text>Sat around in $level waiting for something. Nothing came. Not sure if I'm relieved or disappointed.</text>
+	</string>
+	<string id="bzm_j_quiet_7">
+		<text>An empty day in $level -- cards, weak tea and old stories told badly.</text>
+	</string>
+	<string id="bzm_j_quiet_8">
+		<text>Didn't leave $level. Rested, packed and repacked my bag three times, listened to the Geiger tick.</text>
+	</string>
+	<string id="bzm_j_quiet_9">
+		<text>The old-timers say never call a day quiet out loud. So I'll only write it: quiet day in $level.</text>
+	</string>
+	<string id="bzm_j_last_mutant_1">
+		<text>Something big moving in the bushes, circling. I can hear it breathing. If it comes from the left I</text>
+	</string>
+	<string id="bzm_j_last_mutant_2">
+		<text>It found my trail. Out of shells, three rounds left in the pistol, and it's coming over the ri</text>
+	</string>
+	<string id="bzm_j_last_mutant_3">
+		<text>It's in the room with me. Can't see it, but the air is wrong, right ther</text>
+	</string>
+	<string id="bzm_j_last_mutant_4">
+		<text>Heard the wet breathing again, close, nothing in sight. Writing this in case someone finds my bo</text>
+	</string>
+	<string id="bzm_j_last_mutant_5">
+		<text>Climbed onto a rusted truck roof. Down below, it's waiting. Patient. I'm n</text>
+	</string>
+	<string id="bzm_j_last_mutant_6">
+		<text>Claws on the door again. The hinges won't hold much longer. If anyone reads this, tell the bar that</text>
+	</string>
+	<string id="bzm_j_last_stalker_1">
+		<text>Footsteps outside. Two, maybe three of them. Told them I had nothing worth taking, but they</text>
+	</string>
+	<string id="bzm_j_last_stalker_2">
+		<text>Pinned down behind the wall. Reloading now. If I make a break for the trees I might</text>
+	</string>
+	<string id="bzm_j_last_stalker_3">
+		<text>They're talking about me like I'm already dead. Maybe they're righ</text>
+	</string>
+	<string id="bzm_j_last_stalker_4">
+		<text>Shot through the side. Can hear them laughing on the other side of the fence. Just need to reach the</text>
+	</string>
+	<string id="bzm_j_last_stalker_5">
+		<text>Someone has been following me since noon. Saw the scope glint on the ridge again, I'm going to</text>
+	</string>
+	<string id="bzm_j_last_stalker_6">
+		<text>They want the artefact. I told them where it's hidden, but they still</text>
+	</string>
+	<string id="bzm_j_last_anomaly_1">
+		<text>Threw the bolt and it went right through. Safe. Stepping forward now, the air is hum</text>
+	</string>
+	<string id="bzm_j_last_anomaly_2">
+		<text>The hiss is everywhere. Can't tell which way is out. Ears popping, hair standing up, one more st</text>
+	</string>
+	<string id="bzm_j_last_anomaly_3">
+		<text>Detector going mad, but the artefact is right there, just one more step and I can rea</text>
+	</string>
+	<string id="bzm_j_last_anomaly_4">
+		<text>Ground's shimmering. Out of bolts. Should have turned back an hour ago, but it's so close and the light is so</text>
+	</string>
+	<string id="bzm_j_last_radiation_1">
+		<text>Counter hasn't stopped screaming for an hour. Out of anti-rad. Threw up twice. Need to find a way out before</text>
+	</string>
+	<string id="bzm_j_last_radiation_2">
+		<text>Skin's hot, teeth loose, last of the vodka gone. Just need to rest a moment, then I'll walk out of this hot spot and</text>
+	</string>
+	<string id="bzm_j_last_radiation_3">
+		<text>Hair coming out in clumps. Can't keep anything down. The clicking won't stop, the clicking won't st</text>
+	</string>
+	<string id="bzm_j_last_radiation_4">
+		<text>Swear I'm glowing. The counter is one solid crackle now, can't feel my fingers, can't feel my fing</text>
+	</string>
+	<string id="bzm_j_last_psy_1">
+		<text>They're asking me to come closer. Such kind voices. They say if I take off the helmet it'll stop hurt</text>
+	</string>
+	<string id="bzm_j_last_psy_2">
+		<text>Not my hand writing this. Not my hand. Somebody is behind my eyes and it wants me to put down the pencil and go to the</text>
+	</string>
+	<string id="bzm_j_last_psy_3">
+		<text>The singing. It's everywhere, it's beautiful, I understand now, I just have to wal</text>
+	</string>
+	<string id="bzm_j_last_psy_4">
+		<text>Head splitting open. Can see the light in the north, the call, have to answer, have t</text>
+	</string>
+	<string id="bzm_j_last_emission_1">
+		<text>Sky's gone red. No cover in sight, nothing but open field. Running for the tree line, if I can just make it to</text>
+	</string>
+	<string id="bzm_j_last_emission_2">
+		<text>The siren started too late. Ground is shaking. That old shed won't hold, need a cellar, need to</text>
+	</string>
+	<string id="bzm_j_last_emission_3">
+		<text>Emission coming. Heart pounding, ears full of the roar. There's a pipe ahead, maybe two hundred metres, if I</text>
+	</string>
+	<string id="bzm_j_last_emission_4">
+		<text>Red light everywhere. The air tastes of copper. Lying flat in a ditch and praying it passes ov</text>
+	</string>
+	<string id="bzm_j_last_bleeding_1">
+		<text>Ran out of bandages an hour ago. Pressing my hand on it but it keeps com</text>
+	</string>
+	<string id="bzm_j_last_bleeding_2">
+		<text>Can't stop the bleeding. Getting cold. Just going to close my eyes for a moment and then I'll</text>
+	</string>
+	<string id="bzm_j_last_bleeding_3">
+		<text>Blood all over the page. Sorry about that. If someone finds this, my stash is under the</text>
+	</string>
+	<string id="bzm_j_last_bleeding_4">
+		<text>Leg won't stop bleeding. Belt tied round it, too weak to pull it tight. Going to rest here a minu</text>
+	</string>
+	<string id="bzm_j_last_fall_1">
+		<text>The ladder is rusted through, but it's the only way down. Testing the first rung now, if it holds I</text>
+	</string>
+	<string id="bzm_j_last_fall_2">
+		<text>Ledge is narrower than it looked. Just have to step across the gap, it's not even that far, if I don't look dow</text>
+	</string>
+	<string id="bzm_j_last_fall_3">
+		<text>Roof's giving way under me, concrete cracking, trying to reach the</text>
+	</string>
+	<string id="bzm_j_last_hunger_1">
+		<text>No food for days. Chewed a strip of leather off the belt. Too weak to walk to the next camp, maybe if I rest</text>
+	</string>
+	<string id="bzm_j_last_hunger_2">
+		<text>Hands shaking so badly I can barely write. Dreamed of bread again. If someone passes by, maybe they'll have a</text>
+	</string>
+	<string id="bzm_j_last_hunger_3">
+		<text>Last tin was three days ago. Stomach doesn't even hurt anymore. Going to try the old village, there might be someth</text>
+	</string>
+	<string id="bzm_j_last_unknown_1">
+		<text>Something feels wrong. Can't put my finger on it, but the air is</text>
+	</string>
+	<string id="bzm_j_last_unknown_2">
+		<text>Everything's gone quiet. No birds, no wind, no counter. Just a ringing in my ears and a strange taste of</text>
+	</string>
+	<string id="bzm_j_last_unknown_3">
+		<text>Felt it before I saw it. Writing fast because I don't know how long I've got, if anyone finds</text>
+	</string>
+	<string id="bzm_j_last_unknown_4">
+		<text>Strange. My hands look far away, the page is so bright, I think I'll just sit down here for a</text>
+	</string>
+	<string id="bzm_j_last_unknown_5">
+		<text>Sorry, Mama. I should have stayed home and</text>
+	</string>
+	<string id="bzm_j_last_unknown_6">
+		<text>Something touched my shoulder. Nobody's here. Going to turn around and look, and if it's</text>
+	</string>
+</string_table>

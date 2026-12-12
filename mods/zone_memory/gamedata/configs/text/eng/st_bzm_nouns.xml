@@ -304,4 +304,49 @@
 	<string id="bzm_weather_fog">
 		<text>in the fog</text>
 	</string>
+	<string id="bzm_facname_stalker">
+		<text>the Loners</text>
+	</string>
+	<string id="bzm_facname_bandit">
+		<text>the Bandits</text>
+	</string>
+	<string id="bzm_facname_dolg">
+		<text>Duty</text>
+	</string>
+	<string id="bzm_facname_freedom">
+		<text>Freedom</text>
+	</string>
+	<string id="bzm_facname_csky">
+		<text>Clear Sky</text>
+	</string>
+	<string id="bzm_facname_ecolog">
+		<text>the Ecologists</text>
+	</string>
+	<string id="bzm_facname_killer">
+		<text>the Mercenaries</text>
+	</string>
+	<string id="bzm_facname_army">
+		<text>the Military</text>
+	</string>
+	<string id="bzm_facname_monolith">
+		<text>Monolith</text>
+	</string>
+	<string id="bzm_facname_renegade">
+		<text>the Renegades</text>
+	</string>
+	<string id="bzm_facname_greh">
+		<text>Sin</text>
+	</string>
+	<string id="bzm_facname_isg">
+		<text>the ISG</text>
+	</string>
+	<string id="bzm_facname_zombied">
+		<text>the Zombified</text>
+	</string>
+	<string id="bzm_facname_trader">
+		<text>the traders</text>
+	</string>
+	<string id="bzm_facname_unknown">
+		<text>strangers</text>
+	</string>
 </string_table>

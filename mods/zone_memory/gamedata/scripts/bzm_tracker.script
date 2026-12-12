@@ -1,0 +1,1118 @@
+--[[
+	Zone Memory - bzm_tracker
+	Engine glue: turns Anomaly callbacks into bzm_model calls, keeps the live run inside
+	the save (save_state/load_state) and mirrors it to the archive (bzm_archive) on every
+	save, level change, death and periodically.
+
+	Every callback runs through bzm_util.safe(): a bug here logs once and never breaks
+	the game.
+--]]
+
+local RUN = nil          -- live run record (also stored in m_data.bzm_run)
+local LOADED = nil       -- run table found in the save being loaded
+local S = {}             -- transient state, never saved
+
+local HIT_NAMES = { [0] = "burn", [1] = "shock", [2] = "chemical_burn", [3] = "radiation",
+	[4] = "telepatic", [5] = "wound", [6] = "fire_wound", [7] = "strike", [8] = "explosion",
+	[9] = "wound_2", [10] = "light_burn" }
+
+-- actor bone -> body part (same mapping as GAMMA's body health system)
+PART = { [19] = "head", [17] = "head", [16] = "head", [15] = "head", [14] = "head",
+	[13] = "torso", [12] = "torso", [11] = "torso", [2] = "torso", [1] = "torso",
+	[20] = "leftarm", [21] = "leftarm", [22] = "leftarm", [23] = "leftarm",
+	[33] = "rightarm", [34] = "rightarm", [35] = "rightarm", [36] = "rightarm",
+	[3] = "leftleg", [4] = "leftleg", [5] = "leftleg", [7] = "rightleg", [8] = "rightleg",
+	[9] = "rightleg", [0] = "leftleg", [65535] = "torso" }
+
+local HEAD_BONES = { [15] = true, [16] = true, [17] = true, [18] = true, [19] = true }
+
+FACTIONS = { "stalker", "bandit", "dolg", "freedom", "csky", "ecolog", "killer", "army",
+	"monolith", "renegade", "greh", "isg" }
+
+local MUT_ALIAS = {
+	dog = "blind_dog", blind_dog = "blind_dog", pseudodog = "pseudodog", psy_dog = "psydog",
+	psydog = "psydog", giant = "pseudogiant", pseudo_gigant = "pseudogiant",
+	pseudogiant = "pseudogiant", bird = "crow", crow = "crow", sm_karlik = "karlik",
+	karlik = "karlik", sm_lurker = "lurker", lurker = "lurker", sm_polter_g = "poltergeist",
+	poltergeist = "poltergeist", polter = "poltergeist", sm_pyro_g = "pyrogeist",
+	pyrogeist = "pyrogeist", sm_pseudo_g = "pseudogeist", pseudogeist = "pseudogeist",
+	sm_psysucker = "psysucker", psysucker = "psysucker", sm_bloodsucker = "bloodsucker",
+	bloodsucker = "bloodsucker", boar = "boar", burer = "burer", cat = "cat",
+	chimera = "chimera", controller = "controller", flesh = "flesh", fracture = "fracture",
+	snork = "snork", tushkano = "tushkano", zombie = "zombie", rat = "rat", rotan = "rat",
+	bear = "bear",
+}
+
+local STAT_EVENTS = {
+	emissions = "emission", psi_storms = "psi_storm", stashes_found = "stash",
+	enemies_surrendered = "surrendered", wounded_helped = "helped",
+	items_crafted = "crafted", self_repairs = "crafted",
+}
+
+-------------------------------------------------------------------------------
+-- small helpers
+-------------------------------------------------------------------------------
+
+local function tr(id)
+	if game and game.translate_string then
+		return game.translate_string(id)
+	end
+	return id
+end
+
+function opt(key, def)
+	if bzm_mcm and bzm_mcm.get then
+		local v = bzm_mcm.get(key)
+		if v ~= nil then
+			return v
+		end
+	end
+	return def
+end
+
+local function log(fmt, ...)
+	if opt("debug", false) and printf then
+		printf("BZM: " .. fmt, ...)
+	end
+end
+
+local function actor()
+	return db and db.actor
+end
+
+local function try(fn, ...)
+	local ok, a, b, c = pcall(fn, ...)
+	if ok then
+		return a, b, c
+	end
+	return nil
+end
+
+local function is_actor(o)
+	return o ~= nil and try(o.id, o) == AC_ID
+end
+
+function norm_faction(comm)
+	comm = tostring(comm or "unknown")
+	comm = comm:gsub("^actor_", "")
+	if comm == "" or comm == "monster" then
+		return "unknown"
+	end
+	return comm
+end
+
+function item_name(sec)
+	if not sec then
+		return nil
+	end
+	local n = try(ui_item.get_sec_name, sec)
+	if n and n ~= "" then
+		return n
+	end
+	local inv = ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "inv_name")
+	return inv and tr(inv) or sec
+end
+
+function mutant_key(obj)
+	local sec = try(obj.section, obj) or ""
+	local lsec = sec:lower()
+	if lsec:find("psy_dog") then return "psydog" end
+	if lsec:find("rotan") then return "rat" end
+	local cands = {}
+	if ini_sys then
+		cands[1] = try(ini_sys.r_string_ex, ini_sys, sec, "kind")
+		cands[2] = try(ini_sys.r_string_ex, ini_sys, sec, "species")
+	end
+	for _, c in ipairs(cands) do
+		if c then
+			local k = MUT_ALIAS[c:lower()]
+			if k then
+				return k
+			end
+		end
+	end
+	for alias, k in pairs(MUT_ALIAS) do
+		if #alias > 3 and lsec:find(alias, 1, true) then
+			return k
+		end
+	end
+	return "unknown"
+end
+
+function hazard_key(sec, htype)
+	local s = tostring(sec or ""):lower()
+	if s:find("electr") or s:find("witches") or s:find("tesla") then return "electric" end
+	if s:find("thermal") or s:find("zhar") or s:find("burn") or s:find("fire") or s:find("flame") then return "burner" end
+	if s:find("acid") or s:find("chem") or s:find("buzz") or s:find("fruit") or s:find("toxic") then return "chemical" end
+	if s:find("grav") or s:find("mosquito") or s:find("vortex") or s:find("springboard") or s:find("funnel") or s:find("mincer") then return "gravity" end
+	if s:find("radio") then return "radiation" end
+	if s:find("psy") then return "psy" end
+	if htype == "shock" then return "electric" end
+	if htype == "chemical_burn" then return "chemical" end
+	if htype == "burn" or htype == "light_burn" then return "burner" end
+	return "unknown"
+end
+
+local function hazard_from_type(htype)
+	if htype == "radiation" then return "radiation" end
+	if htype == "telepatic" then return "psy" end
+	if htype == "strike" then return "fall" end
+	if htype == "burn" or htype == "light_burn" then return "fire" end
+	if htype == "chemical_burn" then return "chemical" end
+	if htype == "shock" then return "electric" end
+	if htype == "explosion" then return "explosion" end
+	if htype == "wound" or htype == "wound_2" then return "bleeding" end
+	return "unknown"
+end
+
+local function surge_active()
+	return (try(surge_manager.is_started) and true) or false
+end
+
+local function psi_active()
+	return (try(psi_storm_manager.is_started) and true) or false
+end
+
+local function weather_cat()
+	local w = tostring(try(level.get_weather) or ""):lower()
+	local rain = tonumber(try(level.rain_factor)) or 0
+	if w:find("storm") or w:find("thunder") then return "storm" end
+	if w:find("rain") or rain > 0.15 then return "rain" end
+	if w:find("fog") or w:find("mist") then return "fog" end
+	if w:find("clear") or w:find("sun") then return "clear" end
+	return "cloudy"
+end
+
+local function point_desc(obj)
+	local s = try(dynamic_news_helper.GetPointDescription, obj)
+	if type(s) ~= "string" then
+		return nil
+	end
+	s = s:gsub("%%c%[[^%]]*%]", ""):gsub("[,%s]+$", "")
+	return s
+end
+
+local function rank_name(a)
+	return try(ranks.get_obj_rank_name, a) or "novice"
+end
+
+-------------------------------------------------------------------------------
+-- calendar
+-------------------------------------------------------------------------------
+
+local function days_from_civil(y, m, d)
+	y = (m <= 2) and (y - 1) or y
+	local era = math.floor(y / 400)
+	local yoe = y - era * 400
+	local mp = (m + 9) % 12
+	local doy = math.floor((153 * mp + 2) / 5) + d - 1
+	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
+	return era * 146097 + doe - 719468
+end
+
+local function date_of(ct)
+	local y, m, d, h, mi = ct:get(0, 0, 0, 0, 0, 0, 0)
+	return y, m, d, h, mi
+end
+
+function zone_day()
+	local now = try(game.get_game_time)
+	if not now then
+		return RUN and RUN.day or 1
+	end
+	local y, m, d = date_of(now)
+	local start = try(level.get_start_time)
+	if start then
+		local sy, sm, sd = date_of(start)
+		local n = days_from_civil(y, m, d) - days_from_civil(sy, sm, sd) + 1
+		if n >= 1 then
+			return n
+		end
+	end
+	return RUN and RUN.day or 1
+end
+
+local function clock()
+	return tonumber(try(level.get_time_hours)) or 0, tonumber(try(level.get_time_minutes)) or 0
+end
+
+-------------------------------------------------------------------------------
+-- snapshots
+-------------------------------------------------------------------------------
+
+function gear_list()
+	local a = actor()
+	local list = {}
+	if not a then
+		return list
+	end
+	local seen = {}
+	for slot = 1, 13 do
+		local obj = try(a.item_in_slot, a, slot)
+		if obj then
+			local id = try(obj.id, obj)
+			if id and not seen[id] then
+				seen[id] = true
+				local sec = try(obj.section, obj)
+				list[#list + 1] = { slot = slot, sec = sec, name = item_name(sec), cond = try(obj.condition, obj) }
+			end
+		end
+	end
+	pcall(function()
+		a:iterate_belt(function(owner, obj)
+			local sec = obj:section()
+			list[#list + 1] = { slot = "belt", sec = sec, name = item_name(sec), cond = obj:condition() }
+		end)
+	end)
+	return list
+end
+
+local function body_parts()
+	local inj = rawget(_G, "zzz_player_injuries")
+	if not (inj and type(inj.health) == "table" and type(inj.maxhp) == "table") then
+		return nil
+	end
+	local t = {}
+	for k, v in pairs(inj.health) do
+		local mx = inj.maxhp[k]
+		if type(v) == "number" and type(mx) == "number" and mx > 0 then
+			t[k] = v / mx
+		end
+	end
+	return t
+end
+
+local function companions_now()
+	local cur = {}
+	local squads = axr_companions and axr_companions.companion_squads
+	if type(squads) ~= "table" then
+		return cur
+	end
+	for _, squad in pairs(squads) do
+		pcall(function()
+			for k in squad:squad_members() do
+				local id = k.id
+				local obj = level.object_by_id(id)
+				local name = obj and try(obj.character_name, obj)
+				local comm = obj and try(obj.character_community, obj)
+				if not name then
+					local se = alife_object(id)
+					name = se and try(se.character_name, se)
+					comm = comm or (se and try(se.community, se))
+				end
+				cur[id] = { name = name or "?", comm = norm_faction(comm) }
+			end
+		end)
+	end
+	return cur
+end
+
+local function ironman_state()
+	local st = try(alife_storage_manager.get_state)
+	local im = st and st.ironman
+	if type(im) == "table" and im.uuid then
+		return im
+	end
+	return nil
+end
+
+local function mode_info()
+	local im = ironman_state()
+	return {
+		ironman = (im ~= nil) or (try(IsHardcoreMode) and true) or false,
+		ironman_uuid = im and im.uuid,
+		lives_limit = im and im.death_limit,
+		azazel = try(IsAzazelMode) and true or false,
+		story = try(IsStoryMode) and true or false,
+		survival = try(IsSurvivalMode) and true or false,
+		agony = try(IsAgonyMode) and true or false,
+		timer = try(IsTimerMode) and true or false,
+		lives_lost = 0,
+	}
+end
+
+local function stat_count(k)
+	return tonumber(try(game_statistics.get_statistic_count, k)) or 0
+end
+
+local function snapshot_vanilla()
+	if not RUN then return end
+	local stats = {}
+	pcall(function()
+		for k, v in pairs(game_statistics.actor_statistics or {}) do
+			if type(v) == "table" and type(v.count) == "number" then
+				stats[k] = v.count
+			end
+		end
+	end)
+	local ach = {}
+	pcall(function()
+		for k, v in pairs(game_statistics.actor_achievements or {}) do
+			if type(v) == "table" and v.unlocked then
+				ach[#ach + 1] = k
+			end
+		end
+		table.sort(ach)
+	end)
+	RUN.vanilla.stats = stats
+	RUN.vanilla.achievements = ach
+	RUN.vanilla.levels_visited = try(game_statistics.get_actor_visited_levels_count)
+end
+
+-------------------------------------------------------------------------------
+-- journal context
+-------------------------------------------------------------------------------
+
+function build_ctx(weather_override)
+	local a = actor()
+	local h, mi = clock()
+	local ctx = {
+		level = try(level.name),
+		hour = h, minute = mi,
+		weather = weather_override or weather_cat(),
+		day = RUN and RUN.day or 1,
+		max_events = opt("journal_events", 4),
+	}
+	if a then
+		ctx.psy = tonumber(a.psy_health) or 1
+		ctx.health = tonumber(a.health) or 1
+		ctx.bleeding = (tonumber(a.bleeding) or 0) > 0.1
+		ctx.hunger = 1 - (tonumber(a.satiety) or 1)
+		ctx.money = try(a.money, a) or 0
+	end
+	ctx.thirst = tonumber(try(actor_status_thirst.get_water_deprivation)) or 0
+	ctx.sleep = tonumber(try(actor_status_sleep.get_sleep_deprivation)) or 0
+	local comps = RUN and RUN.flags.companions or {}
+	ctx.alone = next(comps) == nil
+	ctx.days_alone = RUN and RUN.flags.days_alone or 0
+	ctx.lifetime_kills = RUN and bzm_model.total_kills(RUN) or 0
+	return ctx
+end
+
+local function seed_for(day, salt)
+	return bzm_util.hash(tostring(RUN and RUN.id) .. ":" .. tostring(day) .. ":" .. tostring(salt or ""))
+end
+
+function preview_today()
+	if not RUN then
+		return ""
+	end
+	return bzm_journal.compose_day(RUN.buf, build_ctx(RUN.buf.last_weather), tr, seed_for(RUN.day, "preview"))
+end
+
+local function notify(title_id, text)
+	if not opt("notify", true) then return end
+	local a = actor()
+	if a and a.give_game_news then
+		pcall(a.give_game_news, a, tr(title_id), text, "ui_inGame2_PD_Otmecheniy_zonoy", 0, 6000)
+	end
+end
+
+local function write_day_entry(old)
+	if not opt("journal", true) then
+		return
+	end
+	local ctx = build_ctx(old.last_weather)
+	local quiet = #bzm_journal.collect_events(old, ctx, tr) == 0
+	if quiet and not opt("quiet_days", true) then
+		return
+	end
+	local text = bzm_journal.compose_day(old, ctx, tr, seed_for(old.day))
+	if text and text ~= "" then
+		local h, mi = clock()
+		table.insert(RUN.journal, { day = old.day, h = h, m = mi, kind = "day", text = text })
+		notify("ui_bzm_news_title", bzm_util.fill(tr("ui_bzm_news_entry"), { day = old.day }))
+	end
+end
+
+local function check_day()
+	local d = zone_day()
+	if d > RUN.day then
+		local skipped = d - RUN.day - 1
+		local old = bzm_model.roll_day(RUN, d)
+		if skipped > 0 then
+			RUN.travel.nights = RUN.travel.nights + skipped
+		end
+		if next(RUN.flags.companions or {}) == nil and (old.bought + old.sold) == 0 then
+			RUN.flags.days_alone = (RUN.flags.days_alone or 0) + 1 + skipped
+		else
+			RUN.flags.days_alone = 0
+		end
+		write_day_entry(old)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- archive
+-------------------------------------------------------------------------------
+
+function flush()
+	if not RUN then
+		return false
+	end
+	local a = actor()
+	if a then
+		RUN.now.money = try(a.money, a) or RUN.now.money
+		RUN.now.level = try(level.name) or RUN.now.level
+		RUN.now.hour, RUN.now.minute = clock()
+		RUN.now.gear = gear_list()
+	end
+	snapshot_vanilla()
+	S.last_flush = time_global()
+	return bzm_archive.save_run(RUN, tr)
+end
+
+local function reconcile(run)
+	local sum = bzm_archive.get_summary and bzm_archive.get_summary(run.id)
+	local arch = sum and tonumber(sum.lives_lost) or 0
+	local have = run.mode.lives_lost or 0
+	for _ = have + 1, arch do
+		bzm_model.life_lost(run)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- run lifecycle
+-------------------------------------------------------------------------------
+
+local function make_id()
+	local t = bzm_archive.now_real()
+	local r = math.random(1000, 9999)
+	return string.format("%d_%d", tonumber(t) or 0, r)
+end
+
+local function create_run()
+	local a = actor()
+	local h, mi = clock()
+	local mid = stat_count("level_changes") > 0 or (stat_count("killed_stalkers") + stat_count("killed_monsters")) > 0
+	local comm = try(get_actor_true_community) or try(character_community, a)
+	local lvl = try(level.name)
+	local info = {
+		id = make_id(),
+		name = try(a.character_name, a) or "?",
+		faction = norm_faction(comm),
+		icon = try(a.character_icon, a),
+		level = lvl,
+		place = point_desc(a),
+		day = zone_day(),
+		hour = h, minute = mi,
+		created_real = bzm_archive.now_real(),
+		mid_run_install = mid,
+		money = try(a.money, a) or 0,
+		rank = try(a.character_rank, a) or 0,
+		rank_name = rank_name(a),
+		reputation = try(a.character_reputation, a) or 0,
+		mode = mode_info(),
+		start_gear = gear_list(),
+	}
+	local run = bzm_model.new_run(info)
+	bzm_model.timeline(run, { k = "start", level = lvl, mid = mid or nil })
+	bzm_model.enter_level(run, lvl, run.day)
+	return run
+end
+
+local function init_stat_baseline()
+	RUN.flags.stat_last = RUN.flags.stat_last or {}
+	for k in pairs(STAT_EVENTS) do
+		if RUN.flags.stat_last[k] == nil then
+			RUN.flags.stat_last[k] = stat_count(k)
+		end
+	end
+end
+
+local function start_tracking()
+	local a = actor()
+	S = {
+		last_t = time_global(),
+		t1 = time_global(),
+		t5 = time_global(),
+		pos = a and vector():set(a:position()),
+		last_bone = {},
+		last_flush = time_global(),
+	}
+	local ok, m = pcall(function() return callbacks_gameobject end)
+	S.monolith = ok and m ~= nil
+	S.bullets = S.monolith and rawget(_G, "CBulletOnInit") ~= nil
+end
+
+local function on_first_update()
+	if LOADED and LOADED.id and type(LOADED.v) == "number" then
+		RUN = LOADED
+		reconcile(RUN)
+		local lvl = try(level.name)
+		if lvl and RUN.now.level ~= lvl then
+			bzm_model.enter_level(RUN, lvl, RUN.day)
+		end
+	else
+		RUN = create_run()
+	end
+	LOADED = nil
+	RUN.flags = RUN.flags or {}
+	RUN.flags.companions = RUN.flags.companions or companions_now()
+	init_stat_baseline()
+	start_tracking()
+	if bzm_rumours and bzm_rumours.on_level_enter then
+		bzm_util.safe("rumours", bzm_rumours.on_level_enter, RUN)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- periodic work
+-------------------------------------------------------------------------------
+
+local function tick1()
+	local a = actor()
+	if not a then return end
+	local pos = a:position()
+	if S.pos then
+		local d = pos:distance_to(S.pos)
+		if d > 0.05 and d < 60 then
+			bzm_model.walked(RUN, d)
+		end
+	end
+	S.pos = vector():set(pos)
+	local recent = S.last_attacker and (time_global() - S.last_attacker.t) < 15000 and S.last_attacker or nil
+	bzm_model.health_sample(RUN, tonumber(a.health), recent)
+	bzm_model.radiation(RUN, tonumber(a.radiation))
+	bzm_model.money(RUN, try(a.money, a))
+	RUN.now.hour, RUN.now.minute = clock()
+	check_day()
+end
+
+local function check_companions()
+	local cur = companions_now()
+	local known = RUN.flags.companions or {}
+	for id, c in pairs(cur) do
+		if not known[id] then
+			bzm_model.companion(RUN, "join", c.name, c.comm)
+		end
+	end
+	for id, c in pairs(known) do
+		if not cur[id] then
+			local obj = level.object_by_id(id)
+			local se = alife_object(id)
+			local dead = (obj and not try(obj.alive, obj)) or ((not obj) and (not se))
+			if dead then
+				bzm_model.companion(RUN, "lost", c.name, c.comm)
+			end
+		end
+	end
+	RUN.flags.companions = cur
+end
+
+local function check_stats()
+	local last = RUN.flags.stat_last
+	for k, ev in pairs(STAT_EVENTS) do
+		local n = stat_count(k)
+		local prev = last[k] or n
+		if n > prev then
+			for _ = 1, math.min(n - prev, 20) do
+				if ev == "emission" then bzm_model.emission(RUN)
+				elseif ev == "psi_storm" then bzm_model.psi_storm(RUN)
+				elseif ev == "stash" then bzm_model.stash(RUN)
+				elseif ev == "surrendered" then bzm_model.surrendered(RUN, "unknown")
+				elseif ev == "helped" then bzm_model.helped(RUN, "unknown")
+				elseif ev == "crafted" then bzm_model.crafted(RUN, 1)
+				end
+			end
+		end
+		last[k] = n
+	end
+end
+
+local function tick5()
+	local a = actor()
+	if not a then return end
+	bzm_model.weather(RUN, weather_cat())
+	for _, f in ipairs(FACTIONS) do
+		local gw = try(relation_registry.community_goodwill, f, AC_ID)
+		if type(gw) == "number" then
+			bzm_model.goodwill(RUN, f, gw)
+		end
+	end
+	bzm_model.rank(RUN, try(a.character_rank, a) or RUN.now.rank, rank_name(a))
+	check_companions()
+	check_stats()
+	local interval = (tonumber(opt("archive_interval", 10)) or 10) * 60000
+	if interval > 0 and (time_global() - (S.last_flush or 0)) >= interval then
+		flush()
+	end
+end
+
+local function on_update()
+	if not RUN or S.dead or RUN.flags.retired then return end
+	local t = time_global()
+	local dt = t - (S.last_t or t)
+	S.last_t = t
+	if dt > 0 and dt < 60000 then
+		local secs = dt / 1000
+		RUN.playtime_s = (RUN.playtime_s or 0) + secs
+		bzm_model.level_time(RUN, try(level.name) or "unknown", secs)
+	end
+	if t - (S.t1 or 0) >= 1000 then
+		S.t1 = t
+		bzm_util.safe("tracker.tick1", tick1)
+	end
+	if t - (S.t5 or 0) >= 5000 then
+		S.t5 = t
+		bzm_util.safe("tracker.tick5", tick5)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- event callbacks
+-------------------------------------------------------------------------------
+
+local function active_weapon()
+	local a = actor()
+	local w = a and try(a.active_item, a)
+	local sec = w and try(w.section, w)
+	return sec, item_name(sec)
+end
+
+local function record_kill(victim, cat, key)
+	local a = actor()
+	local wsec, wname = active_weapon()
+	local dist = 0
+	pcall(function() dist = victim:position():distance_to(a:position()) end)
+	local vid = try(victim.id, victim)
+	local lb = vid and S.last_bone[vid]
+	local head = lb and (time_global() - lb.t) < 2000 and lb.head or false
+	bzm_model.kill(RUN, {
+		cat = cat, key = key,
+		name = cat == "faction" and try(victim.character_name, victim) or nil,
+		weapon = wsec, weapon_name = wname, dist = dist, headshot = head,
+		level = try(level.name),
+	})
+	if vid then S.last_bone[vid] = nil end
+end
+
+local function on_npc_death(victim, who)
+	if not (RUN and victim and who) or not is_actor(who) then return end
+	record_kill(victim, "faction", norm_faction(character_community(victim)))
+end
+
+local function on_monster_death(victim, who)
+	if not (RUN and victim and who) or not is_actor(who) then return end
+	record_kill(victim, "mutant", mutant_key(victim))
+end
+
+local function head_bone(obj, bone, is_human)
+	if is_human then
+		return HEAD_BONES[bone] or false
+	end
+	local name = obj and obj.bone_name and try(obj.bone_name, obj, bone)
+	return type(name) == "string" and (name:find("head") or name:find("jaw")) and true or false
+end
+
+local function on_target_hit(obj, amount, dir, who, bone, cat)
+	if not (RUN and obj and who) or not is_actor(who) then return end
+	local key = cat == "faction" and norm_faction(character_community(obj)) or mutant_key(obj)
+	bzm_model.damage_dealt(RUN, { cat = cat, key = key, amount = tonumber(amount) or 0 })
+	local head = head_bone(obj, bone, cat == "faction")
+	local id = try(obj.id, obj)
+	if id then
+		S.last_bone[id] = { t = time_global(), head = head }
+	end
+	if not S.bullets then
+		local wsec = active_weapon()
+		if wsec then
+			bzm_model.bullet_hit(RUN, wsec, head)
+		end
+	end
+end
+
+local function on_npc_hit(obj, amount, dir, who, bone)
+	on_target_hit(obj, amount, dir, who, bone, "faction")
+end
+
+local function on_monster_hit(obj, amount, dir, who, bone)
+	on_target_hit(obj, amount, dir, who, bone, "mutant")
+end
+
+local function on_before_hit(shit, bone_id, flags)
+	if not RUN or not shit then return end
+	local who = shit.draftsman
+	S.pending = { htype = HIT_NAMES[tonumber(shit.type) or -1] or "unknown", who_id = who and try(who.id, who), t = time_global() }
+end
+
+local function classify_source(who, htype)
+	if who and not is_actor(who) then
+		if IsStalker(who) then
+			return "faction", norm_faction(character_community(who)), try(who.character_name, who)
+		elseif IsMonster(who) then
+			return "mutant", mutant_key(who)
+		end
+		return "hazard", hazard_key(try(who.section, who), htype)
+	end
+	if surge_active() and (htype == "telepatic" or htype == "radiation" or htype == "shock") then
+		return "hazard", "emission"
+	end
+	if psi_active() and htype == "telepatic" then
+		return "hazard", "psi_storm"
+	end
+	return "hazard", hazard_from_type(htype)
+end
+
+local function on_actor_hit(obj, amount, dir, who, bone)
+	if not RUN then return end
+	amount = tonumber(amount) or 0
+	if amount <= 0 then return end
+	local p = S.pending
+	local htype = (p and (time_global() - p.t) < 1000) and p.htype or "unknown"
+	local cat, key, name = classify_source(who, htype)
+	bzm_model.damage_taken(RUN, { cat = cat, key = key, amount = amount, htype = htype, part = PART[tonumber(bone) or -1] or "torso" })
+	local t = time_global()
+	if cat == "faction" or cat == "mutant" then
+		S.last_attacker = { cat = cat, key = key, name = name, t = t }
+	end
+	S.last_hit = { cat = cat, key = key, name = name, htype = htype, t = t, self = who ~= nil and is_actor(who) }
+end
+
+local function on_weapon_fired(obj, wpn)
+	if not RUN or S.bullets then return end
+	local sec = wpn and try(wpn.section, wpn)
+	if not sec then
+		sec = active_weapon()
+	end
+	if sec then
+		bzm_model.shot(RUN, sec, item_name(sec))
+	end
+end
+
+local function on_bullet_init(b)
+	if not (RUN and b) or b.parent_id ~= AC_ID then return end
+	local w = b.weapon_id and level.object_by_id(b.weapon_id)
+	local sec = w and try(w.section, w)
+	if sec then
+		bzm_model.shot(RUN, sec, item_name(sec))
+	end
+end
+
+local function on_bullet_impact(b)
+	if not (RUN and b) or b.parent_id ~= AC_ID or not b.target_id or b.target_id == 65535 then return end
+	local target = level.object_by_id(b.target_id)
+	if not target or is_actor(target) then return end
+	local human = IsStalker(target) and true or false
+	if not human and not IsMonster(target) then return end
+	local w = b.weapon_id and level.object_by_id(b.weapon_id)
+	local sec = w and try(w.section, w)
+	if sec then
+		bzm_model.bullet_hit(RUN, sec, head_bone(target, b.element, human))
+	end
+end
+
+local function on_weapon_jammed(wpn)
+	if not RUN then return end
+	local sec = wpn and try(wpn.section, wpn)
+	if sec then
+		bzm_model.jam(RUN, sec, item_name(sec))
+	end
+end
+
+local function item_kind(sec)
+	local kind = tostring(ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "kind") or ""):lower()
+	local cls = tostring(ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "class") or ""):upper()
+	if kind:find("med") or kind:find("drug") or cls == "II_MEDKI" or cls == "II_BANDAGE" or cls == "II_ANTIRAD" then
+		return "med"
+	elseif kind:find("drink") then
+		return "drink"
+	elseif kind:find("food") or kind:find("cooked") or cls == "II_FOOD" then
+		return "food"
+	end
+	return "other"
+end
+
+local function on_item_use(obj, sec)
+	if not RUN then return end
+	sec = sec or (obj and try(obj.section, obj))
+	if sec then
+		bzm_model.item_used(RUN, sec, item_kind(sec))
+	end
+end
+
+local function on_item_take(obj)
+	if not (RUN and obj) or not IsArtefact(obj) then return end
+	local id = try(obj.id, obj)
+	RUN.flags.arts = RUN.flags.arts or {}
+	if id and RUN.flags.arts[id] then return end
+	if id then
+		RUN.flags.arts[id] = true
+	end
+	local sec = obj:section()
+	local value = ini_sys and try(ini_sys.r_float_ex, ini_sys, sec, "cost") or 0
+	bzm_model.artefact(RUN, sec, item_name(sec), value)
+end
+
+local function trade_with(obj, cost, npc, buy)
+	if not RUN then return end
+	local comm = npc and try(npc.character_community, npc)
+	bzm_model.trade(RUN, {
+		faction = norm_faction(comm),
+		trader = npc and try(npc.character_name, npc) or "?",
+		amount = tonumber(cost) or 0,
+		buy = buy,
+	})
+end
+
+local function on_item_buy(obj, cost, npc) trade_with(obj, cost, npc, true) end
+local function on_item_sell(obj, cost, npc) trade_with(obj, cost, npc, false) end
+
+local function on_vanilla_trade(item, sell_bye, money)
+	if not RUN or S.monolith then return end
+	bzm_model.trade(RUN, { faction = "unknown", trader = "?", amount = tonumber(money) or 0, buy = not sell_bye })
+end
+
+local function on_task(tsk, state, tm, id)
+	if not RUN then return end
+	if state ~= task.completed and state ~= task.fail then return end
+	local info = tm and tm.task_info and tm.task_info[id]
+	local gid = info and info.task_giver_id
+	local se = gid and alife_object(gid)
+	local comm = se and try(se.community, se)
+	local name = se and try(se.character_name, se)
+	bzm_model.task(RUN, norm_faction(comm), state == task.completed, name)
+end
+
+local function on_sleep(hours)
+	if not RUN then return end
+	bzm_model.slept(RUN, tonumber(hours) or 0)
+	check_day()
+end
+
+local function on_achievement(id, message)
+	if not RUN then return end
+	local name = tr("st_achievement_" .. tostring(id))
+	if name == "st_achievement_" .. tostring(id) then
+		name = type(message) == "string" and message or tostring(id)
+	end
+	bzm_model.achievement(RUN, id, name)
+end
+
+local function on_level_changing()
+	if not RUN then return end
+	flush()
+end
+
+local function save_state(m_data)
+	if not RUN then return end
+	m_data.bzm_run = RUN
+	flush()
+end
+
+local function load_state(m_data)
+	LOADED = m_data and m_data.bzm_run
+end
+
+-------------------------------------------------------------------------------
+-- death
+-------------------------------------------------------------------------------
+
+local function death_cause(who)
+	local last = S.last_hit
+	if last and (time_global() - last.t) > 5000 then
+		last = nil
+	end
+	if who and not is_actor(who) then
+		if IsStalker(who) then
+			local w = try(who.active_item, who)
+			local wsec = w and try(w.section, w)
+			return "stalker", norm_faction(character_community(who)), try(who.character_name, who), item_name(wsec)
+		elseif IsMonster(who) then
+			return "mutant", mutant_key(who)
+		end
+		return "anomaly", hazard_key(try(who.section, who), last and last.htype)
+	end
+	if last then
+		if last.cat == "faction" then
+			return "stalker", last.key, last.name
+		elseif last.cat == "mutant" then
+			return "mutant", last.key
+		end
+		local k = last.key
+		if k == "electric" or k == "burner" or k == "chemical" or k == "gravity" then return "anomaly", k end
+		if k == "radiation" then return "radiation", k end
+		if k == "psy" then return psi_active() and "psi_storm" or "psy", k end
+		if k == "psi_storm" then return "psi_storm", k end
+		if k == "emission" then return "emission", k end
+		if k == "fall" then return "fall", k end
+		if k == "fire" then return "fire", k end
+		if k == "explosion" then return last.self and "self" or "explosion", k end
+		if k == "bleeding" then return "bleeding", k end
+	end
+	if surge_active() then return "emission", "emission" end
+	if psi_active() then return "psi_storm", "psi_storm" end
+	local a = actor()
+	if a then
+		if (tonumber(a.satiety) or 1) <= 0.02 then return "hunger", "hunger" end
+		local thirst = tonumber(try(actor_status_thirst.get_water_deprivation)) or 0
+		if thirst >= 0.98 then return "thirst", "thirst" end
+		if (tonumber(a.bleeding) or 0) > 0.3 then return "bleeding", "bleeding" end
+	end
+	return "unknown", "unknown"
+end
+
+function death_snapshot(who_id)
+	local a = actor()
+	local who = who_id and level.object_by_id(who_id)
+	local cat, key, name, kweapon = death_cause(who)
+	local h, mi = clock()
+	local pos = a and try(a.position, a)
+	local wsec, wname = active_weapon()
+	local comps = {}
+	for _, c in pairs(RUN.flags.companions or {}) do
+		comps[#comps + 1] = c.name
+	end
+	return {
+		cat = cat, key = key, name = name, killer_weapon = kweapon,
+		level = try(level.name),
+		place = a and point_desc(a),
+		pos = pos and { x = pos.x, y = pos.y, z = pos.z },
+		hour = h, minute = mi,
+		weather = weather_cat(),
+		day = RUN.day,
+		health = a and tonumber(a.health),
+		parts = body_parts(),
+		bleeding = a and tonumber(a.bleeding),
+		radiation = a and tonumber(a.radiation),
+		psy = a and tonumber(a.psy_health),
+		satiety = a and tonumber(a.satiety),
+		thirst = tonumber(try(actor_status_thirst.get_water_deprivation)),
+		sleep = tonumber(try(actor_status_sleep.get_sleep_deprivation)),
+		money = a and try(a.money, a),
+		weapon = wname,
+		gear = gear_list(),
+		companions = comps,
+	}
+end
+
+local function finalize_dead(snap)
+	RUN.status = "dead"
+	RUN.death = snap
+	RUN.ended_real = bzm_archive.now_real()
+	bzm_model.killed_by(RUN, snap.cat == "stalker" and "faction" or snap.cat, snap.key)
+	bzm_model.timeline(RUN, { k = "death", cat = snap.cat, key = snap.key, level = snap.level })
+	local ctx = build_ctx(snap.weather)
+	local last = bzm_journal.compose_last(RUN.buf, ctx, snap.cat, tr, seed_for(RUN.day, "last"))
+	table.insert(RUN.journal, { day = RUN.day, h = snap.hour, m = snap.minute, kind = "last", text = last or "" })
+	RUN.legacy = { level = snap.level, pos = snap.pos, place = snap.place, name = RUN.who.name, day = RUN.day }
+	RUN.obituary = bzm_obituary.compose(RUN, tr)
+	flush()
+end
+
+local function lost_life(snap)
+	bzm_model.life_lost(RUN, { cat = snap.cat, key = snap.key })
+	RUN.lost_lives = RUN.lost_lives or {}
+	table.insert(RUN.lost_lives, { day = snap.day, cat = snap.cat, key = snap.key, name = snap.name, level = snap.level, hour = snap.hour, minute = snap.minute })
+	flush()
+end
+
+function finalize_death()
+	if not RUN or S.dead then return end
+	S.dead = true
+	local snap = S.death_snap or death_snapshot(nil)
+	local im = ironman_state()
+	if im then
+		local final = ((tonumber(im.death_count) or 0) + 1) >= (tonumber(im.death_limit) or 1)
+		if final then
+			finalize_dead(snap)
+		else
+			lost_life(snap)
+		end
+	elseif opt("count_deaths", true) then
+		lost_life(snap)
+	end
+end
+
+local function on_before_death(who_id, flags)
+	if not RUN then return end
+	S.death_snap = death_snapshot(who_id)
+	if not S.monolith then
+		-- no actor_on_death callback available: decide now
+		finalize_death()
+	end
+end
+
+local function on_death()
+	finalize_death()
+end
+
+-------------------------------------------------------------------------------
+-- public API (UI)
+-------------------------------------------------------------------------------
+
+function get_run()
+	return RUN
+end
+
+function add_note(text)
+	if not RUN then return false end
+	text = bzm_util.trim(text)
+	if text == "" then return false end
+	local h, mi = clock()
+	table.insert(RUN.journal, { day = RUN.day, h = h, m = mi, kind = "note", text = text })
+	return true
+end
+
+function retire()
+	if not RUN or RUN.status ~= "active" then return false end
+	local a = actor()
+	local h, mi = clock()
+	local wsec, wname = active_weapon()
+	RUN.status = "retired"
+	RUN.ended_real = bzm_archive.now_real()
+	RUN.death = {
+		level = try(level.name), place = a and point_desc(a), hour = h, minute = mi,
+		weather = weather_cat(), day = RUN.day, money = a and try(a.money, a), weapon = wname,
+		gear = gear_list(),
+	}
+	bzm_model.timeline(RUN, { k = "retired", level = RUN.death.level })
+	RUN.obituary = bzm_obituary.compose(RUN, tr)
+	RUN.flags.retired = true
+	flush()
+	return true
+end
+
+-------------------------------------------------------------------------------
+-- registration
+-------------------------------------------------------------------------------
+
+local function reg(name, fn)
+	RegisterScriptCallback(name, bzm_util.guard("tracker." .. name, fn))
+end
+
+function on_game_start()
+	local ok, m = pcall(function() return callbacks_gameobject end)
+	local monolith = ok and m ~= nil
+	local bullets = monolith and rawget(_G, "CBulletOnInit") ~= nil
+
+	reg("load_state", load_state)
+	reg("save_state", save_state)
+	reg("actor_on_first_update", on_first_update)
+	reg("actor_on_update", on_update)
+	reg("on_level_changing", on_level_changing)
+	reg("npc_on_death_callback", on_npc_death)
+	reg("monster_on_death_callback", on_monster_death)
+	reg("npc_on_hit_callback", on_npc_hit)
+	reg("monster_on_hit_callback", on_monster_hit)
+	reg("actor_on_before_hit", on_before_hit)
+	reg("actor_on_hit_callback", on_actor_hit)
+	reg("actor_on_weapon_fired", on_weapon_fired)
+	reg("actor_on_weapon_jammed", on_weapon_jammed)
+	reg("actor_on_item_use", on_item_use)
+	reg("actor_on_item_take", on_item_take)
+	reg("actor_on_trade", on_vanilla_trade)
+	reg("actor_on_sleep", on_sleep)
+	reg("actor_on_achievement_earned", on_achievement)
+	reg("actor_on_before_death", on_before_death)
+	if monolith then
+		reg("actor_on_death", on_death)
+		reg("actor_on_item_buy", on_item_buy)
+		reg("actor_on_item_sell", on_item_sell)
+		reg("actor_on_task_callback", on_task)
+	end
+	if bullets then
+		reg("bullet_on_init", on_bullet_init)
+		reg("bullet_on_impact", on_bullet_impact)
+	end
+end

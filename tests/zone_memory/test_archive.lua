@@ -4,8 +4,7 @@ local T = {}
 local dir
 
 function T.setup()
-	dir = H.TMP .. "/archive_" .. tostring(math.random(1, 1e9)) .. "/"
-	os.execute("mkdir -p '" .. dir .. "'")
+	dir = H.fresh_dir("archive")
 	bzm_archive.set_base_path(dir)
 	bzm_archive.set_clock(function() return 5000 end)
 end
