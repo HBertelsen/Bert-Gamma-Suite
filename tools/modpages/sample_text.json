@@ -1,0 +1,174 @@
+{
+  "bac": {
+    "contacts": [
+      {
+        "dead": false,
+        "details": [
+          "First met: day 1, Cordon",
+          "Last seen: day 3, Cordon",
+          "Meetings: 2",
+          "Conversations: 1",
+          "Days you traded: 1",
+          "Greetings: 1"
+        ],
+        "faction": "the traders",
+        "name": "Sidorovich",
+        "rank": "Novice",
+        "rel": "Acquaintance"
+      },
+      {
+        "dead": true,
+        "death_text": "In Cordon, Petro Shmel fell to a bloodsucker. Somebody pour one out tonight. The Zone felt a little less empty with Petro Shmel in it. You remember Cordon, and the first hello.",
+        "details": [
+          "First met: day 1, Cordon",
+          "Died: day 2, Cordon",
+          "Meetings: 1",
+          "Conversations: 1"
+        ],
+        "faction": "the Loners",
+        "name": "Petro Shmel",
+        "rank": "Novice",
+        "rel": "Met once"
+      }
+    ],
+    "death_notice": "PDA signal lost: Vasya Gnoy, Agroprom. Cause of death: attacked by a chimera. You first met Vasya Gnoy in Cordon. It feels like yesterday.",
+    "greetings": [
+      {
+        "base": "bac_greet_saved",
+        "faction": "the Loners",
+        "name": "Grisha Bolotny",
+        "text": "Sasha! If it weren't for you, I'd be feeding the crows right now -- I haven't forgotten."
+      },
+      {
+        "base": "bac_greet_long",
+        "faction": "the Military",
+        "name": "Major Kuznetsov",
+        "text": "Hey, stranger. 16 days is a long time in the Zone -- long enough to forget a face, but not yours, Sasha."
+      },
+      {
+        "base": "bac_greet_hostile",
+        "faction": "the Bandits",
+        "name": "Lyokha Shram",
+        "text": "So it's Sasha. Things have changed -- take one more step and find out how much."
+      },
+      {
+        "base": "bac_greet_comrade",
+        "faction": "Freedom",
+        "name": "Tolik Ryzhy",
+        "text": "Sasha! Last time we walked together we both came back, and in my book that's a good omen."
+      }
+    ],
+    "sid_greeting": "Whatever you're selling, Sasha, I'm buying -- unless it glows too much, then we haggle."
+  },
+  "bdr": {
+    "memory": {
+      "mood": "memory",
+      "motifs": [
+        "money",
+        "place",
+        "kill_mutant"
+      ],
+      "text": "The last few days come back to you out of order, like photographs spilled from an envelope onto a kitchen table. You are counting out 12 400 roubles on a table, and every note turns into a dry leaf the moment you set it down. In Agroprom the buildings are made of paper, and they rustle when the wind goes through them. The moment you killed a snork plays over and over, ending differently each time: it runs, it sits down, once it simply bows. Awake, or near enough. You lie still a while, sorting what happened from what did not, and not getting very far.",
+      "title": "Echoes"
+    },
+    "nightmare": {
+      "day": 2,
+      "mood": "nightmare",
+      "text": "Black snow is falling in the middle of summer. It settles on your sleeves and does not melt, and nobody else seems to notice. Your heart stops and starts, stops and starts, as if the Zone has not made up its mind. Somewhere close, a bloodsucker waits for the verdict. You lie awake without moving and count to a hundred, very slowly, before you dare to look around.",
+      "title": "Bad Night"
+    },
+    "peace": {
+      "mood": "peace",
+      "motifs": [
+        "place"
+      ],
+      "text": "You are standing at a bus stop in summer. The asphalt is soft with heat, the bus is late, and you do not mind at all. You stand on a roof in Cordon and watch the whole place turn over slowly in its sleep, like an old dog by a stove. You wake slowly, warm, and for one long moment you do not know where you are, and it does not matter.",
+      "title": "A Quiet Dream"
+    },
+    "strange": {
+      "mood": "memory",
+      "motifs": [
+        "fallen",
+        "home",
+        "place"
+      ],
+      "text": "By torchlight you are writing in your notebook, but the pages fill faster than your hand can move. In Cordon there is a grave with a helmet on a stake and Ivan Krotov scratched into the metal. You do not know why you have taken your cap off. A kitchen with yellow curtains and a pot lid rattling on the stove. Your grandmother's hands, floury to the wrist, press dough flat on the oilcloth. The wind in Dark Valley is saying your name, but only the first half, as if it has forgotten the rest. You wake to the ordinary sounds of the Zone: wind, a distant shot, the counter muttering to itself. It all fades before you can hold it.",
+      "title": "Afterimage"
+    }
+  },
+  "errors": [
+
+  ],
+  "lw": {
+    "friend_note": {
+      "body": "Always worked alone. Fewer people to share with, fewer to bury. Nobody to bury me either, it turns out. Always meant to be the one telling this story at the fire. Somebody tell it for me, and lie a little. Shot at a bloodsucker until the barrel was too hot to touch. Wasn't enough. Never is. There's a stash. Not far. Look at the marks on my PDA, and don't tell the traders where you got it. Never paid you back for that favour, Sasha. Consider this note the receipt.",
+      "head": "Shaky letters on a strip of wallpaper torn from some abandoned flat:",
+      "name": "Petro Shmel",
+      "sign": "- Petro Shmel (Novice, the Loners), 00:10"
+    },
+    "stranger_note": {
+      "body": "Halfway to the Army Warehouses. The radio has been nothing but hiss for an hour, and the road ahead looks too clean. Still got Ivan Shpak's blood under my fingernails. Scrubbed them in every puddle I passed. Didn't help. Ran out of shells with a bloodsucker still coming through the grass. Four rounds in the pistol. Saving the last one. My savings aren't in any bank. Look on the PDA for the little cross somewhere in Garbage.",
+      "head": "Inside a vodka label, peeled off the bottle in one careful piece:",
+      "name": "Oleg Kostyl",
+      "sign": "- Oleg Kostyl (Veteran, Duty), 02:14"
+    }
+  },
+  "zm": {
+    "days": 4,
+    "headline": "Torn apart by a bloodsucker, Garbage",
+    "journal": [
+      {
+        "header": "Day 1",
+        "kind": "day",
+        "text": "Rain in Cordon turned every road into brown soup and every puddle into a question. Crossed into Cordon for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. One more name I'll never know: a bandit, face down in the grass. Put down a blind dog near the road. The flies arrived before I'd finished reloading. Crawled close to the hiss and came back with Jellyfish. Fingers still tingling. Nothing hurts, nothing chases me. Writing this slowly, so it lasts. Past midnight. The dogs are howling again, closer than last night."
+      },
+      {
+        "header": "Day 2, 00:11  (found note)",
+        "kind": "found_note",
+        "text": "Found a note on Vovan Kozyr's body: Two weeks now since I left on my own. Not a human voice in all that time, unless the static counts. Should've stayed in Kiev stealing cars. Better money, warmer nights, and the cops at least take bribes. Shouted that I'm neutral, that I've got nothing worth taking. By way of an answer, loners threw a grenade. Everything worth having is buried in Cordon, not on me. The PDA knows where."
+      },
+      {
+        "header": "Day 2, 00:11  (found note)",
+        "kind": "found_note",
+        "text": "Found a note on Petro Shmel's body: Always worked alone. Fewer people to share with, fewer to bury. Nobody to bury me either, it turns out. Always meant to be the one telling this story at the fire. Somebody tell it for me, and lie a little. Shot at a bloodsucker until the barrel was too hot to touch. Wasn't enough. Never is. There's a stash. Not far. Look at the marks on my PDA, and don't tell the traders where you got it. Never paid you back for that favour, Sasha. Consider this note the receipt."
+      },
+      {
+        "header": "Day 2, 07:11  (dream)",
+        "kind": "dream",
+        "text": "Bad Night. Black snow is falling in the middle of summer. It settles on your sleeves and does not melt, and nobody else seems to notice. Your heart stops and starts, stops and starts, as if the Zone has not made up its mind. Somewhere close, a bloodsucker waits for the verdict. You lie awake without moving and count to a hundred, very slowly, before you dare to look around."
+      },
+      {
+        "header": "Day 2",
+        "kind": "day",
+        "text": "Rain on Cordon since morning. Boots soaked through within the hour, and even the Geiger counter sounded drowned. Brought down a bloodsucker -- the kind of thing veterans tell stories about in the bar. Now I have one of my own. Got cornered by blind dogs in a ditch. Shot 3 before the rest lost their nerve. Picked off a bloodsucker across 295 metres of open field. Never even saw the face. Slept 7 hours on a pile of rags. No dreams, thank God. A rare quiet evening. Tea in a tin mug, stars overhead, nothing trying to kill me. Midnight, cold tea, a stub of candle. The Zone sounds different in the dark. Hungrier."
+      },
+      {
+        "header": "Day 3",
+        "kind": "day",
+        "text": "An empty day in Garbage -- cards, weak tea and old stories told badly."
+      },
+      {
+        "header": "Day 4, 00:10  (last entry)",
+        "kind": "last",
+        "text": "It's in the room with me. Can't see it, but the air is wrong, right ther"
+      }
+    ],
+    "list_row": {
+      "sub": "Loners - Day 4 - Ironman  |  Torn apart by a bloodsucker, Garbage",
+      "title": "Sasha Krot"
+    },
+    "name": "Sasha Krot",
+    "obituary": "In memory of Sasha Krot, who wore the Loners colours and earned the title Novice the hard way. The Zone allowed 4 days. The Zone always sets the terms. Became a meal for a bloodsucker in Garbage, near the train depot, at 00:10. Mutant tally, mostly blind dogs: 4. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. All that remained: 2 500 roubles and the AK-74, still loaded. Good hunting, wherever the road goes now.",
+    "timeline": [
+      "Day 1, 08:00  Arrived in the Zone at Cordon.",
+      "Day 1, 08:00  First time in Cordon.",
+      "Day 1, 08:05  First human kill: a bandit.",
+      "Day 1, 08:05  Killed a blind dog for the first time.",
+      "Day 1, 08:05  First artefact: Jellyfish.",
+      "Day 2, 00:10  Killed a bloodsucker for the first time.",
+      "Day 2, 00:10  Petro Shmel, someone you knew, died in Cordon.",
+      "Day 2, 00:11  Slept 7 hours.",
+      "Day 4, 00:10  Killed by a bloodsucker in Garbage."
+    ]
+  }
+}

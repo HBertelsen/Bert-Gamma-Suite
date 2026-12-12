@@ -88,7 +88,7 @@
 		<text>You got them back on their feet when they were wounded.</text>
 	</string>
 	<string id="ui_bac_d_greeted">
-		<text>Greeted you: $n times</text>
+		<text>Greetings: $n</text>
 	</string>
 	<string id="ui_bac_empty_title">
 		<text>No contacts yet</text>

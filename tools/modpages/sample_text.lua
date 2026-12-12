@@ -116,6 +116,7 @@ M.fire("actor_on_item_take", M.spawn("af_medusa", { sec = "af_medusa" }))
 M.fire("actor_on_item_use", M.spawn("bread", { sec = "bread" }), "bread")
 
 to_day(2)
+_G.dynamic_news_helper.GetPointDescription = function() return "in Cordon, by the railway embankment," end
 M.rain = 0.9
 local bs = M.monster("bloodsucker_strong")
 hurt(bs, 0.6)
@@ -160,6 +161,7 @@ for _, n in ipairs(M.news) do
 	if n[1] == "Sidorovich" then out.bac.sid_greeting = n[2] end
 end
 M.level_name = "l02_garbage"
+_G.dynamic_news_helper.GetPointDescription = function() return "in Garbage, near the train depot," end
 to_day(4)
 
 -- death

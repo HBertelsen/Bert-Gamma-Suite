@@ -1,0 +1,388 @@
+// Renders the mod page images (banners, UI mockups, diagrams, screenshot placeholders)
+// from HTML with Playwright. Text comes from sample_text.json, produced by the addons'
+// own composers (luajit tools/modpages/sample_text.lua > tools/modpages/sample_text.json).
+// Usage: node tools/modpages/render.js [only-mod]
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const OUT = path.join(ROOT, 'modpages');
+const S = JSON.parse(fs.readFileSync(path.join(__dirname, 'sample_text.json'), 'utf8'));
+const FONT_DIR = path.join(__dirname, '.fonts');
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/--/g, '–');
+
+function fontFaces() {
+	const idx = fs.readFileSync(path.join(FONT_DIR, 'index.txt'), 'utf8').trim().split('\n');
+	return idx.map((l) => {
+		const [fam, style, weight, file] = l.split('|');
+		const b64 = fs.readFileSync(path.join(FONT_DIR, file)).toString('base64');
+		return `@font-face{font-family:'${fam}';font-style:${style};font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${b64}) format('woff2')}`;
+	}).join('\n');
+}
+
+const BASE_CSS = `
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;-webkit-font-smoothing:antialiased}
+.narrow{font-family:'PT Sans Narrow',Arial Narrow,sans-serif}
+.serif{font-family:'PT Serif',Georgia,serif}
+.mocknote{position:absolute;right:14px;bottom:10px;font:400 13px 'PT Sans Narrow',sans-serif;color:rgba(255,255,255,.45)}
+/* Anomaly-style window */
+.win{position:relative;background:linear-gradient(180deg,#34332e,#24231f);border:1px solid #5d5a50;box-shadow:inset 0 0 0 3px #1c1b18,inset 0 0 0 4px #4a473e;color:#d2d0c8;font-family:'PT Sans Narrow',sans-serif}
+.win h1{font:700 26px 'PT Sans Narrow',sans-serif;color:#e6c88c;letter-spacing:.5px}
+.well{background:rgba(0,0,0,.42);border:1px solid #3d3b34}
+.btn{display:inline-block;background:linear-gradient(180deg,#4a4840,#33322c);border:1px solid #67645a;color:#d8d6cc;font:400 16px 'PT Sans Narrow',sans-serif;padding:3px 14px;text-align:center}
+.btn.on{color:#f0d28e}
+`;
+
+const W = 1280;
+
+// ---------------------------------------------------------------------------
+// banners: one object from the addon's world, carrying real generated text
+// ---------------------------------------------------------------------------
+
+function bannerShell(o) {
+	return `<div id="shot" style="position:relative;width:${W}px;height:440px;overflow:hidden;background:${o.bg}">
+${o.back || ''}
+<div style="position:absolute;left:64px;top:${o.titleTop || 118}px;width:${o.titleW || 520}px;color:${o.ink}">
+	<div class="narrow" style="font-weight:700;font-size:92px;line-height:.95;letter-spacing:-1px">${o.title}</div>
+	<div class="serif" style="font-style:italic;font-size:23px;line-height:1.38;margin-top:20px;opacity:.92">${o.sub}</div>
+	<div class="narrow" style="font-size:17px;margin-top:26px;opacity:.62">An addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. by Bert</div>
+</div>
+${o.object}
+</div>`;
+}
+
+function zmBanner() {
+	const day = S.zm.journal.find((j) => j.kind === 'day');
+	const text = day.text.split('. ').slice(0, 6).join('. ') + '.';
+	const grid = 'background-color:#eeede6;background-image:linear-gradient(#a9c0d6 1px,transparent 1px),linear-gradient(90deg,#a9c0d6 1px,transparent 1px);background-size:22px 22px;';
+	return bannerShell({
+		bg: '#3e5a4c',
+		ink: '#ecede5',
+		back: `<div style="position:absolute;left:0;top:0;width:100%;height:96px;background:#d9dbd2"></div>
+			<div style="position:absolute;left:0;top:96px;width:100%;height:5px;background:#2d4338"></div>`,
+		title: 'Zone Memory',
+		sub: 'Your character keeps a diary of every day in the Zone. Every run you ever played stays in the main menu.',
+		object: `<div style="position:absolute;left:640px;top:40px;width:640px;height:520px;transform:rotate(-4deg);${grid}box-shadow:-18px 22px 0 rgba(0,0,0,.22)">
+			<div style="position:absolute;left:58px;top:0;bottom:0;width:2px;background:#c4554e"></div>
+			<div style="position:absolute;left:80px;top:28px;right:40px;font:400 34px/44px 'Marck Script',cursive;color:#29408f">${esc(day.header)}</div>
+			<div style="position:absolute;left:80px;top:84px;right:44px;font:400 23px/33px 'Marck Script',cursive;color:#2b3f8c">${esc(text)}</div>
+		</div>`,
+	});
+}
+
+function lwBanner() {
+	const n = S.lw.stranger_note;
+	const body = n.body.split('. ').slice(0, 5).join('. ') + '.';
+	return bannerShell({
+		bg: '#3b342c',
+		ink: '#ece4d4',
+		title: 'Last Words',
+		sub: 'Some of the dead carry a note. It was written by them, about what really happened to them.',
+		object: `<div style="position:absolute;left:660px;top:34px;width:560px;height:470px;transform:rotate(3deg);background:#c4a77f;clip-path:polygon(0 3%,8% 0,22% 2%,40% 0,61% 2%,77% 0,100% 2%,98% 30%,100% 62%,97% 100%,70% 98%,45% 100%,20% 97%,0 100%,2% 64%,0 33%);box-shadow:-16px 20px 0 rgba(0,0,0,.25)">
+			<div style="position:absolute;right:40px;top:250px;width:150px;height:110px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,42,30,.55),rgba(110,42,30,.25) 60%,transparent);transform:rotate(-20deg)"></div>
+			<div style="position:absolute;left:44px;top:34px;right:40px;font:400 21px/28px 'Neucha',cursive;color:#4a4541">${esc(n.head)}</div>
+			<div style="position:absolute;left:44px;top:96px;right:44px;font:400 25px/34px 'Neucha',cursive;color:#2f2d2a">${esc(body)}</div>
+		</div>`,
+	});
+}
+
+function silhouette(size, tone) {
+	return `<div style="position:relative;width:${size}px;height:${Math.round(size * 1.15)}px;background:${tone.bg};overflow:hidden;flex:none">
+		<div style="position:absolute;left:50%;top:22%;width:44%;height:40%;transform:translateX(-50%);border-radius:50% 50% 46% 46%;background:${tone.fg}"></div>
+		<div style="position:absolute;left:50%;bottom:-18%;width:96%;height:46%;transform:translateX(-50%);border-radius:50% 50% 0 0;background:${tone.fg}"></div>
+	</div>`;
+}
+
+function bacBanner() {
+	const g = S.bac.greetings;
+	const rows = [g[0], g[1], g[3]].map((m) => `
+		<div style="display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid rgba(31,39,28,.25)">
+			${silhouette(58, { bg: '#8f9a80', fg: '#3c4636' })}
+			<div style="min-width:0">
+				<div class="narrow" style="font-weight:700;font-size:21px;color:#1f271c">${esc(m.name)} <span style="font-weight:400;opacity:.7">${esc(m.faction)}</span></div>
+				<div class="serif" style="font-size:18px;line-height:1.35;color:#1f271c">${esc(m.text)}</div>
+			</div>
+		</div>`).join('');
+	return bannerShell({
+		bg: '#5f5f43',
+		ink: '#f0eddb',
+		title: 'Acquaintances',
+		sub: 'People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.',
+		object: `<div style="position:absolute;left:650px;top:46px;width:640px;height:440px;border-radius:26px;background:#2a2c25;box-shadow:-18px 22px 0 rgba(0,0,0,.25);padding:26px 0 0 26px">
+			<div style="width:100%;height:100%;background:#b4bea3;border-radius:6px 0 0 0;overflow:hidden">
+				<div class="narrow" style="font-size:16px;color:#1f271c;opacity:.7;padding:8px 16px;border-bottom:1px solid rgba(31,39,28,.35)">Messages</div>
+				${rows}
+			</div>
+		</div>`,
+	});
+}
+
+function bdrBanner() {
+	const d = S.bdr.peace.text.split('. ');
+	const lines = d.slice(0, 5).map((l, i) => `<div style="opacity:${(1 - i * 0.17).toFixed(2)};margin-bottom:10px">${esc(l.replace(/\.$/, ''))}.</div>`).join('');
+	return bannerShell({
+		bg: '#11161c',
+		ink: '#dfe3e6',
+		back: `<div style="position:absolute;left:520px;top:-60px;width:900px;height:560px;background:radial-gradient(closest-side,rgba(143,176,194,.20),transparent)"></div>
+			<div style="position:absolute;left:-100px;bottom:-140px;width:900px;height:300px;background:radial-gradient(closest-side,rgba(200,210,216,.10),transparent)"></div>`,
+		title: 'Dreams &amp; Nightmares',
+		titleW: 560,
+		titleTop: 64,
+		sub: 'Sleep is more than a time skip. The last few days follow you into it.',
+		object: `<div class="serif" style="position:absolute;left:700px;top:70px;width:520px;font-style:italic;font-size:22px;line-height:1.5;color:#c9d3d9;text-align:center">
+			<div class="narrow" style="font-style:normal;font-weight:700;font-size:30px;color:#8fb0c2;margin-bottom:20px">${esc(S.bdr.peace.title)}</div>${lines}</div>`,
+	});
+}
+
+// ---------------------------------------------------------------------------
+// in-game UI mockups (layout from the addons' own XML, text from the composers)
+// ---------------------------------------------------------------------------
+
+const MOCK = '<div class="mocknote">Mockup made from real addon text. The in-game look differs.</div>';
+
+function zmJournalMock() {
+	const entries = S.zm.journal.filter((j) => j.kind !== 'last').slice(0, 5).map((j) => `
+		<div style="margin-bottom:14px">
+			<div style="font:700 17px 'PT Sans Narrow';color:${j.kind === 'day' ? '#e6c88c' : '#b9b3a2'}">${esc(j.header)}</div>
+			<div class="serif" style="font-size:15.5px;line-height:1.5;color:${j.kind === 'found_note' ? '#cdbb92' : (j.kind === 'dream' ? '#a9bfcc' : '#dedbd2')};${j.kind !== 'day' ? 'font-style:italic;' : ''}">${esc(j.text)}</div>
+		</div>`).join('');
+	return `<div id="shot" style="width:${W}px;height:756px;background:#151613;padding:30px 240px;position:relative">
+		<div class="win" style="width:800px;height:696px;padding:16px 22px">
+			<h1>JOURNAL</h1>
+			<div style="font:400 15px 'PT Sans Narrow';color:#97958c;margin:2px 0 10px">${esc(S.zm.name)}, Loners, Day ${S.zm.days}</div>
+			<div style="display:flex;gap:6px;margin-bottom:12px"><span class="btn on">Journal</span><span class="btn">Today so far</span><span class="btn">Timeline</span><span class="btn">Nerd stats</span></div>
+			<div class="well" style="height:540px;overflow:hidden;padding:14px 16px">${entries}</div>
+			<div style="display:flex;gap:8px;margin-top:12px"><div class="well" style="flex:1;height:30px;font:400 15px 'PT Sans Narrow';color:#77756d;padding:5px 8px">Write something...</div><span class="btn">Write in journal</span><span class="btn">Close</span></div>
+		</div>${MOCK}</div>`;
+}
+
+function zmPastRunsMock() {
+	const rows = [
+		{ t: '+ ' + S.zm.list_row.title, s: S.zm.list_row.sub, c: '#d7786e', on: true },
+		{ t: '+ Ivan Krotov', s: 'Duty - Day 23 - Ironman  |  Shot by a Monolith sniper, Pripyat', c: '#d7786e' },
+		{ t: '- Lyosha Vetrov', s: 'Freedom - Day 61  |  Left the Zone from Cordon', c: '#a5a5a5' },
+		{ t: 'o Grisha Pyatak', s: 'Ecologists - Day 9  |  Alive in Yantar', c: '#96d28c' },
+	].map((r) => `<div style="padding:6px 8px;${r.on ? 'background:rgba(230,200,140,.12);' : ''}border-bottom:1px solid #2f2e29">
+		<div style="font:700 17px 'PT Sans Narrow';color:${r.c}">${esc(r.t)}</div>
+		<div style="font:400 14px 'PT Sans Narrow';color:#969696;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.s)}</div></div>`).join('');
+	const tl = S.zm.timeline.slice(-5).map((l) => `<div style="font:400 15px 'PT Sans Narrow';color:#b9b6ad">${esc(l)}</div>`).join('');
+	return `<div id="shot" style="width:${W}px;height:680px;background:#151613;padding:30px 60px;position:relative">
+		<div class="win" style="width:1160px;height:620px;padding:16px 22px">
+			<h1>PAST RUNS</h1>
+			<div style="font:400 15px 'PT Sans Narrow';color:#97958c;margin:2px 0 10px">Every character you played, alive or dead</div>
+			<div style="display:flex;gap:6px;margin-bottom:10px"><span class="btn on">All</span><span class="btn">Fallen</span><span class="btn">Alive</span><span class="btn">Graveyard</span></div>
+			<div style="display:flex;gap:16px">
+				<div class="well" style="width:330px;height:470px">${rows}</div>
+				<div style="flex:1;min-width:0">
+					<div style="display:flex;gap:6px;margin-bottom:10px"><span class="btn on">Story</span><span class="btn">Journal</span><span class="btn">Timeline</span><span class="btn">Nerd stats</span><span class="btn">Gear</span></div>
+					<div class="well" style="height:426px;padding:16px 18px;overflow:hidden">
+						<div style="font:700 24px 'PT Sans Narrow';color:#e6c88c">${esc(S.zm.list_row.title)}</div>
+						<div style="font:400 17px 'PT Sans Narrow';color:#d7786e;margin-bottom:12px">${esc(S.zm.headline)}</div>
+						<div class="serif" style="font-size:16px;line-height:1.55;color:#dedbd2;margin-bottom:16px">${esc(S.zm.obituary)}</div>
+						<div style="font:700 17px 'PT Sans Narrow';color:#e6c88c;margin-bottom:4px">Last pages of the timeline</div>${tl}
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="mocknote">Mockup made from real addon text; the three other runs are sample rows. The in-game look differs.</div></div>`;
+}
+
+function lwNoteMock() {
+	const n = S.lw.friend_note;
+	return `<div id="shot" style="width:${W}px;background:radial-gradient(circle at 50% 40%,#2a2b26,#121310);position:relative;padding:40px 0 56px 360px">
+		<div class="win" style="width:560px;padding:24px 28px 26px">
+			<div style="font:400 17px 'PT Sans Narrow';color:#a0968a;min-height:44px">${esc(n.head)}</div>
+			<div class="serif" style="font-size:18px;line-height:1.55;color:#e4ddcc;min-height:300px;margin-top:6px">${esc(n.body)}</div>
+			<div style="font:400 20px 'PT Sans Narrow';color:#d7be8c;text-align:right;margin-top:8px">${esc(n.sign)}</div>
+			<div style="text-align:center;margin-top:12px"><span class="btn" style="width:128px">Put it away</span></div>
+		</div>${MOCK}</div>`;
+}
+
+function bacGreetingsMock() {
+	const msgs = [
+		{ name: 'Sidorovich', text: S.bac.sid_greeting },
+		{ name: S.bac.greetings[1].name, text: S.bac.greetings[1].text },
+		{ name: 'PDA network', text: S.bac.death_notice, dead: true },
+	];
+	const tips = msgs.map((m) => `<div style="display:flex;gap:12px;align-items:flex-start;width:620px;background:rgba(10,10,9,.72);border:1px solid rgba(255,255,255,.08);padding:10px 12px;margin-bottom:10px">
+		${silhouette(64, m.dead ? { bg: '#3a3a36', fg: '#6c6a62' } : { bg: '#4d5244', fg: '#23261f' })}
+		<div style="min-width:0"><div style="font:700 18px 'PT Sans Narrow';color:${m.dead ? '#c98a7c' : '#e6c88c'}">${esc(m.name)}</div>
+		<div style="font:400 17px/1.35 'PT Sans Narrow';color:#e2e0d8">${esc(m.text)}</div></div></div>`).join('');
+	return `<div id="shot" style="width:${W}px;height:440px;position:relative;background:linear-gradient(180deg,#5d645e 0%,#454c46 62%,#353a2f 62%,#23261f 100%);overflow:hidden">
+		<div style="position:absolute;left:40px;top:40px">${tips}</div>${MOCK}</div>`;
+}
+
+function bacContactsMock() {
+	const c = S.bac.contacts;
+	const extra = [
+		{ name: 'Grisha Bolotny', faction: 'the Loners', rel: 'Owes you their life', dead: false },
+		{ name: 'Tolik Ryzhy', faction: 'Freedom', rel: 'Comrade', dead: false },
+	];
+	const all = [c[0], ...extra, ...c.slice(1)];
+	const list = all.map((r, i) => `<div style="padding:5px 8px;${i === 0 ? 'background:rgba(230,200,140,.12);' : ''}border-bottom:1px solid #2f2e29">
+		<div style="font:700 17px 'PT Sans Narrow';color:${r.dead ? '#a0786e' : '#d2d2c8'}">${r.dead ? '+ ' : ''}${esc(r.name)}</div>
+		<div style="font:400 14px 'PT Sans Narrow';color:#969696">${esc(r.faction)} - ${esc(r.rel)}</div></div>`).join('');
+	const sel = c[0];
+	const dead = c.find((r) => r.dead);
+	return `<div id="shot" style="width:${W}px;height:780px;background:#151613;padding:30px 240px;position:relative">
+		<div class="win" style="width:800px;height:720px;padding:16px 22px">
+			<h1>Contacts</h1>
+			<div style="font:400 15px 'PT Sans Narrow';color:#97958c;margin:2px 0 10px">3 alive - 1 dead</div>
+			<div style="display:flex;gap:6px;margin-bottom:10px"><span class="btn on">Everyone</span><span class="btn">Alive</span><span class="btn">Fallen</span></div>
+			<div style="display:flex;gap:14px">
+				<div class="well" style="width:300px;height:556px">${list}</div>
+				<div style="flex:1;min-width:0">
+					<div class="well" style="display:flex;gap:14px;padding:8px;height:134px">
+						${silhouette(96, { bg: '#4d5244', fg: '#23261f' })}
+						<div><div style="font:700 21px 'PT Sans Narrow';color:#ebe1c8">${esc(sel.name)}</div>
+						<div style="font:400 16px 'PT Sans Narrow';color:#b4b4b4">${esc(sel.faction)}</div>
+						<div style="font:400 16px 'PT Sans Narrow';color:#c8c8c8;margin-top:4px">${esc(sel.rel)}</div>
+						<div style="font:400 16px 'PT Sans Narrow';color:#d2d2c8;margin-top:4px">Alive</div></div>
+					</div>
+					<div class="well" style="height:410px;margin-top:10px;padding:10px 12px">
+						${sel.details.map((d) => `<div style="font:400 16px/1.6 'PT Sans Narrow';color:#d7d2c8">${esc(d)}</div>`).join('')}
+						<div style="height:16px"></div>
+						<div style="font:700 16px 'PT Sans Narrow';color:#97958c">Another contact, fallen:</div>
+						<div style="font:700 17px 'PT Sans Narrow';color:#a0786e">+ ${esc(dead.name)}</div>
+						<div style="font:400 16px/1.45 'PT Sans Narrow';color:#d7b478">${esc(dead.death_text)}</div>
+					</div>
+				</div>
+			</div>
+			<div style="text-align:right;margin-top:10px"><span class="btn" style="width:180px">Close</span></div>
+		</div>
+		<div class="mocknote">Mockup made from real addon text; two of the rows are samples. The in-game look differs.</div></div>`;
+}
+
+function bdrDreamMock() {
+	const d = S.bdr.nightmare;
+	return `<div id="shot" style="width:${W}px;height:720px;background:#000;position:relative">
+		<div style="position:absolute;left:240px;top:120px;width:800px;text-align:center;font:700 30px 'PT Sans Narrow';color:#b9a587">${esc(d.title)}</div>
+		<div class="serif" style="position:absolute;left:240px;top:190px;width:800px;height:420px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:1.6;color:#d7d2c8">${esc(d.text)}</div>
+		<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center;font:400 16px 'PT Sans Narrow';color:#6a6a6a">Click or press any key</div>${MOCK}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// how it works: a real sequence, so the steps are numbered
+// ---------------------------------------------------------------------------
+
+function diagram(o) {
+	const n = o.steps.length;
+	const gap = 34;
+	const w = Math.floor((W - 120 - gap * (n - 1)) / n);
+	const steps = o.steps.map((s, i) => `
+		<div style="position:relative;width:${w}px;padding-top:26px">
+			<div style="position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:${o.accent}"></div>
+			<div class="narrow" style="font-weight:700;font-size:44px;line-height:1;color:${o.accent}">${i + 1}</div>
+			<div class="narrow" style="font-weight:700;font-size:25px;line-height:1.15;margin:8px 0 8px;color:${o.ink}">${s.t}</div>
+			<div class="serif" style="font-size:16.5px;line-height:1.5;color:${o.ink};opacity:.85">${s.d}</div>
+		</div>`).join('');
+	return `<div id="shot" style="width:${W}px;padding:46px 60px 50px;background:${o.bg}">
+		<div class="narrow" style="font-weight:700;font-size:34px;color:${o.ink};margin-bottom:30px">${o.title}</div>
+		<div style="position:relative">
+			<div style="position:absolute;left:7px;right:${w - 7}px;top:6px;height:2px;background:${o.accent};opacity:.55"></div>
+			<div style="display:flex;gap:${gap}px;align-items:flex-start">${steps}</div>
+		</div>
+		${o.foot ? `<div class="serif" style="font-style:italic;font-size:16px;color:${o.ink};opacity:.75;margin-top:30px;max-width:1000px">${o.foot}</div>` : ''}
+	</div>`;
+}
+
+const DIAGRAMS = {
+	zone_memory: () => diagram({
+		bg: '#d9dbd2', ink: '#1e2833', accent: '#3e5a4c', title: 'How Zone Memory works',
+		steps: [
+			{ t: 'You play', d: 'Kills, wounds, trades, jobs, artefacts, weather, places and sleep are tracked quietly, per faction, mutant and weapon.' },
+			{ t: 'Each night, a page', d: 'At midnight your character writes a diary entry about the day, in a mood that fits it. You can add your own notes.' },
+			{ t: 'The end of a run', d: 'Death, an ironman life lost or retirement closes the run: an obituary, the last unfinished entry and your gear are kept.' },
+			{ t: 'Past Runs', d: 'From the main menu: every run with its story, journal, timeline, nerd stats and a graveyard across all characters.' },
+		],
+	}),
+	last_words: () => diagram({
+		bg: '#e3dccd', ink: '#2c2620', accent: '#7a2e22', title: 'How a note gets written',
+		steps: [
+			{ t: 'Squads remember', d: 'Where each squad has been, where it was heading and which of its members it has lost.' },
+			{ t: 'A stalker dies', d: 'Sometimes (20 % by default, more for veterans, always for someone you knew) a note is put in the body.' },
+			{ t: 'The note is composed', d: 'From the real facts: faction, rank, mates, the target, the place, the time and what actually killed them.' },
+			{ t: 'You read it', d: 'It opens in its own window. A stash it mentions is real, and the note goes into the Zone Memory journal.' },
+		],
+	}),
+	acquaintances: () => diagram({
+		bg: '#e2e2d2', ink: '#23261b', accent: '#5f5f43', title: 'How people come to know you',
+		steps: [
+			{ t: 'You meet', d: 'Talk to a stalker, trade with them, recruit them or get them back on their feet when wounded.' },
+			{ t: 'They remember', d: 'Where and when you met, how often, what you did together. Their relationship to you grows from it.' },
+			{ t: 'You meet again', d: 'On another day they greet you by name, in a way that fits your history and the moment.' },
+			{ t: 'One of them dies', d: 'Anywhere in the Zone, even offline: a PDA message with cause and place, and a Zone Memory timeline entry.' },
+		],
+	}),
+	dreams: () => diagram({
+		bg: '#1a2128', ink: '#dfe3e6', accent: '#8fb0c2', title: 'How a dream is woven',
+		steps: [
+			{ t: 'The last three days', d: 'What you killed, what nearly killed you, who died, where you were, emissions, finds, money, rain.' },
+			{ t: 'You sleep', d: 'At least 3 hours. There is a chance (60 % by default) to remember a dream when you wake.' },
+			{ t: 'A mood is chosen', d: 'Nightmare after a near-death, a lost companion, low psy or a bloody day; peace after quiet days; strange at random.' },
+			{ t: 'You wake', d: 'A black screen with a few lines: an opening, one to three images from real events, and the moment of waking.' },
+		],
+		foot: 'Nightmares can cost a little psy health. With Zone Memory installed, dreams go into your journal, and you may dream of your own fallen characters.',
+	}),
+};
+
+// ---------------------------------------------------------------------------
+// screenshot placeholders: save your screenshot over the file
+// ---------------------------------------------------------------------------
+
+function placeholder(file, what) {
+	return `<div id="shot" style="width:${W}px;height:540px;background:#4f5551;display:flex;align-items:center;justify-content:center">
+		<div style="width:1140px;height:440px;border:3px dashed #a9aea7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px">
+			<div class="narrow" style="font-weight:700;font-size:40px;color:#e9ebe4">Screenshot wanted</div>
+			<div class="serif" style="font-size:22px;color:#e9ebe4;margin-top:14px;max-width:820px;line-height:1.45">${what}</div>
+			<div class="narrow" style="font-size:18px;color:#c8ccc4;margin-top:22px">Save your screenshot over ${file}</div>
+		</div></div>`;
+}
+
+const JOBS = {
+	zone_memory: [
+		['banner.png', zmBanner], ['mock_journal.png', zmJournalMock], ['mock_past_runs.png', zmPastRunsMock],
+		['how_it_works.png', DIAGRAMS.zone_memory],
+		['shot_past_runs.png', () => placeholder('img/shot_past_runs.png', 'The Past Runs screen in the main menu, with a dead ironman run selected on the Story tab.')],
+		['shot_nerd_stats.png', () => placeholder('img/shot_nerd_stats.png', 'The Nerd stats tab of a long run: factions, mutants and weapons.')],
+	],
+	last_words: [
+		['banner.png', lwBanner], ['mock_note.png', lwNoteMock], ['how_it_works.png', DIAGRAMS.last_words],
+		['shot_note_in_corpse.png', () => placeholder('img/shot_note_in_corpse.png', 'Looting a dead stalker, with the note visible in the corpse inventory.')],
+		['shot_note_window.png', () => placeholder('img/shot_note_window.png', 'The note window in game, ideally a note from someone you knew.')],
+	],
+	acquaintances: [
+		['banner.png', bacBanner], ['mock_greetings.png', bacGreetingsMock], ['mock_contacts.png', bacContactsMock],
+		['how_it_works.png', DIAGRAMS.acquaintances],
+		['shot_greeting.png', () => placeholder('img/shot_greeting.png', 'An acquaintance greeting you by name in a base, with the PDA message on screen.')],
+		['shot_contacts_pda.png', () => placeholder('img/shot_contacts_pda.png', 'The Contacts tab in the PDA with a few people, one of them fallen.')],
+	],
+	dreams: [
+		['banner.png', bdrBanner], ['mock_dream.png', bdrDreamMock], ['how_it_works.png', DIAGRAMS.dreams],
+		['shot_dream.png', () => placeholder('img/shot_dream.png', 'A dream on screen right after waking up in a shelter.')],
+	],
+};
+
+(async () => {
+	const only = process.argv[2];
+	const faces = fontFaces();
+	const browser = await chromium.launch();
+	const page = await browser.newPage({ viewport: { width: W, height: 900 }, deviceScaleFactor: 1.5 });
+	for (const [mod, jobs] of Object.entries(JOBS)) {
+		if (only && only !== mod) continue;
+		const dir = path.join(OUT, mod, 'img');
+		fs.mkdirSync(dir, { recursive: true });
+		for (const [file, fn] of jobs) {
+			const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${faces}${BASE_CSS}</style></head><body>${fn()}</body></html>`;
+			await page.setContent(html, { waitUntil: 'load' });
+			await page.evaluate(() => document.fonts.ready);
+			const el = await page.$('#shot');
+			await el.screenshot({ path: path.join(dir, file) });
+			console.log(mod + '/img/' + file);
+		}
+	}
+	await browser.close();
+})();
