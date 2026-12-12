@@ -42,12 +42,21 @@ function add_snapshot(run, day, vals)
 	vals = vals or {}
 	local snap = { d = day }
 	for _, f in ipairs(FIELDS) do snap[f] = tonumber(vals[f]) or 0 end
-	local last = p.days[#p.days]
-	if last and last.d == day then
-		p.days[#p.days] = snap
-	else
-		p.days[#p.days + 1] = snap
+	-- same day replaces; the list stays ordered by day
+	local pos = #p.days + 1
+	for i = #p.days, 1, -1 do
+		local d = p.days[i].d
+		if d == day then
+			p.days[i] = snap
+			pos = nil
+			break
+		elseif d < day then
+			pos = i + 1
+			break
+		end
+		pos = i
 	end
+	if pos then table.insert(p.days, pos, snap) end
 	thin(p.days)
 	return snap
 end

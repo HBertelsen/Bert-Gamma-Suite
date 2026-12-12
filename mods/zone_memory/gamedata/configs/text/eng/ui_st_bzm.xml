@@ -319,7 +319,7 @@
 		<text>$pct on day $day</text>
 	</string>
 	<string id="ui_bzm_rec_money">
-		<text>$money on day $day</text>
+		<text>Richest</text>
 	</string>
 	<string id="ui_bzm_s_body">
 		<text>Body</text>
@@ -965,5 +965,215 @@
 	</string>
 	<string id="ui_mcm_zone_memory_blackbox_desc">
 		<text>Keeps the last two minutes before death: hits, health, medicine, kills, and what was left in the backpack.</text>
+	</string>
+	<string id="ui_bzm_tab_progress">
+		<text>Progress</text>
+	</string>
+	<string id="ui_bzm_not_recorded">
+		<text>Not recorded: this run is older than The Zone Remembers.</text>
+	</string>
+	<string id="ui_bzm_iv_title">
+		<text>Invictus</text>
+	</string>
+	<string id="ui_bzm_iv_no_attempt">
+		<text>Not an Invictus run: $cond from the start.</text>
+	</string>
+	<string id="ui_bzm_iv_standing">
+		<text>Standing. Every condition has held since day $day.</text>
+	</string>
+	<string id="ui_bzm_iv_achieved">
+		<text>Achieved on day $day. The impossible, done.</text>
+	</string>
+	<string id="ui_bzm_iv_fallen">
+		<text>The attempt died with the character, on day $day.</text>
+	</string>
+	<string id="ui_bzm_iv_broken">
+		<text>Lost on day $day at $time: $cond.</text>
+	</string>
+	<string id="ui_bzm_iv_ok">
+		<text>holds</text>
+	</string>
+	<string id="ui_bzm_iv_lost">
+		<text>LOST</text>
+	</string>
+	<string id="ui_bzm_iv_k_story">
+		<text>Story mode</text>
+	</string>
+	<string id="ui_bzm_iv_k_ironman">
+		<text>Ironman</text>
+	</string>
+	<string id="ui_bzm_iv_k_died_twice">
+		<text>Never died twice</text>
+	</string>
+	<string id="ui_bzm_iv_k_gameplay">
+		<text>Hardest gameplay difficulty</text>
+	</string>
+	<string id="ui_bzm_iv_k_economy">
+		<text>Hardest progression difficulty</text>
+	</string>
+	<string id="ui_bzm_iv_k_unchanged">
+		<text>Difficulty never changed</text>
+	</string>
+	<string id="ui_bzm_iv_k_debug">
+		<text>No debug mode</text>
+	</string>
+	<string id="ui_bzm_iv_badge_standing">
+		<text>Invictus: standing</text>
+	</string>
+	<string id="ui_bzm_iv_badge_broken">
+		<text>Invictus: lost</text>
+	</string>
+	<string id="ui_bzm_iv_badge_fallen">
+		<text>Invictus: fallen</text>
+	</string>
+	<string id="ui_bzm_iv_badge_achieved">
+		<text>Invictus: achieved</text>
+	</string>
+	<string id="ui_bzm_iv_badge_nil">
+		<text>Invictus</text>
+	</string>
+	<string id="ui_bzm_story_title">
+		<text>Lost to the Zone</text>
+	</string>
+	<string id="ui_bzm_story_finished">
+		<text>finished on day $day</text>
+	</string>
+	<string id="ui_bzm_growth_title">
+		<text>Growth</text>
+	</string>
+	<string id="ui_bzm_growth_soon">
+		<text>The first day is not over yet. Come back tomorrow.</text>
+	</string>
+	<string id="ui_bzm_growth_span">
+		<text>From day $first to day $last. Each bar is the end of a stretch of days.</text>
+	</string>
+	<string id="ui_bzm_g_rank">
+		<text>Rank</text>
+	</string>
+	<string id="ui_bzm_g_money">
+		<text>Money</text>
+	</string>
+	<string id="ui_bzm_g_worth">
+		<text>Carried value</text>
+	</string>
+	<string id="ui_bzm_g_kills">
+		<text>Kills</text>
+	</string>
+	<string id="ui_bzm_g_story">
+		<text>Story steps</text>
+	</string>
+	<string id="ui_bzm_g_walked">
+		<text>Walked</text>
+	</string>
+	<string id="ui_bzm_road_title">
+		<text>The road</text>
+	</string>
+	<string id="ui_bzm_road_carried">
+		<text>Carried:</text>
+	</string>
+	<string id="ui_bzm_ch_start">
+		<text>Arrived in the Zone at $level</text>
+	</string>
+	<string id="ui_bzm_ch_rank">
+		<text>Became $rank</text>
+	</string>
+	<string id="ui_bzm_ch_level">
+		<text>First time in $level</text>
+	</string>
+	<string id="ui_bzm_ch_story">
+		<text>$line: $step</text>
+	</string>
+	<string id="ui_bzm_ch_story_many">
+		<text>Story progress recorded: $n steps</text>
+	</string>
+	<string id="ui_bzm_ch_invictus_achieved">
+		<text>Invictus achieved</text>
+	</string>
+	<string id="ui_bzm_ch_invictus_lost">
+		<text>Invictus lost: $cond</text>
+	</string>
+	<string id="ui_bzm_ch_death">
+		<text>Died in $level</text>
+	</string>
+	<string id="ui_bzm_ghost_title">
+		<text>Your best former life</text>
+	</string>
+	<string id="ui_bzm_ghost_none">
+		<text>No former character to compare with yet.</text>
+	</string>
+	<string id="ui_bzm_ghost_reached">
+		<text>$name reached day $days. $headline</text>
+	</string>
+	<string id="ui_bzm_ghost_no_data">
+		<text>That run is older than The Zone Remembers: no day-by-day record to compare with.</text>
+	</string>
+	<string id="ui_bzm_ghost_same_day">
+		<text>Day $day: you / $name on the same day</text>
+	</string>
+	<string id="ui_bzm_lm_title">
+		<text>The last minute</text>
+	</string>
+	<string id="ui_bzm_lm_quiet">
+		<text>Nothing hit you in those last two minutes.</text>
+	</string>
+	<string id="ui_bzm_lm_zone">
+		<text>the Zone</text>
+	</string>
+	<string id="ui_bzm_lm_ago">
+		<text>-$s s</text>
+	</string>
+	<string id="ui_bzm_lm_hit">
+		<text>Hit by $source: $dmg, health $hp</text>
+	</string>
+	<string id="ui_bzm_lm_use">
+		<text>Used $item</text>
+	</string>
+	<string id="ui_bzm_lm_kill">
+		<text>Killed $target</text>
+	</string>
+	<string id="ui_bzm_lm_hp">
+		<text>Health $hp</text>
+	</string>
+	<string id="ui_bzm_lm_backpack">
+		<text>Still in the backpack</text>
+	</string>
+	<string id="ui_bzm_lm_backpack_empty">
+		<text>Nothing left to heal with</text>
+	</string>
+	<string id="ui_bzm_s_memorial">
+		<text>Memorial</text>
+	</string>
+	<string id="ui_bzm_col_name">
+		<text>Name</text>
+	</string>
+	<string id="ui_bzm_col_days">
+		<text>Days</text>
+	</string>
+	<string id="ui_bzm_col_story">
+		<text>Story</text>
+	</string>
+	<string id="ui_bzm_col_invictus">
+		<text>Invictus</text>
+	</string>
+	<string id="ui_bzm_rec_days">
+		<text>Longest life</text>
+	</string>
+	<string id="ui_bzm_rec_story">
+		<text>Furthest in the story</text>
+	</string>
+	<string id="ui_bzm_rec_kills">
+		<text>Most kills</text>
+	</string>
+	<string id="ui_bzm_rec_artefacts">
+		<text>Most artefacts</text>
+	</string>
+	<string id="ui_bzm_fame_story">
+		<text>Furthest in the story</text>
+	</string>
+	<string id="ui_bzm_card_footer">
+		<text>The Zone Remembers - S.T.A.L.K.E.R. G.A.M.M.A.</text>
+	</string>
+	<string id="ui_bzm_card_saved">
+		<text>Card saved: $path</text>
 	</string>
 </string_table>

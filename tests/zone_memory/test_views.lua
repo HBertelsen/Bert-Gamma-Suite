@@ -168,4 +168,115 @@ function T.timeline_kinds_all_have_strings()
 	H.eq(#missing, 0, "missing timeline strings: " .. table.concat(missing, ", "))
 end
 
+-------------------------------------------------------------------------------
+-- The Zone Remembers
+-------------------------------------------------------------------------------
+
+local function texts(items)
+	local out = {}
+	for _, it in ipairs(items) do
+		out[#out + 1] = tostring(it.text or "") .. " " .. tostring(it.key or "") .. " " .. tostring(it.value or "")
+	end
+	return table.concat(out, "\n")
+end
+
+function T.old_runs_without_the_new_records_still_render()
+	local run = rich_run()
+	run.status = "dead"
+	run.death = { cat = "mutant", key = "bloodsucker", level = "l01_escape", day = 3 }
+	local p = texts(bzm_views.progress(run, id_tr, { live = false }))
+	H.contains(p, "ui_bzm_not_recorded")
+	H.contains(texts(bzm_views.last_minute(run, id_tr)), "ui_bzm_not_recorded")
+	H.contains(flat(bzm_views.story(run, id_tr)), "ui_bzm_lm_title")
+	local g = bzm_views.graveyard({ runs = { { id = "x", name = "Old", status = "dead", days = 3 } } }, id_tr)
+	local mem
+	for _, sec in ipairs(g.sections) do if sec.id == "memorial" then mem = sec end end
+	H.ok(mem, "memorial in the graveyard")
+	H.eq(mem.rows[1].cells[1], "Old")
+	H.eq(mem.rows[1].cells[3], "-", "no story record")
+	H.ok(bzm_views.card_text(run, id_tr):find("Krot", 1, true))
+end
+
+local function remembered_run()
+	local run = rich_run()
+	bzm_invictus.update(run, { ironman = true, game_type = 3, eco_type = 3 }, { day = 1, h = 8, m = 0 })
+	bzm_invictus.update(run, { ironman = true, game_type = 3, eco_type = 3, died_twice = true }, { day = 41, h = 3, m = 5 })
+	bzm_story.update(run, function(i) return i == "degtyarev_transmission" or i == "living_legend_doctor" end, 4)
+	for d = 1, 10 do bzm_progress.add_snapshot(run, d, { money = d * 1000, kills = d * 3, rank = d * 50 }) end
+	bzm_progress.chapter(run, "start", { level = "l01_escape" }, { { slot = 3, sec = "wpn_ak74", name = "AK-74", cond = 0.9 } }, 1)
+	bzm_progress.chapter(run, "rank_up", { rank = "experienced" }, nil, 5)
+	run.blackbox = { events = { { k = "hit", cat = "mutant", key = "bloodsucker", amount = 0.3, hp = 0.2, ago = 4.2 },
+		{ k = "use", item = "Bandage", ago = 2 }, { k = "hp", v = 0.05, ago = 0.5 } },
+		unused = { { name = "Medkit", n = 2 } } }
+	return run
+end
+
+function T.progress_shows_invictus_story_growth_and_the_road()
+	local run = remembered_run()
+	local items = bzm_views.progress(run, id_tr, { live = true })
+	local t = texts(items)
+	H.contains(t, "ui_bzm_iv_broken")
+	H.contains(t, "ui_bzm_iv_k_died_twice")
+	H.contains(t, "ui_bzm_story_ll")
+	H.contains(t, "1 / 19")
+	H.contains(t, "1 / 10")
+	H.contains(t, "lttz_ll_visit_agro_ug_name", "current step named")
+	local bars = 0
+	for _, it in ipairs(items) do
+		if it.style == "bars" then
+			bars = bars + 1
+			H.ok(#it.values > 0 and it.first and it.last)
+		end
+	end
+	H.eq(bars, #bzm_views.GROWTH)
+	H.contains(t, "ui_bzm_ch_start")
+	H.contains(t, "AK-74")
+	local live_off = texts(bzm_views.progress(run, id_tr, { live = false }))
+	H.not_contains(live_off, "ui_bzm_iv_k_died_twice", "checklist only for the live run")
+end
+
+function T.ghost_compares_the_same_day()
+	local run = remembered_run()
+	run.day = 5
+	local old = remembered_run()
+	for d = 1, 10 do bzm_progress.add_snapshot(old, d, { money = d * 9, kills = d }) end
+	local items = bzm_views.ghost(run, { name = "Ivan", days = 61, headline = "Torn apart" }, old, id_tr)
+	local t = texts(items)
+	H.contains(t, "ui_bzm_ghost_reached")
+	H.contains(t, "ui_bzm_ghost_same_day")
+	H.contains(t, "15  /  5", "kills: you 15, Ivan 5 on day 5")
+	H.contains(texts(bzm_views.ghost(run, nil, nil, id_tr)), "ui_bzm_ghost_none")
+	H.contains(texts(bzm_views.ghost(run, { name = "Ivan", days = 3 }, rich_run(), id_tr)), "ui_bzm_ghost_no_data")
+end
+
+function T.last_minute_lists_events_and_the_backpack()
+	local run = remembered_run()
+	local t = texts(bzm_views.last_minute(run, id_tr))
+	H.contains(t, "ui_bzm_lm_hit")
+	H.contains(t, "ui_bzm_lm_use")
+	H.contains(t, "Medkit x2")
+	run.blackbox = { events = {}, unused = {} }
+	t = texts(bzm_views.last_minute(run, id_tr))
+	H.contains(t, "ui_bzm_lm_quiet")
+	H.contains(t, "ui_bzm_lm_backpack_empty")
+end
+
+function T.list_row_and_card_show_invictus()
+	local row = bzm_views.list_row({ id = "a", name = "Ivan", days = 61, invictus_attempt = true, invictus = "fallen" }, id_tr)
+	H.contains(row.sub, "ui_bzm_iv_badge_fallen")
+	local plain = bzm_views.list_row({ id = "b", name = "Petro", days = 3 }, id_tr)
+	H.not_contains(plain.sub, "iv_badge")
+	local card = bzm_views.card_text(remembered_run(), id_tr)
+	H.contains(card, "**Krot**")
+	H.contains(card, "ui_bzm_iv_title")
+	H.contains(card, "ui_bzm_story_oa 1/10")
+end
+
+function T.new_timeline_kinds_have_strings()
+	H.load_strings()
+	for _, k in ipairs({ "story_step", "story_catch_up", "invictus_broken", "invictus_achieved", "grave" }) do
+		H.ok(H.strings["ui_bzm_tl_" .. k], k)
+	end
+end
+
 return T

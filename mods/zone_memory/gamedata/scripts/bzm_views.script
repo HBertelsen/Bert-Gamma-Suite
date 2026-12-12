@@ -11,7 +11,8 @@
 TIMELINE_KINDS = { "start", "new_level", "first_kill", "first_human_kill", "near_death",
 	"emission", "psi_storm", "rank_up", "achievement", "companion_join", "companion_lost",
 	"life_lost", "first_artefact", "artefact", "best_find", "death", "retired", "task",
-	"task_failed", "stash", "sleep", "acquaintance_died" }
+	"task_failed", "stash", "sleep", "acquaintance_died", "story_step", "story_catch_up",
+	"invictus_broken", "invictus_achieved", "grave" }
 
 local HIT_TYPES = { "fire_wound", "wound", "wound_2", "strike", "explosion", "burn",
 	"light_burn", "shock", "chemical_burn", "radiation", "telepatic", "unknown" }
@@ -115,6 +116,7 @@ function list_row(sum, tr)
 	if sum.faction then bits[#bits + 1] = faction_label(sum.faction) end
 	bits[#bits + 1] = F("day_n", { day = sum.days or "?" })
 	if sum.ironman then bits[#bits + 1] = L("badge_ironman") end
+	if sum.invictus_attempt then bits[#bits + 1] = L("iv_badge_" .. tostring(sum.invictus)) end
 	local sub = table.concat(bits, " - ")
 	if sum.headline and sum.headline ~= "" then
 		sub = sub .. "  |  " .. sum.headline
@@ -211,6 +213,10 @@ function story(run, tr)
 	out[#out + 1] = kv(L("k_jobs"), n(bzm_util.sum(run.factions or {}, "tasks")))
 	out[#out + 1] = kv(L("k_richest"), money((run.econ or {}).max_money))
 	out[#out + 1] = kv(L("k_near_death"), n((run.body or {}).under10))
+
+	if run.status == "dead" then
+		for _, it in ipairs(last_minute(run, tr)) do out[#out + 1] = it end
+	end
 
 	if run.lost_lives and #run.lost_lives > 0 then
 		out[#out + 1] = line("h2", L("lives_lost_title"))
@@ -693,6 +699,7 @@ function graveyard(index, tr)
 		end
 	end
 	best("days", "fame_longest", function(v) return F("day_n", { day = v }) end)
+	best("story_done", "fame_story", function(v) return n(v) .. "/" .. n(bzm_story.total_steps()) end)
 	best("kills", "fame_kills", n)
 	best("max_money", "fame_rich", money)
 	best("artefacts", "fame_artefacts", n)
@@ -700,6 +707,8 @@ function graveyard(index, tr)
 	best("meters", "fame_walked", function(v) return bzm_util.fmt_km(v) .. " km" end)
 	if #fame.lines == 0 then fame.lines[1] = line("muted", L("no_data")) end
 	sections[#sections + 1] = fame
+	-- the memorial wall goes right after the totals
+	table.insert(sections, 2, memorial(index, tr)[1])
 	return { sections = sections }
 end
 
@@ -773,4 +782,268 @@ end
 
 function section_lines(sec)
 	return section_text(sec)
+end
+
+-------------------------------------------------------------------------------
+-- The Zone Remembers: progress, ghost, last minute, memorial, records, card
+-------------------------------------------------------------------------------
+
+-- story progress of a run record (works for archived runs: no game access)
+function story_lines(run)
+	local out = {}
+	for _, l in ipairs(bzm_story.LINES) do
+		local seen = (run.story and run.story[l.key]) or {}
+		local done, current = 0, nil
+		for i, st in ipairs(l.steps) do
+			if seen[i] then done = done + 1 elseif not current then current = st.title end
+		end
+		out[#out + 1] = { key = l.key, title = l.title, done = done, total = #l.steps,
+			current = current, finished = seen[#l.steps] ~= nil, last_day = seen[#l.steps] }
+	end
+	return out
+end
+
+local function iv_cond(c)
+	return L("iv_c_" .. tostring(c))
+end
+
+local function invictus_items(run, out, live)
+	out[#out + 1] = line("h2", L("iv_title"))
+	local iv = run.invictus
+	if not iv then
+		out[#out + 1] = line("muted", L("not_recorded"))
+		return
+	end
+	local b = iv.broken or {}
+	if not iv.attempt then
+		out[#out + 1] = line("body", F("iv_no_attempt", { cond = iv_cond(b.cond) }))
+	elseif iv.status == "standing" then
+		out[#out + 1] = line("body", F("iv_standing", { day = iv.since_day or 1 }))
+	elseif iv.status == "achieved" then
+		out[#out + 1] = line("body", F("iv_achieved", { day = iv.achieved_day or "?" }))
+	elseif iv.status == "fallen" then
+		out[#out + 1] = line("body", F("iv_fallen", { day = run.day or "?" }))
+	else
+		out[#out + 1] = line("body", F("iv_broken", { day = b.day or "?", time = bzm_util.fmt_time(b.h or 0, b.m or 0), cond = iv_cond(b.cond) }))
+	end
+	if live then
+		local failed = {}
+		for _, k in ipairs(iv.failed or {}) do failed[k] = true end
+		for _, k in ipairs(bzm_invictus.CONDITIONS) do
+			out[#out + 1] = kv(L("iv_k_" .. k), failed[k] and L("iv_lost") or L("iv_ok"))
+		end
+	end
+end
+
+local function story_items(run, out)
+	out[#out + 1] = line("h2", L("story_title"))
+	if not run.story then
+		out[#out + 1] = line("muted", L("not_recorded"))
+		return
+	end
+	for _, s in ipairs(story_lines(run)) do
+		local v = n(s.done) .. " / " .. n(s.total)
+		if s.finished then
+			v = v .. " - " .. F("story_finished", { day = s.last_day or "?" })
+		elseif s.current then
+			v = v .. " - " .. TR(s.current)
+		end
+		out[#out + 1] = kv(TR(s.title), v)
+	end
+end
+
+GROWTH = {
+	{ field = "rank", label = "g_rank", fmt = "n" },
+	{ field = "money", label = "g_money", fmt = "money" },
+	{ field = "worth", label = "g_worth", fmt = "money" },
+	{ field = "kills", label = "g_kills", fmt = "n" },
+	{ field = "story", label = "g_story", fmt = "n" },
+	{ field = "meters", label = "g_walked", fmt = "km" },
+}
+
+local function fmt_val(kind, v)
+	if kind == "money" then return short_money(v) .. " RU" end
+	if kind == "km" then return bzm_util.fmt_km(v) .. " km" end
+	return n(v)
+end
+
+local function growth_items(run, out)
+	out[#out + 1] = line("h2", L("growth_title"))
+	local days = run.progress and run.progress.days or {}
+	if #days < 2 then
+		out[#out + 1] = line("muted", #days == 0 and L("not_recorded") or L("growth_soon"))
+		return
+	end
+	out[#out + 1] = line("muted", F("growth_span", { first = days[1].d, last = days[#days].d }))
+	for _, g in ipairs(GROWTH) do
+		local s = bzm_progress.series(run, g.field)
+		out[#out + 1] = { style = "bars", key = L(g.label), values = bzm_progress.bars(s.values, 40),
+			first = fmt_val(g.fmt, s.values[1]), last = fmt_val(g.fmt, s.values[#s.values]) }
+	end
+end
+
+local function chapter_text(c)
+	local d = c.data or {}
+	if c.reason == "start" then return F("ch_start", { level = level_label(d.level) }) end
+	if c.reason == "rank_up" then return F("ch_rank", { rank = TR("st_rank_" .. tostring(d.rank)) }) end
+	if c.reason == "new_level" then return F("ch_level", { level = level_label(d.level) }) end
+	if c.reason == "story_step" then
+		local l
+		for _, x in ipairs(bzm_story.LINES) do if x.key == d.line then l = x end end
+		return F("ch_story", { line = l and TR(l.title) or "?", step = TR(tostring(d.title)) })
+	end
+	if c.reason == "story" then return F("ch_story_many", { n = d.n or 0 }) end
+	if c.reason == "invictus" then
+		return d.achieved and L("ch_invictus_achieved") or F("ch_invictus_lost", { cond = iv_cond(d.cond) })
+	end
+	if c.reason == "death" then return F("ch_death", { level = level_label(d.level) }) end
+	return tostring(c.reason)
+end
+
+local function road_items(run, out)
+	out[#out + 1] = line("h2", L("road_title"))
+	local ch = run.progress and run.progress.chapters or {}
+	if #ch == 0 then
+		out[#out + 1] = line("muted", L("not_recorded"))
+		return
+	end
+	for _, c in ipairs(ch) do
+		out[#out + 1] = line("entry_head", F("day_n", { day = c.day or "?" }) .. "  " .. chapter_text(c))
+		if c.gear then
+			local names = {}
+			for _, g in ipairs(c.gear) do
+				names[#names + 1] = item_label(g.sec, g.name) .. (g.cond and (" " .. pct(g.cond)) or "")
+			end
+			out[#out + 1] = line("muted", L("road_carried") .. " " .. table.concat(names, ", "))
+		end
+	end
+end
+
+-- opts.live: show the condition checklist of the live run
+function progress(run, tr, opts)
+	with_tr(tr)
+	opts = opts or {}
+	local out = {}
+	invictus_items(run, out, opts.live)
+	story_items(run, out)
+	growth_items(run, out)
+	road_items(run, out)
+	return out
+end
+
+-- the live run against the best former life on the same day
+function ghost(run, gsum, grun, tr)
+	with_tr(tr)
+	local out = { line("h2", L("ghost_title")) }
+	if not gsum then
+		out[#out + 1] = line("muted", L("ghost_none"))
+		return out
+	end
+	out[#out + 1] = line("body", F("ghost_reached", { name = gsum.name or "?", days = gsum.days or "?",
+		headline = gsum.headline or "" }))
+	local mine = bzm_progress.at_day(run, run.day or 1)
+	local theirs = grun and bzm_progress.at_day(grun, run.day or 1)
+	if not (mine and theirs) then
+		out[#out + 1] = line("muted", L("ghost_no_data"))
+		return out
+	end
+	out[#out + 1] = line("muted", F("ghost_same_day", { day = run.day or 1, name = gsum.name or "?" }))
+	for _, g in ipairs(GROWTH) do
+		out[#out + 1] = kv(L(g.label), fmt_val(g.fmt, mine[g.field]) .. "  /  " .. fmt_val(g.fmt, theirs[g.field]))
+	end
+	return out
+end
+
+local function hit_source(e)
+	if e.cat == "mutant" then return bzm_journal.noun("mutant", e.key, false, TR) end
+	if e.cat == "faction" then
+		if e.name and e.name ~= "" then return e.name end
+		return bzm_journal.noun("faction", e.key, false, TR)
+	end
+	return L("lm_zone")
+end
+
+function last_minute(run, tr)
+	with_tr(tr)
+	local out = { line("h2", L("lm_title")) }
+	local bb = run.blackbox
+	if not bb then
+		out[#out + 1] = line("muted", L("not_recorded"))
+		return out
+	end
+	local events = bb.events or {}
+	if #events == 0 then
+		out[#out + 1] = line("muted", L("lm_quiet"))
+	end
+	for _, e in ipairs(events) do
+		local when = F("lm_ago", { s = string.format("%.1f", tonumber(e.ago) or 0) })
+		local what
+		if e.k == "hit" then
+			what = F("lm_hit", { source = hit_source(e), dmg = pct(e.amount or 0), hp = e.hp and pct(e.hp) or "?" })
+		elseif e.k == "use" then
+			what = F("lm_use", { item = e.item or "?" })
+		elseif e.k == "kill" then
+			what = F("lm_kill", { target = e.cat == "mutant" and bzm_journal.noun("mutant", e.key, false, TR) or bzm_journal.noun("faction", e.key, false, TR) })
+		elseif e.k == "hp" then
+			what = F("lm_hp", { hp = pct(e.v or 0) })
+		end
+		if what then out[#out + 1] = line("bullet", when .. "  " .. what) end
+	end
+	local left = {}
+	for _, u in ipairs(bb.unused or {}) do left[#left + 1] = tostring(u.name) .. " x" .. n(u.n) end
+	out[#out + 1] = kv(L("lm_backpack"), #left > 0 and table.concat(left, ", ") or L("lm_backpack_empty"))
+	return out
+end
+
+-- memorial wall and personal records for the graveyard
+function memorial(index, tr)
+	with_tr(tr)
+	local runs = (index and index.runs) or {}
+	local total = bzm_story.total_steps()
+	local wall = { id = "memorial", title = L("s_memorial"), lines = {}, rows = {},
+		columns = { { L("col_name"), 170 }, { L("col_days"), 50 }, { L("col_story"), 70 }, { L("col_invictus"), 90 }, { L("col_cause"), 180 } } }
+	local fallen = {}
+	for _, r in ipairs(runs) do if r.status == "dead" then fallen[#fallen + 1] = r end end
+	table.sort(fallen, function(a, b) return (a.days or 0) > (b.days or 0) end)
+	for _, r in ipairs(fallen) do
+		wall.rows[#wall.rows + 1] = { key = r.id, cells = {
+			r.name or "?", n(r.days or 0),
+			r.story_done and (n(r.story_done) .. "/" .. n(total)) or "-",
+			r.invictus_attempt and L("iv_badge_" .. tostring(r.invictus)) or "-",
+			r.headline or "",
+		} }
+	end
+	if #wall.rows == 0 then wall.lines[1] = line("muted", L("no_data")) end
+	local rec = { id = "records", title = L("s_records"), lines = {} }
+	local labels = { days = "rec_days", story_done = "rec_story", kills = "rec_kills", max_money = "rec_money", artefacts = "rec_artefacts" }
+	for _, x in ipairs(bzm_progress.records(runs)) do
+		local v = x.key == "max_money" and money(x.value) or (x.key == "days" and F("day_n", { day = x.value }) or n(x.value))
+		rec.lines[#rec.lines + 1] = kv(L(labels[x.key]), (x.name or "?") .. " (" .. v .. ")")
+	end
+	if #rec.lines == 0 then rec.lines[1] = line("muted", L("no_data")) end
+	return { wall, rec }
+end
+
+-- a short card for Discord (markdown)
+function card_text(run, tr)
+	with_tr(tr)
+	local who = run.who or {}
+	local out = {}
+	out[#out + 1] = "**" .. tostring(who.name or "?") .. "** - " .. faction_label(who.faction) .. ", " .. F("day_n", { day = run.day or 1 })
+	out[#out + 1] = "*" .. tostring(bzm_obituary.headline(run, TR)) .. "*"
+	local iv = run.invictus
+	if iv and iv.attempt then
+		local st = L("iv_badge_" .. tostring(iv.status))
+		if iv.status == "broken" and iv.broken then st = st .. " (" .. F("day_n", { day = iv.broken.day or "?" }) .. ": " .. iv_cond(iv.broken.cond) .. ")" end
+		out[#out + 1] = L("iv_title") .. ": " .. st
+	end
+	if run.story then
+		local bits = {}
+		for _, s in ipairs(story_lines(run)) do bits[#bits + 1] = TR(s.title) .. " " .. s.done .. "/" .. s.total end
+		out[#out + 1] = table.concat(bits, ", ")
+	end
+	out[#out + 1] = L("k_kills") .. " " .. n(bzm_model.total_kills(run)) .. ", " .. L("k_artefacts") .. " " .. n(bzm_util.sum((run.econ or {}).artefacts or {})) .. ", " .. L("k_richest") .. " " .. money((run.econ or {}).max_money)
+	if run.epitaph and run.epitaph ~= "" then out[#out + 1] = "> " .. run.epitaph end
+	out[#out + 1] = "-# " .. L("card_footer")
+	return table.concat(out, "\n")
 end

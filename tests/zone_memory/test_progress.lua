@@ -25,6 +25,15 @@ function T.one_snapshot_per_day()
 	local s = bzm_progress.series(run, "money")
 	H.eq(#s.days, 2)
 	H.eq(s.values[2], 300)
+	-- an earlier day replaces or slots in, the list stays ordered
+	bzm_progress.add_snapshot(run, 1, vals(9))
+	H.eq(#run.progress.days, 2)
+	H.eq(run.progress.days[1].kills, 9)
+	bzm_progress.add_snapshot(run, 5, vals(5))
+	bzm_progress.add_snapshot(run, 3, vals(3))
+	local ds = {}
+	for _, x in ipairs(run.progress.days) do ds[#ds + 1] = x.d end
+	H.eq(table.concat(ds, ","), "1,2,3,5")
 end
 
 function T.long_runs_are_thinned_but_keep_both_ends()
