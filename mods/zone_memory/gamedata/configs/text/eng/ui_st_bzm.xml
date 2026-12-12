@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_bzm_badge_ironman">
+		<text>Ironman</text>
+	</string>
+	<string id="ui_bzm_c_bleeding">
+		<text>bleeding</text>
+	</string>
+	<string id="ui_bzm_c_exhausted">
+		<text>exhausted</text>
+	</string>
+	<string id="ui_bzm_c_hungry">
+		<text>starving</text>
+	</string>
+	<string id="ui_bzm_c_irradiated">
+		<text>irradiated</text>
+	</string>
+	<string id="ui_bzm_c_psy">
+		<text>mind failing</text>
+	</string>
+	<string id="ui_bzm_c_thirsty">
+		<text>parched</text>
+	</string>
+	<string id="ui_bzm_cause_unknown">
+		<text>Unknown</text>
+	</string>
+	<string id="ui_bzm_col_bought">
+		<text>Bought</text>
+	</string>
+	<string id="ui_bzm_col_cause">
+		<text>Cause</text>
+	</string>
+	<string id="ui_bzm_col_count">
+		<text>Count</text>
+	</string>
+	<string id="ui_bzm_col_counter">
+		<text>Counter</text>
+	</string>
+	<string id="ui_bzm_col_damage">
+		<text>Damage</text>
+	</string>
+	<string id="ui_bzm_col_damage_type">
+		<text>Damage type</text>
+	</string>
+	<string id="ui_bzm_col_dealt">
+		<text>Dealt</text>
+	</string>
+	<string id="ui_bzm_col_faction">
+		<text>Faction</text>
+	</string>
+	<string id="ui_bzm_col_first_day">
+		<text>First day</text>
+	</string>
+	<string id="ui_bzm_col_goodwill">
+		<text>Goodwill</text>
+	</string>
+	<string id="ui_bzm_col_headshots">
+		<text>Heads</text>
+	</string>
+	<string id="ui_bzm_col_hitpct">
+		<text>Hit %</text>
+	</string>
+	<string id="ui_bzm_col_hits">
+		<text>Hits</text>
+	</string>
+	<string id="ui_bzm_col_jams">
+		<text>Jams</text>
+	</string>
+	<string id="ui_bzm_col_jobs">
+		<text>Jobs</text>
+	</string>
+	<string id="ui_bzm_col_killed">
+		<text>Killed</text>
+	</string>
+	<string id="ui_bzm_col_kills">
+		<text>Kills</text>
+	</string>
+	<string id="ui_bzm_col_level">
+		<text>Place</text>
+	</string>
+	<string id="ui_bzm_col_longest">
+		<text>Longest</text>
+	</string>
+	<string id="ui_bzm_col_mutant">
+		<text>Mutant</text>
+	</string>
+	<string id="ui_bzm_col_part">
+		<text>Body part</text>
+	</string>
+	<string id="ui_bzm_col_share">
+		<text>Share</text>
+	</string>
+	<string id="ui_bzm_col_shots">
+		<text>Shots</text>
+	</string>
+	<string id="ui_bzm_col_sold">
+		<text>Sold</text>
+	</string>
+	<string id="ui_bzm_col_taken">
+		<text>Taken</text>
+	</string>
+	<string id="ui_bzm_col_time">
+		<text>Time</text>
+	</string>
+	<string id="ui_bzm_col_traded">
+		<text>Bought/Sold</text>
+	</string>
+	<string id="ui_bzm_col_trader">
+		<text>Trader</text>
+	</string>
+	<string id="ui_bzm_col_value">
+		<text>Value</text>
+	</string>
+	<string id="ui_bzm_col_visits">
+		<text>Visits</text>
+	</string>
+	<string id="ui_bzm_col_weapon">
+		<text>Weapon</text>
+	</string>
+	<string id="ui_bzm_day_n">
+		<text>Day $day</text>
+	</string>
+	<string id="ui_bzm_day_time">
+		<text>Day $day, $time</text>
+	</string>
+	<string id="ui_bzm_fac_misc">
+		<text>$faction: $surrendered surrendered to you, $helped helped, $companions walked with you</text>
+	</string>
+	<string id="ui_bzm_gear_death">
+		<text>Carried at death</text>
+	</string>
+	<string id="ui_bzm_gear_last">
+		<text>Carried at last save</text>
+	</string>
+	<string id="ui_bzm_gear_start">
+		<text>Starting kit</text>
+	</string>
+	<string id="ui_bzm_hl_blood">
+		<text>Most blood on your hands: $faction ($count killed)</text>
+	</string>
+	<string id="ui_bzm_hl_employer">
+		<text>Best employer: $faction ($count jobs done)</text>
+	</string>
+	<string id="ui_bzm_hl_enemy">
+		<text>Worst enemy: $target ($pct of all damage taken)</text>
+	</string>
+	<string id="ui_bzm_hl_prey">
+		<text>Favourite prey: $targets ($count killed)</text>
+	</string>
+	<string id="ui_bzm_how_it_ended">
+		<text>How it ended</text>
+	</string>
+	<string id="ui_bzm_in_numbers">
+		<text>In numbers</text>
+	</string>
+	<string id="ui_bzm_k_achievements">
+		<text>Achievements</text>
+	</string>
+	<string id="ui_bzm_k_alive">
+		<text>Still in the Zone</text>
+	</string>
+	<string id="ui_bzm_k_artefact_kinds">
+		<text>Artefacts by kind</text>
+	</string>
+	<string id="ui_bzm_k_artefacts">
+		<text>Artefacts found</text>
+	</string>
+	<string id="ui_bzm_k_avg_life">
+		<text>Average days survived (fallen)</text>
+	</string>
+	<string id="ui_bzm_k_best_day">
+		<text>Bloodiest day</text>
+	</string>
+	<string id="ui_bzm_k_best_find">
+		<text>Best find</text>
+	</string>
+	<string id="ui_bzm_k_body">
+		<text>Body</text>
+	</string>
+	<string id="ui_bzm_k_carried">
+		<text>Carried</text>
+	</string>
+	<string id="ui_bzm_k_cause">
+		<text>Killed by</text>
+	</string>
+	<string id="ui_bzm_k_companions">
+		<text>Companions</text>
+	</string>
+	<string id="ui_bzm_k_condition">
+		<text>Condition</text>
+	</string>
+	<string id="ui_bzm_k_days">
+		<text>Days in the Zone</text>
+	</string>
+	<string id="ui_bzm_k_days_total">
+		<text>Days in the Zone, all runs</text>
+	</string>
+	<string id="ui_bzm_k_earned">
+		<text>Money earned at traders</text>
+	</string>
+	<string id="ui_bzm_k_emissions">
+		<text>Emissions survived</text>
+	</string>
+	<string id="ui_bzm_k_fallen">
+		<text>Fallen</text>
+	</string>
+	<string id="ui_bzm_k_food">
+		<text>Food and drink</text>
+	</string>
+	<string id="ui_bzm_k_hazards">
+		<text>Hurt by</text>
+	</string>
+	<string id="ui_bzm_k_hits_taken">
+		<text>Hits taken</text>
+	</string>
+	<string id="ui_bzm_k_jobs">
+		<text>Jobs done</text>
+	</string>
+	<string id="ui_bzm_k_killer_weapon">
+		<text>Killer's weapon</text>
+	</string>
+	<string id="ui_bzm_k_kills">
+		<text>Kills</text>
+	</string>
+	<string id="ui_bzm_k_levels_visited">
+		<text>Places visited</text>
+	</string>
+	<string id="ui_bzm_k_lives_lost">
+		<text>Lives lost</text>
+	</string>
+	<string id="ui_bzm_k_longest_kill">
+		<text>Longest kill</text>
+	</string>
+	<string id="ui_bzm_k_lowest_hp">
+		<text>Lowest health</text>
+	</string>
+	<string id="ui_bzm_k_meds">
+		<text>Medicine used</text>
+	</string>
+	<string id="ui_bzm_k_near_death">
+		<text>Times under 10% health</text>
+	</string>
+	<string id="ui_bzm_k_nights">
+		<text>Nights survived</text>
+	</string>
+	<string id="ui_bzm_k_place">
+		<text>Place</text>
+	</string>
+	<string id="ui_bzm_k_playtime">
+		<text>Time played</text>
+	</string>
+	<string id="ui_bzm_k_psi_storms">
+		<text>Psi storms survived</text>
+	</string>
+	<string id="ui_bzm_k_retired">
+		<text>Left the Zone</text>
+	</string>
+	<string id="ui_bzm_k_richest">
+		<text>Most money held</text>
+	</string>
+	<string id="ui_bzm_k_runs">
+		<text>Runs</text>
+	</string>
+	<string id="ui_bzm_k_sleep">
+		<text>Hours slept</text>
+	</string>
+	<string id="ui_bzm_k_spent">
+		<text>Money spent at traders</text>
+	</string>
+	<string id="ui_bzm_k_stashes">
+		<text>Stashes found</text>
+	</string>
+	<string id="ui_bzm_k_time">
+		<text>When</text>
+	</string>
+	<string id="ui_bzm_k_walked">
+		<text>Distance walked</text>
+	</string>
+	<string id="ui_bzm_k_weather">
+		<text>Weather</text>
+	</string>
+	<string id="ui_bzm_last_entry">
+		<text>(last entry)</text>
+	</string>
+	<string id="ui_bzm_last_known">
+		<text>Last known</text>
+	</string>
+	<string id="ui_bzm_lives_lost_n">
+		<text>$count lives lost</text>
+	</string>
+	<string id="ui_bzm_lives_lost_title">
+		<text>Lives lost</text>
+	</string>
+	<string id="ui_bzm_no_data">
+		<text>Nothing recorded yet.</text>
+	</string>
+	<string id="ui_bzm_no_epitaph">
+		<text>No epitaph yet. Write one below.</text>
+	</string>
+	<string id="ui_bzm_note">
+		<text>(own note)</text>
+	</string>
+	<string id="ui_bzm_note_hits">
+		<text>Hit % counts bullets that hit a person or mutant. Shotgun pellets count one by one when the game reports them.</text>
+	</string>
+	<string id="ui_bzm_note_mid_run">
+		<text>Zone Memory was installed in the middle of this run. Detailed numbers start from that day; the game's own counters cover everything.</text>
+	</string>
+	<string id="ui_bzm_note_time">
+		<text>Time is real playing time spent on each map.</text>
+	</string>
+	<string id="ui_bzm_rec_best_day">
+		<text>$count kills on day $day</text>
+	</string>
+	<string id="ui_bzm_rec_longest">
+		<text>$dist m with the $weapon on $target, day $day</text>
+	</string>
+	<string id="ui_bzm_rec_lowest">
+		<text>$pct on day $day</text>
+	</string>
+	<string id="ui_bzm_rec_money">
+		<text>$money on day $day</text>
+	</string>
+	<string id="ui_bzm_s_body">
+		<text>Body</text>
+	</string>
+	<string id="ui_bzm_s_causes">
+		<text>What kills us</text>
+	</string>
+	<string id="ui_bzm_s_deadly_places">
+		<text>Deadliest places</text>
+	</string>
+	<string id="ui_bzm_s_economy">
+		<text>Money</text>
+	</string>
+	<string id="ui_bzm_s_factions">
+		<text>Factions</text>
+	</string>
+	<string id="ui_bzm_s_fame">
+		<text>Hall of fame</text>
+	</string>
+	<string id="ui_bzm_s_highlights">
+		<text>Highlights</text>
+	</string>
+	<string id="ui_bzm_s_mutants">
+		<text>Mutants</text>
+	</string>
+	<string id="ui_bzm_s_places">
+		<text>Places and time</text>
+	</string>
+	<string id="ui_bzm_s_records">
+		<text>Records</text>
+	</string>
+	<string id="ui_bzm_s_totals">
+		<text>All runs</text>
+	</string>
+	<string id="ui_bzm_s_vanilla">
+		<text>The game's own counters</text>
+	</string>
+	<string id="ui_bzm_s_weapons">
+		<text>Weapons</text>
+	</string>
+	<string id="ui_bzm_slot_other">
+		<text>Item</text>
+	</string>
+	<string id="ui_bzm_story_alive">
+		<text>Still out there, somewhere around $level. The story is not finished.</text>
+	</string>
+	<string id="ui_bzm_tab_gear">
+		<text>Gear</text>
+	</string>
+	<string id="ui_bzm_tab_journal">
+		<text>Journal</text>
+	</string>
+	<string id="ui_bzm_tab_stats">
+		<text>Nerd stats</text>
+	</string>
+	<string id="ui_bzm_tab_story">
+		<text>Story</text>
+	</string>
+	<string id="ui_bzm_tab_timeline">
+		<text>Timeline</text>
+	</string>
+	<string id="ui_bzm_fame_longest">
+		<text>Longest life</text>
+	</string>
+	<string id="ui_bzm_fame_kills">
+		<text>Most kills</text>
+	</string>
+	<string id="ui_bzm_fame_rich">
+		<text>Richest</text>
+	</string>
+	<string id="ui_bzm_fame_artefacts">
+		<text>Most artefacts</text>
+	</string>
+	<string id="ui_bzm_fame_jobs">
+		<text>Most jobs done</text>
+	</string>
+	<string id="ui_bzm_fame_walked">
+		<text>Walked the furthest</text>
+	</string>
+	<string id="ui_bzm_ht_fire_wound">
+		<text>Bullets</text>
+	</string>
+	<string id="ui_bzm_ht_wound">
+		<text>Claws, teeth and blades</text>
+	</string>
+	<string id="ui_bzm_ht_wound_2">
+		<text>Wounds</text>
+	</string>
+	<string id="ui_bzm_ht_strike">
+		<text>Blunt force and falls</text>
+	</string>
+	<string id="ui_bzm_ht_explosion">
+		<text>Explosions</text>
+	</string>
+	<string id="ui_bzm_ht_burn">
+		<text>Fire</text>
+	</string>
+	<string id="ui_bzm_ht_light_burn">
+		<text>Burns</text>
+	</string>
+	<string id="ui_bzm_ht_shock">
+		<text>Electricity</text>
+	</string>
+	<string id="ui_bzm_ht_chemical_burn">
+		<text>Chemicals</text>
+	</string>
+	<string id="ui_bzm_ht_radiation">
+		<text>Radiation</text>
+	</string>
+	<string id="ui_bzm_ht_telepatic">
+		<text>Psy</text>
+	</string>
+	<string id="ui_bzm_ht_unknown">
+		<text>Other</text>
+	</string>
+	<string id="ui_bzm_part_head">
+		<text>Head</text>
+	</string>
+	<string id="ui_bzm_part_torso">
+		<text>Torso</text>
+	</string>
+	<string id="ui_bzm_part_leftarm">
+		<text>Left arm</text>
+	</string>
+	<string id="ui_bzm_part_rightarm">
+		<text>Right arm</text>
+	</string>
+	<string id="ui_bzm_part_leftleg">
+		<text>Left leg</text>
+	</string>
+	<string id="ui_bzm_part_rightleg">
+		<text>Right leg</text>
+	</string>
+	<string id="ui_bzm_slot_1">
+		<text>Knife</text>
+	</string>
+	<string id="ui_bzm_slot_2">
+		<text>Sidearm</text>
+	</string>
+	<string id="ui_bzm_slot_3">
+		<text>Primary</text>
+	</string>
+	<string id="ui_bzm_slot_4">
+		<text>Grenade</text>
+	</string>
+	<string id="ui_bzm_slot_5">
+		<text>Binoculars</text>
+	</string>
+	<string id="ui_bzm_slot_6">
+		<text>Bolt</text>
+	</string>
+	<string id="ui_bzm_slot_7">
+		<text>Outfit</text>
+	</string>
+	<string id="ui_bzm_slot_8">
+		<text>PDA</text>
+	</string>
+	<string id="ui_bzm_slot_9">
+		<text>Detector</text>
+	</string>
+	<string id="ui_bzm_slot_10">
+		<text>Torch</text>
+	</string>
+	<string id="ui_bzm_slot_11">
+		<text>Artefact</text>
+	</string>
+	<string id="ui_bzm_slot_12">
+		<text>Helmet</text>
+	</string>
+	<string id="ui_bzm_slot_13">
+		<text>Backpack</text>
+	</string>
+	<string id="ui_bzm_slot_belt">
+		<text>Belt</text>
+	</string>
+	<string id="ui_bzm_tl_start">
+		<text>Arrived in the Zone at $level.</text>
+	</string>
+	<string id="ui_bzm_tl_new_level">
+		<text>First time in $level.</text>
+	</string>
+	<string id="ui_bzm_tl_first_kill">
+		<text>First $target killed.</text>
+	</string>
+	<string id="ui_bzm_tl_first_human_kill">
+		<text>First human kill: $target.</text>
+	</string>
+	<string id="ui_bzm_tl_near_death">
+		<text>Almost died. $target</text>
+	</string>
+	<string id="ui_bzm_tl_emission">
+		<text>Survived an emission.</text>
+	</string>
+	<string id="ui_bzm_tl_psi_storm">
+		<text>Survived a psi storm.</text>
+	</string>
+	<string id="ui_bzm_tl_rank_up">
+		<text>Became $rank.</text>
+	</string>
+	<string id="ui_bzm_tl_achievement">
+		<text>Achievement: $item.</text>
+	</string>
+	<string id="ui_bzm_tl_companion_join">
+		<text>$name joined.</text>
+	</string>
+	<string id="ui_bzm_tl_companion_lost">
+		<text>$name died.</text>
+	</string>
+	<string id="ui_bzm_tl_life_lost">
+		<text>Died, and came back. $target</text>
+	</string>
+	<string id="ui_bzm_tl_first_artefact">
+		<text>First artefact: $item.</text>
+	</string>
+	<string id="ui_bzm_tl_artefact">
+		<text>Found $item.</text>
+	</string>
+	<string id="ui_bzm_tl_best_find">
+		<text>Best find so far: $item.</text>
+	</string>
+	<string id="ui_bzm_tl_death">
+		<text>Killed by $target in $level.</text>
+	</string>
+	<string id="ui_bzm_tl_retired">
+		<text>Left the Zone from $level.</text>
+	</string>
+	<string id="ui_bzm_tl_task">
+		<text>Job done for $giver ($faction).</text>
+	</string>
+	<string id="ui_bzm_tl_task_failed">
+		<text>Job failed for $giver.</text>
+	</string>
+	<string id="ui_bzm_tl_stash">
+		<text>Found a stash.</text>
+	</string>
+	<string id="ui_bzm_tl_sleep">
+		<text>Slept $n hours.</text>
+	</string>
+	<string id="ui_bzm_vs_killed_stalkers">
+		<text>Stalkers killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_monsters">
+		<text>Mutants killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_stalkers_e">
+		<text>Enemies killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_stalkers_n">
+		<text>Neutrals killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_stalkers_f">
+		<text>Friends killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_companions">
+		<text>Companions killed</text>
+	</string>
+	<string id="ui_bzm_vs_killed_prisoners">
+		<text>Prisoners killed</text>
+	</string>
+	<string id="ui_bzm_vs_tasks_completed">
+		<text>Tasks completed</text>
+	</string>
+	<string id="ui_bzm_vs_tasks_failed">
+		<text>Tasks failed</text>
+	</string>
+	<string id="ui_bzm_vs_tasks_cancelled">
+		<text>Tasks cancelled</text>
+	</string>
+	<string id="ui_bzm_vs_artefacts_found">
+		<text>Artefacts found</text>
+	</string>
+	<string id="ui_bzm_vs_artefacts_detected">
+		<text>Artefacts detected</text>
+	</string>
+	<string id="ui_bzm_vs_stashes_found">
+		<text>Stashes found</text>
+	</string>
+	<string id="ui_bzm_vs_emissions">
+		<text>Emissions</text>
+	</string>
+	<string id="ui_bzm_vs_psi_storms">
+		<text>Psi storms</text>
+	</string>
+	<string id="ui_bzm_vs_level_changes">
+		<text>Level changes</text>
+	</string>
+	<string id="ui_bzm_vs_wounded_helped">
+		<text>Wounded helped</text>
+	</string>
+	<string id="ui_bzm_vs_enemies_surrendered">
+		<text>Enemies surrendered</text>
+	</string>
+	<string id="ui_bzm_vs_field_dressings">
+		<text>Field dressings</text>
+	</string>
+	<string id="ui_bzm_vs_items_crafted">
+		<text>Items crafted</text>
+	</string>
+	<string id="ui_bzm_vs_items_disassembled">
+		<text>Items disassembled</text>
+	</string>
+	<string id="ui_bzm_vs_self_repairs">
+		<text>Repairs</text>
+	</string>
+	<string id="ui_bzm_vs_boxes_smashed">
+		<text>Boxes smashed</text>
+	</string>
+	<string id="ui_bzm_vs_pdas_delivered">
+		<text>PDAs delivered</text>
+	</string>
+	<string id="ui_bzm_vs_helicopters_downed">
+		<text>Helicopters downed</text>
+	</string>
+	<string id="ui_bzm_vs_arena_battles">
+		<text>Arena battles</text>
+	</string>
+	<string id="ui_bzm_vs_donations">
+		<text>Donations</text>
+	</string>
+	<string id="ui_bzm_vs_minutes_disguised">
+		<text>Minutes in disguise</text>
+	</string>
+	<string id="ui_bzm_vs_deaths">
+		<text>Deaths</text>
+	</string>
+	<string id="ui_bzm_vs_articles">
+		<text>Articles read</text>
+	</string>
+</string_table>
