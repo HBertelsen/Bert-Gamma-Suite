@@ -1,0 +1,81 @@
+local H = require("harness")
+local T = {}
+
+local function has_set(list)
+	local s = {}
+	for _, k in ipairs(list or {}) do s[k] = true end
+	return function(info) return s[info] == true end
+end
+
+local function line(key)
+	for _, l in ipairs(bzm_story.LINES) do
+		if l.key == key then return l end
+	end
+end
+
+function T.three_storylines_with_their_step_counts()
+	H.eq(#bzm_story.LINES, 3)
+	H.eq(bzm_story.LINES[1].key, "ll")
+	H.eq(bzm_story.LINES[2].key, "ms")
+	H.eq(bzm_story.LINES[3].key, "oa")
+	H.eq(#line("ll").steps, 19)
+	H.eq(#line("ms").steps, 21)
+	H.eq(#line("oa").steps, 10)
+end
+
+function T.nothing_done_names_the_first_step()
+	local p = bzm_story.progress(has_set({}))
+	H.eq(p.ll.done, 0)
+	H.eq(p.ll.total, 19)
+	H.eq(p.ll.current, "lttz_ll_find_doctor_task_title")
+	H.eq(p.ll.finished, false)
+	H.eq(p.oa.current, "lttz_oa_encrypted_transmission_name")
+end
+
+function T.alternatives_and_faction_variants_count_once()
+	local p = bzm_story.progress(has_set({ "living_legend_doctor", "lttz_ll_visit_agro_ug_task_done", "living_legend_aslan" }))
+	H.eq(p.ll.done, 3, "Blackjack instead of Barkeep still counts")
+	H.eq(p.ll.current, "lttz_ll_call_north_task_title")
+	local m = bzm_story.progress(has_set({ "mortal_sin_red_forest" }))
+	H.eq(m.ms.done, 1)
+end
+
+function T.steps_needing_several_infos_need_all_of_them()
+	local p = bzm_story.progress(has_set({ "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead" }))
+	H.eq(p.ms.done, 0)
+	p = bzm_story.progress(has_set({ "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead", "yan_greh_miracle_squad_3_dead" }))
+	H.eq(p.ms.done, 1)
+end
+
+function T.finished_when_the_last_step_is_done()
+	local p = bzm_story.progress(has_set({ "operation_afterglow_complete" }))
+	H.eq(p.oa.finished, true)
+	H.eq(p.oa.done, 1)
+end
+
+function T.update_reports_each_step_once_with_its_day()
+	local run = {}
+	local r = bzm_story.update(run, has_set({ "degtyarev_transmission" }), 12)
+	H.eq(#r.steps, 1)
+	H.eq(r.steps[1].line, "oa")
+	H.eq(r.steps[1].index, 1)
+	H.eq(r.steps[1].title, "lttz_oa_encrypted_transmission_name")
+	H.eq(run.story.oa[1], 12)
+	r = bzm_story.update(run, has_set({ "degtyarev_transmission", "degtyarev_rally_point_pda" }), 14)
+	H.eq(#r.steps, 1)
+	H.eq(run.story.oa[2], 14)
+	H.eq(run.story.oa[1], 12, "first day kept")
+	H.eq(bzm_story.total_done(run), 2)
+	H.eq(bzm_story.total_done(bzm_story.progress(has_set({ "degtyarev_transmission" }))), 1)
+end
+
+function T.every_step_has_a_title_and_a_condition()
+	for _, l in ipairs(bzm_story.LINES) do
+		for i, s in ipairs(l.steps) do
+			H.ok(type(s.title) == "string" and s.title ~= "", l.key .. " step " .. i)
+			H.ok((s.all and #s.all > 0) or (s.any and #s.any > 0), l.key .. " step " .. i)
+		end
+	end
+end
+
+return T

@@ -32,7 +32,7 @@ gear and last minute. Built on Zone Memory (same addon, renamed, data kept).
    breaks.
 2. **Story progress.** The three storylines as ordered steps, each done when its game info
    is given (from G.A.M.M.A.'s `tm_lostzone_ll/ms/oa.ltx`; faction variants share an info
-   and count once): Living Legend 19, Mortal Sin 22, Operation Afterglow 10. Day of each
+   and count once): Living Legend 19, Mortal Sin 21, Operation Afterglow 10. Day of each
    step kept; current step named with the game's own task title. Readable at any time, so
    it is right after a mid-run install too.
 3. **Growth over time.** One compact snapshot per in-game day (rank, reputation, money,
@@ -43,7 +43,7 @@ gear and last minute. Built on Zone Memory (same addon, renamed, data kept).
    keep the loadout (slots and belt). Shown as "The road": day, what happened, what you
    carried.
 5. **Ghost of your best run.** Live comparison with the furthest former character at the
-   same day ("Day 34: Ivan Krotov was a Veteran with 112 kills and Mortal Sin 9/22").
+   same day ("Day 34: Ivan Krotov was a Veteran with 112 kills and Mortal Sin 9/21").
    PDA messages when you pass their last day or their story progress, once each.
 6. **The Zone remembers where they fell.** Coming within 30 m of the place a former
    character died gives a one-time message ("You stand where Ivan Krotov died, on day 61

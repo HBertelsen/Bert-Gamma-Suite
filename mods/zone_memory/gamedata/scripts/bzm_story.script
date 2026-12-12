@@ -1,0 +1,154 @@
+--[[
+	The Zone Remembers - bzm_story
+	Progress through the three "Lost to the Zone" storylines. Each step is done when the game
+	has given the info that completes its task (G.A.M.M.A. Quests Rebalance,
+	configs/misc/task/tm_lostzone_ll/ms/oa.ltx). Faction variants of a task share one info and
+	count once; alternatives are listed under `any`, steps that need several infos under
+	`all`. Titles are the game's own task title strings. Pure Lua: has(info) -> bool.
+--]]
+
+local function step(title, all) return { title = title, all = all } end
+local function either(title, any) return { title = title, any = any } end
+
+LINES = {
+	{ key = "ll", title = "ui_bzm_story_ll", steps = {
+		step("lttz_ll_find_doctor_task_title", { "living_legend_doctor" }),
+		step("lttz_ll_visit_agro_ug_name", { "lttz_ll_visit_agro_ug_task_done" }),
+		either("lttz_ll_visit_barkeep_task_title", { "living_legend_barkeep", "living_legend_aslan" }),
+		step("lttz_ll_call_north_task_title", { "living_legend_breakthrough" }),
+		step("lttz_ll_breakthrough_task_name", { "living_legend_brainscorcher" }),
+		step("lttz_ll_radar_deactivate_name", { "bar_deactivate_radar_done" }),
+		step("lttz_ll_visit_beard_task_title", { "living_legend_beard" }),
+		step("lttz_ll_meet_rogue_task_title", { "living_legend_rogue_start" }),
+		step("lttz_ll_fetch_gauss_task_title", { "stalker_rogue_living_legend_fetch_complete" }),
+		step("lttz_ll_path_pripyat_task_title", { "living_legend_strelok_start" }),
+		step("lttz_ll_medical_supplies_name", { "living_legend_stitch_supplies_complete" }),
+		step("lttz_ll_attack_on_titan_name", { "living_legend_rogue_titan_complete" }),
+		step("lttz_ll_find_documents_name", { "living_legend_strelok_preparations" }),
+		step("lttz_ll_eidolon_start_task_title", { "monolith_eidolon_recon_squad_death" }),
+		step("lttz_ll_eidolon_task_title", { "monolith_eidolon_dead" }),
+		step("lttz_ll_strelok_objective_task_title", { "living_legend_strelok_objective" }),
+		step("lttz_ll_chernobyl_raid_task_title", { "monolith_chernobyl_defence_squad_death" }),
+		step("lttz_ll_crucible_task_title", { "lttz_ll_crucible_task_done" }),
+		either("lttz_ll_finish_task_title", { "voronin_living_legend_finish", "dushman_living_legend_finish",
+			"sidorovich_living_legend_finish", "cold_living_legend_finish", "lukash_living_legend_finish",
+			"sakharov_living_legend_finish" }),
+	} },
+	{ key = "ms", title = "ui_bzm_story_ms", steps = {
+		step("lttz_ms_start_title", { "mortal_sin_red_forest" }),
+		step("lttz_ms_red_forester_title", { "red_forester_mortal_sin" }),
+		step("lttz_ms_red_forest_attackers_title", { "forest_haunters_done" }),
+		step("lttz_ms_runaway_title", { "stalker_stitch_mortal_sin" }),
+		step("lttz_ms_needle_haystack_title", { "stalker_stitch_mortal_sin_decoder" }),
+		step("lttz_ms_report_title", { "mortal_sin_report" }),
+		step("lttz_ms_ambush_title", { "mortal_sin_ambush" }),
+		step("lttz_ms_preemptive_strike_title", { "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead", "yan_greh_miracle_squad_3_dead" }),
+		step("lttz_ms_preemptive_strike_title", { "rad_greh_scorcher_squad_dead" }),
+		step("lttz_ms_to_war_title", { "stalker_rogue_mortal_sin" }),
+		step("lttz_ms_urban_warfare_title", { "greh_castigator_1_dead", "greh_castigator_2_dead", "greh_castigator_3_dead", "stalker_rogue_mortal_sin_warfare" }),
+		step("lttz_ms_war_prisoner_title", { "greh_prisoner_dialog", "stalker_rogue_mortal_sin_interrogation" }),
+		step("lttz_ms_contact_lost_title", { "lim_stalker_scout_dialog", "stalker_rogue_mortal_sin_contact_lost" }),
+		step("lttz_ms_destruction_site_title", { "lim_greh_outpost_squad_dead", "stalker_rogue_mortal_sin_destruction" }),
+		step("lttz_ms_hospital_assault_title", { "kat_greh_sabaoth_mortal_sin", "stalker_rogue_mortal_sin_assault" }),
+		step("lttz_ms_heart_zone_title", { "aes2_greh_squad1_dead", "aes2_greh_squad2_dead", "stalker_stitch_mortal_sin_generators" }),
+		step("lttz_ms_decisive_blow_title", { "ms_decisive_blow" }),
+		step("lttz_ms_confrontation_title", { "gen_greh_sabaoth_mortal_sin_generators" }),
+		step("lttz_ms_endgame_title", { "mortal_sin_endgame" }),
+		step("lttz_ms_choice_title", { "mortal_sin_choice" }),
+		step("lttz_ms_zone_hero_title", { "mortal_sin_zone_hero" }),
+	} },
+	{ key = "oa", title = "ui_bzm_story_oa", steps = {
+		step("lttz_oa_encrypted_transmission_name", { "degtyarev_transmission" }),
+		step("lttz_oa_rally_point_name", { "degtyarev_rally_point_pda" }),
+		step("lttz_oa_report_name", { "operation_afterglow_transmission_report" }),
+		step("lttz_oa_special_delivery_name", { "degtyarev_further_cooperation_undercover_agent" }),
+		step("lttz_oa_undercover_agent_name", { "degtyarev_further_cooperation_undercover_agent_good_reward" }),
+		step("lttz_oa_search_unit_name", { "degtyarev_further_cooperation_final" }),
+		step("lttz_oa_strelok_name", { "pri_a16_strelok_dialogue" }),
+		step("lttz_oa_rogue_name", { "lttz_oa_rogue_done" }),
+		step("lttz_oa_stitch_name", { "lttz_oa_stitch_done" }),
+		step("lttz_oa_loose_ends_name", { "operation_afterglow_complete" }),
+	} },
+}
+
+local function done(s, has)
+	if s.any then
+		for _, i in ipairs(s.any) do
+			if has(i) then return true end
+		end
+		return false
+	end
+	for _, i in ipairs(s.all) do
+		if not has(i) then return false end
+	end
+	return true
+end
+
+-- { ll = { done, total, current, finished }, ms = ..., oa = ... }
+function progress(has)
+	local out = {}
+	for _, l in ipairs(LINES) do
+		local n, current = 0, nil
+		local last_done = false
+		for i, s in ipairs(l.steps) do
+			local d = done(s, has)
+			if d then
+				n = n + 1
+			elseif not current then
+				current = s.title
+			end
+			if i == #l.steps then last_done = d end
+		end
+		out[l.key] = { done = n, total = #l.steps, current = current, finished = last_done }
+	end
+	return out
+end
+
+-- remembers the day each step was first seen done; returns the steps new this time
+function update(run, has, day)
+	run.story = run.story or {}
+	local steps = {}
+	for _, l in ipairs(LINES) do
+		local seen = run.story[l.key] or {}
+		run.story[l.key] = seen
+		for i, s in ipairs(l.steps) do
+			if not seen[i] and done(s, has) then
+				seen[i] = day
+				steps[#steps + 1] = { line = l.key, index = i, title = s.title }
+			end
+		end
+	end
+	return { steps = steps }
+end
+
+-- steps done in a run record (run.story) or in a progress() result
+function total_done(t)
+	local n = 0
+	if t and t.story then
+		for _, seen in pairs(t.story) do
+			for _ in pairs(seen) do n = n + 1 end
+		end
+		return n
+	end
+	for _, p in pairs(t or {}) do
+		if type(p) == "table" and p.done then n = n + p.done end
+	end
+	return n
+end
+
+-- per-line counts of a run record: { ll = n, ms = n, oa = n }
+function counts(run)
+	local out = {}
+	for _, l in ipairs(LINES) do
+		local n = 0
+		for _ in pairs((run and run.story and run.story[l.key]) or {}) do n = n + 1 end
+		out[l.key] = n
+	end
+	return out
+end
+
+function total_steps()
+	local n = 0
+	for _, l in ipairs(LINES) do n = n + #l.steps end
+	return n
+end
