@@ -137,6 +137,8 @@ function T.start_chapter_and_a_snapshot_per_day()
 	H.eq(d1.kills, 1, "day 1 closes with its kills")
 	H.eq(d1.money, 2500)
 	H.ok(d1.worth > 0, "carried value")
+	H.ok(d1.pt >= 5 and d1.pt == math.floor(d1.pt), "run time at the end of the day, got " .. tostring(d1.pt))
+	H.ok(run.progress.chapters[1].pt ~= nil, "the start chapter has its run time")
 end
 
 function T.rank_up_and_a_new_level_open_chapters()

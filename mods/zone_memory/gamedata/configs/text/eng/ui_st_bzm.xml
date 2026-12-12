@@ -1222,7 +1222,7 @@
 		<text>Run time</text>
 	</string>
 	<string id="ui_bzm_rt_total">
-		<text>Run time</text>
+		<text>Total play time</text>
 	</string>
 	<string id="ui_bzm_rt_mid_run">
 		<text>Counted from when the addon was installed.</text>
@@ -1234,7 +1234,7 @@
 		<text>Longest session</text>
 	</string>
 	<string id="ui_bzm_rt_saves">
-		<text>Saves</text>
+		<text>Saves (autosaves too)</text>
 	</string>
 	<string id="ui_bzm_rt_per_day">
 		<text>Per Zone day</text>
@@ -1298,6 +1298,9 @@
 	</string>
 	<string id="ui_mcm_zone_memory_hud_headshots">
 		<text>Headshot kills</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_headshots_desc">
+		<text>Counted from version 0.3.0 on.</text>
 	</string>
 	<string id="ui_mcm_zone_memory_hud_accuracy">
 		<text>Accuracy</text>

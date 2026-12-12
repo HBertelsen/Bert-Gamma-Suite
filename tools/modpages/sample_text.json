@@ -440,7 +440,7 @@
         "text": "Run time"
       },
       {
-        "key": "Run time",
+        "key": "Total play time",
         "style": "kv",
         "value": "5:50:12"
       },
@@ -455,7 +455,7 @@
         "value": "2:15:03"
       },
       {
-        "key": "Saves",
+        "key": "Saves (autosaves too)",
         "style": "kv",
         "value": "3"
       },
@@ -469,12 +469,12 @@
         "text": "Splits: run time at each step of the road"
       },
       {
-        "key": "0:00:01",
+        "key": "0:00:00",
         "style": "kv",
         "value": "Day 1  Arrived in the Zone at Cordon"
       },
       {
-        "key": "0:50:11",
+        "key": "0:50:06",
         "style": "kv",
         "value": "Day 2  Living Legend: Old Friend"
       },
@@ -484,12 +484,12 @@
         "value": "Day 2  Became Experienced"
       },
       {
-        "key": "2:30:11",
+        "key": "2:30:06",
         "style": "kv",
         "value": "Day 2  First time in Garbage"
       },
       {
-        "key": "3:25:14",
+        "key": "3:25:09",
         "style": "kv",
         "value": "Day 3  Living Legend: Following the Trail"
       },

@@ -80,6 +80,12 @@ local function actor()
 	return db and db.actor
 end
 
+-- time since the game started (os.clock); nil where the os library is missing
+function process_clock()
+	local ok, v = pcall(function() return os.clock() end)
+	return ok and tonumber(v) or nil
+end
+
 local function try(fn, ...)
 	local ok, a, b, c = pcall(fn, ...)
 	if ok then
@@ -604,7 +610,7 @@ local function on_first_update()
 		end
 	end
 	LOADED = nil
-	bzm_timer.begin(RUN, bzm_archive.now_real())
+	bzm_timer.begin(RUN, bzm_archive.now_real(), bzm_archive.take_token(), process_clock())
 	RUN.flags = RUN.flags or {}
 	RUN.flags.companions = RUN.flags.companions or companions_now()
 	init_stat_baseline()
@@ -965,7 +971,7 @@ local function on_level_changing()
 	flush()
 end
 
--- true while the engine saves for a level transition (that save comes before on_level_changing)
+-- true while the engine saves for a level transition (level_changing() of _g.script)
 local function level_change_save()
 	local ok, v = pcall(function() return level_changing() end)
 	return ok and v == true
@@ -974,7 +980,9 @@ end
 local function save_state(m_data)
 	if not RUN then return end
 	if level_change_save() then
-		bzm_timer.changing(RUN, bzm_archive.now_real())
+		local token = string.format("%s_%d_%d", tostring(RUN.id), tonumber(bzm_archive.now_real()) or 0, math.random(100000, 999999))
+		bzm_archive.put_token(token)
+		bzm_timer.changing(RUN, bzm_archive.now_real(), token, process_clock())
 	else
 		bzm_timer.saved(RUN)
 	end

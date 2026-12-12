@@ -55,9 +55,11 @@ men send meg linjen.
       klokka, og valget står fortsatt etter et banebytte.
 - [ ] Prøv hjørne, størrelse, farge og «Show seconds» i MCM. Klokka følger med med én gang.
 - [ ] Slå på to-tre av linjene under klokka (Day, This session, Money). De står under klokka.
-- [ ] Bytt bane, lagre, og last inn. Past Runs → Progress → Run time viser Sessions 2 og
-      Saves 1. Selve banebyttet teller ikke, men en autosave gjør det. Splits viser tiden
-      for «First time in …».
+- [ ] Bytt bane, lagre, og last inn. Past Runs → Progress → Run time viser Sessions 2.
+      Saves teller lagringene dine pluss autosaves (ny run og søvn lager hver sin), men ikke
+      selve banebyttet. Splits viser tiden for «First time in …».
+- [ ] Bytt bane, gå noen minutter, og last inn autosaven fra banebyttet. Sessions går opp
+      med én.
 
 ## Kjente usikkerheter å se etter
 - Knappen i hovedmenyen ligger nederst eller er klemt. Høyden justeres automatisk når

@@ -8,9 +8,10 @@
 - Thirteen optional lines under the clock (day, session, kills, headshots, accuracy,
   distance, money, artefacts, stashes, tasks, storyline steps, close calls, Invictus), all
   off by default.
-- New records: sessions, longest session, saves (the level-change save is not counted),
-  headshot kills for the whole run, and the run time of every chapter, timeline event and
-  daily snapshot (splits).
+- New records: sessions, longest session, saves (autosaves count, the level-change save
+  does not), headshot kills (from 0.3.0 on), and the run time of every chapter, timeline
+  event and daily snapshot (splits). A load right after a level change continues the
+  session; loading that autosave again later, or after a crash, starts a new one.
 - Past Runs: the Progress tab opens with Run time and the splits. The Discord card shows
   the run time.
 - Play time: a frame gap over 5 seconds (was 60) is no longer counted.

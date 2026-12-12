@@ -18,7 +18,7 @@ what you carried, and the last minute before it ended. A former life is never fo
   tasks, storyline steps, close calls, Invictus), all **off by default**. Everything is
   recorded either way.
 - **Run time in Past Runs.** The Progress tab starts with the run time, sessions, the
-  longest session, saves and time per Zone day, then the **splits**: the run time at every
+  longest session, saves (autosaves too) and time per Zone day, then the **splits**: the run time at every
   chapter of the road ("3:12:40  Day 5  Reached Yantar"). The Discord card shows the time.
 
 **From 0.2: built for Invictus.**
@@ -105,6 +105,8 @@ In the game's `appdata` folder (with MO2: usually the *overwrite* folder):
 - `zone_memory_run_<id>.bzm` – one file per run (plain Lua table, readable)
 - `zone_memory_<name>_<id>.txt` – text exports, and `..._card.txt` – the short card
 - `*.bak` – the previous version of each archive file (used if a file is damaged)
+- `zone_memory_transition.bzm` – a short-lived mark between a level change and the next
+  load, so the run timer knows it is the same session
 
 The run is also stored inside your save. The archive is written on every save, on level
 changes, at death and every 10 minutes (MCM).

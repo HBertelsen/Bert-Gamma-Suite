@@ -45,8 +45,14 @@ MCM checkbox, off by default.
 ### New recordings
 
 - `run.timer`: sessions (each time the run is started or loaded), the longest session,
-  saves made, and the start of the current session. A level change is not a new session:
-  the transition save carries a mark (`level_changing()` is true while the engine saves for it), honoured for 10 minutes after the save.
+  saves (autosaves count, the level-change save does not), and the start of the current
+  session. A level change is not a new session: the transition save (`level_changing()` is
+  true while the engine saves for it) carries a mark with a one-shot token that the archive
+  also writes to disk. The first load after it takes the token away, so loading that
+  autosave again later is a new session. The process clock (`os.clock`, time since the game
+  started) must not have gone back, so a restart after a crash is a new session too, and
+  the mark expires after 10 minutes.
+- Headshot kills for the run are counted from 0.3.0 on.
 - Splits: every chapter (start, new level, rank, storyline step, Invictus, death) and every
   timeline event stores the play time when it happened (`pt`).
 - The daily snapshot stores the play time at the end of each Zone day.

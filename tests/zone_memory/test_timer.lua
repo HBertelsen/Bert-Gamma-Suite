@@ -26,23 +26,54 @@ function T.a_new_run_starts_session_one()
 	H.eq(bzm_timer.session_s(r), 0)
 end
 
+-- begin(run, now, token found on disk, process clock); changing(run, now, token, clock)
 function T.loading_a_save_is_a_new_session_a_level_change_is_not()
 	local r = run(0)
-	bzm_timer.begin(r, 1000)
+	bzm_timer.begin(r, 1000, nil, 5)
 	r.playtime_s = 600
-	bzm_timer.changing(r, 1600)
-	H.eq(bzm_timer.begin(r, 1630), "same", "level change")
+	bzm_timer.changing(r, 1600, "tokA", 600)
+	H.eq(bzm_timer.begin(r, 1630, "tokA", 630), "same", "level change")
 	H.eq(r.timer.sessions, 1)
 	H.eq(r.timer.changing, nil, "mark cleared")
+	H.eq(r.timer.token, nil, "token cleared")
 	H.eq(bzm_timer.session_s(r), 600)
 	r.playtime_s = 900
-	H.eq(bzm_timer.begin(r, 5000), "new", "loaded later")
+	H.eq(bzm_timer.begin(r, 5000, nil, 4000), "new", "loaded later")
 	H.eq(r.timer.sessions, 2)
 	H.eq(r.timer.session_pt0, 900)
 	-- an old level-change mark (an autosave loaded much later) is a new session
-	bzm_timer.changing(r, 6000)
-	H.eq(bzm_timer.begin(r, 6000 + bzm_timer.CHANGE_WINDOW + 1), "new")
+	bzm_timer.changing(r, 6000, "tokB", 5000)
+	H.eq(bzm_timer.begin(r, 6000 + bzm_timer.CHANGE_WINDOW + 1, "tokB", 5600), "new")
 	H.eq(r.timer.sessions, 3)
+end
+
+function T.the_transition_save_loaded_again_is_a_new_session()
+	-- level change, then death a few minutes later and the autosave of the change loaded:
+	-- the first load used the token up
+	local r = run(0)
+	bzm_timer.begin(r, 0, nil, 1)
+	bzm_timer.changing(r, 100, "tokA", 100)
+	local saved = bzm_util.deep_copy(r)
+	H.eq(bzm_timer.begin(r, 130, "tokA", 130), "same")
+	H.eq(bzm_timer.begin(saved, 300, nil, 300), "new", "token already taken")
+	H.eq(saved.timer.sessions, 2)
+	-- another run's token does not count either
+	local r2 = run(0)
+	bzm_timer.begin(r2, 0, nil, 1)
+	bzm_timer.changing(r2, 100, "mine", 100)
+	H.eq(bzm_timer.begin(r2, 120, "someone_else", 120), "new")
+end
+
+function T.a_restart_after_a_crash_is_a_new_session()
+	-- the game crashed while loading the new level; restarted and loaded the autosave quickly:
+	-- the process clock went back
+	local r = run(0)
+	bzm_timer.begin(r, 0, nil, 1)
+	bzm_timer.changing(r, 100, "tokA", 2400)
+	H.eq(bzm_timer.begin(r, 200, "tokA", 90), "new")
+	-- without a process clock (nil) the token and the window decide
+	bzm_timer.changing(r, 300, "tokB", nil)
+	H.eq(bzm_timer.begin(r, 320, "tokB", nil), "same")
 end
 
 function T.longest_session_is_kept()
@@ -64,9 +95,9 @@ function T.saves_count_but_not_during_a_level_change()
 	bzm_timer.saved(r)
 	bzm_timer.saved(r)
 	H.eq(r.timer.saves, 2)
-	bzm_timer.changing(r, 50)
+	bzm_timer.changing(r, 50, "tok", 50)
 	bzm_timer.saved(r)
-	H.eq(r.timer.saves, 2, "the transition save is not the player's")
+	H.eq(r.timer.saves, 2, "the transition save is not counted")
 end
 
 function T.old_runs_without_a_timer_record_work()

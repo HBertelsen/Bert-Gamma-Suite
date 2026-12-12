@@ -6,9 +6,16 @@
 		sessions    = n,   -- times the run was started or loaded from a save
 		session_pt0 = s,   -- play time when the current session began
 		longest     = s,   -- the longest session
-		saves       = n,   -- saves the player made (not the level-change save)
-		changing    = t,   -- real time of a level change in progress (cleared on load)
+		saves       = n,   -- saves, autosaves included (not the level-change save)
+		changing    = t,   -- real time of the level-change save (cleared on load)
+		token       = s,   -- its one-shot token; the archive keeps a copy on disk
+		clk         = c,   -- the process clock then (os.clock: time since the game started)
 	}
+
+	A load continues the session only right after a level change: the token on disk matches
+	(the first load takes it away, so the same autosave loaded again later is a new session),
+	the process clock did not go back (a restart after a crash is a new session), and it is
+	within CHANGE_WINDOW.
 --]]
 
 -- a level change is honoured for this long (real seconds) before a load counts as a session
@@ -44,13 +51,18 @@ local function pt(run)
 	return tonumber(run.playtime_s) or 0
 end
 
--- called when the run is picked up after a load; returns "new" or "same" (a level change)
-function begin(run, now)
+-- called when the run is picked up after a load; returns "new" or "same" (a level change).
+-- disk_token: the token found on disk (and taken away); clk: the process clock now
+function begin(run, now, disk_token, clk)
 	local t = ensure(run)
 	now = tonumber(now) or 0
-	local mark = tonumber(t.changing)
-	t.changing = nil
-	if mark and t.sessions > 0 and now >= mark and now - mark <= CHANGE_WINDOW then
+	local mark, token, mclk = tonumber(t.changing), t.token, tonumber(t.clk)
+	t.changing, t.token, t.clk = nil, nil, nil
+	clk = tonumber(clk)
+	local same = mark and token and disk_token == token and t.sessions > 0
+		and now >= mark and now - mark <= CHANGE_WINDOW
+		and not (mclk and clk and clk < mclk)
+	if same then
 		return "same"
 	end
 	t.sessions = t.sessions + 1
@@ -58,9 +70,12 @@ function begin(run, now)
 	return "new"
 end
 
--- the tracker calls this just before a level transition (which saves the game)
-function changing(run, now)
-	ensure(run).changing = tonumber(now) or 0
+-- called in the save of a level transition, with the token the archive writes to disk
+function changing(run, now, token, clk)
+	local t = ensure(run)
+	t.changing = tonumber(now) or 0
+	t.token = token
+	t.clk = tonumber(clk)
 end
 
 function saved(run)

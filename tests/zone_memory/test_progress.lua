@@ -158,8 +158,9 @@ function T.chapters_remember_the_run_time()
 	local run = { playtime_s = 3725.6 }
 	local c = bzm_progress.chapter(run, "new_level", { level = "l02_garbage" }, nil, 2)
 	H.eq(c.pt, 3725)
-	local old = bzm_progress.chapter({}, "start", {}, nil, 1)
-	H.eq(old.pt, 0)
+	-- a run record without a play time yet
+	local none = bzm_progress.chapter({}, "start", {}, nil, 1)
+	H.eq(none.pt, 0)
 end
 
 return T

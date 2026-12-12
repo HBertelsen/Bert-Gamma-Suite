@@ -92,7 +92,7 @@ function T.ironman_run_from_start_to_death()
 	H.ok(run.places.l01_escape.secs >= 30, "time on level counted")
 	H.ok(run.playtime_s >= 30, "playtime counted")
 
-	-- level change: the engine saves first, then sends on_level_changing
+	-- level change: level_changing() is true in the transition save
 	M.level_changing = true
 	local m = {}
 	M.fire("save_state", m)
@@ -374,17 +374,22 @@ function T.run_timer_counts_sessions_saves_and_skips_gaps()
 	M.fire("save_state", m)
 	local manual = { bzm_run = bzm_util.deep_copy(m.bzm_run) }
 	H.eq(run.timer.saves, 1)
-	-- a level change: the transition save is not the player's
+	-- a level change: level_changing() is true in the transition save, which is not counted
 	M.level_changing = true
 	local m2 = {}
 	M.fire("save_state", m2)
 	M.fire("on_level_changing")
 	H.eq(run.timer.saves, 1, "transition save not counted")
 	local trans = { bzm_run = bzm_util.deep_copy(m2.bzm_run) }
+	local trans_file = bzm_util.deep_copy(m2.bzm_run) -- the same save, loaded again later
 	IM.level = "l02_garbage"
 	run = reboot(trans, IM)
 	H.eq(run.timer.sessions, 1, "a level change is the same session")
 	H.eq(run.timer.changing, nil, "mark cleared")
+	-- the autosave of that level change, loaded again (after a death, say): a new session
+	H.ok(trans_file.timer.changing and trans_file.timer.token, "the saved file carries the mark")
+	local again = reboot({ bzm_run = trans_file }, IM)
+	H.eq(again.timer.sessions, 2, "the token was used up by the first load")
 	-- later, the player loads the manual save: a new session
 	IM.level = nil
 	run = reboot(manual, IM)

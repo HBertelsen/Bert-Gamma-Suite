@@ -134,6 +134,27 @@ local function remove_file(path)
 end
 
 -------------------------------------------------------------------------------
+-- the run timer's level-change token: written in the transition save, taken by the
+-- first load after it
+-------------------------------------------------------------------------------
+
+TOKEN_FILE = "zone_memory_transition.bzm"
+
+function token_file()
+	return base_path() .. TOKEN_FILE
+end
+
+function put_token(token)
+	return write_file(token_file(), tostring(token))
+end
+
+function take_token()
+	local s = read_file(token_file())
+	if s then remove_file(token_file()) end
+	return s
+end
+
+-------------------------------------------------------------------------------
 -- summaries
 -------------------------------------------------------------------------------
 

@@ -215,13 +215,14 @@ end
 -- the hotkey flips the "show the run timer" option, so the choice survives level changes
 function toggle()
 	local on = opt("timer") ~= false
-	local done = false
+	if HUD and HUD.o then on = HUD.o.on end
 	if ui_mcm and ui_mcm.set then
-		done = pcall(ui_mcm.set, "zone_memory/timer", not on)
+		pcall(ui_mcm.set, "zone_memory/timer", not on)
 	end
 	if HUD then
 		HUD:Options()
-		if not done then HUD.o.on = not on end
+		-- whatever MCM hands back right away, the key shows its effect now
+		HUD.o.on = not on
 		HUD:Update(true)
 	end
 end
