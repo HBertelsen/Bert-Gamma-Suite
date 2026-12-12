@@ -165,4 +165,55 @@ function T.three_hundred_day_run_stays_small_and_list_reads_only_the_index()
 	H.eq(reads, 0, "no run file read for the list")
 end
 
+function T.every_write_keeps_the_previous_version_as_bak()
+	local run = make_run("r9", "Krot", 5)
+	bzm_archive.save_run(run)
+	H.eq(exists(dir .. "zone_memory_run_r9.bzm.bak"), false, "nothing to back up yet")
+	run.day = 6
+	bzm_archive.save_run(run)
+	H.ok(exists(dir .. "zone_memory_run_r9.bzm.bak"), "previous version kept")
+	H.ok(exists(dir .. "zone_memory_index.bzm.bak"), "index backup")
+end
+
+function T.a_damaged_run_file_falls_back_to_its_backup()
+	local run = make_run("r8", "Krot", 5)
+	bzm_archive.save_run(run)
+	run.day = 7
+	bzm_archive.save_run(run)
+	local f = io.open(dir .. "zone_memory_run_r8.bzm", "wb")
+	f:write("garbage{{{")
+	f:close()
+	local back = bzm_archive.load_run("r8")
+	H.ok(back, "loaded from .bak")
+	H.eq(back.day, 5, "the previous version")
+end
+
+function T.a_damaged_index_falls_back_to_its_backup()
+	bzm_archive.save_run(make_run("r1", "Krot", 5))
+	bzm_archive.save_run(make_run("r2", "Petro", 3))
+	local f = io.open(dir .. "zone_memory_index.bzm", "wb")
+	f:write("garbage{{{")
+	f:close()
+	-- the game cannot list files here: the backup (one save behind) beats an empty list
+	bzm_archive.set_lister(function() return {} end)
+	local idx = bzm_archive.load_index(true)
+	H.eq(#idx.runs, 1)
+	H.eq(idx.runs[1].id, "r1")
+	-- when the run files can be listed they win: nothing is lost
+	bzm_archive.set_lister(function() return { "zone_memory_run_r1.bzm", "zone_memory_run_r2.bzm" } end)
+	f = io.open(dir .. "zone_memory_index.bzm", "wb")
+	f:write("garbage{{{")
+	f:close()
+	idx = bzm_archive.load_index(true)
+	H.eq(#idx.runs, 2)
+end
+
+function T.delete_removes_the_backup_too()
+	local run = make_run("r7", "Krot", 5)
+	bzm_archive.save_run(run)
+	bzm_archive.save_run(run)
+	bzm_archive.delete_run("r7")
+	H.eq(exists(dir .. "zone_memory_run_r7.bzm.bak"), false)
+end
+
 return T

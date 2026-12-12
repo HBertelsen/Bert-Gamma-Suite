@@ -88,7 +88,16 @@ function read_file(path)
 	return s
 end
 
-function write_file(path, content)
+-- keep_backup: the version being replaced is kept as <path>.bak (run files and the index)
+function write_file(path, content, keep_backup)
+	if keep_backup and os and os.rename then
+		local old = io.open(path, "rb")
+		if old then
+			old:close()
+			if os.remove then os.remove(path .. ".bak") end
+			os.rename(path, path .. ".bak")
+		end
+	end
 	local tmp = path .. ".tmp"
 	local f = io.open(tmp, "wb")
 	if f then
@@ -226,7 +235,7 @@ function rebuild_index()
 		end
 	end
 	sort_runs(idx.runs)
-	write_file(index_file(), bzm_util.serialize(idx))
+	write_file(index_file(), bzm_util.serialize(idx), true)
 	return idx
 end
 
@@ -249,10 +258,19 @@ function load_index(force)
 		end
 	end
 	if not idx then
-		if s or #list_run_files() > 0 then
+		-- the run files are the truth; the index backup is one save behind
+		if #list_run_files() > 0 then
 			idx = rebuild_index()
 		else
-			idx = { v = 1, runs = {} }
+			local b = read_file(index_file() .. ".bak")
+			local t = b and bzm_util.deserialize(b)
+			if type(t) == "table" and type(t.runs) == "table" then
+				idx = t
+			elseif s then
+				idx = rebuild_index()
+			else
+				idx = { v = 1, runs = {} }
+			end
 		end
 	end
 	local clean = {}
@@ -270,7 +288,7 @@ end
 local function write_index(idx)
 	sort_runs(idx.runs)
 	index_cache = idx
-	return write_file(index_file(), bzm_util.serialize(idx))
+	return write_file(index_file(), bzm_util.serialize(idx), true)
 end
 
 -------------------------------------------------------------------------------
@@ -282,7 +300,7 @@ function save_run(run, tr)
 		return false
 	end
 	run.updated_real = now_real()
-	local ok = write_file(run_file(run.id), bzm_util.serialize(run))
+	local ok = write_file(run_file(run.id), bzm_util.serialize(run), true)
 	local idx = load_index(true)
 	local sum = summary(run, tr)
 	local replaced = false
@@ -300,21 +318,35 @@ function save_run(run, tr)
 	return ok
 end
 
-function load_run(id)
-	local s = read_file(run_file(id))
+local function load_run_file(path, id)
+	local s = read_file(path)
 	if not s then
-		return nil
+		return nil, "missing"
 	end
 	local t, err = bzm_util.deserialize(s)
 	if not valid_run(t, id) then
-		log("run %s unreadable: %s", tostring(id), tostring(err or "invalid record"))
-		return nil
+		return nil, err or "invalid record"
 	end
 	return t
 end
 
+function load_run(id)
+	local t, err = load_run_file(run_file(id), id)
+	if t then return t end
+	local b = load_run_file(run_file(id) .. ".bak", id)
+	if b then
+		log("run %s unreadable (%s), using the backup", tostring(id), tostring(err))
+		return b
+	end
+	if err ~= "missing" then
+		log("run %s unreadable: %s", tostring(id), tostring(err))
+	end
+	return nil
+end
+
 function delete_run(id)
 	remove_file(run_file(id))
+	remove_file(run_file(id) .. ".bak")
 	local idx = load_index(true)
 	for i = #idx.runs, 1, -1 do
 		if tostring(idx.runs[i].id) == tostring(id) then
