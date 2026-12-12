@@ -1,0 +1,97 @@
+# Zone Memory – Journal & Past Runs
+
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+
+Ironman runs end, and with them everything you lived through. Zone Memory keeps it.
+
+- **Stalker's Journal.** Your character writes a diary entry for every day in the Zone,
+  in first person, from what actually happened: the bandits at the car park, the
+  bloodsucker in the tunnel, the emission you sat out in a cellar, the artefact you sold too
+  cheap. The tone follows your state: low psy health makes the entries fragmented and
+  whispering, exhaustion makes them short, wounds make them hurt. Read it in the PDA
+  (Journal tab) or on a hotkey, and write your own notes into it.
+- **Past Runs.** A new main-menu button. Every character you ever played is kept here, the
+  fallen, the retired and the ones still out there. Open one and you get:
+  - **Story**: obituary, epitaph (write your own), how it ended (killer, place, time,
+    weather, body state, what you carried, who was with you), lives lost.
+  - **Journal**: every entry, including the last unfinished one.
+  - **Timeline**: first visits, first kill of each mutant kind, near-deaths, emissions,
+    rank-ups, achievements, companions, jobs, finds.
+  - **Nerd stats**: per faction (killed, damage dealt, share of damage taken, jobs done and
+    failed, money traded, goodwill start→end, surrenders, companions), per mutant kind,
+    per weapon (kills, shots, hit %, headshots, longest kill, jams), body (damage by type
+    and body part, medicine, food, times under 10 % health), places and time, money and
+    traders, records, and the game's own counters and achievements.
+  - **Gear**: what you carried at the end, and what you started with.
+  - **Graveyard**: across all runs – what kills you most, deadliest places, average
+    lifespan, hall of fame.
+  - **Export text**: writes the whole run to a `.txt` file you can share.
+- **Rumours of the fallen.** When a new character reaches a place where one of your former
+  characters died, stalkers tell the story.
+
+## Requirements
+
+- S.T.A.L.K.E.R. Anomaly 1.5.3 with **modded exes** (xray-monolith) – G.A.M.M.A. has them.
+  DXML is needed for the main-menu button; `actor_on_death`, buy/sell and task callbacks are
+  used when present.
+- **MCM** for options (works with defaults without it).
+- The PDA tab needs a modded exes build with dynamic PDA tabs (`pda_dynamic_tabs`). Without
+  it, use the hotkey (set it in MCM).
+
+## Install
+
+Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the root) and
+put it **at the bottom** of the left pane. Zone Memory overrides no existing file, so the
+order does not matter for conflicts.
+
+Starting a new game is best. Installing mid-run works: the run is marked as such, detailed
+numbers start from that day, and the game's own counters still cover everything.
+
+## How runs end
+
+- **Ironman:** when your last life is gone, the run is archived as *fallen* with its last
+  journal entry and obituary – before the game deletes your saves. If ironman gives you
+  extra lives, each death is remembered as a lost life and the run goes on.
+- **Normal game:** the run stays *still out there*. Deaths are remembered as lost lives
+  (MCM option). Use **Retire character** (Journal window or Past Runs) to close the story.
+  Loading an older save brings a retired character back; the save is always the truth.
+
+## Where the data lives
+
+In the game's `appdata` folder (with MO2: usually the *overwrite* folder):
+
+- `zone_memory_index.bzm` – the list shown in Past Runs
+- `zone_memory_run_<id>.bzm` – one file per run (plain Lua table, readable)
+- `zone_memory_<name>_<id>.txt` – text exports
+
+The run is also stored inside your save. The archive is written on every save, on level
+changes, at death and every 10 minutes (MCM).
+
+## MCM options
+
+Write a journal · Write quiet days too · Notify on new entry · Events per entry ·
+Journal hotkey · Journal tab in the PDA · Count deaths in normal runs ·
+Rumours of the fallen · Archive interval · Debug log
+
+## Uninstall
+
+Remove the addon. Your archive files stay in `appdata` and are picked up again if you
+reinstall. Saves made with Zone Memory keep a small extra table that the game ignores.
+
+## Known limits (0.1.0)
+
+- Built and unit-tested outside the game (mock engine + the real DXML parser against
+  G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors
+  from the log (lines start with `!BZM`). Every callback is guarded: a bug logs once and the
+  game carries on.
+- One UI layout for 4:3 and 16:9 (slightly wide on widescreen).
+- Per-faction surrender and wounded-helped counts come from the game's totals, so they
+  are listed under "Strangers".
+- Hit % counts bullets (shotgun pellets one by one when modded exes reports them).
+
+## For modders
+
+All text is in `configs/text/eng/st_bzm_journal.xml`, `st_bzm_obituary.xml`,
+`st_bzm_nouns.xml` and `ui_st_bzm.xml`. Journal variants are numbered `_1.._N`; add more
+and the engine picks them up. See `docs/zone_memory/templates.md` in the repository for the
+catalogue and placeholders. Tests: `luajit tests/zone_memory/run_tests.lua`.
