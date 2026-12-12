@@ -203,6 +203,26 @@ function T.player_notes_are_added()
 	H.eq(#run.journal, 1, "blank note ignored")
 end
 
+function T.other_addons_add_journal_entries_and_timeline_events()
+	local run = boot({})
+	H.ok(bzm_tracker.add_entry("dream", "You are standing in a forest that used to be a room."))
+	H.ok(bzm_tracker.add_entry("found_note", "Found a note on Vasya's body: we were heading north."))
+	H.ok(bzm_tracker.add_entry("weird_kind", "Unknown kinds become notes."))
+	H.eq(bzm_tracker.add_entry("dream", "  "), false, "blank ignored")
+	H.eq(run.journal[1].kind, "dream")
+	H.eq(run.journal[2].kind, "found_note")
+	H.eq(run.journal[3].kind, "note")
+	local n = #run.timeline
+	H.ok(bzm_tracker.add_timeline("acquaintance_died", { name = "Vasya Gnoy", level = "l02_garbage", junk = {} }))
+	H.eq(#run.timeline, n + 1)
+	local e = run.timeline[#run.timeline]
+	H.eq(e.k, "acquaintance_died")
+	H.eq(e.name, "Vasya Gnoy")
+	H.eq(e.junk, nil, "only plain values are kept")
+	H.eq(e.day, run.day)
+	H.eq(bzm_tracker.add_timeline("death", { level = "x" }), false, "addons cannot fake core events")
+end
+
 function T.companion_join_and_loss_are_detected()
 	local run = boot({})
 	local npc = M.add_companion("Petro", "stalker")

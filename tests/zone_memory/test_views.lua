@@ -90,6 +90,21 @@ function T.story_journal_timeline_gear()
 	H.contains(gear, "61%")
 end
 
+function T.addon_journal_kinds_and_timeline_are_labelled()
+	local run = bzm_model.new_run({ id = "v2", name = "Krot", faction = "stalker", level = "l01_escape", day = 1 })
+	table.insert(run.journal, { day = 1, h = 6, m = 30, kind = "dream", text = "A dream." })
+	table.insert(run.journal, { day = 1, h = 9, m = 0, kind = "found_note", text = "A note." })
+	local j = bzm_views.journal(run, id_tr)
+	H.contains(j[1].header, "ui_bzm_j_dream")
+	H.contains(j[2].header, "ui_bzm_j_found_note")
+	bzm_model.timeline(run, { k = "acquaintance_died", name = "Vasya Gnoy", level = "l02_garbage" })
+	local tl = bzm_views.timeline(run, function(id)
+		if id == "ui_bzm_tl_acquaintance_died" then return "$name died in $level." end
+		return id
+	end)
+	H.contains(tl[#tl].text, "Vasya Gnoy died in")
+end
+
 function T.empty_run_views_do_not_fail()
 	local run = bzm_model.new_run({ id = "e", name = "Empty" })
 	H.ok(bzm_views.story(run, id_tr))

@@ -11,7 +11,7 @@
 TIMELINE_KINDS = { "start", "new_level", "first_kill", "first_human_kill", "near_death",
 	"emission", "psi_storm", "rank_up", "achievement", "companion_join", "companion_lost",
 	"life_lost", "first_artefact", "artefact", "best_find", "death", "retired", "task",
-	"task_failed", "stash", "sleep" }
+	"task_failed", "stash", "sleep", "acquaintance_died" }
 
 local HIT_TYPES = { "fire_wound", "wound", "wound_2", "strike", "explosion", "burn",
 	"light_burn", "shock", "chemical_burn", "radiation", "telepatic", "unknown" }
@@ -235,6 +235,8 @@ function journal(run, tr)
 			header = header .. "  " .. L("note")
 		elseif e.kind == "last" then
 			header = header .. "  " .. L("last_entry")
+		elseif e.kind == "dream" or e.kind == "found_note" then
+			header = header .. "  " .. L("j_" .. e.kind)
 		end
 		out[#out + 1] = { header = header, text = e.text or "", kind = e.kind }
 	end

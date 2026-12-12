@@ -5,7 +5,7 @@ A collection of mods for Stalker G.A.M.M.A. by Bert
 
 | Mod | What it does | Folder |
 |---|---|---|
-| **Zone Memory** 0.1.0 | Your character keeps a diary of every day in the Zone, and a new *Past Runs* screen in the main menu keeps every run you played: story, journal, timeline, nerd stats per faction/mutant/weapon, gear, and a graveyard across runs. Built for ironman. | [`mods/zone_memory`](mods/zone_memory/README.md) |
+| **Zone Memory** 0.1.1 | Your character keeps a diary of every day in the Zone, and a new *Past Runs* screen in the main menu keeps every run you played: story, journal, timeline, nerd stats per faction/mutant/weapon, gear, and a graveyard across runs. Built for ironman. | [`mods/zone_memory`](mods/zone_memory/README.md) |
 
 ## Development
 

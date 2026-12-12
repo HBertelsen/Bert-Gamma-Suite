@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 – 2026-12-12
+
+Works together with the other Living Zone addons (all optional).
+
+- New public API for other addons: `bzm_tracker.add_entry(kind, text)` (journal kinds
+  `note`, `dream`, `found_note`) and `bzm_tracker.add_timeline(kind, fields)` (only
+  `acquaintance_died`; core events cannot be faked).
+- Journal shows "(dream)" and "(found note)" entries from Dreams & Nightmares and Last Words.
+- Timeline shows "<name>, someone you knew, died in <level>." from Acquaintances.
+- Dreams & Nightmares reads the Past Runs archive to dream of your fallen characters.
+
 ## 0.1.0 – 2026-12-12
 
 First build.

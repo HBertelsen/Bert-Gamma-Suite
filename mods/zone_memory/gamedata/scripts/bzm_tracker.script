@@ -1104,12 +1104,34 @@ function get_run()
 	return RUN
 end
 
-function add_note(text)
+-- journal kinds other addons may write (Dreams & Nightmares, Last Words); others become notes
+JOURNAL_KINDS = { note = true, dream = true, found_note = true }
+-- timeline events other addons may add (Acquaintances); core events stay ours
+TIMELINE_EXTRA = { acquaintance_died = true }
+
+function add_entry(kind, text)
 	if not RUN then return false end
-	text = bzm_util.trim(text)
+	text = bzm_util.trim(tostring(text or ""))
 	if text == "" then return false end
+	if not JOURNAL_KINDS[kind] then kind = "note" end
 	local h, mi = clock()
-	table.insert(RUN.journal, { day = RUN.day, h = h, m = mi, kind = "note", text = text })
+	table.insert(RUN.journal, { day = RUN.day, h = h, m = mi, kind = kind, text = text })
+	return true
+end
+
+function add_note(text)
+	return add_entry("note", text)
+end
+
+function add_timeline(kind, fields)
+	if not RUN or not TIMELINE_EXTRA[kind] then return false end
+	local e = {}
+	for k, v in pairs(fields or {}) do
+		local t = type(v)
+		if t == "string" or t == "number" or t == "boolean" then e[k] = v end
+	end
+	e.k = kind
+	bzm_model.timeline(RUN, e)
 	return true
 end
 

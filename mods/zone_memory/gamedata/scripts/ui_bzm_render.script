@@ -134,7 +134,7 @@ end
 function Renderer:journal(entries)
 	for _, e in ipairs(entries or {}) do
 		self:text("entry_head", e.header)
-		self:text(e.kind == "note" and "quote" or "entry_body", e.text)
+		self:text((e.kind == "note" or e.kind == "found_note") and "quote" or "entry_body", e.text)
 	end
 end
 

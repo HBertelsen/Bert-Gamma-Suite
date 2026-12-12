@@ -861,4 +861,13 @@
 	<string id="ui_bzm_rumour_5">
 		<text>They still drink to $name around here. $days days, then $killer, $place. The Zone remembers.</text>
 	</string>
+	<string id="ui_bzm_j_dream">
+		<text>(dream)</text>
+	</string>
+	<string id="ui_bzm_j_found_note">
+		<text>(found note)</text>
+	</string>
+	<string id="ui_bzm_tl_acquaintance_died">
+		<text>$name, someone you knew, died in $level.</text>
+	</string>
 </string_table>

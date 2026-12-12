@@ -1,6 +1,6 @@
 # Zone Memory – Journal & Past Runs
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
 
 Ironman runs end, and with them everything you lived through. Zone Memory keeps it.
 
@@ -78,7 +78,16 @@ Rumours of the fallen · Archive interval · Debug log
 Remove the addon. Your archive files stay in `appdata` and are picked up again if you
 reinstall. Saves made with Zone Memory keep a small extra table that the game ignores.
 
-## Known limits (0.1.0)
+## Works with the Living Zone addons
+
+All optional; each addon switches its part on only when the other one is installed.
+
+- **Last Words** – notes you read on the dead are copied into your journal as "(found note)".
+- **Acquaintances** – when someone you know dies, the timeline says so.
+- **Dreams & Nightmares** – dreams are written into the journal as "(dream)", and you may
+  dream of your own fallen characters from Past Runs.
+
+## Known limits (0.1.1)
 
 - Built and unit-tested outside the game (mock engine + the real DXML parser against
   G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors
