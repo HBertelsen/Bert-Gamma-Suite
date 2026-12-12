@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 – 2026-12-12 – The Zone Remembers
+
+Renamed from Zone Memory and built for Invictus players. Old archives and saves keep working.
+
+- Invictus watch: live checklist of the achievement conditions, message and record when one
+  is lost, badge on every run (standing, lost, fallen, achieved). Read-only.
+- Lost to the Zone progress: Living Legend 19, Mortal Sin 21, Operation Afterglow 10 steps,
+  with the day of each step; works after a mid-run install.
+- Growth: one snapshot per day, shown as bar rows; the road: chapters with loadouts.
+- Ghost of the best former life (same-day comparison, messages when you pass it).
+- Where they fell: message at the death spot of a former character.
+- The last minute: hits, heals, kills and health of the final two minutes, plus unused
+  medicine.
+- Graveyard: memorial wall, "furthest in the story" record. Discord card export.
+- Archive: `.bak` of every run file and the index; damaged files fall back to it.
+- New Progress tab in Past Runs and in the journal window / PDA tab.
+
 ## 0.1.1 – 2026-12-12
 
 Works together with the other Living Zone addons (all optional).

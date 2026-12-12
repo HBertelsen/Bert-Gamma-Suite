@@ -18,7 +18,7 @@ The stalkers you deal with remember you, and their deaths mean something.
 - **Contacts.** A window (hotkey) and a PDA tab with everyone you know, alive or dead:
   relationship ("Met once", "Trading partner", "Comrade", "Owes you their life"...), first
   meeting, last seen, what you did together, and how they died.
-- **Together with the other addons.** With **Zone Memory**, deaths of acquaintances go into
+- **Together with the other addons.** With **The Zone Remembers**, deaths of acquaintances go into
   the timeline. With **Last Words**, an acquaintance always leaves a note, partly written to
   you.
 
@@ -45,7 +45,7 @@ overrides no existing file. Works on an existing save: you start with no contact
 | New contact message | on | A short PDA note when someone is added |
 | Death notices | on | PDA message when an acquaintance dies |
 | Death notices for | people met more than once | Everyone / people met more than once / friends, traders, comrades and people you saved |
-| Zone Memory timeline | on | Deaths go into the Zone Memory timeline (if installed) |
+| The Zone Remembers timeline | on | Deaths go into The Zone Remembers timeline (if installed) |
 | Contacts window key | none | Opens the Contacts window |
 | Contacts tab in the PDA | on | Needs dynamic PDA tabs |
 

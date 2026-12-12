@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist
-for pair in "zone_memory:Zone_Memory" "last_words:Last_Words" "acquaintances:Acquaintances" "dreams:Dreams_and_Nightmares"; do
+for pair in "zone_memory:The_Zone_Remembers" "last_words:Last_Words" "acquaintances:Acquaintances" "dreams:Dreams_and_Nightmares"; do
 	m=${pair%%:*}; name=${pair##*:}
 	v=$(grep -m1 -oE 'Version [0-9]+\.[0-9]+\.[0-9]+' mods/$m/README.md | cut -d' ' -f2)
 	out="dist/${name}_${v}.zip"

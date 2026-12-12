@@ -37,7 +37,7 @@
 		<text>Dream of fallen characters</text>
 	</string>
 	<string id="ui_mcm_dreams_fallen_desc">
-		<text>With Zone Memory installed, you may dream of your own dead characters from earlier runs, without knowing why the face is familiar.</text>
+		<text>With The Zone Remembers installed, you may dream of your own dead characters from earlier runs, without knowing why the face is familiar.</text>
 	</string>
 	<string id="ui_mcm_dreams_fallen_chance">
 		<text>Fallen characters (%)</text>
@@ -49,7 +49,7 @@
 		<text>Write dreams in the journal</text>
 	</string>
 	<string id="ui_mcm_dreams_journal_desc">
-		<text>Dreams are added to the Zone Memory journal (only if Zone Memory is installed).</text>
+		<text>Dreams are added to The Zone Remembers journal (only if The Zone Remembers is installed).</text>
 	</string>
 	<string id="ui_mcm_dreams_last_dream_key">
 		<text>Last dream key</text>

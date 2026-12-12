@@ -1,8 +1,35 @@
-# Zone Memory – Journal & Past Runs
+# The Zone Remembers – Journal, Past Runs & Invictus
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.2.0 (formerly Zone
+Memory).*
 
-Ironman runs end, and with them everything you lived through. Zone Memory keeps it.
+An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is
+gone. The Zone Remembers keeps it: what you lived through, how far you got, how the run grew,
+what you carried, and the last minute before it ended. A former life is never forgotten.
+
+**New in 0.2: built for Invictus.**
+
+- **Invictus watch.** Shows while you play whether your run still meets every condition of
+  G.A.M.M.A.'s Invictus achievement: story mode, ironman from day 1, never died twice,
+  hardest gameplay and progression difficulty, never changed, no debug. The moment one is
+  lost you get a message, and the day, time and reason are kept. Read-only: the addon never
+  changes anything in your game, so it cannot cost you the achievement.
+- **Lost to the Zone progress.** Living Legend (19 steps), Mortal Sin (21) and Operation
+  Afterglow (10), each step with the day you reached it and the game's own task title for
+  the next one. Correct even when installed mid-run.
+- **Growth.** A snapshot of every in-game day (rank, money, carried value, kills, story
+  steps, distance) shown as bar rows from day 1 to now.
+- **The road.** The run split into chapters at rank-ups, story steps, first visits and
+  Invictus moments, each with the loadout you carried when it changed.
+- **Ghost of your best run.** Compares you with your furthest former character on the same
+  day, and tells you when you outlive them or get further in the story.
+- **Where they fell.** Stand where a former character died and the Zone reminds you.
+- **The last minute.** For a dead run: every hit, heal, kill and health drop of the final two
+  minutes, and what was still in the backpack ("Medkit x2").
+- **Memorial and records** in the Graveyard, an **Invictus badge** on every run, a short
+  **Discord card** next to the text export, and **backups** of every archive file.
+
+**Still here from 0.1:**
 
 - **Stalker's Journal.** Your character writes a diary entry for every day in the Zone,
   in first person, from what actually happened: the bandits at the car park, the
@@ -62,21 +89,29 @@ In the game's `appdata` folder (with MO2: usually the *overwrite* folder):
 
 - `zone_memory_index.bzm` – the list shown in Past Runs
 - `zone_memory_run_<id>.bzm` – one file per run (plain Lua table, readable)
-- `zone_memory_<name>_<id>.txt` – text exports
+- `zone_memory_<name>_<id>.txt` – text exports, and `..._card.txt` – the short card
+- `*.bak` – the previous version of each archive file (used if a file is damaged)
 
 The run is also stored inside your save. The archive is written on every save, on level
 changes, at death and every 10 minutes (MCM).
 
 ## MCM options
 
-Write a journal · Write quiet days too · Notify on new entry · Events per entry ·
-Journal hotkey · Journal tab in the PDA · Count deaths in normal runs ·
-Rumours of the fallen · Archive interval · Debug log
+Write a journal, Write quiet days too, Notify on new entry, Events per entry, Journal
+hotkey, Journal tab in the PDA, Count deaths in normal runs, Rumours of the fallen, Archive
+interval, Invictus watch, Ghost of your best run, Where they fell, Last minute, Debug log.
 
 ## Uninstall
 
 Remove the addon. Your archive files stay in `appdata` and are picked up again if you
 reinstall. Saves made with Zone Memory keep a small extra table that the game ignores.
+
+## Invictus, honestly
+
+The watch reads the same flags G.A.M.M.A. checks when it unlocks the achievement
+(`game_achievements.invictus_requirements`). It never gives or removes them and never
+touches difficulty, ironman state or debug mode. Nothing from a former character is given
+back to the next one: no gear, no stash. The Zone remembers; it does not help.
 
 ## Works with the Living Zone addons
 
@@ -87,7 +122,7 @@ All optional; each addon switches its part on only when the other one is install
 - **Dreams & Nightmares** – dreams are written into the journal as "(dream)", and you may
   dream of your own fallen characters from Past Runs.
 
-## Known limits (0.1.1)
+## Known limits (0.2.0)
 
 - Built and unit-tested outside the game (mock engine + the real DXML parser against
   G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors

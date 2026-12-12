@@ -14,7 +14,7 @@ Sleep is more than a time skip. The last few days follow you into it.
   day, an emission or a boss mutant. A *quiet dream* after quiet days. A *strange* one now
   and then, because it is the Zone. Otherwise a *memory*.
 - **Nightmares cost something.** Waking from one takes a little psy health (option).
-- **With Zone Memory installed** dreams are written into your journal, and you may dream of
+- **With The Zone Remembers installed** dreams are written into your journal, and you may dream of
   your own fallen characters from Past Runs, without knowing why the face is familiar.
 
 ## Requirements
@@ -36,9 +36,9 @@ to get interesting.
 | Minimum sleep | 3 h | Shorter naps are dreamless |
 | Nightmares cost psy health | on | A small psy hit when you wake from a nightmare |
 | Nightmare psy cost | 10 % | How hard it hits |
-| Dream of fallen characters | on | Needs Zone Memory |
+| Dream of fallen characters | on | Needs The Zone Remembers |
 | Fallen characters | 30 % | How often a dream may reach back to them |
-| Write dreams in the journal | on | Needs Zone Memory |
+| Write dreams in the journal | on | Needs The Zone Remembers |
 | Last dream key | none | Shows the last dream again |
 
 ## Uninstall

@@ -304,7 +304,7 @@
 		<text>Hit % counts bullets that hit a person or mutant. Shotgun pellets count one by one when the game reports them.</text>
 	</string>
 	<string id="ui_bzm_note_mid_run">
-		<text>Zone Memory was installed in the middle of this run. Detailed numbers start from that day; the game's own counters cover everything.</text>
+		<text>The Zone Remembers was installed in the middle of this run. Detailed numbers start from that day; the game's own counters cover everything.</text>
 	</string>
 	<string id="ui_bzm_note_time">
 		<text>Time is real playing time spent on each map.</text>
@@ -652,7 +652,7 @@
 		<text>Past Runs</text>
 	</string>
 	<string id="ui_bzm_title">
-		<text>PAST RUNS</text>
+		<text>THE ZONE REMEMBERS</text>
 	</string>
 	<string id="ui_bzm_subtitle">
 		<text>$runs runs in the archive - $fallen fallen, $alive still out there</text>
@@ -721,7 +721,7 @@
 		<text>No runs yet</text>
 	</string>
 	<string id="ui_bzm_empty_text">
-		<text>Start a game and Zone Memory will begin writing. Every run you play ends up here - the fallen, the retired and the ones still out there.</text>
+		<text>Start a game and the Zone will begin to remember. Every run you play ends up here - the fallen, the retired and the ones still out there.</text>
 	</string>
 	<string id="ui_bzm_epitaph_saved">
 		<text>Epitaph saved.</text>
@@ -778,10 +778,10 @@
 		<text>Journal</text>
 	</string>
 	<string id="ui_mcm_menu_zone_memory">
-		<text>Zone Memory</text>
+		<text>The Zone Remembers</text>
 	</string>
 	<string id="ui_mcm_zone_memory_title">
-		<text>Zone Memory - journal and past runs</text>
+		<text>The Zone Remembers - journal, past runs, Invictus</text>
 	</string>
 	<string id="ui_mcm_zone_memory_journal">
 		<text>Write a journal</text>

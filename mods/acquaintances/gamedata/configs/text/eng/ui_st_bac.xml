@@ -151,10 +151,10 @@
 		<text>A PDA message when someone you know dies, wherever it happens.</text>
 	</string>
 	<string id="ui_mcm_acquaintances_zone_memory">
-		<text>Zone Memory timeline</text>
+		<text>The Zone Remembers timeline</text>
 	</string>
 	<string id="ui_mcm_acquaintances_zone_memory_desc">
-		<text>Deaths of acquaintances go into the Zone Memory timeline (only if Zone Memory is installed).</text>
+		<text>Deaths of acquaintances go into The Zone Remembers timeline (only if The Zone Remembers is installed).</text>
 	</string>
 	<string id="ui_mcm_acquaintances_contacts_key">
 		<text>Contacts window key</text>
@@ -172,7 +172,7 @@
 		<text>Death notices for</text>
 	</string>
 	<string id="ui_mcm_acquaintances_death_news_for_desc">
-		<text>Whose deaths get a PDA message. Everyone you know still shows as fallen in Contacts and in the Zone Memory timeline.</text>
+		<text>Whose deaths get a PDA message. Everyone you know still shows as fallen in Contacts and in The Zone Remembers timeline.</text>
 	</string>
 	<string id="ui_mcm_lst_bac_everyone">
 		<text>Everyone you met</text>

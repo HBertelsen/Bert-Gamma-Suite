@@ -16,7 +16,7 @@ it is written from what really happened to them.
   stash on your PDA (25 % of notes by default).
 - **Notes from people you knew.** With **Acquaintances** installed, a stalker who knew you
   always leaves a note, and part of it is written to you, by name.
-- **Into the journal.** With **Zone Memory** installed, a note you read is copied into your
+- **Into the journal.** With **The Zone Remembers** installed, a note you read is copied into your
   journal.
 
 Notes appear in the body as an item (*Crumpled note*). Use it to read it. The text lives in
@@ -40,7 +40,7 @@ existing save.
 | Chance of a note | 20 % | How often a dead stalker carries a note |
 | Veterans write more | on | +15 % for veterans and up |
 | Notes with a stash | 25 % | Share of notes that point to a real stash |
-| Copy notes to the journal | on | Read notes go into the Zone Memory journal (if installed) |
+| Copy notes to the journal | on | Read notes go into The Zone Remembers journal (if installed) |
 
 ## Uninstall
 

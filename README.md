@@ -9,7 +9,7 @@ there).
 
 | Mod | What it does | Page |
 |---|---|---|
-| **Zone Memory** 0.1.1 | Your character keeps a diary of every day in the Zone, and a new *Past Runs* screen in the main menu keeps every run you played: story, journal, timeline, nerd stats per faction/mutant/weapon, gear, and a graveyard across runs. Built for ironman. | [mod page](modpages/zone_memory/README.md), [details](mods/zone_memory/README.md) |
+| **The Zone Remembers** 0.2.0 (formerly Zone Memory) | A former life is never forgotten. Your character keeps a diary of every day, and the main menu keeps every run you played: story, journal, timeline, nerd stats, gear, graveyard. Built for Invictus: live check of the achievement conditions, progress through the three Lost to the Zone storylines, day-by-day growth, loadouts, the ghost of your best run, and the last minute before death. | [mod page](modpages/zone_memory/README.md), [details](mods/zone_memory/README.md) |
 | **Last Words** 0.1.0 | Some of the dead carry a note, written from what really happened to them: their squad, the mates they lost, where they were heading and what killed them. Some notes lead to a real stash. | [mod page](modpages/last_words/README.md), [details](mods/last_words/README.md) |
 | **Acquaintances** 0.1.0 | People you talk to, trade with, walk with or save remember you, greet you by name when you meet again, and you get word when one of them dies. Contacts window and PDA tab. | [mod page](modpages/acquaintances/README.md), [details](mods/acquaintances/README.md) |
 | **Dreams & Nightmares** 0.1.0 | After a real sleep you may wake up remembering a dream woven from your last three days: nightmares after a near-death or a lost companion, quiet dreams after quiet days. | [mod page](modpages/dreams/README.md), [details](mods/dreams/README.md) |
@@ -17,9 +17,9 @@ there).
 How they work together:
 
 - **Last Words + Acquaintances:** someone who knew you always leaves a note, partly written to you.
-- **Last Words + Zone Memory:** notes you read go into your journal.
-- **Acquaintances + Zone Memory:** deaths of people you knew go into the timeline.
-- **Dreams + Zone Memory:** dreams go into the journal, and you may dream of your own fallen characters.
+- **Last Words + The Zone Remembers:** notes you read go into your journal.
+- **Acquaintances + The Zone Remembers:** deaths of people you knew go into the timeline.
+- **Dreams + The Zone Remembers:** dreams go into the journal, and you may dream of your own fallen characters.
 
 ## Development
 

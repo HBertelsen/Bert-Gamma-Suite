@@ -12,7 +12,7 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
 
 - [ ] All four zips install in MO2 with `gamedata/` at the root, no conflicts shown.
 - [ ] A new game starts with no errors in the log. Loading an existing save also works.
-- [ ] MCM shows *Zone Memory*, *Last Words*, *Acquaintances* and *Dreams and Nightmares*
+- [ ] MCM shows *The Zone Remembers*, *Last Words*, *Acquaintances* and *Dreams and Nightmares*
       with readable labels (no raw ids like `ui_mcm_...`).
 
 ## Last Words
@@ -65,7 +65,7 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
 - [ ] Set *Last dream key* in MCM: it shows the last dream again.
 - [ ] Check that the dream screen is black, not grey. If it is grey, report it.
 
-## Together (with Zone Memory installed)
+## Together (with The Zone Remembers installed)
 
 - [ ] Read a note: the Journal shows it as *(found note)*.
 - [ ] Wake from a dream: the Journal shows it as *(dream)*.
@@ -74,5 +74,28 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
       written to you by name.
 - [ ] With a fallen character in Past Runs, sleep a few times: sooner or later a dream
       mentions that character's name (*Fallen characters* in MCM raises the chance).
-- [ ] Zone Memory journal: day entries are headed *Day N* (no clock time); the timeline
+- [ ] The Zone Remembers journal: day entries are headed *Day N* (no clock time); the timeline
       says *Killed a blind dog for the first time.*
+
+## The Zone Remembers 0.2 (Invictus)
+
+- [ ] New game on story mode, ironman, hardest gameplay and progression difficulty: the
+      journal window's *Progress* tab says Invictus is standing and every condition holds.
+- [ ] Same with an easier difficulty: Progress says it is not an Invictus run, and why.
+- [ ] Change a difficulty setting mid-run (on a throwaway save): a message says Invictus is
+      lost and why; Past Runs shows "Invictus: lost" on the run.
+- [ ] Finish a Lost to the Zone task: a message names the storyline and the step; the
+      Progress tab counts it (e.g. Operation Afterglow 1 / 10) and names the next task.
+- [ ] Install on a save that is far into the story: the steps already done are counted at
+      once, with one quiet timeline line, no flood of messages.
+- [ ] After a few in-game days, Progress shows bar rows (rank, money, carried value, kills,
+      story steps, walked) and "The road" with chapters and loadouts.
+- [ ] With a dead former character in Past Runs: the Progress tab compares you with them on
+      the same day; outliving them gives one message.
+- [ ] Walk to where a former character died (same level): one message, never twice.
+- [ ] Die on purpose (throwaway character): the Story tab of the dead run shows *The last
+      minute* with the hits, heals and kills, and what medicine was left in the backpack.
+- [ ] Past Runs, *Export text* also writes `..._card.txt`; paste it into Discord.
+- [ ] Graveyard shows the memorial wall and "Furthest in the story".
+- [ ] Open an archive from 0.1 (made before this update): every tab opens, new sections say
+      "Not recorded".

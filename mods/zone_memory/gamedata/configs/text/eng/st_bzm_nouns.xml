@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-	<!-- Zone Memory: nouns used by the journal, obituaries and stats -->
+	<!-- The Zone Remembers: nouns used by the journal, obituaries and stats -->
 	<string id="bzm_and">
 		<text>and</text>
 	</string>
