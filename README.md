@@ -21,6 +21,12 @@ How they work together:
 - **Acquaintances + The Zone Remembers:** deaths of people you knew go into the timeline.
 - **Dreams + The Zone Remembers:** dreams go into the journal, and you may dream of your own fallen characters.
 
+## Tools
+
+| Mod | What it does | Page |
+|---|---|---|
+| **GAMMA 60%** 0.1.0 | G.A.M.M.A. on a 60% keyboard: moves the bindings that sit on the numpad and arrows to keys you have, and puts the Quick Action Wheel on the middle mouse button. Never takes a key you use. | [mod page](modpages/gamma60/README.md), [details](mods/gamma60/README.md) |
+
 ## Development
 
 - All checks (syntax, XML, ASCII, tests for every addon and the integration test):

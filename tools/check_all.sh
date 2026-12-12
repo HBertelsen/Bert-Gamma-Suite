@@ -2,7 +2,7 @@
 # Static checks + tests for every Living Zone addon. Usage: tools/check_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODS="zone_memory last_words acquaintances dreams"
+MODS="zone_memory last_words acquaintances dreams gamma60"
 echo "== Lua syntax (luajit -bl)"
 for m in $MODS; do
 	for f in mods/$m/gamedata/scripts/*.script; do

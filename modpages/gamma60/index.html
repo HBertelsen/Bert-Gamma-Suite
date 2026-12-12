@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GAMMA 60% mod page</title>
+<meta name="claude:search" content="Mod page for GAMMA 60%, an immersion addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. It describes what the addon does with a banner, in-game UI mockups made from real generated text, a how-it-works diagram, install steps and options. A game mod showcase page like a ModDB entry.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e8e4,#1b1f22);--ink:light-dark(#1d2124,#e9ecea);--acc:light-dark(#3d6d64,#8fd0c3);--qc:light-dark(#1d2124,#e9ecea);--qb:light-dark(#d9ddd8,#24292c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+.hero{background:#39403b}
+.hero img{width:100%;max-width:1280px;margin:0 auto}
+main{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+h1{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:40px 0 8px}
+h2{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}
+.tag{font-style:italic;font-size:20px;margin:0 0 6px}
+.meta{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}
+.pitch{font-size:19px;max-width:68ch}
+ul{padding-left:1.2em;max-width:72ch}li{margin:0 0 10px}
+figure{margin:28px 0}figcaption{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8;margin-top:8px}
+figure img{border-radius:2px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.q{margin:0;background:var(--qb);padding:22px 24px;}
+.q blockquote{margin:0;font:400 18px/1.45 'PT Serif',Georgia,serif;color:var(--qc)}
+.q figcaption{color:var(--qc)}
+table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}td:last-child{text-align:right;font-family:'PT Sans Narrow',sans-serif;font-size:18px}
+.note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head>
+<body>
+<div class="hero"><img src="img/banner.png" alt="GAMMA 60%: G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button."></div>
+<main>
+<h1>GAMMA 60%</h1>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version 0.1.0.</p>
+<p class="pitch">A 60% keyboard has no F-row, numpad, arrows or Home/End/Insert/Delete, and G.A.M.M.A. puts several bindings there. GAMMA 60% moves them to keys you have, and puts the Quick Action Wheel on the middle mouse button, which the MCM key picker cannot capture.</p>
+<h2>What it does</h2>
+<ul><li><b>Quick Action Wheel on middle mouse.</b> Written straight into the wheel&#x27;s MCM setting. Hold mode works: the game reports a held mouse button. Quick melee moves from the middle button to Z so the two never fire together.</li><li><b>Numpad and arrows moved.</b> Companion orders go to , . / ; &#x27; and the HUD toggle to \. Hideout Furniture placement leaves the arrows for [ ] = -.</li><li><b>Never takes a key you use.</b> Only actions still on G.A.M.M.A.&#x27;s default key move. If the new key is in use, that move is skipped and you are told why. Your side buttons and anything else you bound stay yours.</li><li><b>Change anything, undo everything.</b> Every new key has a picker in MCM. Apply now, or Restore G.A.M.M.A. layout to put everything back.</li></ul>
+<figure><img src="img/layout.png" alt="Where everything goes: the moved keys on a 60% keyboard, and the middle mouse button." loading="lazy"><figcaption>Where everything goes: the moved keys on a 60% keyboard, and the middle mouse button.</figcaption></figure>
+
+
+<h2>Screenshots</h2>
+<p class="note">In-game screenshots are coming.</p>
+<figure><img src="img/shot_mcm.png" alt="The GAMMA 60% page in MCM" loading="lazy"><figcaption>The GAMMA 60% page in MCM</figcaption></figure>
+<h2>Install</h2>
+<p>Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>
+<ul><li>G.A.M.M.A. (Anomaly 1.5.3 with modded exes) and MCM</li><li>Quick Action Wheel and Hideout Furniture are optional: without them those parts are skipped</li></ul>
+<h2>Options</h2>
+<table><tbody><tr><td>Keep the 60% layout</td><td>on</td></tr><tr><td>Quick Action Wheel on middle mouse</td><td>on</td></tr><tr><td>Quick melee key</td><td>Z</td></tr><tr><td>Move the numpad bindings</td><td>on</td></tr><tr><td>Companion orders</td><td>, . / ; &#x27;</td></tr><tr><td>HUD on/off</td><td>\</td></tr><tr><td>Move Hideout Furniture placement keys</td><td>on</td></tr><tr><td>Furniture keys</td><td>[ ] = -</td></tr><tr><td>Apply now / Restore G.A.M.M.A. layout</td><td>buttons</td></tr></tbody></table>
+
+<h2>Known limits</h2>
+<ul><li>Not yet tested in a running game. The PDA message and Options &gt; Controls show what changed.</li><li>Quick use 1-4, quick save and load, screenshot, pause, console and debugger stay on the Fn layer on purpose.</li></ul>
+</main>
+</body></html>

@@ -1,0 +1,291 @@
+--[[
+	GAMMA 60% - b60_keys
+	Moves G.A.M.M.A. bindings off keys a 60% keyboard does not have, and puts the Quick
+	Action Wheel on the middle mouse button (MCM's key picker cannot capture mouse buttons).
+	An action is moved only while it still sits on G.A.M.M.A.'s default key, and never onto
+	a key another action uses. Engine bindings go through the console ("bind", "cfg_save"),
+	other addons' keys through ui_mcm.set.
+--]]
+
+-- engine actions: action, key_bindings id, G.A.M.M.A. default, MCM option with the new key
+ENGINE = {
+	{ action = "custom1", id = "kCUSTOM1", from = "DIK_NUMPAD1", opt = "companion_combat" },
+	{ action = "custom2", id = "kCUSTOM2", from = "DIK_NUMPAD2", opt = "companion_movement" },
+	{ action = "custom3", id = "kCUSTOM3", from = "DIK_NUMPAD3", opt = "companion_move" },
+	{ action = "custom4", id = "kCUSTOM4", from = "DIK_NUMPAD4", opt = "companion_cover" },
+	{ action = "custom5", id = "kCUSTOM5", from = "DIK_NUMPAD5", opt = "companion_loot" },
+	{ action = "custom6", id = "kCUSTOM6", from = "DIK_NUMPADENTER", opt = "hud_key" },
+}
+MELEE = { action = "custom24", id = "kCUSTOM24", from = "MOUSE_3", opt = "melee_key" }
+WHEEL = { path = "haru_quick_action_wheel_mcm/controls/keybind", from = "DIK_B", to = "MOUSE_3" }
+FURNITURE = {
+	{ path = "aol_hf/bind_left", from = "DIK_LEFT", opt = "furn_left" },
+	{ path = "aol_hf/bind_right", from = "DIK_RIGHT", opt = "furn_right" },
+	{ path = "aol_hf/bind_up", from = "DIK_UP", opt = "furn_up" },
+	{ path = "aol_hf/bind_down", from = "DIK_DOWN", opt = "furn_down" },
+}
+
+-- tiny template fill ($name), so this addon needs no other script
+local function fill(s, vars)
+	return (tostring(s or ""):gsub("%$([%a_]+)", function(k)
+		local v = vars[k]
+		return v == nil and ("$" .. k) or tostring(v)
+	end))
+end
+
+local function tr(id)
+	return game and game.translate_string and game.translate_string(id) or id
+end
+
+local function dik(name)
+	local ok, v = pcall(function() return DIK_keys[name] end)
+	return ok and v or nil
+end
+
+local function opt(key)
+	return b60_mcm.get(key)
+end
+
+-------------------------------------------------------------------------------
+-- key names as the engine's "bind" command wants them (kCOMMA, k1, mouse3)
+-------------------------------------------------------------------------------
+
+local KEYNAME = nil
+
+local function build_names()
+	KEYNAME = {}
+	local list = {}
+	for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):gmatch(".") do list[#list + 1] = c end
+	for i = 0, 9 do list[#list + 1] = tostring(i) end
+	for _, n in ipairs({ "MINUS", "EQUALS", "LBRACKET", "RBRACKET", "SEMICOLON", "APOSTROPHE",
+		"BACKSLASH", "COMMA", "PERIOD", "SLASH", "GRAVE", "TAB", "CAPITAL", "LSHIFT", "RSHIFT",
+		"LCONTROL", "RCONTROL", "LMENU", "RMENU", "SPACE", "RETURN", "BACK", "ESCAPE",
+		"NUMPADENTER", "UP", "DOWN", "LEFT", "RIGHT", "INSERT", "DELETE", "HOME", "END", "PRIOR",
+		"NEXT", "PAUSE", "APPS", "LWIN", "RWIN" }) do
+		list[#list + 1] = n
+	end
+	for i = 1, 12 do list[#list + 1] = "F" .. i end
+	for i = 0, 9 do list[#list + 1] = "NUMPAD" .. i end
+	for _, n in ipairs(list) do
+		local d = dik("DIK_" .. n)
+		if d then KEYNAME[d] = "k" .. n end
+	end
+	for i = 1, 8 do
+		local d = dik("MOUSE_" .. i)
+		if d then KEYNAME[d] = "mouse" .. i end
+	end
+end
+
+function keyname(d)
+	if not KEYNAME then build_names() end
+	if d and KEYNAME[d] then return KEYNAME[d] end
+	local ok, n = pcall(dik_to_keyname, d, false)
+	if ok and type(n) == "string" and n ~= "" then return n end
+	return nil
+end
+
+-- short label for messages: "," for kCOMMA, "Middle mouse" for mouse3
+local SYMBOL = { COMMA = ",", PERIOD = ".", SLASH = "/", SEMICOLON = ";", APOSTROPHE = "'",
+	BACKSLASH = "\\", LBRACKET = "[", RBRACKET = "]", MINUS = "-", EQUALS = "=" }
+
+function label(d)
+	local n = keyname(d)
+	if not n then return "?" end
+	if n == "mouse3" then return tr("ui_b60_middle_mouse") end
+	local bare = n:gsub("^k", "")
+	return SYMBOL[bare] or bare
+end
+
+-------------------------------------------------------------------------------
+-- reading the game
+-------------------------------------------------------------------------------
+
+local NOT_BOUND = nil
+
+-- the action bound to a key, or nil (the engine's "not bound" value is not exported:
+-- read it once from a key code that does not exist)
+local function owner(d)
+	if NOT_BOUND == nil then
+		local ok, v = pcall(dik_to_bind, 0)
+		NOT_BOUND = ok and v or -1
+	end
+	local ok, a = pcall(dik_to_bind, d)
+	if not ok or a == nil or a == NOT_BOUND or a < 0 then return nil end
+	return a
+end
+
+local function bound(id)
+	local ok, d = pcall(function() return bind_to_dik(key_bindings[id]) end)
+	if not ok or not d or d == 0 or d == -1 then return nil end
+	return d
+end
+
+local function mcm_get(path)
+	local ok, v = pcall(ui_mcm.get, path)
+	return ok and v or nil
+end
+
+-------------------------------------------------------------------------------
+-- planning
+-------------------------------------------------------------------------------
+
+-- ops: { kind = "bind", action, id, key } | { kind = "mcm", path, value, what }
+-- skipped: { action, reason = "in_use" | "middle_busy" }
+local function plan_apply()
+	local ops, skipped = {}, {}
+	local claimed = {}
+	local function free_for(d, id)
+		if claimed[d] then return false end
+		local o = owner(d)
+		return o == nil or o == key_bindings[id]
+	end
+
+	-- the Quick Action Wheel on the middle button, quick melee out of its way
+	if opt("wheel") then
+		local wheel_now = mcm_get(WHEEL.path)
+		if wheel_now ~= nil then
+			local middle = dik(WHEEL.to)
+			local middle_free = owner(middle) == nil
+			if owner(middle) == key_bindings[MELEE.id] then
+				local target = opt(MELEE.opt)
+				if target and free_for(target, MELEE.id) then
+					ops[#ops + 1] = { kind = "bind", action = MELEE.action, id = MELEE.id, key = target }
+					claimed[target] = true
+					middle_free = true
+				else
+					skipped[#skipped + 1] = { action = MELEE.action, reason = "in_use", key = target }
+				end
+			end
+			if wheel_now ~= middle then
+				if middle_free then
+					ops[#ops + 1] = { kind = "mcm", path = WHEEL.path, value = middle, what = "wheel" }
+				else
+					skipped[#skipped + 1] = { action = "wheel", reason = "middle_busy" }
+				end
+			end
+		end
+	end
+
+	-- numpad: companion orders and the HUD toggle
+	if opt("numpad") then
+		for _, m in ipairs(ENGINE) do
+			local target = opt(m.opt)
+			if target and bound(m.id) == dik(m.from) and bound(m.id) ~= target then
+				if free_for(target, m.id) then
+					ops[#ops + 1] = { kind = "bind", action = m.action, id = m.id, key = target }
+					claimed[target] = true
+				else
+					skipped[#skipped + 1] = { action = m.action, reason = "in_use", key = target }
+				end
+			end
+		end
+	end
+
+	-- Hideout Furniture placement keys (arrows)
+	if opt("furniture") then
+		for _, f in ipairs(FURNITURE) do
+			local cur = mcm_get(f.path)
+			local target = opt(f.opt)
+			if cur ~= nil and target and cur == dik(f.from) then
+				ops[#ops + 1] = { kind = "mcm", path = f.path, value = target, what = f.opt }
+			end
+		end
+	end
+	return ops, skipped
+end
+
+local function plan_restore()
+	local ops = {}
+	for _, m in ipairs(ENGINE) do
+		local target = opt(m.opt)
+		if target and bound(m.id) == target then
+			ops[#ops + 1] = { kind = "bind", action = m.action, id = m.id, key = dik(m.from) }
+		end
+	end
+	if mcm_get(WHEEL.path) == dik(WHEEL.to) then
+		ops[#ops + 1] = { kind = "mcm", path = WHEEL.path, value = dik(WHEEL.from), what = "wheel" }
+	end
+	local melee = opt(MELEE.opt)
+	if melee and bound(MELEE.id) == melee then
+		ops[#ops + 1] = { kind = "bind", action = MELEE.action, id = MELEE.id, key = dik(MELEE.from) }
+	end
+	for _, f in ipairs(FURNITURE) do
+		local target = opt(f.opt)
+		if target and mcm_get(f.path) == target then
+			ops[#ops + 1] = { kind = "mcm", path = f.path, value = dik(f.from), what = f.opt }
+		end
+	end
+	return ops, {}
+end
+
+-------------------------------------------------------------------------------
+-- doing it
+-------------------------------------------------------------------------------
+
+local function what_label(op)
+	if op.kind == "bind" then return tr("ui_b60_a_" .. op.action) end
+	return tr("ui_b60_a_" .. tostring(op.what))
+end
+
+local function run(ops, skipped)
+	local done = {}
+	local binds, mcm = 0, 0
+	for _, op in ipairs(ops) do
+		if op.kind == "bind" then
+			local name = keyname(op.key)
+			if name then
+				exec_console_cmd("bind " .. op.action .. " " .. name)
+				binds = binds + 1
+				done[#done + 1] = op
+			end
+		else
+			ui_mcm.set(op.path, op.value)
+			mcm = mcm + 1
+			done[#done + 1] = op
+		end
+	end
+	if binds > 0 then exec_console_cmd("cfg_save") end
+	if mcm > 0 then SendScriptCallback("on_option_change", true) end
+
+	local lines = {}
+	for _, op in ipairs(done) do
+		local key = op.kind == "bind" and op.key or op.value
+		lines[#lines + 1] = fill(tr("ui_b60_news_moved"), { what = what_label(op), key = label(key) })
+	end
+	for _, s in ipairs(skipped or {}) do
+		local why = tr("ui_b60_why_" .. s.reason)
+		lines[#lines + 1] = fill(tr("ui_b60_news_skipped"), { what = tr("ui_b60_a_" .. s.action), why = why })
+	end
+	if #lines > 0 and db and db.actor and db.actor.give_game_news then
+		pcall(db.actor.give_game_news, db.actor, tr("ui_b60_news_title"), table.concat(lines, "\\n"), "ui_inGame2_PD_Otmecheniy_zonoy", 0, 12000)
+	end
+	return { done = done, skipped = skipped or {} }
+end
+
+-- manual: from the MCM button. Loads that only find skipped moves stay quiet (scripts
+-- reload on every level change; the reason was told when it was first met or asked for)
+function apply(manual)
+	local ops, skipped = plan_apply()
+	if #ops == 0 and not (manual and #skipped > 0) then
+		return { done = {}, skipped = skipped }
+	end
+	return run(ops, skipped)
+end
+
+function restore()
+	local ops = plan_restore()
+	local r = run(ops, {})
+	ui_mcm.set("gamma60/active", false)
+	return r
+end
+
+function on_first_update()
+	if opt("active") then
+		local ok, err = pcall(apply)
+		if not ok then printf("!B60 apply: %s", tostring(err)) end
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+end

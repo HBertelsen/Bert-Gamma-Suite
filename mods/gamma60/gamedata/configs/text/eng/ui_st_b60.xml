@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_gamma60">
+		<text>GAMMA 60%</text>
+	</string>
+	<string id="ui_mcm_gamma60_title">
+		<text>GAMMA 60% - for keyboards without F-keys, numpad and arrows</text>
+	</string>
+	<string id="ui_mcm_gamma60_intro">
+		<text>Moves G.A.M.M.A. bindings off keys a 60% keyboard does not have, and puts the Quick Action Wheel on the middle mouse button. Only actions that are still on G.A.M.M.A.'s default key are moved, and never onto a key that something else uses.</text>
+	</string>
+	<string id="ui_mcm_gamma60_active">
+		<text>Keep the 60% layout</text>
+	</string>
+	<string id="ui_mcm_gamma60_active_desc">
+		<text>Checked on every load: anything still on a missing key is moved. Bindings you changed yourself are never touched.</text>
+	</string>
+	<string id="ui_mcm_gamma60_wheel">
+		<text>Quick Action Wheel on middle mouse</text>
+	</string>
+	<string id="ui_mcm_gamma60_wheel_desc">
+		<text>Puts the Quick Action Wheel on the middle mouse button, which the MCM key picker cannot capture. Quick melee moves away from it.</text>
+	</string>
+	<string id="ui_mcm_gamma60_melee_key">
+		<text>Quick melee key</text>
+	</string>
+	<string id="ui_mcm_gamma60_melee_key_desc">
+		<text>Where quick melee goes when it leaves the middle mouse button.</text>
+	</string>
+	<string id="ui_mcm_gamma60_numpad">
+		<text>Move the numpad bindings</text>
+	</string>
+	<string id="ui_mcm_gamma60_numpad_desc">
+		<text>Companion orders and the HUD toggle sit on the numpad in G.A.M.M.A.</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_combat">
+		<text>Companions: combat</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_combat_desc">
+		<text>Was numpad 1.</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_movement">
+		<text>Companions: movement</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_movement_desc">
+		<text>Was numpad 2.</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_move">
+		<text>Companions: move to</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_move_desc">
+		<text>Was numpad 3.</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_cover">
+		<text>Companions: take cover</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_cover_desc">
+		<text>Was numpad 4.</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_loot">
+		<text>Companions: loot</text>
+	</string>
+	<string id="ui_mcm_gamma60_companion_loot_desc">
+		<text>Was numpad 5.</text>
+	</string>
+	<string id="ui_mcm_gamma60_hud_key">
+		<text>HUD on/off</text>
+	</string>
+	<string id="ui_mcm_gamma60_hud_key_desc">
+		<text>Was numpad Enter.</text>
+	</string>
+	<string id="ui_mcm_gamma60_furniture">
+		<text>Move Hideout Furniture placement keys</text>
+	</string>
+	<string id="ui_mcm_gamma60_furniture_desc">
+		<text>Placing furniture uses the arrow keys in G.A.M.M.A.</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_left">
+		<text>Furniture: rotate left</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_left_desc">
+		<text>Was the left arrow.</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_right">
+		<text>Furniture: rotate right</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_right_desc">
+		<text>Was the right arrow.</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_up">
+		<text>Furniture: move up</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_up_desc">
+		<text>Was the up arrow.</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_down">
+		<text>Furniture: move down</text>
+	</string>
+	<string id="ui_mcm_gamma60_furn_down_desc">
+		<text>Was the down arrow.</text>
+	</string>
+	<string id="ui_mcm_gamma60_apply_now">
+		<text>Apply now</text>
+	</string>
+	<string id="ui_mcm_gamma60_apply_now_desc">
+		<text>Tick and press Apply: moves everything now and keeps the 60% layout on.</text>
+	</string>
+	<string id="ui_mcm_gamma60_restore_now">
+		<text>Restore G.A.M.M.A. layout</text>
+	</string>
+	<string id="ui_mcm_gamma60_restore_now_desc">
+		<text>Tick and press Apply: puts every moved binding back where G.A.M.M.A. had it and stops moving them.</text>
+	</string>
+	<string id="ui_b60_news_title">
+		<text>GAMMA 60%</text>
+	</string>
+	<string id="ui_b60_news_moved">
+		<text>$what: $key</text>
+	</string>
+	<string id="ui_b60_news_skipped">
+		<text>$what not moved: $why</text>
+	</string>
+	<string id="ui_b60_why_in_use">
+		<text>the new key is already used by something else</text>
+	</string>
+	<string id="ui_b60_why_middle_busy">
+		<text>the middle mouse button is used by something else</text>
+	</string>
+	<string id="ui_b60_middle_mouse">
+		<text>Middle mouse</text>
+	</string>
+	<string id="ui_b60_a_custom1">
+		<text>Companions: combat</text>
+	</string>
+	<string id="ui_b60_a_custom2">
+		<text>Companions: movement</text>
+	</string>
+	<string id="ui_b60_a_custom3">
+		<text>Companions: move to</text>
+	</string>
+	<string id="ui_b60_a_custom4">
+		<text>Companions: take cover</text>
+	</string>
+	<string id="ui_b60_a_custom5">
+		<text>Companions: loot</text>
+	</string>
+	<string id="ui_b60_a_custom6">
+		<text>HUD on/off</text>
+	</string>
+	<string id="ui_b60_a_custom24">
+		<text>Quick melee</text>
+	</string>
+	<string id="ui_b60_a_wheel">
+		<text>Quick Action Wheel</text>
+	</string>
+	<string id="ui_b60_a_furn_left">
+		<text>Furniture: rotate left</text>
+	</string>
+	<string id="ui_b60_a_furn_right">
+		<text>Furniture: rotate right</text>
+	</string>
+	<string id="ui_b60_a_furn_up">
+		<text>Furniture: move up</text>
+	</string>
+	<string id="ui_b60_a_furn_down">
+		<text>Furniture: move down</text>
+	</string>
+</string_table>

@@ -390,6 +390,89 @@ function placeholder(file, what) {
 		</div></div>`;
 }
 
+
+// ---------------------------------------------------------------------------
+// GAMMA 60%: a 60% keyboard and the mouse, the moved keys marked
+// ---------------------------------------------------------------------------
+
+const KB_ROWS = [
+	[['Esc', 1], ['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['0', 1], ['-', 1], ['=', 1], ['Backspace', 2]],
+	[['Tab', 1.5], ['Q', 1], ['W', 1], ['E', 1], ['R', 1], ['T', 1], ['Y', 1], ['U', 1], ['I', 1], ['O', 1], ['P', 1], ['[', 1], [']', 1], ['\\', 1.5]],
+	[['Caps', 1.75], ['A', 1], ['S', 1], ['D', 1], ['F', 1], ['G', 1], ['H', 1], ['J', 1], ['K', 1], ['L', 1], [';', 1], ["'", 1], ['Enter', 2.25]],
+	[['Shift', 2.25], ['Z', 1], ['X', 1], ['C', 1], ['V', 1], ['B', 1], ['N', 1], ['M', 1], [',', 1], ['.', 1], ['/', 1], ['Shift', 2.75]],
+	[['Ctrl', 1.25], ['Win', 1.25], ['Alt', 1.25], ['', 6.25], ['Alt', 1.25], ['Fn', 1.25], ['Menu', 1.25], ['Ctrl', 1.25]],
+];
+const KB_MARK = {
+	'Z': 'Melee', ',': 'Combat', '.': 'Move', '/': 'Go to', ';': 'Cover', "'": 'Loot',
+	'\\': 'HUD', '[': 'Rot. L', ']': 'Rot. R', '=': 'Up', '-': 'Down',
+};
+const KB_GROUP = { 'Z': 'm', ',': 'c', '.': 'c', '/': 'c', ';': 'c', "'": 'c', '\\': 'h', '[': 'f', ']': 'f', '=': 'f', '-': 'f' };
+const KB_COL = { m: '#e7c46a', c: '#8fd0c3', h: '#c9b4e8', f: '#f0a58a' };
+
+function keyboardSvgHtml(unit) {
+	const u = unit, gap = 6;
+	let y = 0;
+	const keys = [];
+	for (const row of KB_ROWS) {
+		let x = 0;
+		for (const [label, w] of row) {
+			const kw = w * u - gap;
+			const mark = KB_MARK[label];
+			const col = mark ? KB_COL[KB_GROUP[label]] : null;
+			keys.push(`<div style="position:absolute;left:${x}px;top:${y}px;width:${kw}px;height:${u - gap}px;border-radius:7px;background:${col || '#2c3134'};box-shadow:inset 0 -5px 0 rgba(0,0,0,.28);color:${col ? '#1d2124' : '#aeb5b8'};padding:6px 8px">
+				<div class="narrow" style="font-weight:700;font-size:${label.length > 3 ? 14 : 20}px;line-height:1">${esc(label)}</div>
+				${mark ? `<div class="narrow" style="font-size:13px;line-height:1.05;margin-top:4px;white-space:nowrap;overflow:hidden">${esc(mark)}</div>` : ''}
+			</div>`);
+			x += w * u;
+		}
+		y += u;
+	}
+	return `<div style="position:relative;width:${15 * u}px;height:${5 * u}px">${keys.join('')}</div>`;
+}
+
+function mouseHtml() {
+	return `<div style="position:relative;width:190px;height:300px">
+		<div style="position:absolute;left:20px;top:0;width:150px;height:260px;border-radius:75px 75px 70px 70px;background:#2c3134;box-shadow:inset 0 -8px 0 rgba(0,0,0,.3)"></div>
+		<div style="position:absolute;left:94px;top:0;width:2px;height:110px;background:#1d2124"></div>
+		<div style="position:absolute;left:82px;top:36px;width:26px;height:50px;border-radius:13px;background:#e7c46a"></div>
+		<div style="position:absolute;left:12px;top:120px;width:16px;height:38px;border-radius:6px;background:#5a6266"></div>
+		<div style="position:absolute;left:12px;top:164px;width:16px;height:38px;border-radius:6px;background:#5a6266"></div>
+	</div>`;
+}
+
+function g60Banner() {
+	return bannerShell({
+		bg: '#39403b',
+		ink: '#eef0ea',
+		title: 'GAMMA 60%',
+		sub: 'G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button.',
+		object: `<div style="position:absolute;left:640px;top:70px;transform:rotate(-6deg);padding:18px;background:#202427;border-radius:18px;box-shadow:-16px 20px 0 rgba(0,0,0,.25)">${keyboardSvgHtml(52)}</div>`,
+	});
+}
+
+function g60Layout() {
+	const rows = [
+		['Quick Action Wheel', 'B', 'Middle mouse', 'm'],
+		['Quick melee', 'Middle mouse', 'Z', 'm'],
+		['Companion orders', 'Numpad 1-5', ", . / ; '", 'c'],
+		['HUD on/off', 'Numpad Enter', '\\', 'h'],
+		['Furniture placement', 'Arrows', '[ ] = -', 'f'],
+	].map(([a, f, t, g]) => `<div style="display:flex;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+		<div style="width:14px;height:14px;border-radius:4px;background:${KB_COL[g]}"></div>
+		<div class="narrow" style="width:200px;font-size:19px;color:#eef0ea">${esc(a)}</div>
+		<div class="narrow" style="width:150px;font-size:18px;color:#8e979b;text-decoration:line-through">${esc(f)}</div>
+		<div class="narrow" style="font-weight:700;font-size:20px;color:#eef0ea">${esc(t)}</div></div>`).join('');
+	return `<div id="shot" style="width:${W}px;background:#1c2023;padding:44px 50px 40px;position:relative">
+		<div class="narrow" style="font-weight:700;font-size:32px;color:#eef0ea;margin-bottom:24px">Where everything goes</div>
+		<div style="display:flex;gap:46px;align-items:flex-start">
+			<div style="padding:16px;background:#14171a;border-radius:16px">${keyboardSvgHtml(56)}</div>
+			<div>${mouseHtml()}<div class="narrow" style="font-size:16px;color:#aeb5b8;width:200px;margin-top:6px">Middle button: Quick Action Wheel. The side buttons stay yours.</div></div>
+		</div>
+		<div style="margin-top:28px;max-width:760px">${rows}</div>
+		<div class="serif" style="font-style:italic;font-size:15px;color:#8e979b;margin-top:18px">Every new key can be changed in MCM. Bindings you set yourself are never touched, and a key in use is never taken.</div>
+	</div>`;
+}
+
 const JOBS = {
 	zone_memory: [
 		['banner.png', zmBanner], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
@@ -409,6 +492,10 @@ const JOBS = {
 		['how_it_works.png', DIAGRAMS.acquaintances],
 		['shot_greeting.png', () => placeholder('img/shot_greeting.png', 'An acquaintance greeting you by name in a base, with the PDA message on screen.')],
 		['shot_contacts_pda.png', () => placeholder('img/shot_contacts_pda.png', 'The Contacts tab in the PDA with a few people, one of them fallen.')],
+	],
+	gamma60: [
+		['banner.png', g60Banner], ['layout.png', g60Layout],
+		['shot_mcm.png', () => placeholder('img/shot_mcm.png', 'The GAMMA 60% page in MCM, and the PDA message after the first load.')],
 	],
 	dreams: [
 		['banner.png', bdrBanner], ['mock_dream.png', bdrDreamMock], ['how_it_works.png', DIAGRAMS.dreams],
