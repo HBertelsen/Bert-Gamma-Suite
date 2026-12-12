@@ -919,11 +919,41 @@ local function road_items(run, out)
 	end
 end
 
+-- the run timer: totals, sessions and the splits (run time of every chapter)
+local function time_items(run, out)
+	local clock = bzm_timer.clock
+	out[#out + 1] = line("h2", L("rt_title"))
+	out[#out + 1] = kv(L("rt_total"), clock(run.playtime_s, true))
+	if run.mid_run_install then
+		out[#out + 1] = line("muted", L("rt_mid_run"))
+	end
+	local t = run.timer
+	if t then
+		out[#out + 1] = kv(L("rt_sessions"), n(t.sessions))
+		out[#out + 1] = kv(L("rt_longest"), clock(t.longest, true))
+		out[#out + 1] = kv(L("rt_saves"), n(t.saves))
+	end
+	out[#out + 1] = kv(L("rt_per_day"), clock(bzm_timer.per_day(run), true))
+	local splits = {}
+	for _, c in ipairs((run.progress and run.progress.chapters) or {}) do
+		if c.pt then splits[#splits + 1] = c end
+	end
+	if #splits == 0 then
+		out[#out + 1] = line("muted", L("rt_no_splits"))
+		return
+	end
+	out[#out + 1] = line("muted", L("rt_splits"))
+	for _, c in ipairs(splits) do
+		out[#out + 1] = kv(clock(c.pt, true), F("day_n", { day = c.day or "?" }) .. "  " .. chapter_text(c))
+	end
+end
+
 -- opts.live: show the condition checklist of the live run
 function progress(run, tr, opts)
 	with_tr(tr)
 	opts = opts or {}
 	local out = {}
+	time_items(run, out)
 	invictus_items(run, out, opts.live)
 	story_items(run, out)
 	growth_items(run, out)
@@ -1024,6 +1054,7 @@ function card_text(run, tr)
 	local out = {}
 	out[#out + 1] = "**" .. tostring(who.name or "?") .. "** - " .. faction_label(who.faction) .. ", " .. F("day_n", { day = run.day or 1 })
 	out[#out + 1] = "*" .. tostring(bzm_obituary.headline(run, TR)) .. "*"
+	out[#out + 1] = L("k_runtime") .. " " .. bzm_timer.clock(run.playtime_s, true)
 	local iv = run.invictus
 	if iv and iv.attempt then
 		local st = L("iv_badge_" .. tostring(iv.status))

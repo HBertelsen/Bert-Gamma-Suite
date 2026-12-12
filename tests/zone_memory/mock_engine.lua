@@ -123,6 +123,9 @@ function M.install(opts)
 	_G.AC_ID = 0
 	_G.vector = function() return M.vec() end
 	_G.time_global = function() return M.time_ms end
+	-- true while the engine saves for a level transition (_g.script level_changing)
+	M.level_changing = false
+	_G.level_changing = function() return M.level_changing end
 	_G.task = { completed = 1, fail = 2, in_progress = 0 }
 	_G.USE_MARSHAL = true
 

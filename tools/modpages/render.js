@@ -287,8 +287,43 @@ function itemsHtml(items) {
 	}).join('');
 }
 
+// the Run time section has its own image (mock_timer.png)
+function withoutRunTime(items) {
+	if (!items.length || items[0].style !== 'h2' || items[0].text !== 'Run time') return items;
+	const next = items.findIndex((it, i) => i > 0 && it.style === 'h2');
+	return next < 0 ? [] : items.slice(next);
+}
+
+// a HUD corner: dark Zone dusk, the clock top right; then the Run time of Past Runs
+function zmTimerMock() {
+	const hud = (lines) => `
+		<div style="position:relative;width:560px;height:200px;border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#3b4248 0%,#535a52 55%,#2c2f27 100%)">
+			<div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(20,22,18,0) 0%,#1b1d17 100%)"></div>
+			<div style="position:absolute;left:40px;bottom:44px;width:90px;height:60px;background:#23251f;clip-path:polygon(0 100%,10% 30%,22% 30%,22% 0,34% 0,34% 30%,100% 30%,100% 100%)"></div>
+			<div style="position:absolute;left:250px;bottom:40px;width:170px;height:40px;background:#262822;clip-path:polygon(0 100%,8% 40%,60% 40%,64% 0,72% 0,76% 40%,100% 40%,100% 100%)"></div>
+			<div style="position:absolute;right:14px;top:12px;text-align:right">
+				<div style="font:400 26px 'PT Sans Narrow';color:rgba(205,205,200,.85);letter-spacing:.5px">${esc(S.zm.hud_clock)}</div>
+				${lines.map((l) => `<div style="font:400 16px 'PT Sans Narrow';color:rgba(205,205,200,.72);line-height:1.2">${esc(l)}</div>`).join('')}
+			</div>
+		</div>`;
+	return `<div id="shot" style="width:${W}px;background:#151613;padding:30px 60px 44px;position:relative">
+		<div style="display:flex;gap:40px;align-items:flex-start">
+			<div style="display:flex;flex-direction:column;gap:14px">
+				<div style="font:700 17px 'PT Sans Narrow';color:#d7b978">On the HUD, by default</div>
+				${hud([])}
+				<div style="font:700 17px 'PT Sans Narrow';color:#d7b978;margin-top:6px">With three of the optional lines turned on</div>
+				${hud(S.zm.hud_lines)}
+			</div>
+			<div class="win" style="width:540px;padding:16px 22px 20px">
+				<h1>THE ZONE REMEMBERS</h1>
+				<div style="display:flex;gap:6px;margin:10px 0 12px"><span class="btn">Story</span><span class="btn">Journal</span><span class="btn">Timeline</span><span class="btn">Nerd stats</span><span class="btn">Gear</span><span class="btn on">Progress</span></div>
+				<div class="well" style="padding:6px 16px 14px">${itemsHtml(S.zm.run_time)}</div>
+			</div>
+		</div>${MOCK}</div>`;
+}
+
 function zmProgressMock() {
-	const items = [...S.zm.progress_live, ...S.zm.ghost];
+	const items = [...withoutRunTime(S.zm.progress_live), ...S.zm.ghost];
 	return `<div id="shot" style="width:${W}px;background:#151613;padding:30px 240px 44px;position:relative">
 		<div class="win" style="width:800px;padding:16px 22px 20px">
 			<h1>JOURNAL</h1>
@@ -475,7 +510,7 @@ function g60Layout() {
 
 const JOBS = {
 	zone_memory: [
-		['banner.png', zmBanner], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
+		['banner.png', zmBanner], ['mock_timer.png', zmTimerMock], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
 		['mock_journal.png', zmJournalMock], ['mock_past_runs.png', zmPastRunsMock],
 		['how_it_works.png', DIAGRAMS.zone_memory],
 		['shot_progress.png', () => placeholder('img/shot_progress.png', 'The Progress tab of a long Invictus run: the checklist, the three storylines and the growth bars.')],

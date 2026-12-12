@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 – 2026-12-12 – Run timer
+
+- Run timer on the HUD: play time as `H:MM:SS`, hours past 24, never resets, stored in the
+  save. Counts only real play. Hidden with the HUD. MCM: on/off (on), hotkey, corner,
+  nudge, size, seconds, colour.
+- Thirteen optional lines under the clock (day, session, kills, headshots, accuracy,
+  distance, money, artefacts, stashes, tasks, storyline steps, close calls, Invictus), all
+  off by default.
+- New records: sessions, longest session, saves (the level-change save is not counted),
+  headshot kills for the whole run, and the run time of every chapter, timeline event and
+  daily snapshot (splits).
+- Past Runs: the Progress tab opens with Run time and the splits. The Discord card shows
+  the run time.
+- Play time: a frame gap over 5 seconds (was 60) is no longer counted.
+
 ## 0.2.0 – 2026-12-12 – The Zone Remembers
 
 Renamed from Zone Memory and built for Invictus players. Old archives and saves keep working.

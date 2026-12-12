@@ -1,0 +1,251 @@
+--[[
+	The Zone Remembers - ui_bzm_timer
+	The run timer on the HUD: the run's play time, and under it the optional lines (all off
+	by default). Hidden whenever the game hides its own HUD indicators.
+--]]
+
+MARGIN = 14
+WIDTH = 320
+LINE_H = 18
+
+SIZES = {
+	small = { font = "GetFontLetterica16Russian", h = 18 },
+	medium = { font = "GetFontLetterica18Russian", h = 22 },
+	large = { font = "GetFontLetterica25", h = 30 },
+}
+
+-- a, r, g, b
+COLORS = {
+	grey = { 215, 205, 205, 200 },
+	white = { 235, 255, 255, 255 },
+	amber = { 225, 235, 190, 110 },
+	green = { 215, 160, 215, 150 },
+}
+
+HUD = nil
+
+local function tr(id)
+	if game and game.translate_string then
+		return game.translate_string(id)
+	end
+	return id
+end
+
+local function opt(key)
+	return bzm_mcm and bzm_mcm.get and bzm_mcm.get(key)
+end
+
+local function hud_shown()
+	local ok, v = pcall(function() return main_hud_shown() end)
+	if not ok then return true end
+	return v and true or false
+end
+
+-- where the block goes in the 1024x768 HUD space: x, y and the text alignment
+function layout(pos, w, h, dx, dy)
+	local x, y, align
+	if pos == "top_left" then
+		x, y, align = MARGIN, MARGIN, "l"
+	elseif pos == "bottom_left" then
+		x, y, align = MARGIN, 768 - MARGIN - h, "l"
+	elseif pos == "bottom_right" then
+		x, y, align = 1024 - MARGIN - w, 768 - MARGIN - h, "r"
+	elseif pos == "top_center" then
+		x, y, align = math.floor((1024 - w) / 2), MARGIN, "c"
+	else
+		x, y, align = 1024 - MARGIN - w, MARGIN, "r"
+	end
+	x = bzm_util.clamp(x + (tonumber(dx) or 0), 0, 1024 - w)
+	y = bzm_util.clamp(y + (tonumber(dy) or 0), 0, 768 - h)
+	return x, y, align
+end
+
+local function font(name)
+	local f = rawget(_G, name)
+	if type(f) == "function" then
+		local ok, v = pcall(f)
+		if ok then return v end
+	end
+	return nil
+end
+
+-- CGameFont alignment, as the game's own scripts pass it: left 0, right 1, centre 2
+local ALIGN = { l = 0, r = 1, c = 2 }
+
+local function alignment(a)
+	return ALIGN[a] or 0
+end
+
+-------------------------------------------------------------------------------
+-- the HUD window
+-------------------------------------------------------------------------------
+
+class "UIBzmTimer" (CUIScriptWnd)
+
+function UIBzmTimer:__init() super()
+	self.next = 0
+	self.next_lines = 0
+	self.shown_lines = 0
+	self.last_clock = nil
+	self.lines = {}
+	self:InitControls()
+	self:Options()
+end
+
+function UIBzmTimer:__finalize()
+end
+
+function UIBzmTimer:InitControls()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bzm.xml")
+	self.dialog = xml:InitStatic("timer", self)
+	self.clock = xml:InitTextWnd("timer:clock", self.dialog)
+	for i = 1, #bzm_timer.LINES do
+		self.lines[i] = xml:InitTextWnd("timer:line", self.dialog)
+		self.lines[i]:Show(false)
+	end
+	self.dialog:Show(false)
+end
+
+-- reads the MCM options; called at start and when they change
+function UIBzmTimer:Options()
+	local o = {}
+	o.on = opt("timer") ~= false
+	o.pos = tostring(opt("timer_pos") or "top_right")
+	o.dx = tonumber(opt("timer_x")) or 0
+	o.dy = tonumber(opt("timer_y")) or 0
+	o.size = SIZES[tostring(opt("timer_size"))] or SIZES.medium
+	o.seconds = opt("timer_seconds") ~= false
+	o.color = COLORS[tostring(opt("timer_color"))] or COLORS.grey
+	o.lines = {}
+	for _, id in ipairs(bzm_timer.LINES) do
+		o.lines[id] = opt("hud_" .. id) == true
+	end
+	self.o = o
+	local f = font(o.size.font)
+	if f then self.clock:SetFont(f) end
+	local c = o.color
+	self.clock:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+	for _, w in ipairs(self.lines) do
+		w:SetTextColor(GetARGB(math.max(0, c[1] - 30), c[2], c[3], c[4]))
+	end
+	self.last_clock = nil
+	self.next = 0
+	self.next_lines = 0
+	self:Layout()
+end
+
+function UIBzmTimer:Layout()
+	local o = self.o
+	local h = o.size.h + self.shown_lines * LINE_H
+	local x, y, align = layout(o.pos, WIDTH, h, o.dx, o.dy)
+	self.align = align
+	self.clock:SetWndPos(vector2():set(x, y))
+	self.clock:SetWndSize(vector2():set(WIDTH, o.size.h))
+	self.clock:SetTextAlignment(alignment(align))
+	for i, w in ipairs(self.lines) do
+		w:SetWndPos(vector2():set(x, y + o.size.h + (i - 1) * LINE_H))
+		w:SetWndSize(vector2():set(WIDTH, LINE_H))
+		w:SetTextAlignment(alignment(align))
+	end
+end
+
+function UIBzmTimer:Refresh(t)
+	local run = bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+	local show = run ~= nil and self.o.on and hud_shown()
+	self.dialog:Show(show and true or false)
+	if not show then return end
+	local txt = bzm_timer.clock(run.playtime_s, self.o.seconds)
+	if txt ~= self.last_clock then
+		self.clock:SetText(txt)
+		self.last_clock = txt
+	end
+	if t < self.next_lines then return end
+	self.next_lines = t + 1000
+	local on = self.o.lines
+	local lines = bzm_timer.hud_lines(run, function(id) return on[id] end, tr)
+	for i, w in ipairs(self.lines) do
+		if lines[i] then
+			w:SetText(lines[i])
+			w:Show(true)
+		else
+			w:Show(false)
+		end
+	end
+	if #lines ~= self.shown_lines then
+		self.shown_lines = #lines
+		self:Layout()
+	end
+end
+
+-- the engine calls this every frame; the text changes at most five times a second
+function UIBzmTimer:Update(force)
+	CUIScriptWnd.Update(self)
+	local t = time_global()
+	if force then
+		self.next = 0
+		self.next_lines = 0
+	end
+	if t < self.next then return end
+	self.next = t + 200
+	bzm_util.safe("timer.refresh", self.Refresh, self, t)
+end
+
+-------------------------------------------------------------------------------
+-- lifecycle
+-------------------------------------------------------------------------------
+
+function activate()
+	if HUD then return end
+	HUD = UIBzmTimer()
+	get_hud():AddDialogToRender(HUD)
+end
+
+function deactivate()
+	if HUD then
+		pcall(function() get_hud():RemoveDialogToRender(HUD) end)
+		HUD = nil
+	end
+end
+
+local function force()
+	if HUD then HUD:Update(true) end
+end
+
+-- the hotkey flips the "show the run timer" option, so the choice survives level changes
+function toggle()
+	local on = opt("timer") ~= false
+	local done = false
+	if ui_mcm and ui_mcm.set then
+		done = pcall(ui_mcm.set, "zone_memory/timer", not on)
+	end
+	if HUD then
+		HUD:Options()
+		if not done then HUD.o.on = not on end
+		HUD:Update(true)
+	end
+end
+
+local function on_key_press(key)
+	local want = opt("timer_key")
+	if want and want >= 0 and key == want then
+		toggle()
+	end
+end
+
+local function on_option_change()
+	if HUD then
+		HUD:Options()
+		HUD:Update(true)
+	end
+end
+
+function on_game_start()
+	local g = bzm_util.guard
+	RegisterScriptCallback("actor_on_first_update", g("timer.activate", activate))
+	RegisterScriptCallback("actor_on_net_destroy", g("timer.deactivate", deactivate))
+	RegisterScriptCallback("on_option_change", g("timer.options", on_option_change))
+	RegisterScriptCallback("on_key_press", g("timer.key", on_key_press))
+	RegisterScriptCallback("GUI_on_show", g("timer.gui", force))
+	RegisterScriptCallback("GUI_on_hide", g("timer.gui", force))
+end

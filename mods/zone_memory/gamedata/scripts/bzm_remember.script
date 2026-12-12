@@ -178,6 +178,7 @@ local function values(r)
 		story = bzm_story.total_done(r),
 		meters = r.travel and r.travel.meters or 0,
 		near = r.body and r.body.under10 or 0,
+		pt = math.floor(tonumber(r.playtime_s) or 0),
 	}
 end
 

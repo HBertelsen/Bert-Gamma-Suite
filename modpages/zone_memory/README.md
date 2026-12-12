@@ -3,12 +3,13 @@
 # The Zone Remembers
 
 *A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.2.0. Part of the Living Zone addons.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.3.0. Part of the Living Zone addons.
 
-An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.
+An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a clean run timer, a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.
 
 ## What it does
 
+- **A clean run timer.** Your run's play time in a corner of the HUD, 47:12:09, muted and without a box. It counts only real play (not menus, pause, loading or sleep), the hours go past 24, it never resets, and it lives in your save. Nothing else on screen unless you turn it on: thirteen optional lines (day, session, kills, accuracy, money, storyline steps and more), all off by default. Past Runs shows the run time, sessions, saves and the splits: the run time at every step of the road.
 - **Invictus watch.** A live checklist of G.A.M.M.A.'s Invictus conditions: story mode, ironman from day 1, never died twice, hardest gameplay and progression difficulty, never changed, no debug. The moment one is lost you are told why, and the day is written down. Read-only: it cannot cost you the achievement.
 - **Lost to the Zone progress.** Living Legend, Mortal Sin and Operation Afterglow step by step (20, 20 and 10 steps), with the day of each step and the game's own title for the next one. Right even when installed mid-run.
 - **Growth and the road.** A snapshot of every day shown as bar rows: rank, money, carried value, kills, story steps, distance. The run split into chapters at rank-ups, story steps and first visits, with the loadout you carried.
@@ -16,6 +17,9 @@ An Invictus attempt is one life of a hundred hours or more, and when it ends, ev
 - **Where they fell, and the last minute.** Stand where a former character died and the Zone reminds you. A dead run keeps its final two minutes: every hit, heal and kill, and the medkits still in the backpack.
 - **A diary that writes itself.** Every in-game day your character writes an entry from what really happened, in a mood that fits it. Read it in the PDA or on a hotkey, and add your own notes.
 - **Past Runs, memorial and records.** Every character you played, with obituary, epitaph, journal, timeline, nerd stats per faction, mutant and weapon, gear, an Invictus badge, a memorial wall and personal records. Export a full text or a short card for Discord.
+
+![The run timer on the HUD, and the Run time with splits in Past Runs. Numbers from a simulated run over three evenings.](img/mock_timer.png)  
+*The run timer on the HUD, and the Run time with splits in Past Runs. Numbers from a simulated run over three evenings.*
 
 ![The Progress tab: Invictus, the three storylines, growth, the road, and the ghost of your best run.](img/mock_progress.png)  
 *The Progress tab: Invictus, the three storylines, growth, the road, and the ghost of your best run.*
@@ -98,6 +102,12 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 | Ghost of your best run | on |
 | Where they fell | on |
 | Last minute | on |
+| Show the run timer | on |
+| Timer hotkey | none |
+| Timer corner | top right |
+| Timer size / colour | medium / grey |
+| Show seconds | on |
+| Lines under the timer (13) | all off |
 
 ## Works with the other Living Zone addons
 
@@ -119,5 +129,6 @@ The family:
 - Not yet tested in a running game. Every callback is guarded; errors are logged once with !BZM and the game carries on.
 - One UI layout for 4:3 and 16:9.
 - Runs archived before 0.2 have no day-by-day record: their Progress tab says so.
+- The run timer counts from the moment the addon first saw the run; runs archived before 0.3 have no splits.
 
 Technical details, uninstall and notes for modders: [mods/zone_memory/README.md](../../mods/zone_memory/README.md).

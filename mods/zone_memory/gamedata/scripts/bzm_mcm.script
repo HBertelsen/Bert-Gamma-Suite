@@ -17,7 +17,21 @@ DEFAULTS = {
 	ghost = true,            -- compare with the best former life, message when you pass it
 	graves = true,           -- message where a former character died
 	blackbox = true,         -- keep the last two minutes before death
+	-- run timer
+	timer = true,            -- show the run timer on the HUD
+	timer_key = -1,          -- hotkey that hides or shows it (-1 = none)
+	timer_pos = "top_right", -- top_right | top_left | bottom_right | bottom_left | top_center
+	timer_x = 0,             -- nudge, HUD units (1024 x 768)
+	timer_y = 0,
+	timer_size = "medium",   -- small | medium | large
+	timer_seconds = true,
+	timer_color = "grey",    -- grey | white | amber | green
 }
+
+-- the optional lines under the clock: hud_<id>, all off by default
+for _, id in ipairs(bzm_timer.LINES) do
+	DEFAULTS["hud_" .. id] = false
+end
 
 function get(key)
 	if ui_mcm and ui_mcm.get then
@@ -30,7 +44,7 @@ function get(key)
 end
 
 function on_mcm_load()
-	return {
+	local menu = {
 		id = "zone_memory", sh = true, gr = {
 			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_zone_memory_title", size = { 512, 50 }, spacing = 20 },
 			{ id = "journal", type = "check", val = 1, def = DEFAULTS.journal },
@@ -46,7 +60,26 @@ function on_mcm_load()
 			{ id = "ghost", type = "check", val = 1, def = DEFAULTS.ghost },
 			{ id = "graves", type = "check", val = 1, def = DEFAULTS.graves },
 			{ id = "blackbox", type = "check", val = 1, def = DEFAULTS.blackbox },
-			{ id = "debug", type = "check", val = 1, def = DEFAULTS.debug },
 		},
 	}
+	local gr = menu.gr
+	gr[#gr + 1] = { id = "timer_head", type = "desc", text = "ui_mcm_zone_memory_timer_head", clr = { 255, 215, 185, 120 } }
+	gr[#gr + 1] = { id = "timer", type = "check", val = 1, def = DEFAULTS.timer }
+	gr[#gr + 1] = { id = "timer_key", type = "key_bind", val = 2, def = DEFAULTS.timer_key }
+	gr[#gr + 1] = { id = "timer_pos", type = "list", val = 0, def = DEFAULTS.timer_pos, content = {
+		{ "top_right", "bzm_top_right" }, { "top_left", "bzm_top_left" }, { "bottom_right", "bzm_bottom_right" },
+		{ "bottom_left", "bzm_bottom_left" }, { "top_center", "bzm_top_center" } } }
+	gr[#gr + 1] = { id = "timer_x", type = "track", val = 2, min = -400, max = 400, step = 2, def = DEFAULTS.timer_x }
+	gr[#gr + 1] = { id = "timer_y", type = "track", val = 2, min = -300, max = 300, step = 2, def = DEFAULTS.timer_y }
+	gr[#gr + 1] = { id = "timer_size", type = "list", val = 0, def = DEFAULTS.timer_size, content = {
+		{ "small", "bzm_small" }, { "medium", "bzm_medium" }, { "large", "bzm_large" } } }
+	gr[#gr + 1] = { id = "timer_seconds", type = "check", val = 1, def = DEFAULTS.timer_seconds }
+	gr[#gr + 1] = { id = "timer_color", type = "list", val = 0, def = DEFAULTS.timer_color, content = {
+		{ "grey", "bzm_grey" }, { "white", "bzm_white" }, { "amber", "bzm_amber" }, { "green", "bzm_green" } } }
+	gr[#gr + 1] = { id = "hud_head", type = "desc", text = "ui_mcm_zone_memory_hud_head", clr = { 255, 215, 185, 120 } }
+	for _, id in ipairs(bzm_timer.LINES) do
+		gr[#gr + 1] = { id = "hud_" .. id, type = "check", val = 1, def = false }
+	end
+	gr[#gr + 1] = { id = "debug", type = "check", val = 1, def = DEFAULTS.debug }
+	return menu
 end

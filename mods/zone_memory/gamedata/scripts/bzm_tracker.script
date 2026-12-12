@@ -604,6 +604,7 @@ local function on_first_update()
 		end
 	end
 	LOADED = nil
+	bzm_timer.begin(RUN, bzm_archive.now_real())
 	RUN.flags = RUN.flags or {}
 	RUN.flags.companions = RUN.flags.companions or companions_now()
 	init_stat_baseline()
@@ -633,6 +634,7 @@ local function tick1()
 	bzm_model.radiation(RUN, tonumber(a.radiation))
 	bzm_model.money(RUN, try(a.money, a))
 	RUN.now.hour, RUN.now.minute = clock()
+	bzm_timer.tick(RUN)
 	check_day()
 end
 
@@ -701,7 +703,8 @@ local function on_update()
 	local t = time_global()
 	local dt = t - (S.last_t or t)
 	S.last_t = t
-	if dt > 0 and dt < 60000 then
+	-- a longer gap is a pause or a hitch, not play
+	if dt > 0 and dt <= 5000 then
 		local secs = dt / 1000
 		RUN.playtime_s = (RUN.playtime_s or 0) + secs
 		bzm_model.level_time(RUN, try(level.name) or "unknown", secs)
@@ -962,8 +965,19 @@ local function on_level_changing()
 	flush()
 end
 
+-- true while the engine saves for a level transition (that save comes before on_level_changing)
+local function level_change_save()
+	local ok, v = pcall(function() return level_changing() end)
+	return ok and v == true
+end
+
 local function save_state(m_data)
 	if not RUN then return end
+	if level_change_save() then
+		bzm_timer.changing(RUN, bzm_archive.now_real())
+	else
+		bzm_timer.saved(RUN)
+	end
 	m_data.bzm_run = RUN
 	flush()
 end

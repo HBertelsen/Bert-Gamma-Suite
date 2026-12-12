@@ -1176,4 +1176,196 @@
 	<string id="ui_bzm_card_saved">
 		<text>Card saved: $path</text>
 	</string>
+	<string id="ui_bzm_hud_day">
+		<text>Day $day</text>
+	</string>
+	<string id="ui_bzm_hud_session">
+		<text>Session $t</text>
+	</string>
+	<string id="ui_bzm_hud_kills">
+		<text>Kills $n ($h / $m)</text>
+	</string>
+	<string id="ui_bzm_hud_headshots">
+		<text>Headshots $n</text>
+	</string>
+	<string id="ui_bzm_hud_accuracy">
+		<text>Accuracy $p</text>
+	</string>
+	<string id="ui_bzm_hud_distance">
+		<text>Walked $km km</text>
+	</string>
+	<string id="ui_bzm_hud_money">
+		<text>Money $n RU</text>
+	</string>
+	<string id="ui_bzm_hud_artefacts">
+		<text>Artefacts $n</text>
+	</string>
+	<string id="ui_bzm_hud_stashes">
+		<text>Stashes $n</text>
+	</string>
+	<string id="ui_bzm_hud_tasks">
+		<text>Tasks $n</text>
+	</string>
+	<string id="ui_bzm_hud_story">
+		<text>Story $n/$t</text>
+	</string>
+	<string id="ui_bzm_hud_close_calls">
+		<text>Close calls $n</text>
+	</string>
+	<string id="ui_bzm_hud_invictus">
+		<text>$s</text>
+	</string>
+	<string id="ui_bzm_hud_invictus_none">
+		<text>Invictus: -</text>
+	</string>
+	<string id="ui_bzm_rt_title">
+		<text>Run time</text>
+	</string>
+	<string id="ui_bzm_rt_total">
+		<text>Run time</text>
+	</string>
+	<string id="ui_bzm_rt_mid_run">
+		<text>Counted from when the addon was installed.</text>
+	</string>
+	<string id="ui_bzm_rt_sessions">
+		<text>Sessions</text>
+	</string>
+	<string id="ui_bzm_rt_longest">
+		<text>Longest session</text>
+	</string>
+	<string id="ui_bzm_rt_saves">
+		<text>Saves</text>
+	</string>
+	<string id="ui_bzm_rt_per_day">
+		<text>Per Zone day</text>
+	</string>
+	<string id="ui_bzm_rt_splits">
+		<text>Splits: run time at each step of the road</text>
+	</string>
+	<string id="ui_bzm_rt_no_splits">
+		<text>Splits are recorded from version 0.3.0 on.</text>
+	</string>
+	<string id="ui_bzm_k_runtime">
+		<text>Run time</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_head">
+		<text>Run timer</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer">
+		<text>Show the run timer</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_desc">
+		<text>The run's play time on the HUD. It counts only real play: not menus, pause, loading or sleep, and the hours go on past 24. Hidden whenever the HUD is.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_key">
+		<text>Hide or show the timer</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_key_desc">
+		<text>Hotkey that flips the option above.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_pos">
+		<text>Corner</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_x">
+		<text>Nudge sideways</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_x_desc">
+		<text>In HUD units: the screen is 1024 wide and 768 high.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_y">
+		<text>Nudge up or down</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_size">
+		<text>Size</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_seconds">
+		<text>Show seconds</text>
+	</string>
+	<string id="ui_mcm_zone_memory_timer_color">
+		<text>Colour</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_head">
+		<text>Lines under the timer. All off by default; everything is recorded either way and shown in Past Runs.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_day">
+		<text>Zone day</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_session">
+		<text>This session</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_kills">
+		<text>Kills (people / mutants)</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_headshots">
+		<text>Headshot kills</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_accuracy">
+		<text>Accuracy</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_accuracy_desc">
+		<text>Hits per shot fired. Needs the bullet callbacks of the modded exes; shows - without them.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_distance">
+		<text>Distance walked</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_money">
+		<text>Money</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_artefacts">
+		<text>Artefacts found</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_stashes">
+		<text>Stashes found</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_tasks">
+		<text>Tasks done</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_story">
+		<text>Storyline steps</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_close_calls">
+		<text>Close calls</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_close_calls_desc">
+		<text>Times your health fell below 10% and you lived.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_hud_invictus">
+		<text>Invictus status</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_top_right">
+		<text>Top right</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_top_left">
+		<text>Top left</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_bottom_right">
+		<text>Bottom right</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_bottom_left">
+		<text>Bottom left</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_top_center">
+		<text>Top centre</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_small">
+		<text>Small</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_medium">
+		<text>Medium</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_large">
+		<text>Large</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_grey">
+		<text>Grey</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_white">
+		<text>White</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_amber">
+		<text>Amber</text>
+	</string>
+	<string id="ui_mcm_lst_bzm_green">
+		<text>Green</text>
+	</string>
 </string_table>

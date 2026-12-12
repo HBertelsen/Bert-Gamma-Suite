@@ -1,0 +1,139 @@
+--[[
+	The Zone Remembers - bzm_timer
+	The run timer: the clock text, play sessions, saves and the optional HUD lines. Pure Lua.
+
+	run.timer = {
+		sessions    = n,   -- times the run was started or loaded from a save
+		session_pt0 = s,   -- play time when the current session began
+		longest     = s,   -- the longest session
+		saves       = n,   -- saves the player made (not the level-change save)
+		changing    = t,   -- real time of a level change in progress (cleared on load)
+	}
+--]]
+
+-- a level change is honoured for this long (real seconds) before a load counts as a session
+CHANGE_WINDOW = 600
+
+-- the optional lines under the clock, in order; every one is off by default
+LINES = { "day", "session", "kills", "headshots", "accuracy", "distance", "money", "artefacts",
+	"stashes", "tasks", "story", "close_calls", "invictus" }
+
+local floor = math.floor
+
+function clock(sec, seconds)
+	sec = floor(tonumber(sec) or 0)
+	if sec < 0 then sec = 0 end
+	local h = floor(sec / 3600)
+	local m = floor((sec % 3600) / 60)
+	if seconds == false then
+		return string.format("%d:%02d", h, m)
+	end
+	return string.format("%d:%02d:%02d", h, m, sec % 60)
+end
+
+function ensure(run)
+	local t = run.timer
+	if not t then
+		t = { sessions = 0, session_pt0 = 0, longest = 0, saves = 0 }
+		run.timer = t
+	end
+	return t
+end
+
+local function pt(run)
+	return tonumber(run.playtime_s) or 0
+end
+
+-- called when the run is picked up after a load; returns "new" or "same" (a level change)
+function begin(run, now)
+	local t = ensure(run)
+	now = tonumber(now) or 0
+	local mark = tonumber(t.changing)
+	t.changing = nil
+	if mark and t.sessions > 0 and now >= mark and now - mark <= CHANGE_WINDOW then
+		return "same"
+	end
+	t.sessions = t.sessions + 1
+	t.session_pt0 = pt(run)
+	return "new"
+end
+
+-- the tracker calls this just before a level transition (which saves the game)
+function changing(run, now)
+	ensure(run).changing = tonumber(now) or 0
+end
+
+function saved(run)
+	local t = ensure(run)
+	if t.changing then return end
+	t.saves = t.saves + 1
+end
+
+function session_s(run)
+	local t = run.timer
+	return math.max(0, pt(run) - ((t and t.session_pt0) or 0))
+end
+
+function tick(run)
+	local t = ensure(run)
+	local s = session_s(run)
+	if s > (t.longest or 0) then t.longest = s end
+end
+
+-- real play time per Zone day lived
+function per_day(run)
+	local first = (run.who and run.who.start_day) or 1
+	local days = math.max(1, (tonumber(run.day) or 1) - first + 1)
+	return pt(run) / days
+end
+
+-------------------------------------------------------------------------------
+-- HUD lines
+-------------------------------------------------------------------------------
+
+local function sum(t, field) return bzm_util.sum(t, field) end
+local function n(x) return bzm_util.fmt_int(x or 0) end
+
+local VALUE = {
+	day = function(r) return { day = r.day or 1 } end,
+	session = function(r) return { t = clock(session_s(r), true) } end,
+	kills = function(r)
+		local h = sum(r.factions, "kills")
+		local m = sum(r.mutants, "kills")
+		return { n = n(h + m), h = n(h), m = n(m) }
+	end,
+	headshots = function(r) return { n = n(r.tally and r.tally.headshots or 0) } end,
+	accuracy = function(r)
+		local shots, hits = sum(r.weapons, "shots"), sum(r.weapons, "hits")
+		return { p = shots > 0 and bzm_util.fmt_pct(math.min(1, hits / shots)) or "-" }
+	end,
+	distance = function(r) return { km = bzm_util.fmt_km(r.travel and r.travel.meters or 0) } end,
+	money = function(r) return { n = n(r.now and r.now.money or 0) } end,
+	artefacts = function(r) return { n = n(sum(r.econ and r.econ.artefacts)) } end,
+	stashes = function(r) return { n = n(r.econ and r.econ.stashes or 0) } end,
+	tasks = function(r) return { n = n(sum(r.factions, "tasks")) } end,
+	story = function(r) return { n = bzm_story.total_done(r), t = bzm_story.total_steps() } end,
+	close_calls = function(r) return { n = n(r.body and r.body.under10 or 0) } end,
+	invictus = function(r, tr)
+		local iv = r.invictus
+		if not (iv and iv.attempt) then return { s = tr("ui_bzm_hud_invictus_none") } end
+		return { s = tr("ui_bzm_iv_badge_" .. tostring(iv.status)) }
+	end,
+}
+
+function line_text(id, run, tr)
+	local f = VALUE[id]
+	if not f then return nil end
+	return bzm_util.fill(tr("ui_bzm_hud_" .. id), f(run, tr))
+end
+
+-- enabled(id) -> boolean
+function hud_lines(run, enabled, tr)
+	local out = {}
+	for _, id in ipairs(LINES) do
+		if enabled(id) then
+			out[#out + 1] = line_text(id, run, tr)
+		end
+	end
+	return out
+end

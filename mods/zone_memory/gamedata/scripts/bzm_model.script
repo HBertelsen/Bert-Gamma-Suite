@@ -177,6 +177,10 @@ function timeline(run, e)
 		e.h = run.now.hour
 		e.m = run.now.minute
 	end
+	-- run time (seconds of play) when it happened: the splits of the run timer
+	if e.pt == nil then
+		e.pt = math.floor(tonumber(run.playtime_s) or 0)
+	end
 	table.insert(run.timeline, e)
 	if #run.timeline > TIMELINE_MAX then
 		bzm_util.cap_list(run.timeline, TIMELINE_MAX, function(x) return MILESTONE[x.k] end)
@@ -221,6 +225,8 @@ function kill(run, k)
 	b.kill_total = b.kill_total + 1
 	if k.headshot then
 		b.headshots = b.headshots + 1
+		run.tally = run.tally or {}
+		run.tally.headshots = (run.tally.headshots or 0) + 1
 	end
 	if d > 0 and ((not b.long_shot) or d > b.long_shot.d) then
 		b.long_shot = { d = d, cat = k.cat, key = k.key }

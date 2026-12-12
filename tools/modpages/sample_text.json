@@ -160,6 +160,12 @@
       }
     ],
     "headline": "Torn apart by a bloodsucker, Garbage",
+    "hud_clock": "5:50:12",
+    "hud_lines": [
+      "Day 4",
+      "Session 1:40:03",
+      "Story 3/50"
+    ],
     "journal": [
       {
         "header": "Day 1",
@@ -426,6 +432,71 @@
       {
         "style": "entry_head",
         "text": "Day 4  Living Legend: Call of the North"
+      }
+    ],
+    "run_time": [
+      {
+        "style": "h2",
+        "text": "Run time"
+      },
+      {
+        "key": "Run time",
+        "style": "kv",
+        "value": "5:50:12"
+      },
+      {
+        "key": "Sessions",
+        "style": "kv",
+        "value": "3"
+      },
+      {
+        "key": "Longest session",
+        "style": "kv",
+        "value": "2:15:03"
+      },
+      {
+        "key": "Saves",
+        "style": "kv",
+        "value": "3"
+      },
+      {
+        "key": "Per Zone day",
+        "style": "kv",
+        "value": "1:27:33"
+      },
+      {
+        "style": "muted",
+        "text": "Splits: run time at each step of the road"
+      },
+      {
+        "key": "0:00:01",
+        "style": "kv",
+        "value": "Day 1  Arrived in the Zone at Cordon"
+      },
+      {
+        "key": "0:50:11",
+        "style": "kv",
+        "value": "Day 2  Living Legend: Old Friend"
+      },
+      {
+        "key": "1:30:11",
+        "style": "kv",
+        "value": "Day 2  Became Experienced"
+      },
+      {
+        "key": "2:30:11",
+        "style": "kv",
+        "value": "Day 2  First time in Garbage"
+      },
+      {
+        "key": "3:25:14",
+        "style": "kv",
+        "value": "Day 3  Living Legend: Following the Trail"
+      },
+      {
+        "key": "5:20:12",
+        "style": "kv",
+        "value": "Day 4  Living Legend: Call of the North"
       }
     ],
     "timeline": [

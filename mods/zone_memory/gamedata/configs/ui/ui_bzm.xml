@@ -307,4 +307,13 @@
 			<texture>ui_inGame2_Patroni_HUD_gold_bar</texture>
 		</bar>
 	</tpl>
+	<!-- the run timer on the HUD (ui_bzm_timer); positions are set by the script -->
+	<timer x="0" y="0" width="1024" height="768">
+		<clock x="0" y="0" width="320" height="22">
+			<text font="letterica18" r="205" g="205" b="200" a="215" align="r" vert_align="t"/>
+		</clock>
+		<line x="0" y="0" width="320" height="18">
+			<text font="letterica16" r="205" g="205" b="200" a="185" align="r" vert_align="t"/>
+		</line>
+	</timer>
 </w>

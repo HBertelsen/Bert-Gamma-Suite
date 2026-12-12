@@ -1,13 +1,27 @@
 # The Zone Remembers – Journal, Past Runs & Invictus
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.2.0 (formerly Zone
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.0 (formerly Zone
 Memory).*
 
 An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is
 gone. The Zone Remembers keeps it: what you lived through, how far you got, how the run grew,
 what you carried, and the last minute before it ended. A former life is never forgotten.
 
-**New in 0.2: built for Invictus.**
+**New in 0.3: a clean run timer.**
+
+- **Run timer on the HUD.** The run's play time in a corner, `47:12:09`, in a muted colour
+  with no box. It counts only real play (not menus, pause, loading or sleep), the hours go
+  on past 24, it never resets, and it lives in your save. Hidden whenever the HUD is.
+  Corner, size, colour, seconds and a hotkey to hide it are in MCM.
+- **Nothing else on screen unless you want it.** Thirteen optional lines can go under the
+  clock (day, session, kills, headshots, accuracy, distance, money, artefacts, stashes,
+  tasks, storyline steps, close calls, Invictus), all **off by default**. Everything is
+  recorded either way.
+- **Run time in Past Runs.** The Progress tab starts with the run time, sessions, the
+  longest session, saves and time per Zone day, then the **splits**: the run time at every
+  chapter of the road ("3:12:40  Day 5  Reached Yantar"). The Discord card shows the time.
+
+**From 0.2: built for Invictus.**
 
 - **Invictus watch.** Shows while you play whether your run still meets every condition of
   G.A.M.M.A.'s Invictus achievement: story mode, ironman from day 1, never died twice,
@@ -99,7 +113,11 @@ changes, at death and every 10 minutes (MCM).
 
 Write a journal, Write quiet days too, Notify on new entry, Events per entry, Journal
 hotkey, Journal tab in the PDA, Count deaths in normal runs, Rumours of the fallen, Archive
-interval, Invictus watch, Ghost of your best run, Where they fell, Last minute, Debug log.
+interval, Invictus watch, Ghost of your best run, Where they fell, Last minute.
+
+Run timer: Show the run timer (on), Hide or show hotkey, Corner (top right), Nudge
+sideways / up or down, Size (medium), Show seconds (on), Colour (grey). Lines under the
+timer: one checkbox per line, all off. Debug log last.
 
 ## Uninstall
 
@@ -122,7 +140,7 @@ All optional; each addon switches its part on only when the other one is install
 - **Dreams & Nightmares** – dreams are written into the journal as "(dream)", and you may
   dream of your own fallen characters from Past Runs.
 
-## Known limits (0.2.0)
+## Known limits (0.3.0)
 
 - Built and unit-tested outside the game (mock engine + the real DXML parser against
   G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors
@@ -132,6 +150,9 @@ All optional; each addon switches its part on only when the other one is install
 - Per-faction surrender and wounded-helped counts come from the game's totals, so they
   are listed under "Strangers".
 - Hit % counts bullets (shotgun pellets one by one when modded exes reports them).
+- The run timer counts from the moment the addon first saw the run: a run started before
+  the install counts from the install (Past Runs says so).
+- A frame that takes more than 5 seconds (a pause or a hitch) is not counted as play.
 
 ## For modders
 

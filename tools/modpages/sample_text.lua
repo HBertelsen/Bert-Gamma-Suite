@@ -315,6 +315,89 @@ out.bdr.peace = dream(4, { quiet = true, places = { "l01_escape" }, rain = true 
 out.bdr.strange = dream(7, { fallen = { name = "Ivan Krotov", level = "l01_escape" }, artefact = "Jellyfish", places = { "l04_darkvalley" } })
 out.bdr.memory = dream(12, { kills_mutant = { { key = "snork", n = 3 } }, places = { "l03_agroprom" }, money = 12400 })
 
+-------------------------------------------------------------------------------
+-- the run timer: one Invictus life over three evenings, played in 5-second frames
+-------------------------------------------------------------------------------
+do
+	local trun = boot(21)
+	local base = bzm_archive.base_path()
+	local day, rank, level = 1, 0, "l01_escape"
+	local function play(minutes)
+		for _ = 1, minutes * 12 do M.advance(1, 5000, 1) end
+	end
+	local function next_day()
+		day = day + 1
+		M.set_clock(2012, 5, 11 + day, 7, 30)
+		M.advance(0, 3000, 3)
+	end
+	local function save(transition)
+		M.level_changing = transition and true or false
+		local m = {}
+		M.fire("save_state", m)
+		if transition then M.fire("on_level_changing") end
+		return { bzm_run = bzm_util.deep_copy(m.bzm_run) }
+	end
+	-- load a save: the scripts start again, as in the game
+	local function load(m)
+		H.unload_all()
+		M.install({ ironman = { uuid = "u1", death_count = 0, death_limit = 1 }, level = level })
+		M.install_world({})
+		U.install_ui()
+		H.install_base()
+		_G.game.translate_string = tr
+		_G.game_difficulties = { get_game_factor = function() return 3 end, get_eco_factor = function() return 3 end }
+		_G.ui_mcm = { get = function() return nil end }
+		bzm_archive.set_base_path(base)
+		M.set_clock(2012, 5, 11 + day, 19, 0)
+		M.actor._rank = rank
+		for k, v in pairs(STORY_SO_FAR) do M.info[k] = v end
+		bzm_tracker.on_game_start()
+		bzm_remember.on_game_start()
+		M.fire("load_state", m)
+		M.fire("actor_on_first_update")
+		return bzm_tracker.get_run()
+	end
+	STORY_SO_FAR = {}
+	local function story(info)
+		STORY_SO_FAR[info] = true
+		M.info[info] = true
+	end
+	-- evening one
+	play(50)
+	next_day()
+	story("living_legend_doctor")
+	play(40)
+	rank = 600
+	M.actor._rank = rank
+	play(25)
+	local s1 = save()
+	-- evening two: load, cross to Garbage (same session), a long stretch
+	trun = load(s1)
+	play(35)
+	level = "l02_garbage"
+	trun = load(save(true))
+	play(55)
+	next_day()
+	story("living_legend_barkeep")
+	play(45)
+	local s2 = save()
+	-- evening three
+	trun = load(s2)
+	play(70)
+	next_day()
+	story("living_legend_breakthrough")
+	play(30)
+	save()
+	local items = bzm_views.progress(trun, tr, { live = false })
+	out.zm.run_time = {}
+	for i, it in ipairs(items) do
+		if i > 1 and it.style == "h2" then break end
+		out.zm.run_time[#out.zm.run_time + 1] = { style = it.style, text = it.text, key = it.key, value = it.value }
+	end
+	out.zm.hud_clock = bzm_timer.clock(trun.playtime_s, true)
+	out.zm.hud_lines = bzm_timer.hud_lines(trun, function(id) return id == "day" or id == "session" or id == "story" end, tr)
+end
+
 local bad = {}
 for _, l in ipairs(H.log) do
 	if l:find("!B") then bad[#bad + 1] = l end

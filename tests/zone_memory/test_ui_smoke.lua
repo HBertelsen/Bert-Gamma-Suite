@@ -143,6 +143,8 @@ local function install_ui()
 			return nil
 		end
 		cls.__init = function(self) rawset(self, "_cb", {}) end
+		-- base methods called as Base.Method(self)
+		cls.Update = function() end
 		return cls
 	end
 	_G.CUIScriptWnd = base_class("CUIScriptWnd")
@@ -482,6 +484,100 @@ function T.malformed_run_still_opens_the_menu()
 		click(dlg, "bzm_btn_" .. tab)
 	end
 	H.ok(dlg:IsShown(), "still open")
+end
+
+-------------------------------------------------------------------------------
+-- run timer on the HUD
+-------------------------------------------------------------------------------
+
+function T.timer_layout_puts_the_block_in_each_corner()
+	H.install_base()
+	local L = ui_bzm_timer.layout
+	local x, y, a = L("top_right", 320, 40, 0, 0)
+	H.eq(x, 1024 - 14 - 320); H.eq(y, 14); H.eq(a, "r")
+	x, y, a = L("bottom_left", 320, 40, 0, 0)
+	H.eq(x, 14); H.eq(y, 768 - 14 - 40); H.eq(a, "l")
+	x, y, a = L("bottom_right", 320, 40, -10, 5)
+	H.eq(x, 1024 - 14 - 320 - 10); H.eq(y, 768 - 14 - 40 + 5, "nudged"); H.eq(a, "r")
+	x, y, a = L("top_center", 320, 40, 0, 0)
+	H.eq(x, 352); H.eq(a, "c")
+	x, y = L("top_left", 320, 40, -999, -999)
+	H.eq(x, 0); H.eq(y, 0, "kept on screen")
+	x, y = L("bottom_right", 320, 40, 999, 999)
+	H.eq(x, 1024 - 320); H.eq(y, 768 - 40, "kept on screen")
+	x, y, a = L("nonsense", 320, 40)
+	H.eq(a, "r", "unknown corner falls back to top right")
+end
+
+function T.timer_hud_shows_hides_toggles_and_follows_the_options()
+	M.install({ ironman = { uuid = "u", death_count = 0, death_limit = 1 } })
+	install_ui()
+	bzm_archive.set_base_path(H.fresh_dir("timer"))
+	local hud = {}
+	_G.get_hud = function()
+		return { AddDialogToRender = function(_, d) hud[d] = true end, RemoveDialogToRender = function(_, d) hud[d] = nil end }
+	end
+	local shown = true
+	_G.main_hud_shown = function() return shown end
+	local mcm = { timer_key = 20 }
+	_G.ui_mcm = {
+		get = function(k) return mcm[(k:gsub("^zone_memory/", ""))] end,
+		set = function(k, v) mcm[(k:gsub("^zone_memory/", ""))] = v end,
+	}
+	bzm_tracker.on_game_start()
+	ui_bzm_timer.on_game_start()
+	M.fire("load_state", {})
+	M.fire("actor_on_first_update")
+	local w = ui_bzm_timer.HUD
+	H.ok(w and hud[w], "created and drawn with the HUD")
+	local run = bzm_tracker.get_run()
+	run.playtime_s = 47 * 3600 + 12 * 60 + 9
+	w:Update(true)
+	H.eq(w.clock:GetText(), "47:12:09")
+	H.eq(w.dialog:IsShown(), true)
+	H.eq(w.align, "r", "top right by default")
+	for _, l in ipairs(w.lines) do H.eq(l:IsShown(), false, "no lines by default") end
+	-- hidden with the HUD (inventory, PDA, dialogs, scopes)
+	shown = false
+	M.fire("GUI_on_show", "UIInventory")
+	H.eq(w.dialog:IsShown(), false)
+	shown = true
+	M.fire("GUI_on_hide", "UIInventory")
+	H.eq(w.dialog:IsShown(), true)
+	-- the hotkey flips the option, so it lasts
+	M.fire("on_key_press", 20)
+	H.eq(mcm.timer, false)
+	H.eq(w.dialog:IsShown(), false)
+	M.fire("on_key_press", 20)
+	H.eq(mcm.timer, true)
+	H.eq(w.dialog:IsShown(), true)
+	-- the text changes only when the time does; at most five times a second
+	run.playtime_s = run.playtime_s + 1
+	w:Update()
+	H.eq(w.clock:GetText(), "47:12:09", "within 200 ms")
+	M.time_ms = M.time_ms + 250
+	w:Update()
+	H.eq(w.clock:GetText(), "47:12:10")
+	-- lines, no seconds, another corner
+	mcm.hud_day = true
+	mcm.hud_money = true
+	mcm.timer_seconds = false
+	mcm.timer_pos = "bottom_left"
+	mcm.timer_size = "large"
+	mcm.timer_color = "amber"
+	M.fire("on_option_change")
+	H.eq(w.clock:GetText(), "47:12")
+	H.eq(w.lines[1]:IsShown(), true)
+	H.contains(w.lines[1]:GetText(), "Day")
+	H.contains(w.lines[2]:GetText(), "RU")
+	H.eq(w.lines[3]:IsShown(), false)
+	H.eq(w.shown_lines, 2)
+	H.eq(w.align, "l")
+	-- gone with the level
+	M.fire("actor_on_net_destroy")
+	H.eq(ui_bzm_timer.HUD, nil)
+	H.eq(next(hud), nil, "removed from the HUD")
+	H.eq(H.log_contains("!BZM"), false, table.concat(H.log, " | "))
 end
 
 return T

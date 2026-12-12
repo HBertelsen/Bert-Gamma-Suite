@@ -16,6 +16,7 @@ local files = {
 	"test_story",
 	"test_progress",
 	"test_remember_sim",
+	"test_timer",
 }
 
 local filter = arg and arg[1]

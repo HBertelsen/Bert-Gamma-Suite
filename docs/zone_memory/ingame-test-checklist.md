@@ -46,9 +46,24 @@ men send meg linjen.
 - [ ] Dø og last inn en save. Runen er fortsatt «o», og Story viser «Lives lost: 1».
 - [ ] **Retire character** spør om bekreftelse, og runen blir arkivert som «- Navn».
 
+## 8. Run-timer (0.3.0, 5 min)
+- [ ] Klokka står øverst til høyre på HUD-en (`0:01:23`) og tikker jevnt hvert sekund.
+- [ ] Den forsvinner når du åpner inventar, PDA eller en dialog, eller sikter med kikkertsikte, og kommer tilbake etterpå.
+- [ ] Trykk ESC og vent et halvt minutt. Klokka har ikke tellet den tiden.
+- [ ] Sov noen timer. Klokka har bare tellet de få sekundene søvnen tok.
+- [ ] Sett en hurtigtast i MCM (Run timer → Hide or show the timer). Tasten skjuler og viser
+      klokka, og valget står fortsatt etter et banebytte.
+- [ ] Prøv hjørne, størrelse, farge og «Show seconds» i MCM. Klokka følger med med én gang.
+- [ ] Slå på to-tre av linjene under klokka (Day, This session, Money). De står under klokka.
+- [ ] Bytt bane, lagre, og last inn. Past Runs → Progress → Run time viser Sessions 2 og
+      Saves 1. Selve banebyttet teller ikke, men en autosave gjør det. Splits viser tiden
+      for «First time in …».
+
 ## Kjente usikkerheter å se etter
 - Knappen i hovedmenyen ligger nederst eller er klemt. Høyden justeres automatisk når
   menyen er full.
 - Tekst som er kuttet eller overlapper i tabellene. Kolonnebredder kan justeres i `bzm_views.script`.
 - Bred layout på 16:9-skjerm. Det finnes én layout for begge formater.
 - Ytelse: ingen merkbare hakk. Det tunge arbeidet skjer hvert sekund eller hvert femte sekund.
+- Run-timeren: skriften (Letterica) kan se annerledes ut enn i mockupen. Om klokka kolliderer
+  med noe på HUD-en i G.A.M.M.A., bytt hjørne eller bruk «Nudge» i MCM.

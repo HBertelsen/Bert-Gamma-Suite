@@ -30,10 +30,11 @@ zm_last = next((j for j in S["zm"]["journal"] if j["kind"] == "last"), None)
 MODS = {
     "zone_memory": {
         "title": "The Zone Remembers",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "tagline": "A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.",
-        "pitch": "An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.",
+        "pitch": "An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a clean run timer, a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.",
         "features": [
+            ("A clean run timer", "Your run's play time in a corner of the HUD, 47:12:09, muted and without a box. It counts only real play (not menus, pause, loading or sleep), the hours go past 24, it never resets, and it lives in your save. Nothing else on screen unless you turn it on: thirteen optional lines (day, session, kills, accuracy, money, storyline steps and more), all off by default. Past Runs shows the run time, sessions, saves and the splits: the run time at every step of the road."),
             ("Invictus watch", "A live checklist of G.A.M.M.A.'s Invictus conditions: story mode, ironman from day 1, never died twice, hardest gameplay and progression difficulty, never changed, no debug. The moment one is lost you are told why, and the day is written down. Read-only: it cannot cost you the achievement."),
             ("Lost to the Zone progress", "Living Legend, Mortal Sin and Operation Afterglow step by step (20, 20 and 10 steps), with the day of each step and the game's own title for the next one. Right even when installed mid-run."),
             ("Growth and the road", "A snapshot of every day shown as bar rows: rank, money, carried value, kills, story steps, distance. The run split into chapters at rank-ups, story steps and first visits, with the loadout you carried."),
@@ -49,6 +50,7 @@ MODS = {
             ("From the obituary", S["zm"]["obituary"]),
         ] + ([("The last entry, unfinished", zm_last["text"])] if zm_last else []),
         "images": [
+            ("mock_timer.png", "The run timer on the HUD, and the Run time with splits in Past Runs. Numbers from a simulated run over three evenings."),
             ("mock_progress.png", "The Progress tab: Invictus, the three storylines, growth, the road, and the ghost of your best run."),
             ("mock_last_minute.png", "A dead run keeps its last minute and what was left in the backpack."),
             ("mock_journal.png", "The journal in the PDA or on a hotkey. Entries from the other Living Zone addons are marked (found note) and (dream)."),
@@ -56,13 +58,13 @@ MODS = {
         ],
         "shots": [("shot_progress.png", "The Progress tab of a long Invictus run"), ("shot_past_runs.png", "Past Runs in the main menu"), ("shot_nerd_stats.png", "Nerd stats of a long run")],
         "requirements": ["S.T.A.L.K.E.R. Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them); DXML for the main-menu button", "MCM for options (defaults work without it)", "Dynamic PDA tabs for the Journal tab (G.A.M.M.A. has them); otherwise use the hotkey", "Updating from Zone Memory 0.1: replace it; your archive and saves carry over"],
-        "options": [("Write a journal", "on"), ("Write quiet days too", "on"), ("Notify on new entry", "on"), ("Events per entry", "4"), ("Journal hotkey", "none"), ("Journal tab in the PDA", "on"), ("Count deaths in normal runs", "on"), ("Rumours of the fallen", "on"), ("Archive interval", "10 min"), ("Invictus watch", "on"), ("Ghost of your best run", "on"), ("Where they fell", "on"), ("Last minute", "on")],
+        "options": [("Write a journal", "on"), ("Write quiet days too", "on"), ("Notify on new entry", "on"), ("Events per entry", "4"), ("Journal hotkey", "none"), ("Journal tab in the PDA", "on"), ("Count deaths in normal runs", "on"), ("Rumours of the fallen", "on"), ("Archive interval", "10 min"), ("Invictus watch", "on"), ("Ghost of your best run", "on"), ("Where they fell", "on"), ("Last minute", "on"), ("Show the run timer", "on"), ("Timer hotkey", "none"), ("Timer corner", "top right"), ("Timer size / colour", "medium / grey"), ("Show seconds", "on"), ("Lines under the timer (13)", "all off")],
         "together": [
             ("Last Words", "notes you read are copied into your journal"),
             ("Acquaintances", "when someone you know dies, the timeline says so"),
             ("Dreams & Nightmares", "dreams go into the journal, and you may dream of your own fallen characters"),
         ],
-        "limits": ["Not yet tested in a running game. Every callback is guarded; errors are logged once with !BZM and the game carries on.", "One UI layout for 4:3 and 16:9.", "Runs archived before 0.2 have no day-by-day record: their Progress tab says so."],
+        "limits": ["Not yet tested in a running game. Every callback is guarded; errors are logged once with !BZM and the game carries on.", "One UI layout for 4:3 and 16:9.", "Runs archived before 0.2 have no day-by-day record: their Progress tab says so.", "The run timer counts from the moment the addon first saw the run; runs archived before 0.3 have no splits."],
     },
     "last_words": {
         "title": "Last Words",

@@ -253,4 +253,21 @@ function T.killed_by_and_task_lists()
 	H.eq(run.buf.tasks[1].faction, "stalker")
 end
 
+function T.timeline_events_remember_the_run_time()
+	local run = bzm_model.new_run({ id = "t", day = 1 })
+	run.playtime_s = 99.7
+	local e = bzm_model.timeline(run, { k = "stash" })
+	H.eq(e.pt, 99)
+	H.eq(bzm_model.timeline(run, { k = "task", pt = 5 }).pt, 5, "a given time is kept")
+end
+
+function T.headshot_kills_are_tallied_for_the_run()
+	local run = bzm_model.new_run({ id = "t", day = 1 })
+	bzm_model.kill(run, { cat = "faction", key = "bandit", headshot = true })
+	bzm_model.roll_day(run, 2)
+	bzm_model.kill(run, { cat = "faction", key = "bandit", headshot = true })
+	bzm_model.kill(run, { cat = "mutant", key = "dog" })
+	H.eq(run.tally.headshots, 2, "survives the day roll")
+end
+
 return T

@@ -92,10 +92,11 @@ function T.ironman_run_from_start_to_death()
 	H.ok(run.places.l01_escape.secs >= 30, "time on level counted")
 	H.ok(run.playtime_s >= 30, "playtime counted")
 
-	-- level change: save, load on new level
-	M.fire("on_level_changing")
+	-- level change: the engine saves first, then sends on_level_changing
+	M.level_changing = true
 	local m = {}
 	M.fire("save_state", m)
+	M.fire("on_level_changing")
 	H.ok(m.bzm_run, "saved into m_data")
 	run = reboot(m, { ironman = { uuid = "u1", death_count = 0, death_limit = 1 }, level = "l02_garbage" })
 	H.eq(run.places.l02_garbage.visits, 1)
@@ -260,6 +261,22 @@ function T.mcm_defaults_and_overrides()
 		H.ok(H.strings["ui_mcm_zone_memory_" .. k], "mcm string for " .. k)
 	end
 	H.ok(H.strings["ui_mcm_menu_zone_memory"], "mcm menu name")
+	-- every option has its text, every list entry its label; the timer lines start off
+	for _, o in ipairs(op.gr) do
+		if o.type == "desc" or o.type == "slide" then
+			H.ok(H.strings[o.text], "mcm text " .. tostring(o.text))
+		else
+			H.ok(H.strings["ui_mcm_zone_memory_" .. o.id], "mcm string for " .. o.id)
+		end
+		for _, c in ipairs(o.content or {}) do
+			H.ok(H.strings["ui_mcm_lst_" .. c[2]], "list label " .. c[2])
+			H.ok(c[1] ~= nil)
+		end
+		if o.id:find("^hud_") and o.type == "check" then H.eq(o.def, false, o.id .. " off by default") end
+		if o.def ~= nil and o.type ~= "desc" then H.eq(o.def, bzm_mcm.DEFAULTS[o.id], "default of " .. o.id) end
+	end
+	H.eq(op.gr[#op.gr].id, "debug", "debug stays last")
+	H.eq(bzm_mcm.get("timer"), true, "the timer is on by default")
 end
 
 function T.rumours_of_the_fallen_reach_a_new_character()
@@ -344,6 +361,43 @@ function T.rumour_errors_are_guarded()
 		H.eq(res, true, "and must finish")
 	end
 	H.ok(H.log_contains("!BZM"), "logged")
+end
+
+function T.run_timer_counts_sessions_saves_and_skips_gaps()
+	local IM = { ironman = { uuid = "u1", death_count = 0, death_limit = 1 } }
+	local run = boot(IM)
+	H.eq(run.timer.sessions, 1, "a new run is session one")
+	M.advance(0, 4000, 4)
+	H.ok(run.playtime_s >= 3.9, "play counted")
+	-- the player saves
+	local m = {}
+	M.fire("save_state", m)
+	local manual = { bzm_run = bzm_util.deep_copy(m.bzm_run) }
+	H.eq(run.timer.saves, 1)
+	-- a level change: the transition save is not the player's
+	M.level_changing = true
+	local m2 = {}
+	M.fire("save_state", m2)
+	M.fire("on_level_changing")
+	H.eq(run.timer.saves, 1, "transition save not counted")
+	local trans = { bzm_run = bzm_util.deep_copy(m2.bzm_run) }
+	IM.level = "l02_garbage"
+	run = reboot(trans, IM)
+	H.eq(run.timer.sessions, 1, "a level change is the same session")
+	H.eq(run.timer.changing, nil, "mark cleared")
+	-- later, the player loads the manual save: a new session
+	IM.level = nil
+	run = reboot(manual, IM)
+	H.eq(run.timer.sessions, 2)
+	H.eq(run.timer.saves, 1)
+	-- a 30 s frame gap (pause, hitch) is not play
+	M.advance(0, 1000, 1)
+	local before = run.playtime_s
+	M.advance(0, 30000, 1)
+	H.ok(run.playtime_s - before < 0.001, "gap skipped")
+	M.advance(0, 10000, 10)
+	H.ok(run.timer.longest >= 9, "longest session kept, got " .. tostring(run.timer.longest))
+	H.eq(H.log_contains("!BZM"), false, table.concat(H.log, " | "))
 end
 
 return T

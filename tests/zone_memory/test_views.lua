@@ -279,4 +279,36 @@ function T.new_timeline_kinds_have_strings()
 	end
 end
 
+function T.progress_starts_with_the_run_time_and_splits()
+	local run = remembered_run()
+	run.playtime_s = 3600 * 5 + 7
+	run.day = 10
+	run.timer = { sessions = 4, longest = 7200, saves = 31, session_pt0 = 0 }
+	run.progress.chapters[1].pt = 0
+	run.progress.chapters[2].pt = 3 * 3600 + 12 * 60 + 40
+	local items = bzm_views.progress(run, id_tr, { live = false })
+	H.eq(items[1].text, "ui_bzm_rt_title", "first section")
+	local t = texts(items)
+	H.contains(t, "5:00:07")
+	H.contains(t, "ui_bzm_rt_sessions 4")
+	H.contains(t, "ui_bzm_rt_longest 2:00:00")
+	H.contains(t, "ui_bzm_rt_saves 31")
+	H.contains(t, "ui_bzm_rt_per_day 0:30:00")
+	H.contains(t, "3:12:40")
+	H.contains(t, "ui_bzm_ch_rank")
+	local card = bzm_views.card_text(run, id_tr)
+	H.contains(card, "ui_bzm_k_runtime 5:00:07")
+end
+
+function T.run_time_of_an_old_run_without_splits()
+	local run = rich_run()
+	run.playtime_s = 600
+	local t = texts(bzm_views.progress(run, id_tr, { live = false }))
+	H.contains(t, "0:10:00")
+	H.contains(t, "ui_bzm_rt_no_splits")
+	H.not_contains(t, "ui_bzm_rt_sessions")
+	run.mid_run_install = true
+	H.contains(texts(bzm_views.progress(run, id_tr, { live = false })), "ui_bzm_rt_mid_run")
+end
+
 return T

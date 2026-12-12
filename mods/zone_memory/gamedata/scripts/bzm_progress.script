@@ -5,7 +5,7 @@
 	minutes before death). Pure Lua.
 --]]
 
-FIELDS = { "rank", "rep", "money", "worth", "kills", "hkills", "arts", "levels", "story", "meters", "near" }
+FIELDS = { "rank", "rep", "money", "worth", "kills", "hkills", "arts", "levels", "story", "meters", "near", "pt" }
 MAX_DAYS = 365
 MAX_CHAPTERS = 60
 MAX_LOADOUTS = 30
@@ -113,9 +113,10 @@ local function count_gear(chapters)
 end
 
 -- reason: start | rank_up | story_step | new_level | invictus | death
+-- pt: the run time (seconds of play) when it happened, the split of the run timer
 function chapter(run, reason, data, gear, day)
 	local p = ensure(run)
-	local ch = { day = day, reason = reason, data = data or {} }
+	local ch = { day = day, reason = reason, data = data or {}, pt = math.floor(tonumber(run.playtime_s) or 0) }
 	if gear and #gear > 0 then
 		local prev = last_gear(p.chapters)
 		if not prev or gear_key(prev) ~= gear_key(gear) then
