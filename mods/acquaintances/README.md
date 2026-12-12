@@ -13,7 +13,8 @@ The stalkers you deal with remember you, and their deaths mean something.
   turned hostile since. It also notices when you look half dead, or when it is the middle of
   the night. At most once a day per person, with a pause between any two greetings.
 - **Death notices.** When an acquaintance dies anywhere in the Zone, even on another level,
-  you get a PDA message with the cause and the place, and a line about how you met.
+  you get a PDA message with the cause and the place, and a line about how you met. By
+  default only for people you met more than once, so an emission does not flood your PDA.
 - **Contacts.** A window (hotkey) and a PDA tab with everyone you know, alive or dead:
   relationship ("Met once", "Trading partner", "Comrade", "Owes you their life"...), first
   meeting, last seen, what you did together, and how they died.
@@ -43,6 +44,7 @@ overrides no existing file. Works on an existing save: you start with no contact
 | They call you by | first name | First name, last name or full name |
 | New contact message | on | A short PDA note when someone is added |
 | Death notices | on | PDA message when an acquaintance dies |
+| Death notices for | people met more than once | Everyone / people met more than once / friends, traders, comrades and people you saved |
 | Zone Memory timeline | on | Deaths go into the Zone Memory timeline (if installed) |
 | Contacts window key | none | Opens the Contacts window |
 | Contacts tab in the PDA | on | Needs dynamic PDA tabs |
@@ -56,8 +58,7 @@ Remove the addon. Saves keep a small extra table that the game ignores.
 - Built and unit-tested outside the game (mock engine, every callback guarded). **Not yet
   tested in a running game** – please report errors from the log (lines start with `!BAC`).
 - Greetings arrive as PDA messages with the stalker's portrait; NPCs do not speak them aloud.
-- "Helped when wounded" is detected when a wounded stalker you talked to gets up within two
-  minutes.
+- "Helped when wounded" counts when you give a wounded stalker a medkit through the dialog.
 - At most 300 people are kept; the least important go first.
 
 ## For modders

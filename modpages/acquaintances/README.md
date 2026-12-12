@@ -11,7 +11,7 @@ The Zone is full of people you meet once and never think about again. Acquaintan
 
 - **You become someone to them.** Talk to a stalker, trade, walk together as companions, or get a wounded one back on their feet. They remember where and when, how often, and what you did.
 - **Reunions.** On another day they greet you by name, in a way that fits: the trader, the comrade, the one you saved, someone you have not seen for weeks, a faction that has turned on you. They notice when you look half dead, or when it is the middle of the night. Once a day at most.
-- **Death notices.** When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met.
+- **Death notices.** When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met. By default only for people you met more than once.
 - **Contacts.** A window on a hotkey and a PDA tab: everyone you know, alive or fallen, with relationship, first meeting, last sighting and what you did together.
 
 ![Greetings and a death notice arrive as PDA messages with the stalker's portrait.](img/mock_greetings.png)  
@@ -78,6 +78,7 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 | They call you by | first name |
 | New contact message | on |
 | Death notices | on |
+| Death notices for | people met more than once |
 | Zone Memory timeline | on |
 | Contacts window key | none |
 | Contacts tab in the PDA | on |

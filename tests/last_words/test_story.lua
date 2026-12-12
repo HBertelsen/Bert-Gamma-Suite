@@ -149,4 +149,13 @@ function T.real_notes_render_cleanly()
 	H.eq(#bad, 0, "bad note: " .. tostring(bad[1]))
 end
 
+function T.a_reused_squad_id_with_another_faction_starts_fresh()
+	local mem = blw_story.new_memory()
+	blw_story.squad_event(mem, 9, "enter", { place = "Car Park", day = 1, faction = "dolg" })
+	blw_story.squad_event(mem, 9, "lost", { name = "Ivan", day = 1, faction = "dolg" })
+	blw_story.squad_event(mem, 9, "enter", { place = "Depot", day = 2, faction = "bandit" })
+	H.eq(#blw_story.lost_names(mem, 9), 0, "the bandits do not mourn Duty's dead")
+	H.eq(blw_story.last_place(mem, 9, nil), "Depot")
+end
+
 return T

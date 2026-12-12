@@ -13,6 +13,7 @@ local function boot(opts, m_data)
 	local values = { ["last_words/chance"] = opts.chance or 100, ["last_words/stash_chance"] = opts.stash or 0 }
 	_G.ui_mcm = { get = function(k) return values[k] end }
 	blw_lastwords.on_game_start()
+	if opts.before_load then opts.before_load() end
 	M.fire("load_state", m_data or {})
 	M.fire("actor_on_first_update")
 end
@@ -142,6 +143,49 @@ function T.item_section_is_defined()
 	H.contains(s, "use1_action_functor")
 	H.contains(s, "blw_lastwords.read_note")
 	H.contains(s, "blw_lastwords.menu_read")
+end
+
+function T.targets_are_named_like_the_game_names_smarts()
+	boot({})
+	local victim = M.stalker("Vasya Gnoy", "dolg", M.vec(20, 0, 0))
+	-- the squad's target is the actor (squads hunt the player): no place to name
+	local sq = M.make_squad({ faction = "dolg", members = { victim }, target_id = 0 })
+	local nameless = M.make_smart(nil)
+	M.fire("squad_on_enter_smart", sq, nameless)
+	M.fire("npc_on_death_callback", victim, M.monster("dog_weak"))
+	local f = blw_lastwords.last_facts()
+	H.eq(f.target, nil, "the actor is not a place")
+	H.eq(f.from, nil, "a smart without a display name is left out")
+	local b = blw_lastwords.get_note(M.created[#M.created]._id).body
+	H.not_contains(b, "smart_")
+	H.not_contains(b, "Sasha Krot")
+end
+
+function T.emission_deaths_are_not_blamed_on_the_victims_faction()
+	boot({})
+	local victim = M.stalker("Vasya Gnoy", "dolg", M.vec(20, 0, 0))
+	M.surge = true
+	-- the surge kills with npc:kill(npc)
+	M.fire("npc_on_death_callback", victim, victim)
+	H.eq(blw_lastwords.last_facts().cat, "emission")
+	M.surge = false
+	local other = M.stalker("Petro", "stalker", M.vec(22, 0, 0))
+	M.fire("npc_on_death_callback", other, other)
+	H.eq(blw_lastwords.last_facts().cat, "unknown", "killed by itself, no storm: unknown")
+end
+
+function T.notes_whose_id_now_belongs_to_another_object_are_pruned()
+	boot({})
+	local victim = scene()
+	M.fire("npc_on_death_callback", victim, M.actor)
+	local note = find_note()
+	local m = {}
+	M.fire("save_state", m)
+	-- the note was destroyed and its id went to something else
+	H.unload_all()
+	boot({ before_load = function() M.spawn("bread", { id = note._id, sec = "bread" }) end }, m)
+	H.ok(M.objects[note._id] and M.objects[note._id]._sec == "bread", "id reused")
+	H.eq(blw_lastwords.get_note(note._id), nil, "pruned")
 end
 
 return T

@@ -52,6 +52,10 @@ carries on. Saves keep a small extra table that the game ignores.
 - Built and unit-tested outside the game (mock engine, every callback guarded). **Not yet
   tested in a running game** – please report errors from the log (lines start with `!BLW`).
 - Story characters, traders and zombified stalkers never carry notes.
+- Stalkers killed by an anomaly carry no note: the game only reports deaths with a stalker
+  or mutant as the killer. Emission and psi-storm deaths do get notes.
+- Place names come from the game's own smart terrain names ("Rookie Village"); a place
+  without a name is left out of the note.
 - The note item uses the stock letter icon.
 
 ## For modders

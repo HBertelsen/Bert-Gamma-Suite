@@ -81,7 +81,7 @@ MODS = {
             ("Acquaintances", "people who knew you always leave a note, partly written to you"),
             ("Zone Memory", "notes you read go into your journal"),
         ],
-        "limits": ["Not yet tested in a running game. Errors are logged once with !BLW and the game carries on.", "Story characters, traders and zombified stalkers never carry notes."],
+        "limits": ["Not yet tested in a running game. Errors are logged once with !BLW and the game carries on.", "Story characters, traders and zombified stalkers never carry notes.", "Stalkers killed by an anomaly carry no note: the game only reports deaths with a stalker or mutant as the killer."],
     },
     "acquaintances": {
         "title": "Acquaintances",
@@ -91,7 +91,7 @@ MODS = {
         "features": [
             ("You become someone to them", "Talk to a stalker, trade, walk together as companions, or get a wounded one back on their feet. They remember where and when, how often, and what you did."),
             ("Reunions", "On another day they greet you by name, in a way that fits: the trader, the comrade, the one you saved, someone you have not seen for weeks, a faction that has turned on you. They notice when you look half dead, or when it is the middle of the night. Once a day at most."),
-            ("Death notices", "When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met."),
+            ("Death notices", "When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met. By default only for people you met more than once."),
             ("Contacts", "A window on a hotkey and a PDA tab: everyone you know, alive or fallen, with relationship, first meeting, last sighting and what you did together."),
         ],
         "quotes": [(g["name"] + ", " + g["faction"], g["text"]) for g in S["bac"]["greetings"]] + [("PDA network", S["bac"]["death_notice"])],
@@ -101,7 +101,7 @@ MODS = {
         ],
         "shots": [("shot_greeting.png", "A greeting in a base"), ("shot_contacts_pda.png", "The Contacts tab in the PDA")],
         "requirements": ["S.T.A.L.K.E.R. Anomaly 1.5.3 (G.A.M.M.A. works); no DXML, no file overrides", "MCM for options (defaults work without it)", "Dynamic PDA tabs for the Contacts tab (G.A.M.M.A. has them); otherwise use the hotkey"],
-        "options": [("Greetings", "on"), ("Greeting chance", "75 %"), ("Greeting distance", "8 m"), ("They call you by", "first name"), ("New contact message", "on"), ("Death notices", "on"), ("Zone Memory timeline", "on"), ("Contacts window key", "none"), ("Contacts tab in the PDA", "on")],
+        "options": [("Greetings", "on"), ("Greeting chance", "75 %"), ("Greeting distance", "8 m"), ("They call you by", "first name"), ("New contact message", "on"), ("Death notices", "on"), ("Death notices for", "people met more than once"), ("Zone Memory timeline", "on"), ("Contacts window key", "none"), ("Contacts tab in the PDA", "on")],
         "together": [
             ("Last Words", "an acquaintance always leaves a note, and part of it is written to you"),
             ("Zone Memory", "deaths of acquaintances go into the timeline"),

@@ -22,7 +22,9 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
 - [ ] Right-click: *Read* opens the note window: a heading line, the text, a signature,
       *Put it away* closes it, Esc closes it.
 - [ ] The text fits the death: a bloodsucker kill mentions a bloodsucker, a bandit kill
-      mentions bandits, an anomaly death mentions the anomaly.
+      mentions bandits, an emission death mentions the emission (not the victim's faction).
+- [ ] Place names in notes read like the map ("Rookie Village"), never internal names like
+      `esc_smart_terrain_2_12`.
 - [ ] With *Notes with a stash* at 100: reading the note the first time adds a stash mark on
       the PDA map. Reading it again does not add another.
 - [ ] Save, load, read the same note: same text.
@@ -34,12 +36,16 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
 - [ ] Trade with a trader: their contact shows *Days you traded: 1*.
 - [ ] Recruit a companion: after about 10 seconds the contact shows *Travelled with you as a
       companion*.
-- [ ] Help a wounded stalker up with a medkit: the contact says they owe you their life.
+- [ ] Help a wounded stalker up with a medkit through the dialog: the contact says they owe
+      you their life. A wounded stalker healed by someone else does not count.
 - [ ] Sleep or wait to the next day, walk up to someone you know (within 8 m): a PDA message
       from them with their portrait, greeting you by your first name. Only once that day.
 - [ ] Two acquaintances side by side: only one greets, the second at least 45 seconds later.
-- [ ] An acquaintance dies (shoot one, or let a companion die): a PDA message from
-      *PDA network* with cause and place.
+- [ ] An acquaintance you met on two different days dies (or a companion): a PDA message
+      from *PDA network* with cause and place. Someone met only once dies silently (still
+      shown as fallen in Contacts; *Death notices for* in MCM changes this).
+- [ ] After an emission, dead acquaintances are reported as killed by the emission, not by
+      their own faction.
 - [ ] Contacts: set the *Contacts window key* in MCM and press it. The list shows the living
       first, then the fallen; clicking a name shows portrait, relationship and details.
       Everyone / Alive / Fallen filter the list. Esc and the same key close it.
@@ -47,8 +53,9 @@ Tip for faster testing: in MCM set Last Words *Chance of a note* to 100, Acquain
 
 ## Dreams & Nightmares
 
-- [ ] Sleep 6 hours in a bed or sleeping bag. After the wake-up fade, a black screen with a
-      title and a few lines appears; it never shows on top of the sleep screen.
+- [ ] Sleep 6 hours in a bed, then in a sleeping bag or tent. After the wake-up fade has
+      completely finished, a black screen with a title and a few lines appears; it never
+      shows during the sleep screen or the wake-up animation.
 - [ ] A key press or click in the first second and a half does nothing; after that it closes.
       Left alone, it closes after 30 seconds.
 - [ ] Nearly die (health under 20 %) to a mutant, then sleep: usually a nightmare that

@@ -275,7 +275,14 @@ function M.install_world(opts)
 		return a
 	end
 	_G.alife_object = function(id) return _G.alife():object(id) end
-	_G.smart_terrain = { get_smart_terrain_name = function(se) return se and se._display or "?" end }
+	-- like the real one: translated only for a few levels, otherwise the internal name
+	_G.smart_terrain = { get_smart_terrain_name = function(se) return se and se:name() or "?" end }
+	_G.clsid = { smart_terrain = "smart_terrain", script_actor = "actor", online_offline_group_s = "squad" }
+	M.medkits = {}
+	_G.dialogs = {
+		transfer_medkit = function(a, b) table.insert(M.medkits, { a, b }) end,
+		transfer_medkit_to_hip = function(a, b) table.insert(M.medkits, { a, b }) end,
+	}
 	_G.alife_create_item = function(section, owner, t)
 		local item = M.spawn(section, { sec = section })
 		item._parent = owner and (type(owner.id) == "function" and owner:id() or owner.id)
@@ -329,6 +336,8 @@ function M.make_smart(display, lvl)
 	local sm = { id = next_id, _display = display, m_game_vertex_id = lvl or 1 }
 	function sm:name() return "smart_" .. self.id end
 	function sm:clsid() return "smart_terrain" end
+	-- the game names smarts in st_<smart>_name as "Level. Place"
+	if display then H.strings["st_smart_" .. sm.id .. "_name"] = "Cordon. " .. display end
 	M.squads[sm.id] = sm -- reachable through alife():object
 	return sm
 end

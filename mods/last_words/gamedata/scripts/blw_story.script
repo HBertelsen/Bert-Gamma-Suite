@@ -48,6 +48,12 @@ end
 function squad_event(mem, sid, kind, data)
 	if sid == nil then return end
 	local s = squad(mem, sid)
+	-- squad ids get reused: a squad of another faction under the same id starts fresh
+	if data.faction and s.faction and s.faction ~= data.faction then
+		s = { places = {}, lost = {} }
+		mem.squads[sid] = s
+	end
+	s.faction = data.faction or s.faction
 	if kind == "enter" and data.place then
 		local last = s.places[#s.places]
 		if not (last and last.place == data.place) then

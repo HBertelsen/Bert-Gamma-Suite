@@ -168,4 +168,19 @@
 	<string id="ui_mcm_acquaintances_pda_tab_desc">
 		<text>Adds a Contacts tab to the PDA (needs modded exes with dynamic tabs). Takes effect after loading a save.</text>
 	</string>
+	<string id="ui_mcm_acquaintances_death_news_for">
+		<text>Death notices for</text>
+	</string>
+	<string id="ui_mcm_acquaintances_death_news_for_desc">
+		<text>Whose deaths get a PDA message. Everyone you know still shows as fallen in Contacts and in the Zone Memory timeline.</text>
+	</string>
+	<string id="ui_mcm_lst_bac_everyone">
+		<text>Everyone you met</text>
+	</string>
+	<string id="ui_mcm_lst_bac_known">
+		<text>People met more than once</text>
+	</string>
+	<string id="ui_mcm_lst_bac_close">
+		<text>Friends, traders, comrades, people you saved</text>
+	</string>
 </string_table>

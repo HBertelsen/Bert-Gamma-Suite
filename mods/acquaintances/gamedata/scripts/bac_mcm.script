@@ -9,6 +9,7 @@ DEFAULTS = {
 	call_me = "first",        -- how NPCs call you: first / last / full name
 	new_contact_news = true,  -- PDA note when someone new is added to your contacts
 	death_news = true,        -- PDA message when an acquaintance dies anywhere
+	death_news_for = "known", -- whose deaths: everyone / known (met more than once) / close
 	zone_memory = true,       -- deaths go to Zone Memory's timeline (if installed)
 	contacts_key = -1,        -- hotkey for the Contacts window (-1 = none)
 	pda_tab = true,           -- Contacts tab in the PDA (modded exes dynamic tabs)
@@ -32,6 +33,7 @@ function on_mcm_load()
 			{ id = "call_me", type = "list", val = 0, def = DEFAULTS.call_me, content = { { "first", "bac_first" }, { "last", "bac_last" }, { "full", "bac_full" } } },
 			{ id = "new_contact_news", type = "check", val = 1, def = DEFAULTS.new_contact_news },
 			{ id = "death_news", type = "check", val = 1, def = DEFAULTS.death_news },
+			{ id = "death_news_for", type = "list", val = 0, def = DEFAULTS.death_news_for, content = { { "everyone", "bac_everyone" }, { "known", "bac_known" }, { "close", "bac_close" } } },
 			{ id = "zone_memory", type = "check", val = 1, def = DEFAULTS.zone_memory },
 			{ id = "contacts_key", type = "key_bind", val = 2, def = DEFAULTS.contacts_key },
 			{ id = "pda_tab", type = "check", val = 1, def = DEFAULTS.pda_tab },

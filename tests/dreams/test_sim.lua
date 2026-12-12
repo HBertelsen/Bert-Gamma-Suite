@@ -229,4 +229,38 @@ function T.strings_exist_for_every_ui_and_mcm_id()
 	H.eq(#missing, 0, "missing: " .. table.concat(missing, ", "))
 end
 
+function T.sleeping_bag_and_forced_sleep_wait_for_the_wake_up_too()
+	boot()
+	-- sleeping bags, tents and fatigue never set sleep_active; every sleep path gives
+	-- actor_is_sleeping until the wake-up effector has finished
+	M.info.actor_is_sleeping = true
+	M.fire("actor_on_sleep", 6)
+	M.advance(6 * 3600, 500)
+	M.advance(1, 5000, 3)
+	H.eq(shown(), false, "not during the wake-up animation")
+	M.info.actor_is_sleeping = nil
+	M.advance(3, 3000, 3)
+	H.ok(shown(), "after waking")
+end
+
+function T.a_companion_killed_by_an_anomaly_is_remembered_once()
+	boot()
+	local comp, csq = M.add_companion("Petro", "stalker")
+	M.squads[csq.id] = csq
+	comp._squad = csq.id
+	-- anomalies kill without a stalker or monster killer: only squad_on_npc_death reports it
+	local function count()
+		local n = 0
+		for _, e in ipairs(bdr_dreams.get_data().mem.events) do
+			if e.k == "companion" then n = n + 1 end
+		end
+		return n
+	end
+	M.fire("squad_on_npc_death", csq, _G.alife():object(comp._id), nil)
+	H.eq(count(), 1, "remembered from the squad callback alone")
+	M.fire("npc_on_death_callback", comp, M.monster("dog_weak"))
+	H.eq(count(), 1, "not twice")
+	H.eq(bdr_memory.signals(bdr_dreams.get_data().mem, 1).companion_dead, "Petro")
+end
+
 return T

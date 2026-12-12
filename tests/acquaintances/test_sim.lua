@@ -72,12 +72,18 @@ function T.trade_companion_and_helped_flags()
 	local hurt = M.stalker("Wounded Ivan", "csky")
 	hurt._wounded = true
 	M.fire("npc_on_use", hurt, M.actor)
-	M.advance(10, 2000)
-	H.eq(entry(hurt).helped, 0, "still wounded")
+	-- someone else patches him up: that is not our doing
 	hurt._wounded = false
-	M.advance(10, 2000)
-	H.eq(entry(hurt).helped, 1, "got up after we talked")
+	M.advance(10, 2000, 3)
+	H.eq(entry(hurt).helped, 0, "healed by another stalker")
+	-- we give him a medkit in the dialog
+	dialogs.transfer_medkit(M.actor, hurt)
+	H.eq(#M.medkits, 1, "the game's own dialog action still runs")
+	H.eq(entry(hurt).helped, 1)
 	H.eq(bac_registry.relationship(entry(hurt)), "saved")
+	local hip = M.stalker("Hip", "stalker")
+	dialogs.transfer_medkit_to_hip(hip, M.actor)
+	H.ok(entry(hip) and entry(hip).helped == 1, "the other medkit dialog too, either speaker order")
 	no_errors()
 end
 
@@ -145,6 +151,8 @@ function T.offline_death_gives_notice_and_timeline()
 	local tl = {}
 	_G.bzm_tracker = { add_timeline = function(kind, t) tl[#tl + 1] = { kind = kind, t = t } end }
 	local v = M.stalker("Vasya Gnoy", "dolg")
+	M.fire("npc_on_use", v, M.actor)
+	M.advance(DAY, 1000)
 	M.fire("npc_on_use", v, M.actor)
 	local sq = M.make_squad({ faction = "dolg", members = { v }, lvl = 2 })
 	v._dead = true
@@ -302,6 +310,77 @@ function T.strings_exist_for_every_ui_and_mcm_id()
 	end
 	need("ui_bac_pda_tab")
 	H.eq(#missing, 0, "missing: " .. table.concat(missing, ", "))
+end
+
+function T.death_notices_go_to_people_you_know_by_default()
+	boot()
+	local tl = {}
+	_G.bzm_tracker = { add_timeline = function(kind, t) tl[#tl + 1] = t.name end }
+	local once = M.stalker("Met Once", "stalker")
+	M.fire("npc_on_use", once, M.actor)
+	local before = #M.news
+	M.fire("npc_on_death_callback", once, M.monster("dog_weak"))
+	H.eq(entry(once).status, "dead", "still remembered")
+	H.eq(#M.news, before, "no PDA notice for someone met once")
+	H.eq(tl[1], "Met Once", "the timeline still has it")
+	H.unload_all()
+	boot({ mcm = { death_news_for = "everyone" } })
+	local o2 = M.stalker("Met Once", "stalker")
+	M.fire("npc_on_use", o2, M.actor)
+	before = #M.news
+	M.fire("npc_on_death_callback", o2, M.monster("dog_weak"))
+	H.eq(#M.news, before + 1, "everyone")
+	H.unload_all()
+	boot({ mcm = { death_news_for = "close" } })
+	local k = M.stalker("Known", "stalker")
+	M.fire("npc_on_use", k, M.actor)
+	M.advance(DAY, 1000)
+	M.fire("npc_on_use", k, M.actor)
+	before = #M.news
+	M.fire("npc_on_death_callback", k, M.monster("dog_weak"))
+	H.eq(#M.news, before, "close: a plain acquaintance is not enough")
+end
+
+function T.emission_deaths_are_not_blamed_on_the_victims_faction()
+	boot({ mcm = { death_news_for = "everyone" } })
+	local v = M.stalker("Vasya Gnoy", "dolg")
+	M.fire("npc_on_use", v, M.actor)
+	M.surge = true
+	M.fire("npc_on_death_callback", v, v)
+	H.eq(entry(v).death.cause.cat, "emission")
+	H.not_contains(entry(v).death.text, "Duty")
+	local w = M.stalker("Petro", "stalker")
+	M.fire("npc_on_use", w, M.actor)
+	local sq = M.make_squad({ faction = "stalker", members = { w } })
+	local se = _G.alife():object(w._id)
+	M.fire("squad_on_npc_death", sq, se, se)
+	H.eq(entry(w).death.cause.cat, "emission", "offline: killer is the victim too")
+	M.surge = false
+end
+
+function T.modded_exes_callbacks_only_with_modded_exes()
+	boot()
+	H.ok(M.callbacks.actor_on_item_buy, "registered with modded exes")
+	H.unload_all()
+	M.install({})
+	M.install_world({})
+	U.install_ui()
+	_G.callbacks_gameobject = nil
+	bac_tracker.on_game_start()
+	H.eq(M.callbacks.actor_on_item_buy, nil, "plain exes: no 'callback does not exist' spam")
+	H.ok(M.callbacks.actor_on_trade, "the vanilla trade callback is still used")
+end
+
+function T.greetings_do_not_drain_the_pda()
+	boot()
+	local drained = 0
+	_G.dynamic_news_helper.send_tip = function() drained = drained + 1 return true end
+	local v = M.stalker("Vasya Gnoy", "dolg", M.vec(3, 0, 0))
+	M.fire("npc_on_use", v, M.actor)
+	local n = #M.news
+	M.advance(2 * DAY, 2000)
+	H.eq(#M.news, n + 1, "greeting shown")
+	H.eq(drained, 1, "only the new-contact note went through the PDA news helper")
 end
 
 return T

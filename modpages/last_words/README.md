@@ -79,5 +79,6 @@ The family:
 
 - Not yet tested in a running game. Errors are logged once with !BLW and the game carries on.
 - Story characters, traders and zombified stalkers never carry notes.
+- Stalkers killed by an anomaly carry no note: the game only reports deaths with a stalker or mutant as the killer.
 
 Technical details, uninstall and notes for modders: [mods/last_words/README.md](../../mods/last_words/README.md).

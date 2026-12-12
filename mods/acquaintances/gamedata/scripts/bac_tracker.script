@@ -10,12 +10,10 @@ local LOADED = nil
 
 local SCAN_MS = 1500          -- proximity scan interval (real ms)
 local COMPANION_MS = 10000    -- companion scan interval
-local HELP_WINDOW_MS = 120000 -- a wounded NPC you talked to gets up within this -> helped
 local TRADE_WINDOW_MS = 600000
 
 local next_scan = 0
 local next_companions = 0
-local pending_help = {}       -- id -> { name, t }
 local last_talk = nil         -- { id, name, t }
 
 local function tr(id)
@@ -115,6 +113,7 @@ local function info_of(npc)
 	}
 end
 
+-- PDA news (death notices, new contacts): through the game's news helper
 local function news(sender, text, icon, secs)
 	if not (text and text ~= "") then return end
 	if dynamic_news_helper and dynamic_news_helper.send_tip then
@@ -123,6 +122,16 @@ local function news(sender, text, icon, secs)
 	end
 	if db.actor and db.actor.give_game_news then
 		pcall(db.actor.give_game_news, db.actor, sender, text, icon or "ui_inGame2_PDA", 0, (secs or 8) * 1000)
+	end
+end
+
+-- something said in person: shown like a message with their portrait, but it does not go
+-- through the PDA news helper (no PDA battery drain)
+local function speak(sender, text, icon, secs)
+	if not (text and text ~= "") then return end
+	if db.actor and db.actor.give_game_news then
+		pcall(db.actor.give_game_news, db.actor, sender, text, icon or "ui_inGame2_PDA", 0, (secs or 8) * 1000)
+		pcall(function() xr_sound.set_sound_play(AC_ID, "pda_tips") end)
 	end
 end
 
@@ -147,9 +156,6 @@ local function on_npc_use(npc, who)
 	if not eligible(npc) then return end
 	local id = id_of(npc)
 	last_talk = { id = id, name = try(npc.character_name, npc), t = now_ms() }
-	if xr_wounded and xr_wounded.is_wounded and try(xr_wounded.is_wounded, npc) then
-		pending_help[id] = { name = last_talk.name, t = now_ms() }
-	end
 	meet(npc, "talk")
 end
 
@@ -188,18 +194,6 @@ local function scan_companions()
 	end
 end
 
-local function check_help(t)
-	for id, p in pairs(pending_help) do
-		local npc = level.object_by_id(id)
-		if not npc or not try(npc.alive, npc) or try(npc.character_name, npc) ~= p.name or t - p.t > HELP_WINDOW_MS then
-			pending_help[id] = nil
-		elseif not try(xr_wounded.is_wounded, npc) then
-			pending_help[id] = nil
-			meet(npc, "helped")
-		end
-	end
-end
-
 -------------------------------------------------------------------------------
 -- greetings
 -------------------------------------------------------------------------------
@@ -222,7 +216,7 @@ local function greet(npc, e, now)
 	if math.random(1, 100) <= chance then
 		local text = bac_registry.pick_greeting(e, ctx, tr, bac_util.hash(e.name .. now.day))
 		if text then
-			news(e.name, text, e.icon or try(npc.character_icon, npc), 8)
+			speak(e.name, text, e.icon or try(npc.character_icon, npc), 8)
 		end
 	end
 	bac_registry.meet(DATA, info_of(npc), "greet", now.day)
@@ -260,7 +254,6 @@ local function on_update()
 	end
 	if t >= next_scan then
 		next_scan = t + SCAN_MS
-		bac_util.safe("tracker.help", check_help, t)
 		bac_util.safe("tracker.nearby", scan_nearby)
 	end
 end
@@ -292,8 +285,16 @@ local function mutant_key(sec)
 end
 
 -- who: a game object (online death) or server object (offline death)
-local function cause_of(who)
-	if not who then return { cat = "unknown" }, false end
+local function environment_cause()
+	if try(surge_manager.is_started) then return { cat = "emission" } end
+	if try(psi_storm_manager.is_started) then return { cat = "psy" } end
+	return { cat = "unknown" }
+end
+
+local function cause_of(who, victim_id)
+	if not who then return environment_cause(), false end
+	-- emissions and psi storms kill with npc:kill(npc): the killer is the victim
+	if victim_id ~= nil and id_of(who) == victim_id then return environment_cause(), false end
 	if is_actor(who) then return { cat = "stalker" }, true end
 	-- game objects have character_community()/section(), server objects community()/section_name()
 	if try(IsStalker, who) then
@@ -307,15 +308,25 @@ local function cause_of(who)
 	return { cat = "unknown" }, false
 end
 
+-- after an emission many people die at once: by default only people you really know
+-- get a PDA notice (everyone still goes into the contacts and the Zone Memory timeline)
+local CLOSE = { saved = true, comrade = true, trader = true, friend = true }
+local function worth_a_notice(e)
+	local who = opt("death_news_for", "known")
+	local rel = bac_registry.relationship(e)
+	if who == "everyone" then return true end
+	if who == "close" then return CLOSE[rel] == true end
+	return rel ~= "once"
+end
+
 local function record(id, name, who, level_name)
 	local e = bac_registry.lookup(DATA, id, name)
 	if not e or e.status ~= "alive" then return end
-	local cause, by_player = cause_of(who)
+	local cause, by_player = cause_of(who, id)
 	local death = { day = day_now(), level = level_name or try(level.name), cause = cause, by_player = by_player }
 	death.text = bac_registry.death_text(e, death, tr, bac_util.hash(e.name .. death.day))
 	bac_registry.record_death(e, death)
-	pending_help[id] = nil
-	if opt("death_news", true) then
+	if opt("death_news", true) and worth_a_notice(e) then
 		news(tr("ui_bac_news_death"), death.text, e.icon, 10)
 	end
 	local ok, bzm = pcall(function() return bzm_tracker end)
@@ -356,7 +367,6 @@ local function init_data()
 	LOADED = nil
 	DATA.last_greet_real = nil
 	bac_registry.cap(DATA, bac_registry.MAX_PEOPLE)
-	pending_help = {}
 	last_talk = nil
 	next_scan, next_companions = 0, 0
 end
@@ -376,6 +386,29 @@ local function on_key_press(key)
 	end
 end
 
+-- the player hands a wounded stalker a medkit (vanilla dialog actions, wrapped once)
+local function on_medkit(a, b)
+	local npc = is_actor(a) and b or a
+	if npc and not is_actor(npc) then
+		meet(npc, "helped")
+	end
+end
+
+local function hook_medkit_dialogs()
+	if not (dialogs and type(dialogs) == "table") or rawget(dialogs, "__bac_hooked") then return end
+	for _, fname in ipairs({ "transfer_medkit", "transfer_medkit_to_hip" }) do
+		local orig = dialogs[fname]
+		if type(orig) == "function" then
+			dialogs[fname] = function(a, b, ...)
+				local r = { orig(a, b, ...) }
+				bac_util.safe("tracker.medkit", on_medkit, a, b)
+				return unpack(r)
+			end
+		end
+	end
+	rawset(dialogs, "__bac_hooked", true)
+end
+
 local function reg(name, fn)
 	RegisterScriptCallback(name, bac_util.guard("tracker." .. name, fn))
 end
@@ -387,11 +420,16 @@ function on_game_start()
 	reg("actor_on_update", on_update)
 	reg("npc_on_use", on_npc_use)
 	reg("actor_on_trade", on_trade)
-	reg("actor_on_item_buy", on_item_trade)
-	reg("actor_on_item_sell", on_item_trade)
+	-- modded exes only; registering them on plain exes logs an error with a callstack
+	local okm, cbg = pcall(function() return callbacks_gameobject end)
+	if okm and cbg ~= nil then
+		reg("actor_on_item_buy", on_item_trade)
+		reg("actor_on_item_sell", on_item_trade)
+	end
 	reg("npc_on_death_callback", on_npc_death)
 	reg("squad_on_npc_death", on_squad_npc_death)
 	reg("on_key_press", on_key_press)
+	bac_util.safe("tracker.medkit_hook", hook_medkit_dialogs)
 	if opt("pda_tab", true) then
 		bac_util.safe("tracker.pda_tab", ui_bac_contacts.register_pda_tab)
 	end

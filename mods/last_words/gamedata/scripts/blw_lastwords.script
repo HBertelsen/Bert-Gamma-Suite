@@ -56,11 +56,20 @@ local function place_phrase(obj)
 	return s
 end
 
+-- the display name of a smart terrain, or nil. Squads also target the actor and other
+-- squads; smart_terrain.get_smart_terrain_name only translates a few levels and otherwise
+-- returns the internal name, so use the game's own "st_<smart>_name" ("Cordon. Rookie Village").
 local function smart_name(se)
 	if not se then return nil end
-	local n = try(smart_terrain.get_smart_terrain_name, se)
-	if type(n) == "string" and n ~= "" then return n end
-	return nil
+	if clsid and clsid.smart_terrain and try(se.clsid, se) ~= clsid.smart_terrain then return nil end
+	local n = try(se.name, se)
+	if type(n) ~= "string" or n == "" then return nil end
+	local id = "st_" .. n .. "_name"
+	local s = tr(id)
+	if type(s) ~= "string" or s == "" or s == id then return nil end
+	s = s:gsub("^[^%.]+%.%s+", "")
+	if s == "" then return nil end
+	return s
 end
 
 local MUT_ALIAS = {
@@ -85,7 +94,17 @@ local function mutant_key(obj)
 	return "unknown"
 end
 
-local function cause_of(who)
+local function environment_cause()
+	if try(surge_manager.is_started) then return { cat = "emission" } end
+	if try(psi_storm_manager.is_started) then return { cat = "psy" } end
+	return { cat = "unknown" }
+end
+
+local function cause_of(who, victim)
+	-- emissions and psi storms kill with npc:kill(npc): the killer is the victim
+	if who and victim and try(who.id, who) == try(victim.id, victim) then
+		return environment_cause()
+	end
 	if who and not is_actor(who) then
 		if IsStalker(who) then
 			return { cat = "stalker", key = norm_faction(try(who.character_community, who)) }
@@ -128,7 +147,8 @@ local function init_data()
 	LOADED = nil
 	-- drop notes whose item is gone (corpse cleaned up, item destroyed)
 	for id in pairs(DATA.notes) do
-		if not alife_object(id) then
+		local se = alife_object(id)
+		if not se or try(se.section_name, se) ~= "blw_note" then
 			DATA.notes[id] = nil
 		end
 	end
@@ -224,7 +244,7 @@ local function on_npc_death(victim, who)
 		target = target,
 		place = place_phrase(victim),
 		level = try(level.name),
-		cause = cause_of(who),
+		cause = cause_of(who, victim),
 		hour = h, minute = mi,
 		weather = weather_cat(),
 		stash = math.random(1, 100) <= (tonumber(opt("stash_chance", 25)) or 25),
@@ -250,7 +270,7 @@ local function on_squad_enter_smart(squad, smart)
 	if is_squad_monster and is_squad_monster[squad.player_id] then return end
 	local n = smart_name(smart)
 	if n then
-		blw_story.squad_event(DATA.mem, squad.id, "enter", { place = n, day = day_now() })
+		blw_story.squad_event(DATA.mem, squad.id, "enter", { place = n, day = day_now(), faction = squad.player_id })
 	end
 end
 
@@ -259,7 +279,7 @@ local function on_squad_npc_death(squad, se_npc, se_killer)
 	if is_squad_monster and is_squad_monster[squad.player_id] then return end
 	local n = try(se_npc.character_name, se_npc)
 	if n then
-		blw_story.squad_event(DATA.mem, squad.id, "lost", { name = n, day = day_now() })
+		blw_story.squad_event(DATA.mem, squad.id, "lost", { name = n, day = day_now(), faction = squad.player_id })
 	end
 end
 
