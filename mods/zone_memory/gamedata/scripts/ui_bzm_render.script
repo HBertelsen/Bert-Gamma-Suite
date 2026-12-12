@@ -1,0 +1,170 @@
+--[[
+	Zone Memory - ui_bzm_render
+	Draws bzm_views content (line items, sections with tables, journal entries) into a
+	CUIScrollView, using the <tpl> templates of ui_bzm.xml.
+--]]
+
+local TPL = {
+	h1 = "tpl:h1", h2 = "tpl:h2", body = "tpl:body", muted = "tpl:muted", quote = "tpl:quote",
+	bullet = "tpl:bullet", entry_head = "tpl:entry_head", entry_body = "tpl:entry_body",
+}
+
+class "Renderer"
+
+function Renderer:__init(xml, scroll, width)
+	self.xml = xml
+	self.scroll = scroll
+	self.width = width or 600
+end
+
+function Renderer:clear()
+	self.scroll:Clear()
+end
+
+function Renderer:top()
+	self.scroll:ScrollToBegin()
+end
+
+function Renderer:bottom()
+	self.scroll:ScrollToEnd()
+end
+
+function Renderer:text(style, text)
+	local node = TPL[style] or TPL.body
+	local wnd = self.xml:InitTextWnd(node, nil)
+	wnd:SetWndSize(vector2():set(self.width - 8, 1))
+	wnd:SetText(tostring(text or ""))
+	wnd:AdjustHeightToText()
+	wnd:SetWndSize(vector2():set(self.width - 8, wnd:GetHeight() + 4))
+	self.scroll:AddWindow(wnd, true)
+	wnd:SetAutoDelete(true)
+	return wnd
+end
+
+function Renderer:spacer()
+	local s = self.xml:InitStatic("tpl:spacer", nil)
+	self.scroll:AddWindow(s, true)
+	s:SetAutoDelete(true)
+end
+
+function Renderer:kv(key, value)
+	local row = self.xml:InitStatic("tpl:row", nil)
+	local kw = math.floor(self.width * 0.36)
+	local k = self.xml:InitTextWnd("tpl:kv_key", row)
+	k:SetWndPos(vector2():set(0, 0))
+	k:SetWndSize(vector2():set(kw - 4, 1))
+	k:SetText(tostring(key or ""))
+	k:AdjustHeightToText()
+	local v = self.xml:InitTextWnd("tpl:kv_value", row)
+	v:SetWndPos(vector2():set(kw, 0))
+	v:SetWndSize(vector2():set(self.width - kw - 12, 1))
+	v:SetText(tostring(value or ""))
+	v:AdjustHeightToText()
+	local h = math.max(k:GetHeight(), v:GetHeight(), 18) + 3
+	row:SetWndSize(vector2():set(self.width - 8, h))
+	self.scroll:AddWindow(row, true)
+	row:SetAutoDelete(true)
+end
+
+function Renderer:items(list)
+	for _, it in ipairs(list or {}) do
+		if it.style == "kv" then
+			self:kv(it.key, it.value)
+		elseif it.style == "bullet" then
+			self:text("bullet", "- " .. tostring(it.text or ""))
+		else
+			self:text(it.style, it.text)
+		end
+	end
+end
+
+-- scale column widths (designed for ~560 px) to the available width
+function Renderer:columns(cols)
+	local total = 0
+	for _, c in ipairs(cols) do total = total + c[2] end
+	local avail = self.width - 16
+	local f = total > 0 and math.min(1.25, avail / total) or 1
+	local xs, ws = {}, {}
+	local x = 0
+	for i, c in ipairs(cols) do
+		xs[i] = math.floor(x)
+		ws[i] = math.floor(c[2] * f)
+		x = x + c[2] * f
+	end
+	return xs, ws
+end
+
+function Renderer:table_row(cells, xs, ws, head)
+	local row = self.xml:InitStatic("tpl:row", nil)
+	for i = 1, #xs do
+		local c = self.xml:InitTextWnd(head and "tpl:cell_head" or "tpl:cell", row)
+		c:SetWndPos(vector2():set(xs[i] + 4, 0))
+		c:SetWndSize(vector2():set(ws[i] - 2, 20))
+		c:SetEllipsis(true)
+		c:SetText(tostring(cells[i] or ""))
+	end
+	row:SetWndSize(vector2():set(self.width - 8, 20))
+	self.scroll:AddWindow(row, true)
+	row:SetAutoDelete(true)
+end
+
+function Renderer:section(sec)
+	self:text("h2", sec.title)
+	self:items(sec.lines)
+	if sec.columns and sec.rows and #sec.rows > 0 then
+		local xs, ws = self:columns(sec.columns)
+		local head = {}
+		for i, c in ipairs(sec.columns) do head[i] = c[1] end
+		self:table_row(head, xs, ws, true)
+		for _, r in ipairs(sec.rows) do
+			self:table_row(r.cells, xs, ws, false)
+		end
+	end
+	if sec.note then
+		self:text("muted", sec.note)
+	end
+end
+
+function Renderer:sections(list)
+	for _, s in ipairs(list or {}) do
+		self:section(s)
+	end
+end
+
+function Renderer:journal(entries)
+	for _, e in ipairs(entries or {}) do
+		self:text("entry_head", e.header)
+		self:text(e.kind == "note" and "quote" or "entry_body", e.text)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- paging helper
+-------------------------------------------------------------------------------
+
+function page_slice(list, page, per_page)
+	local n = #list
+	local pages = math.max(1, math.ceil(n / per_page))
+	if page == nil or page > pages then page = pages end
+	if page < 1 then page = 1 end
+	local first = (page - 1) * per_page + 1
+	local last = math.min(n, page * per_page)
+	local out = {}
+	for i = first, last do out[#out + 1] = list[i] end
+	return out, page, pages
+end
+
+-------------------------------------------------------------------------------
+-- tab button highlighting
+-------------------------------------------------------------------------------
+
+local ACTIVE = { 255, 235, 205, 140 }
+local IDLE = { 255, 170, 170, 170 }
+
+function set_tab_state(btn, active)
+	if not btn then return end
+	local c = active and ACTIVE or IDLE
+	pcall(function()
+		btn:TextControl():SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+	end)
+end

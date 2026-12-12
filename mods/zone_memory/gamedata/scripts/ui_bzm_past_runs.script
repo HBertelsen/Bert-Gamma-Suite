@@ -1,0 +1,442 @@
+--[[
+	Zone Memory - ui_bzm_past_runs
+	The "Past Runs" screen opened from the main menu: list of runs on the left, the
+	selected run on the right (Story / Journal / Timeline / Nerd stats / Gear), plus a
+	Graveyard view across all runs.
+--]]
+
+local JOURNAL_PAGE = 20
+local TIMELINE_PAGE = 120
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+local function L(id)
+	return tr("ui_bzm_" .. id)
+end
+
+local STATUS_COLOR = {
+	dead = { 255, 215, 120, 110 },
+	retired = { 255, 165, 165, 165 },
+	active = { 255, 150, 210, 140 },
+}
+
+-------------------------------------------------------------------------------
+-- list item
+-------------------------------------------------------------------------------
+
+class "bzm_run_item" (CUIListBoxItem)
+
+function bzm_run_item:__init(height) super(height)
+	self.run_id = nil
+	self.txt = self:GetTextItem()
+	self.txt:SetFont(GetFontLetterica16Russian())
+	self.txt:SetEllipsis(true)
+end
+
+function bzm_run_item:__finalize()
+end
+
+-------------------------------------------------------------------------------
+-- dialog
+-------------------------------------------------------------------------------
+
+class "UIBzmPastRuns" (CUIScriptWnd)
+
+function UIBzmPastRuns:__init() super()
+	self.filter = "all"
+	self.mode = "run"         -- "run" or "graveyard"
+	self.tab = "story"
+	self.pages = {}
+	self.cache = {}
+	self.selected = nil
+	self.mb_action = nil
+	self:InitControls()
+	self:InitCallBacks()
+end
+
+function UIBzmPastRuns:__finalize()
+end
+
+function UIBzmPastRuns:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self:Enable(true)
+	local xml = CScriptXmlInit()
+	self.xml = xml
+	xml:ParseFile("ui_bzm.xml")
+
+	self.background = xml:InitStatic("background", self)
+	self.dialog = xml:InitStatic("main", self)
+	xml:InitStatic("main:frame", self.dialog)
+	xml:InitStatic("main:title", self.dialog)
+	self.subtitle = xml:InitTextWnd("main:subtitle", self.dialog)
+	self.icon = xml:InitStatic("main:icon", self.dialog)
+
+	self.btn = {}
+	local buttons = { "f_all", "f_fallen", "f_alive", "graveyard", "t_story", "t_journal",
+		"t_timeline", "t_stats", "t_gear", "prev", "next", "epitaph", "export", "delete",
+		"retire", "close" }
+	for _, b in ipairs(buttons) do
+		self.btn[b] = xml:Init3tButton("main:btn_" .. b, self.dialog)
+		self:Register(self.btn[b], "bzm_btn_" .. b)
+	end
+
+	xml:InitStatic("main:list_frame", self.dialog)
+	self.list = xml:InitListBox("main:list", self.dialog)
+	self.list:ShowSelectedItem(true)
+	self:Register(self.list, "bzm_list")
+
+	self.page_txt = xml:InitTextWnd("main:page", self.dialog)
+	xml:InitStatic("main:scroll_frame", self.dialog)
+	self.scroll = xml:InitScrollView("main:scroll", self.dialog)
+	self.render = ui_bzm_render.Renderer(xml, self.scroll, self.scroll:GetWidth())
+
+	xml:InitTextWnd("main:epitaph_cap", self.dialog)
+	self.epitaph = xml:InitEditBox("main:epitaph", self.dialog)
+	self:Register(self.epitaph, "bzm_epitaph")
+	self.status = xml:InitTextWnd("main:status", self.dialog)
+
+	self.message_box = CUIMessageBoxEx()
+	self:Register(self.message_box, "bzm_mb")
+end
+
+function UIBzmPastRuns:InitCallBacks()
+	local function on(name, fn)
+		self:AddCallback("bzm_btn_" .. name, ui_events.BUTTON_CLICKED, function()
+			bzm_util.safe("past_runs." .. name, fn, self)
+		end, self)
+	end
+	on("f_all", function(s) s:SetFilter("all") end)
+	on("f_fallen", function(s) s:SetFilter("fallen") end)
+	on("f_alive", function(s) s:SetFilter("alive") end)
+	on("graveyard", function(s) s:ShowGraveyard() end)
+	on("t_story", function(s) s:SetTab("story") end)
+	on("t_journal", function(s) s:SetTab("journal") end)
+	on("t_timeline", function(s) s:SetTab("timeline") end)
+	on("t_stats", function(s) s:SetTab("stats") end)
+	on("t_gear", function(s) s:SetTab("gear") end)
+	on("prev", function(s) s:Page(-1) end)
+	on("next", function(s) s:Page(1) end)
+	on("epitaph", function(s) s:SaveEpitaph() end)
+	on("export", function(s) s:Export() end)
+	on("delete", function(s) s:AskDelete() end)
+	on("retire", function(s) s:AskRetire() end)
+	on("close", function(s) s:Close() end)
+	self:AddCallback("bzm_list", ui_events.LIST_ITEM_CLICKED, function()
+		bzm_util.safe("past_runs.list", self.OnListClicked, self)
+	end, self)
+	self:AddCallback("bzm_mb", ui_events.MESSAGE_BOX_YES_CLICKED, function()
+		bzm_util.safe("past_runs.mb_yes", self.OnMsgYes, self)
+	end, self)
+end
+
+-------------------------------------------------------------------------------
+-- data
+-------------------------------------------------------------------------------
+
+function UIBzmPastRuns:Refresh()
+	-- make sure the live run (if any) is on disk before we read the archive
+	if bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run() then
+		bzm_util.safe("past_runs.flush", bzm_tracker.flush)
+	end
+	self.cache = {}
+	self.index = bzm_archive.load_index(true)
+	self:FillList()
+	local runs = self.index.runs or {}
+	local fallen, alive = 0, 0
+	for _, r in ipairs(runs) do
+		if r.status == "dead" then fallen = fallen + 1 elseif r.status == "active" then alive = alive + 1 end
+	end
+	self.subtitle:SetText(bzm_util.fill(L("subtitle"), { runs = #runs, fallen = fallen, alive = alive }))
+	self:SetStatus("")
+	if self.mode == "graveyard" then
+		self:ShowGraveyard()
+	elseif self.selected and bzm_archive.get_summary(self.selected) then
+		self:ShowRun(self.selected)
+	elseif self.visible and self.visible[1] then
+		self:ShowRun(self.visible[1].id)
+	else
+		self:ShowEmpty()
+	end
+end
+
+function UIBzmPastRuns:FillList()
+	self.list:RemoveAll()
+	self.visible = {}
+	local h = 26
+	for _, sum in ipairs(self.index.runs or {}) do
+		local keep = self.filter == "all"
+			or (self.filter == "fallen" and sum.status == "dead")
+			or (self.filter == "alive" and sum.status ~= "dead")
+		if keep then
+			local row = bzm_views.list_row(sum, tr)
+			local item = bzm_run_item(h)
+			item.run_id = sum.id
+			local mark = sum.status == "dead" and "+ " or (sum.status == "retired" and "- " or "o ")
+			item.txt:SetText(mark .. row.title .. "  (" .. bzm_util.fill(L("day_n"), { day = sum.days or "?" }) .. ")")
+			local c = STATUS_COLOR[sum.status] or STATUS_COLOR.active
+			item:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+			self.list:AddExistingItem(item)
+			self.visible[#self.visible + 1] = sum
+		end
+	end
+	for k, b in pairs({ all = self.btn.f_all, fallen = self.btn.f_fallen, alive = self.btn.f_alive }) do
+		ui_bzm_render.set_tab_state(b, self.mode == "run" and self.filter == k)
+	end
+	ui_bzm_render.set_tab_state(self.btn.graveyard, self.mode == "graveyard")
+end
+
+function UIBzmPastRuns:GetRun(id)
+	if not id then return nil end
+	if self.cache[id] == nil then
+		self.cache[id] = bzm_archive.load_run(id) or false
+	end
+	return self.cache[id] or nil
+end
+
+-------------------------------------------------------------------------------
+-- views
+-------------------------------------------------------------------------------
+
+function UIBzmPastRuns:SetStatus(text)
+	self.status:SetText(text or "")
+end
+
+function UIBzmPastRuns:ShowEmpty()
+	self.selected = nil
+	self.render:clear()
+	self.render:text("h2", L("empty_title"))
+	self.render:text("body", L("empty_text"))
+	self:UpdateControls(nil)
+end
+
+function UIBzmPastRuns:SetFilter(f)
+	self.filter = f
+	self.mode = "run"
+	self:FillList()
+	if self.selected then
+		self:ShowRun(self.selected)
+	elseif self.visible[1] then
+		self:ShowRun(self.visible[1].id)
+	else
+		self:ShowEmpty()
+	end
+end
+
+function UIBzmPastRuns:OnListClicked()
+	local item = self.list:GetSelectedItem()
+	if item and item.run_id then
+		self.mode = "run"
+		self:ShowRun(item.run_id)
+		self:FillList()
+	end
+end
+
+function UIBzmPastRuns:SetTab(tab)
+	self.tab = tab
+	self.mode = "run"
+	if self.selected then
+		self:ShowRun(self.selected)
+	end
+end
+
+function UIBzmPastRuns:Page(delta)
+	if not self.selected then return end
+	local key = self.selected .. ":" .. self.tab
+	self.pages[key] = (self.pages[key] or 9999) + delta
+	self:ShowRun(self.selected)
+end
+
+function UIBzmPastRuns:UpdateControls(run)
+	local has = run ~= nil and self.mode == "run"
+	for _, t in ipairs({ "story", "journal", "timeline", "stats", "gear" }) do
+		ui_bzm_render.set_tab_state(self.btn["t_" .. t], has and self.tab == t)
+		self.btn["t_" .. t]:Enable(has)
+	end
+	local paged = has and (self.tab == "journal" or self.tab == "timeline")
+	self.btn.prev:Show(paged)
+	self.btn.next:Show(paged)
+	self.page_txt:Show(paged)
+	self.btn.export:Enable(has)
+	self.btn.delete:Enable(has)
+	self.btn.epitaph:Enable(has)
+	self.epitaph:Show(has)
+	local live = has and bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+	local can_retire = has and run.status == "active" and live and live.id == run.id and not (run.mode and run.mode.ironman)
+	self.btn.retire:Show(can_retire and true or false)
+	if has and run.who and run.who.icon then
+		pcall(function() self.icon:InitTexture(run.who.icon) end)
+		self.icon:Show(true)
+	else
+		self.icon:Show(false)
+	end
+end
+
+function UIBzmPastRuns:ShowRun(id)
+	local run = self:GetRun(id)
+	self.selected = id
+	if not run then
+		self.render:clear()
+		self.render:text("h2", L("unreadable"))
+		self:UpdateControls(nil)
+		return
+	end
+	self.mode = "run"
+	self.render:clear()
+	local tab = self.tab
+	if tab == "story" then
+		self.render:items(bzm_views.story(run, tr))
+	elseif tab == "journal" then
+		local entries = bzm_views.journal(run, tr)
+		if #entries == 0 then
+			self.render:text("muted", L("no_entries"))
+		else
+			local key = id .. ":journal"
+			local slice, page, pages = ui_bzm_render.page_slice(entries, self.pages[key], JOURNAL_PAGE)
+			self.pages[key] = page
+			self.page_txt:SetText(bzm_util.fill(L("page"), { page = page, pages = pages }))
+			self.render:journal(slice)
+		end
+	elseif tab == "timeline" then
+		local lines = bzm_views.timeline(run, tr, false)
+		local key = id .. ":timeline"
+		local slice, page, pages = ui_bzm_render.page_slice(lines, self.pages[key], TIMELINE_PAGE)
+		self.pages[key] = page
+		self.page_txt:SetText(bzm_util.fill(L("page"), { page = page, pages = pages }))
+		if #slice == 0 then
+			self.render:text("muted", L("no_data"))
+		end
+		self.render:items(slice)
+	elseif tab == "stats" then
+		self.render:sections(bzm_views.stats(run, tr).sections)
+	elseif tab == "gear" then
+		self.render:items(bzm_views.gear(run, tr))
+	end
+	self.render:top()
+	self.epitaph:SetText(run.epitaph or "")
+	self:UpdateControls(run)
+end
+
+function UIBzmPastRuns:ShowGraveyard()
+	self.mode = "graveyard"
+	self.render:clear()
+	self.render:text("h1", L("graveyard_title"))
+	self.render:sections(bzm_views.graveyard(self.index or bzm_archive.load_index(true), tr).sections)
+	self.render:top()
+	self:FillList()
+	self:UpdateControls(nil)
+end
+
+-------------------------------------------------------------------------------
+-- actions
+-------------------------------------------------------------------------------
+
+function UIBzmPastRuns:SaveEpitaph()
+	if not self.selected then return end
+	local text = self.epitaph:GetText() or ""
+	if bzm_archive.set_epitaph(self.selected, text) then
+		self.cache[self.selected] = nil
+		local live = bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+		if live and live.id == self.selected then
+			live.epitaph = bzm_util.trim(text)
+		end
+		self:SetStatus(L("epitaph_saved"))
+		self:ShowRun(self.selected)
+	else
+		self:SetStatus(L("save_failed"))
+	end
+end
+
+function UIBzmPastRuns:Export()
+	if not self.selected then return end
+	local path = bzm_archive.export_text(self.selected, tr)
+	if path then
+		self:SetStatus(bzm_util.fill(L("exported"), { file = path:match("[^\\/]+$") or path }))
+	else
+		self:SetStatus(L("save_failed"))
+	end
+end
+
+function UIBzmPastRuns:AskDelete()
+	if not self.selected then return end
+	local sum = bzm_archive.get_summary(self.selected) or {}
+	self.mb_action = "delete"
+	self.message_box:InitMessageBox("message_box_yes_no")
+	self.message_box:SetText(bzm_util.fill(L("confirm_delete"), { name = sum.name or "?" }))
+	self.message_box:ShowDialog(true)
+end
+
+function UIBzmPastRuns:AskRetire()
+	if not self.selected then return end
+	self.mb_action = "retire"
+	self.message_box:InitMessageBox("message_box_yes_no")
+	self.message_box:SetText(L("confirm_retire"))
+	self.message_box:ShowDialog(true)
+end
+
+function UIBzmPastRuns:OnMsgYes()
+	local action = self.mb_action
+	self.mb_action = nil
+	if action == "delete" and self.selected then
+		local live = bzm_tracker and bzm_tracker.get_run and bzm_tracker.get_run()
+		if live and live.id == self.selected then
+			-- deleting the live run would only bring it back on the next save
+			self:SetStatus(L("cannot_delete_live"))
+			return
+		end
+		bzm_archive.delete_run(self.selected)
+		self.selected = nil
+		self:Refresh()
+		self:SetStatus(L("deleted"))
+	elseif action == "retire" then
+		if bzm_tracker.retire() then
+			self:Refresh()
+			self:SetStatus(L("retired"))
+		end
+	end
+end
+
+function UIBzmPastRuns:Close()
+	if self.owner then
+		self.owner:ShowDialog(true)
+		self:HideDialog()
+		self.owner:Show(true)
+	else
+		self:HideDialog()
+	end
+end
+
+function UIBzmPastRuns:OnKeyboard(dik, keyboard_action)
+	local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+	if res == false and keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+		if dik == DIK_keys.DIK_ESCAPE then
+			self:Close()
+		end
+	end
+	return res
+end
+
+-------------------------------------------------------------------------------
+-- entry points
+-------------------------------------------------------------------------------
+
+local DLG = nil
+
+function open(owner)
+	if not DLG then
+		DLG = UIBzmPastRuns()
+	end
+	DLG.owner = owner
+	DLG:Refresh()
+	DLG:ShowDialog(true)
+	if owner then
+		owner:HideDialog()
+		owner:Show(false)
+	end
+	return DLG
+end
+
+function get_dialog()
+	return DLG
+end

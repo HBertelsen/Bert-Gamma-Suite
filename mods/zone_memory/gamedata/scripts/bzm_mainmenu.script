@@ -1,0 +1,19 @@
+--[[
+	Zone Memory - main menu hook: wires the "Past Runs" button (added by
+	modxml_bzm_mainmenu) to the Past Runs screen.
+--]]
+
+local function open_from(menu)
+	ui_bzm_past_runs.open(menu)
+end
+
+local function on_menu_init(menu)
+	if not menu then return end
+	menu:AddCallback("btn_bzm_past_runs", ui_events.BUTTON_CLICKED, function()
+		bzm_util.safe("mainmenu.open", open_from, menu)
+	end, menu)
+end
+
+function on_game_start()
+	RegisterScriptCallback("main_menu_on_init", bzm_util.guard("mainmenu.init", on_menu_init))
+end

@@ -1,0 +1,62 @@
+--[[
+	Zone Memory - DXML: adds a "Past Runs" button to every main menu variant
+	(start screen, in-game ESC menu, death screen, ...). Requires modded exes (DXML).
+--]]
+
+local MENUS = { "menu_main", "menu_main_single", "menu_main_single_dead",
+	"menu_main_last_save", "menu_main_logout", "menu_main_mm" }
+
+local BUTTON = [[<btn name="btn_bzm_past_runs" caption="ui_mm_bzm_past_runs" />]]
+
+-- tolerate quoted or unquoted attribute values
+local function num(v)
+	return tonumber((tostring(v or ""):gsub("[\"']", "")))
+end
+
+local function button_count(xml_obj, el)
+	local n = 0
+	for _, kid in ipairs(el.kids or {}) do
+		if type(kid) == "table" and kid.el and xml_obj:getElementName(kid) == "btn" then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+local function shniaga_height(xml_obj)
+	local res = xml_obj:query("shniaga_wnd")
+	local el = res and res[1]
+	local attrs = el and xml_obj:getElementAttr(el)
+	return attrs and num(attrs.height) or 280
+end
+
+local function patch(xml_obj)
+	local max_h = shniaga_height(xml_obj)
+	for _, menu in ipairs(MENUS) do
+		local res = xml_obj:query(menu)
+		local el = res and res[1]
+		if el and not is_not_empty(xml_obj:query(menu .. " btn[name=btn_bzm_past_runs]")) then
+			-- insert before the last button (usually "quit")
+			xml_obj:insertFromXMLString(BUTTON, el, math.max(#(el.kids or {}), 1))
+			-- keep the list inside the menu frame
+			local attrs = xml_obj:getElementAttr(el) or {}
+			local bh = num(attrs.btn_height) or 34
+			local count = button_count(xml_obj, el)
+			if count > 0 and count * bh > max_h then
+				local h = math.max(24, math.floor(max_h / count))
+				xml_obj:setElementAttr(el, { btn_height = tostring(h) })
+			end
+		end
+	end
+end
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		if xml_file_name == [[ui\ui_mm_main.xml]] or xml_file_name == [[ui\ui_mm_main_16.xml]] then
+			local ok, err = pcall(patch, xml_obj)
+			if not ok and printf then
+				printf("!BZM DXML main menu: %s", tostring(err))
+			end
+		end
+	end)
+end

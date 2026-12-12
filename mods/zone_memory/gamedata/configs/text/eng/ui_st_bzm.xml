@@ -648,4 +648,133 @@
 	<string id="ui_bzm_vs_articles">
 		<text>Articles read</text>
 	</string>
+	<string id="ui_mm_bzm_past_runs">
+		<text>Past Runs</text>
+	</string>
+	<string id="ui_bzm_title">
+		<text>PAST RUNS</text>
+	</string>
+	<string id="ui_bzm_subtitle">
+		<text>$runs runs in the archive - $fallen fallen, $alive still out there</text>
+	</string>
+	<string id="ui_bzm_btn_all">
+		<text>All</text>
+	</string>
+	<string id="ui_bzm_btn_fallen">
+		<text>Fallen</text>
+	</string>
+	<string id="ui_bzm_btn_alive">
+		<text>Others</text>
+	</string>
+	<string id="ui_bzm_btn_graveyard">
+		<text>Graveyard</text>
+	</string>
+	<string id="ui_bzm_btn_prev">
+		<text>Prev</text>
+	</string>
+	<string id="ui_bzm_btn_next">
+		<text>Next</text>
+	</string>
+	<string id="ui_bzm_btn_save_epitaph">
+		<text>Save epitaph</text>
+	</string>
+	<string id="ui_bzm_btn_export">
+		<text>Export text</text>
+	</string>
+	<string id="ui_bzm_btn_delete">
+		<text>Delete</text>
+	</string>
+	<string id="ui_bzm_btn_retire">
+		<text>Retire character</text>
+	</string>
+	<string id="ui_bzm_btn_close">
+		<text>Close</text>
+	</string>
+	<string id="ui_bzm_btn_refresh">
+		<text>Refresh</text>
+	</string>
+	<string id="ui_bzm_btn_add_note">
+		<text>Write in journal</text>
+	</string>
+	<string id="ui_bzm_epitaph">
+		<text>Epitaph:</text>
+	</string>
+	<string id="ui_bzm_tab_today">
+		<text>Today so far</text>
+	</string>
+	<string id="ui_bzm_page">
+		<text>Page $page of $pages</text>
+	</string>
+	<string id="ui_bzm_cannot_delete_live">
+		<text>This is the character you are playing. Retire or finish the run first.</text>
+	</string>
+	<string id="ui_bzm_confirm_delete">
+		<text>Delete the memory of $name for good? This cannot be undone.</text>
+	</string>
+	<string id="ui_bzm_confirm_retire">
+		<text>Retire this character? The run is archived as finished. Loading an older save brings the character back.</text>
+	</string>
+	<string id="ui_bzm_deleted">
+		<text>Run deleted.</text>
+	</string>
+	<string id="ui_bzm_empty_title">
+		<text>No runs yet</text>
+	</string>
+	<string id="ui_bzm_empty_text">
+		<text>Start a game and Zone Memory will begin writing. Every run you play ends up here - the fallen, the retired and the ones still out there.</text>
+	</string>
+	<string id="ui_bzm_epitaph_saved">
+		<text>Epitaph saved.</text>
+	</string>
+	<string id="ui_bzm_exported">
+		<text>Exported to $file in the game's appdata folder.</text>
+	</string>
+	<string id="ui_bzm_graveyard_title">
+		<text>THE GRAVEYARD</text>
+	</string>
+	<string id="ui_bzm_journal_title">
+		<text>JOURNAL</text>
+	</string>
+	<string id="ui_bzm_journal_sub">
+		<text>$name - day $day - $level</text>
+	</string>
+	<string id="ui_bzm_no_entries">
+		<text>This run has no journal entries.</text>
+	</string>
+	<string id="ui_bzm_no_entries_yet">
+		<text>Nothing written yet. The first entry is written when the day is over.</text>
+	</string>
+	<string id="ui_bzm_no_run">
+		<text>No run is being recorded right now.</text>
+	</string>
+	<string id="ui_bzm_note_added">
+		<text>Written down.</text>
+	</string>
+	<string id="ui_bzm_retired">
+		<text>Character retired. The run is in the archive.</text>
+	</string>
+	<string id="ui_bzm_save_failed">
+		<text>Could not write the file. Check that the appdata folder is writable.</text>
+	</string>
+	<string id="ui_bzm_today_head">
+		<text>Day $day - so far</text>
+	</string>
+	<string id="ui_bzm_today_empty">
+		<text>Nothing worth writing down yet today.</text>
+	</string>
+	<string id="ui_bzm_today_note">
+		<text>This is a preview. The real entry is written when the day ends, and may read differently.</text>
+	</string>
+	<string id="ui_bzm_unreadable">
+		<text>This run's file could not be read. It may be damaged.</text>
+	</string>
+	<string id="ui_bzm_news_title">
+		<text>Journal</text>
+	</string>
+	<string id="ui_bzm_news_entry">
+		<text>Day $day written down in the journal.</text>
+	</string>
+	<string id="ui_bzm_pda_tab">
+		<text>Journal</text>
+	</string>
 </string_table>
