@@ -44,7 +44,7 @@ Playwright/Chromium for rendering page images.
 
 ### Task 1: Shared test library
 **Files:** `tests/lib/harness.lua`, `tests/lib/mock_engine.lua`, `tests/lib/runner.lua`
-- [ ] Harness with `H.set_root(mod_dir)` + extra script paths (to load Zone Memory or a
+- [x] Harness with `H.set_root(mod_dir)` + extra script paths (to load Zone Memory or a
   sibling mod in integration tests); runner takes a list of test files. Mock engine is the
   Zone Memory mock plus: squads (`SIMBOARD.squads`, `squad_members`, `smart_terrain.
   get_smart_terrain_name`), `alife_create_item`, `treasure_manager`, `xr_wounded`,
@@ -54,13 +54,13 @@ Playwright/Chromium for rendering page images.
 ### Task 2: Last Words core (`blw_util`, `blw_story`)
 **Produces:** `blw_story.squad_event(mem, squad_id, kind, data)`, `blw_story.facts(info)`,
 `blw_story.compose(facts, tr, seed) -> {head, body, sign}`, `blw_story.REQUESTED_BASES`.
-- [ ] Tests: facts with/without squad, every cause renders, faction line optional, stash and
+- [x] Tests: facts with/without squad, every cause renders, faction line optional, stash and
   to_you lines only when flagged, no leftover `$`, real templates cover every base.
 
 ### Task 3: Last Words glue
 **Files:** `blw_lastwords.script`, `ui_blw_note.script`, `configs/ui/ui_blw.xml`,
 `items/items/items_blw.ltx`, `blw_mcm.script`, `text/eng/ui_st_blw.xml`
-- [ ] Tests (sim): stalker dies near player with chance 1 → note created in corpse with
+- [x] Tests (sim): stalker dies near player with chance 1 → note created in corpse with
   text stored; story NPC/zombied → none; squad memory records losses and places; reading
   marks read, creates stash once, copies to Zone Memory journal when present; save/load
   round trip prunes missing items; missing text → fallback; UI smoke + XML node check.
@@ -69,39 +69,39 @@ Playwright/Chromium for rendering page images.
 **Produces:** `bac_registry.meet(reg, npc_info, how, day)`, `relationship(entry) -> key`,
 `pick_greeting(entry, ctx, tr, seed) -> text|nil`, `should_greet(entry, now) -> bool`,
 `death_text(entry, death, tr, seed)`.
-- [ ] Tests: meeting kinds update counters; relationship labels; greeting context priority
+- [x] Tests: meeting kinds update counters; relationship labels; greeting context priority
   (hostile > hurt > saved > comrade > trader > long > many > night > faction > again);
   throttle; death text per cause; real templates cover every base.
 
 ### Task 5: Acquaintances glue + Contacts UI
 **Files:** `bac_tracker.script`, `ui_bac_contacts.script`, `configs/ui/ui_bac.xml`,
 `bac_mcm.script`, `text/eng/ui_st_bac.xml`
-- [ ] Tests (sim): talk → acquaintance; trade/companion/helped flags; proximity greeting
+- [x] Tests (sim): talk → acquaintance; trade/companion/helped flags; proximity greeting
   once; id reuse with other name → no greeting; offline death via `squad_on_npc_death` →
   notice + status dead; Zone Memory timeline entry when present; UI smoke + XML check.
 
 ### Task 6: Dreams core (`bdr_util`, `bdr_memory`, `bdr_weaver`)
 **Produces:** `bdr_memory.record(mem, kind, data, day)`, `recent(mem, day, span)`,
 `bdr_weaver.mood(signals, r)`, `compose(signals, tr, seed) -> {mood, title, text}`.
-- [ ] Tests: nightmare triggers, peace on quiet days, strange at random, motif selection
+- [x] Tests: nightmare triggers, peace on quiet days, strange at random, motif selection
   from signals, fallen former character motif from Zone Memory archive, real templates.
 
 ### Task 7: Dreams glue + overlay
 **Files:** `bdr_dreams.script`, `ui_bdr_dream.script`, `configs/ui/ui_bdr.xml`,
 `bdr_mcm.script`, `text/eng/ui_st_bdr.xml`
-- [ ] Tests (sim): own memory from callbacks; signals from Zone Memory run when present;
+- [x] Tests (sim): own memory from callbacks; signals from Zone Memory run when present;
   sleep ≥ min hours → dream queued, shown only after `sleep_active` is cleared, once;
   nightmare psy hit only when enabled; journal entry in Zone Memory; UI smoke.
 
 ### Task 8: Zone Memory 0.1.1
-- [ ] `bzm_tracker.add_entry(kind, text)`; journal labels for `dream`, `found_note`;
+- [x] `bzm_tracker.add_entry(kind, text)`; journal labels for `dream`, `found_note`;
   timeline string `acquaintance_died`; tests; changelog.
 
 ### Task 9: Mod pages with images
 **Files:** `modpages/<mod>/README.md`, `modpages/<mod>/img/*.png`, artifact pages.
-- [ ] Banner per mod, UI mockups rendered from HTML with real generated text, how-it-works
+- [x] Banner per mod, UI mockups rendered from HTML with real generated text, how-it-works
   diagram, screenshot placeholders; publish each as a private artifact.
 
 ### Task 10: Package, verify, review
-- [ ] Check scripts per mod (syntax, XML, ASCII, tests), zips, READMEs/CHANGELOGs, repo
+- [x] Check scripts per mod (syntax, XML, ASCII, tests), zips, READMEs/CHANGELOGs, repo
   README; whole-branch review by a fresh reviewer; fix pass; push.
