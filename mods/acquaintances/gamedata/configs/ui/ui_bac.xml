@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Acquaintances: Contacts window (hotkey) and PDA tab. 1024x768 UI space, stock textures. -->
+<w>
+	<cdlg x="112" y="40" width="800" height="688">
+		<frame x="0" y="0" width="800" height="688" stretch="1">
+			<texture>ui_options_background</texture>
+		</frame>
+		<title x="20" y="10" width="420" height="32">
+			<text font="graffiti22" r="230" g="200" b="140" align="l" vert_align="c">ui_bac_title</text>
+		</title>
+		<subtitle x="20" y="40" width="520" height="20">
+			<text font="letterica16" r="150" g="150" b="150" align="l" vert_align="c" complex_mode="1"/>
+		</subtitle>
+		<btn_f_all x="20" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_all</text>
+		</btn_f_all>
+		<btn_f_alive x="124" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_alive</text>
+		</btn_f_alive>
+		<btn_f_dead x="228" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_dead</text>
+		</btn_f_dead>
+		<list_frame x="14" y="100" width="304" height="528" stretch="1">
+			<texture r="0" g="0" b="0" a="150">ui_icons_PDA_tooltips</texture>
+		</list_frame>
+		<list x="16" y="102" width="300" height="524" item_height="40" can_select="1" always_show_scroll="0">
+			<font font="letterica16" r="210" g="210" b="210"/>
+		</list>
+		<card_frame x="330" y="100" width="456" height="132" stretch="1">
+			<texture r="0" g="0" b="0" a="150">ui_icons_PDA_tooltips</texture>
+		</card_frame>
+		<icon x="338" y="106" width="92" height="120" stretch="1"/>
+		<name x="442" y="108" width="340" height="28">
+			<text font="letterica18" r="235" g="225" b="200" align="l" vert_align="c"/>
+		</name>
+		<faction x="442" y="140" width="340" height="22">
+			<text font="letterica16" r="180" g="180" b="180" align="l" vert_align="c"/>
+		</faction>
+		<rel x="442" y="166" width="340" height="22">
+			<text font="letterica16" r="200" g="200" b="200" align="l" vert_align="c"/>
+		</rel>
+		<state x="442" y="192" width="340" height="22">
+			<text font="letterica16" r="200" g="200" b="200" align="l" vert_align="c"/>
+		</state>
+		<scroll_frame x="330" y="242" width="456" height="386" stretch="1">
+			<texture r="0" g="0" b="0" a="120">ui_icons_PDA_tooltips</texture>
+		</scroll_frame>
+		<scroll x="334" y="246" width="448" height="378" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="4" always_show_scroll="0"/>
+		<btn_close x="600" y="642" width="180" height="30" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_close</text>
+		</btn_close>
+	</cdlg>
+	<cpda x="28" y="41" width="764" height="667">
+		<frame x="0" y="0" width="764" height="667" stretch="1">
+			<texture>ui_options_background</texture>
+		</frame>
+		<title x="20" y="10" width="420" height="32">
+			<text font="graffiti22" r="230" g="200" b="140" align="l" vert_align="c">ui_bac_title</text>
+		</title>
+		<subtitle x="20" y="40" width="520" height="20">
+			<text font="letterica16" r="150" g="150" b="150" align="l" vert_align="c" complex_mode="1"/>
+		</subtitle>
+		<btn_f_all x="20" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_all</text>
+		</btn_f_all>
+		<btn_f_alive x="124" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_alive</text>
+		</btn_f_alive>
+		<btn_f_dead x="228" y="66" width="100" height="26" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">ui_bac_f_dead</text>
+		</btn_f_dead>
+		<list_frame x="14" y="100" width="304" height="551" stretch="1">
+			<texture r="0" g="0" b="0" a="150">ui_icons_PDA_tooltips</texture>
+		</list_frame>
+		<list x="16" y="102" width="300" height="547" item_height="40" can_select="1" always_show_scroll="0">
+			<font font="letterica16" r="210" g="210" b="210"/>
+		</list>
+		<card_frame x="330" y="100" width="420" height="132" stretch="1">
+			<texture r="0" g="0" b="0" a="150">ui_icons_PDA_tooltips</texture>
+		</card_frame>
+		<icon x="338" y="106" width="92" height="120" stretch="1"/>
+		<name x="442" y="108" width="304" height="28">
+			<text font="letterica18" r="235" g="225" b="200" align="l" vert_align="c"/>
+		</name>
+		<faction x="442" y="140" width="304" height="22">
+			<text font="letterica16" r="180" g="180" b="180" align="l" vert_align="c"/>
+		</faction>
+		<rel x="442" y="166" width="304" height="22">
+			<text font="letterica16" r="200" g="200" b="200" align="l" vert_align="c"/>
+		</rel>
+		<state x="442" y="192" width="304" height="22">
+			<text font="letterica16" r="200" g="200" b="200" align="l" vert_align="c"/>
+		</state>
+		<scroll_frame x="330" y="242" width="420" height="409" stretch="1">
+			<texture r="0" g="0" b="0" a="120">ui_icons_PDA_tooltips</texture>
+		</scroll_frame>
+		<scroll x="334" y="246" width="412" height="401" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="4" always_show_scroll="0"/>
+	</cpda>
+	<tpl>
+		<line width="440" height="1">
+			<text font="letterica16" complex_mode="1" r="215" g="210" b="200" align="l" vert_align="t" x="4" y="2"/>
+		</line>
+		<quote width="440" height="1">
+			<text font="letterica16" complex_mode="1" r="215" g="180" b="120" align="l" vert_align="t" x="4" y="8"/>
+		</quote>
+	</tpl>
+</w>

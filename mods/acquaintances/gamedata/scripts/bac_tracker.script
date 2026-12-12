@@ -1,0 +1,396 @@
+--[[
+	Acquaintances - engine glue.
+	Remembers the stalkers you talk to, trade with, walk with and help; they greet you when
+	you meet again, and you hear about it when they die. Data lives in the save (m_data.bac).
+	Public for other addons: knows(id, name), player_name(), get_registry().
+--]]
+
+local DATA = nil
+local LOADED = nil
+
+local SCAN_MS = 1500          -- proximity scan interval (real ms)
+local COMPANION_MS = 10000    -- companion scan interval
+local HELP_WINDOW_MS = 120000 -- a wounded NPC you talked to gets up within this -> helped
+local TRADE_WINDOW_MS = 600000
+
+local next_scan = 0
+local next_companions = 0
+local pending_help = {}       -- id -> { name, t }
+local last_talk = nil         -- { id, name, t }
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+local function opt(key, def)
+	if bac_mcm and bac_mcm.get then
+		local v = bac_mcm.get(key)
+		if v ~= nil then return v end
+	end
+	return def
+end
+
+local function try(fn, ...)
+	local ok, a, b = pcall(fn, ...)
+	if ok then return a, b end
+	return nil
+end
+
+local function now_ms()
+	return tonumber(try(time_global)) or 0
+end
+
+local function day_now()
+	local ok, d = pcall(function()
+		return math.floor(game.get_game_time():diffSec(level.get_start_time()) / 86400) + 1
+	end)
+	return ok and d or 1
+end
+
+local function norm_faction(comm)
+	comm = tostring(comm or "stalker"):gsub("^actor_", "")
+	return comm
+end
+
+-- works for game objects (id is a method) and server objects (id is a field)
+local function id_of(o)
+	if not o then return nil end
+	local id = o.id
+	if type(id) == "function" then return try(id, o) end
+	return id
+end
+
+local function is_actor(o)
+	return o ~= nil and id_of(o) == AC_ID
+end
+
+-------------------------------------------------------------------------------
+-- public
+-------------------------------------------------------------------------------
+
+function get_registry()
+	return DATA
+end
+
+-- true if the player knows this NPC (name, when given, must match: ids get reused)
+function knows(id, name)
+	if not DATA then return false end
+	return bac_registry.lookup(DATA, id, name) ~= nil
+end
+
+-- the player's name as NPCs say it
+function player_name()
+	local full = db.actor and try(db.actor.character_name, db.actor) or ""
+	full = tostring(full or "")
+	local mode = opt("call_me", "first")
+	if mode == "full" then return full end
+	local words = {}
+	for w in full:gmatch("%S+") do words[#words + 1] = w end
+	if #words == 0 then return tr("ui_bac_you_default") end
+	if mode == "last" then return words[#words] end
+	return words[1]
+end
+
+-------------------------------------------------------------------------------
+-- helpers
+-------------------------------------------------------------------------------
+
+local function eligible(npc)
+	if not (npc and IsStalker(npc)) or is_actor(npc) then return false end
+	if not try(npc.alive, npc) then return false end
+	local comm = norm_faction(try(npc.character_community, npc))
+	return comm ~= "zombied"
+end
+
+local function info_of(npc)
+	return {
+		id = id_of(npc),
+		name = try(npc.character_name, npc) or "?",
+		faction = norm_faction(try(npc.character_community, npc)),
+		rank = try(ranks.get_obj_rank_name, npc) or "novice",
+		icon = try(npc.character_icon, npc),
+		level = try(level.name),
+	}
+end
+
+local function news(sender, text, icon, secs)
+	if not (text and text ~= "") then return end
+	if dynamic_news_helper and dynamic_news_helper.send_tip then
+		local ok, sent = pcall(dynamic_news_helper.send_tip, text, sender, 0, secs or 8, icon, "beep_1", "npc")
+		if ok and sent then return end
+	end
+	if db.actor and db.actor.give_game_news then
+		pcall(db.actor.give_game_news, db.actor, sender, text, icon or "ui_inGame2_PDA", 0, (secs or 8) * 1000)
+	end
+end
+
+local function meet(npc, how)
+	if not (DATA and eligible(npc)) then return nil end
+	local e, new = bac_registry.meet(DATA, info_of(npc), how, day_now())
+	if new and opt("new_contact_news", true) then
+		news(tr("ui_bac_news_contacts"),
+			bac_util.fill(tr("ui_bac_new_contact"), { name = e.name, faction = tr("bac_n_facname_" .. tostring(e.faction)) }),
+			e.icon, 5)
+	end
+	if new then bac_registry.cap(DATA, bac_registry.MAX_PEOPLE) end
+	return e
+end
+
+-------------------------------------------------------------------------------
+-- meetings
+-------------------------------------------------------------------------------
+
+local function on_npc_use(npc, who)
+	if who and not is_actor(who) then return end
+	if not eligible(npc) then return end
+	local id = id_of(npc)
+	last_talk = { id = id, name = try(npc.character_name, npc), t = now_ms() }
+	if xr_wounded and xr_wounded.is_wounded and try(xr_wounded.is_wounded, npc) then
+		pending_help[id] = { name = last_talk.name, t = now_ms() }
+	end
+	meet(npc, "talk")
+end
+
+local function trade_with(npc)
+	if npc and eligible(npc) then
+		meet(npc, "trade")
+	end
+end
+
+-- vanilla: no NPC in the callback, use whoever the player talked to last
+local function on_trade(item, sell_bye, money)
+	if not last_talk or now_ms() - last_talk.t > TRADE_WINDOW_MS then return end
+	local npc = level.object_by_id(last_talk.id)
+	if npc and try(npc.character_name, npc) == last_talk.name then
+		trade_with(npc)
+	end
+end
+
+-- modded exes: the trader is passed
+local function on_item_trade(obj, cost, npc)
+	trade_with(npc)
+end
+
+local function scan_companions()
+	local squads = axr_companions and axr_companions.companion_squads
+	if type(squads) ~= "table" then return end
+	for _, squad in pairs(squads) do
+		if squad and squad.squad_members then
+			pcall(function()
+				for k in squad:squad_members() do
+					local npc = level.object_by_id(k.id)
+					if npc then meet(npc, "companion") end
+				end
+			end)
+		end
+	end
+end
+
+local function check_help(t)
+	for id, p in pairs(pending_help) do
+		local npc = level.object_by_id(id)
+		if not npc or not try(npc.alive, npc) or try(npc.character_name, npc) ~= p.name or t - p.t > HELP_WINDOW_MS then
+			pending_help[id] = nil
+		elseif not try(xr_wounded.is_wounded, npc) then
+			pending_help[id] = nil
+			meet(npc, "helped")
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- greetings
+-------------------------------------------------------------------------------
+
+local function in_combat(npc)
+	local enemy = try(npc.best_enemy, npc)
+	return enemy ~= nil
+end
+
+local function greet(npc, e, now)
+	local h = tonumber(try(level.get_time_hours)) or 12
+	local ctx = {
+		day = now.day, level = try(level.name), you = player_name(),
+		hostile = game_object and try(npc.relation, npc, db.actor) == game_object.enemy or false,
+		hurt = (tonumber(db.actor.health) or 1) < 0.35,
+		night = h >= 22 or h < 5,
+	}
+	bac_registry.mark_greeted(DATA, e, now)
+	local chance = tonumber(opt("greet_chance", 75)) or 75
+	if math.random(1, 100) <= chance then
+		local text = bac_registry.pick_greeting(e, ctx, tr, bac_util.hash(e.name .. now.day))
+		if text then
+			news(e.name, text, e.icon or try(npc.character_icon, npc), 8)
+		end
+	end
+	bac_registry.meet(DATA, info_of(npc), "greet", now.day)
+end
+
+local function scan_nearby()
+	if not opt("greetings", true) then return end
+	local actor = db.actor
+	local apos = actor and try(actor.position, actor)
+	if not apos then return end
+	local r = tonumber(opt("greet_distance", 8)) or 8
+	local now = { day = day_now(), real = now_ms() / 1000 }
+	for id, e in pairs(DATA.people) do
+		if type(id) == "number" and e.status == "alive" then
+			local npc = level.object_by_id(id)
+			if npc and try(npc.alive, npc) and try(npc.character_name, npc) == e.name then
+				local pos = try(npc.position, npc)
+				if pos and pos:distance_to_sqr(apos) <= r * r
+					and bac_registry.should_greet(DATA, e, now)
+					and not in_combat(npc) and not try(xr_wounded.is_wounded, npc) then
+					greet(npc, e, now)
+					return -- one at a time
+				end
+			end
+		end
+	end
+end
+
+local function on_update()
+	if not DATA then return end
+	local t = now_ms()
+	if t >= next_companions then
+		next_companions = t + COMPANION_MS
+		bac_util.safe("tracker.companions", scan_companions)
+	end
+	if t >= next_scan then
+		next_scan = t + SCAN_MS
+		bac_util.safe("tracker.help", check_help, t)
+		bac_util.safe("tracker.nearby", scan_nearby)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- deaths
+-------------------------------------------------------------------------------
+
+local MUT_ALIAS = {
+	dog = "blind_dog", blind_dog = "blind_dog", pseudodog = "pseudodog", psy_dog = "psydog",
+	giant = "pseudogiant", pseudogiant = "pseudogiant", bird = "crow", sm_karlik = "karlik",
+	sm_lurker = "lurker", sm_polter_g = "poltergeist", sm_pyro_g = "pyrogeist",
+	sm_pseudo_g = "pseudogeist", sm_psysucker = "psysucker", sm_bloodsucker = "bloodsucker",
+	bloodsucker = "bloodsucker", boar = "boar", burer = "burer", cat = "cat",
+	chimera = "chimera", controller = "controller", flesh = "flesh", fracture = "fracture",
+	snork = "snork", tushkano = "tushkano", zombie = "zombie", rat = "rat", rotan = "rat",
+	bear = "bear", poltergeist = "poltergeist", karlik = "karlik", lurker = "lurker",
+	psysucker = "psysucker",
+}
+
+local function mutant_key(sec)
+	sec = tostring(sec or "")
+	if sec:lower():find("psy_dog") then return "psydog" end
+	for _, field in ipairs({ "kind", "species" }) do
+		local v = ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, field)
+		if v and MUT_ALIAS[v:lower()] then return MUT_ALIAS[v:lower()] end
+	end
+	return "unknown"
+end
+
+-- who: a game object (online death) or server object (offline death)
+local function cause_of(who)
+	if not who then return { cat = "unknown" }, false end
+	if is_actor(who) then return { cat = "stalker" }, true end
+	-- game objects have character_community()/section(), server objects community()/section_name()
+	if try(IsStalker, who) then
+		local comm = try(who.character_community, who) or try(who.community, who)
+		return { cat = "stalker", key = norm_faction(comm) }, false
+	end
+	local sec = try(who.section, who) or try(who.section_name, who)
+	if try(IsMonster, who) or (sec and ini_sys and try(ini_sys.r_string_ex, ini_sys, sec, "species")) then
+		return { cat = "mutant", key = mutant_key(sec) }, false
+	end
+	return { cat = "unknown" }, false
+end
+
+local function record(id, name, who, level_name)
+	local e = bac_registry.lookup(DATA, id, name)
+	if not e or e.status ~= "alive" then return end
+	local cause, by_player = cause_of(who)
+	local death = { day = day_now(), level = level_name or try(level.name), cause = cause, by_player = by_player }
+	death.text = bac_registry.death_text(e, death, tr, bac_util.hash(e.name .. death.day))
+	bac_registry.record_death(e, death)
+	pending_help[id] = nil
+	if opt("death_news", true) then
+		news(tr("ui_bac_news_death"), death.text, e.icon, 10)
+	end
+	local ok, bzm = pcall(function() return bzm_tracker end)
+	if ok and bzm and bzm.add_timeline and opt("zone_memory", true) then
+		pcall(bzm.add_timeline, "acquaintance_died", { name = e.name, level = death.level })
+	end
+end
+
+local function on_npc_death(victim, who)
+	if not (DATA and victim) then return end
+	record(id_of(victim), try(victim.character_name, victim), who, try(level.name))
+end
+
+local function level_of_squad(squad)
+	local gvid = squad and squad.m_game_vertex_id
+	if not gvid then return nil end
+	return try(function()
+		local lid = game_graph():vertex(gvid):level_id()
+		return alife():level_name(lid)
+	end)
+end
+
+local function on_squad_npc_death(squad, se_npc, se_killer)
+	if not (DATA and se_npc) then return end
+	local id = id_of(se_npc)
+	if not id then return end
+	local e = DATA.people[id]
+	if not e or e.status ~= "alive" then return end
+	record(id, try(se_npc.character_name, se_npc), se_killer, level_of_squad(squad))
+end
+
+-------------------------------------------------------------------------------
+-- data and registration
+-------------------------------------------------------------------------------
+
+local function init_data()
+	DATA = (type(LOADED) == "table" and LOADED.people) and LOADED or bac_registry.new_registry()
+	LOADED = nil
+	DATA.last_greet_real = nil
+	bac_registry.cap(DATA, bac_registry.MAX_PEOPLE)
+	pending_help = {}
+	last_talk = nil
+	next_scan, next_companions = 0, 0
+end
+
+local function save_state(m)
+	if DATA then m.bac = DATA end
+end
+
+local function load_state(m)
+	LOADED = m and m.bac
+end
+
+local function on_key_press(key)
+	local want = opt("contacts_key", -1)
+	if want and want >= 0 and key == want then
+		ui_bac_contacts.open_dialog()
+	end
+end
+
+local function reg(name, fn)
+	RegisterScriptCallback(name, bac_util.guard("tracker." .. name, fn))
+end
+
+function on_game_start()
+	reg("save_state", save_state)
+	reg("load_state", load_state)
+	reg("actor_on_first_update", init_data)
+	reg("actor_on_update", on_update)
+	reg("npc_on_use", on_npc_use)
+	reg("actor_on_trade", on_trade)
+	reg("actor_on_item_buy", on_item_trade)
+	reg("actor_on_item_sell", on_item_trade)
+	reg("npc_on_death_callback", on_npc_death)
+	reg("squad_on_npc_death", on_squad_npc_death)
+	reg("on_key_press", on_key_press)
+	if opt("pda_tab", true) then
+		bac_util.safe("tracker.pda_tab", ui_bac_contacts.register_pda_tab)
+	end
+end

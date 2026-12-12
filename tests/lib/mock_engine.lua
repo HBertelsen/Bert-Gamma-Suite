@@ -12,6 +12,10 @@ function V:distance_to(o)
 	local dx, dy, dz = self.x - o.x, self.y - o.y, self.z - o.z
 	return math.sqrt(dx * dx + dy * dy + dz * dz)
 end
+function V:distance_to_sqr(o)
+	local d = self:distance_to(o)
+	return d * d
+end
 function V:set(o) self.x, self.y, self.z = o.x, o.y, o.z return self end
 
 ---------------------------------------------------------------------------
@@ -74,6 +78,9 @@ function Obj:iterate_belt(fn) for _, o in ipairs(self._belt or {}) do fn(self, o
 function Obj:condition() return self._cond or 1 end
 function Obj:clsid() return self._cls or 0 end
 function Obj:give_game_news(...) table.insert(M.news, { ... }) end
+function Obj:relation(o) return self._relation or 1 end
+function Obj:best_enemy() return self._enemy end
+function Obj:see(o) return true end
 function Obj:bone_name(id) return self._bones and self._bones[id] or ("bone_" .. tostring(id)) end
 
 local next_id = 100
@@ -274,6 +281,7 @@ function M.install_world(opts)
 	_G.alife_release_id = function(id) objects[id] = nil end
 	_G.get_object_squad = function(o) return o and o._squad and M.squads[o._squad] or nil end
 	_G.hide_hud_inventory = function() end
+	_G.game_object = { friend = 0, neutral = 1, enemy = 2 }
 	_G.is_squad_monster = { monster = true, monster_predatory_day = true }
 	_G.treasure_manager = { create_random_stash = function(no_spot, hint, bonus, spawn_local) table.insert(M.stashes, { hint = hint, local_ = spawn_local }) end }
 	_G.xr_wounded = { is_wounded = function(npc) return npc and npc._wounded or false end }

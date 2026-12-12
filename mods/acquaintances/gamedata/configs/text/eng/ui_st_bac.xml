@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_bac_title">
+		<text>Contacts</text>
+	</string>
+	<string id="ui_bac_pda_tab">
+		<text>Contacts</text>
+	</string>
+	<string id="ui_bac_subtitle">
+		<text>$n alive - $dead dead</text>
+	</string>
+	<string id="ui_bac_f_all">
+		<text>Everyone</text>
+	</string>
+	<string id="ui_bac_f_alive">
+		<text>Alive</text>
+	</string>
+	<string id="ui_bac_f_dead">
+		<text>Fallen</text>
+	</string>
+	<string id="ui_bac_close">
+		<text>Close</text>
+	</string>
+	<string id="ui_bac_you_default">
+		<text>stalker</text>
+	</string>
+	<string id="ui_bac_news_contacts">
+		<text>Contacts</text>
+	</string>
+	<string id="ui_bac_new_contact">
+		<text>New contact: $name, $faction.</text>
+	</string>
+	<string id="ui_bac_news_death">
+		<text>PDA network</text>
+	</string>
+	<string id="ui_bac_rel_saved">
+		<text>Owes you their life</text>
+	</string>
+	<string id="ui_bac_rel_comrade">
+		<text>Comrade</text>
+	</string>
+	<string id="ui_bac_rel_trader">
+		<text>Trading partner</text>
+	</string>
+	<string id="ui_bac_rel_friend">
+		<text>Old acquaintance</text>
+	</string>
+	<string id="ui_bac_rel_known">
+		<text>Acquaintance</text>
+	</string>
+	<string id="ui_bac_rel_once">
+		<text>Met once</text>
+	</string>
+	<string id="ui_bac_state_alive">
+		<text>Alive</text>
+	</string>
+	<string id="ui_bac_state_dead">
+		<text>Dead</text>
+	</string>
+	<string id="ui_bac_state_missing">
+		<text>Missing</text>
+	</string>
+	<string id="ui_bac_d_met">
+		<text>First met: day $day, $level</text>
+	</string>
+	<string id="ui_bac_d_last">
+		<text>Last seen: day $day, $level</text>
+	</string>
+	<string id="ui_bac_d_died">
+		<text>Died: day $day, $level</text>
+	</string>
+	<string id="ui_bac_d_missing">
+		<text>Last seen: day $day, $level. Nobody has heard from them since.</text>
+	</string>
+	<string id="ui_bac_d_times">
+		<text>Meetings: $n</text>
+	</string>
+	<string id="ui_bac_d_talks">
+		<text>Conversations: $n</text>
+	</string>
+	<string id="ui_bac_d_trades">
+		<text>Days you traded: $n</text>
+	</string>
+	<string id="ui_bac_d_companion">
+		<text>Travelled with you as a companion.</text>
+	</string>
+	<string id="ui_bac_d_helped">
+		<text>You got them back on their feet when they were wounded.</text>
+	</string>
+	<string id="ui_bac_d_greeted">
+		<text>Greeted you: $n times</text>
+	</string>
+	<string id="ui_bac_empty_title">
+		<text>No contacts yet</text>
+	</string>
+	<string id="ui_bac_empty_filter">
+		<text>Nobody here</text>
+	</string>
+	<string id="ui_bac_empty_text">
+		<text>Talk to people. Trade, travel together, help the wounded. The people you meet will remember you, and you will remember them.</text>
+	</string>
+	<string id="ui_mcm_menu_acquaintances">
+		<text>Acquaintances</text>
+	</string>
+	<string id="ui_mcm_acquaintances_title">
+		<text>Acquaintances - people remember you</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greetings">
+		<text>Greetings</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greetings_desc">
+		<text>People you know say hello when you meet them again on another day.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greet_chance">
+		<text>Greeting chance (%)</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greet_chance_desc">
+		<text>Chance that an acquaintance says something when you meet. At most once per person per day.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greet_distance">
+		<text>Greeting distance (m)</text>
+	</string>
+	<string id="ui_mcm_acquaintances_greet_distance_desc">
+		<text>How close you must come before they notice you.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_call_me">
+		<text>They call you by</text>
+	</string>
+	<string id="ui_mcm_acquaintances_call_me_desc">
+		<text>Which part of your name stalkers use when they greet you.</text>
+	</string>
+	<string id="ui_mcm_lst_bac_first">
+		<text>First name</text>
+	</string>
+	<string id="ui_mcm_lst_bac_last">
+		<text>Last name</text>
+	</string>
+	<string id="ui_mcm_lst_bac_full">
+		<text>Full name</text>
+	</string>
+	<string id="ui_mcm_acquaintances_new_contact_news">
+		<text>New contact message</text>
+	</string>
+	<string id="ui_mcm_acquaintances_new_contact_news_desc">
+		<text>A short PDA note when someone is added to your contacts.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_death_news">
+		<text>Death notices</text>
+	</string>
+	<string id="ui_mcm_acquaintances_death_news_desc">
+		<text>A PDA message when someone you know dies, wherever it happens.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_zone_memory">
+		<text>Zone Memory timeline</text>
+	</string>
+	<string id="ui_mcm_acquaintances_zone_memory_desc">
+		<text>Deaths of acquaintances go into the Zone Memory timeline (only if Zone Memory is installed).</text>
+	</string>
+	<string id="ui_mcm_acquaintances_contacts_key">
+		<text>Contacts window key</text>
+	</string>
+	<string id="ui_mcm_acquaintances_contacts_key_desc">
+		<text>Opens the Contacts window.</text>
+	</string>
+	<string id="ui_mcm_acquaintances_pda_tab">
+		<text>Contacts tab in the PDA</text>
+	</string>
+	<string id="ui_mcm_acquaintances_pda_tab_desc">
+		<text>Adds a Contacts tab to the PDA (needs modded exes with dynamic tabs). Takes effect after loading a save.</text>
+	</string>
+</string_table>

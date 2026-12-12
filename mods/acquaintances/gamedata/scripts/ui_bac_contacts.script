@@ -1,0 +1,315 @@
+--[[
+	Acquaintances - Contacts window.
+	Everyone you know: list on the left (alive first, then the dead), the selected person on
+	the right with portrait, relationship and what you did together. Opens on a hotkey (MCM)
+	and as a PDA tab (modded exes dynamic tabs).
+--]]
+
+local ROW_H = 40
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+local function L(id)
+	return tr("ui_bac_" .. id)
+end
+
+local COLOR = {
+	alive = { 255, 210, 210, 200 },
+	dead = { 255, 160, 120, 110 },
+	missing = { 255, 150, 150, 150 },
+	sub = { 255, 150, 150, 150 },
+	rel = {
+		saved = { 255, 140, 210, 140 }, comrade = { 255, 150, 190, 230 },
+		trader = { 255, 225, 200, 120 }, friend = { 255, 200, 220, 150 },
+		known = { 255, 190, 190, 190 }, once = { 255, 160, 160, 160 },
+	},
+	tab_on = { 255, 240, 210, 140 },
+	tab_off = { 255, 170, 170, 170 },
+}
+
+local function argb(c)
+	return GetARGB(c[1], c[2], c[3], c[4])
+end
+
+-------------------------------------------------------------------------------
+-- list item
+-------------------------------------------------------------------------------
+
+class "bac_contact_item" (CUIListBoxItem)
+
+function bac_contact_item:__init(height) super(height)
+	self.row_id = nil
+	self.txt = self:GetTextItem()
+	self.txt:SetFont(GetFontLetterica16Russian())
+	self.txt:SetEllipsis(true)
+end
+
+function bac_contact_item:__finalize()
+end
+
+-------------------------------------------------------------------------------
+-- window
+-------------------------------------------------------------------------------
+
+class "UIBacContacts" (CUIScriptWnd)
+
+-- mode: "dialog" (hotkey window) or "pda" (PDA tab content)
+function UIBacContacts:__init(mode) super()
+	self.mode = mode or "dialog"
+	self.prefix = self.mode == "pda" and "cpda" or "cdlg"
+	self.filter = "all"
+	self.rows = {}
+	self.selected = nil
+	self:InitControls()
+	self:InitCallBacks()
+end
+
+function UIBacContacts:__finalize()
+end
+
+function UIBacContacts:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	self.xml = xml
+	xml:ParseFile("ui_bac.xml")
+	local p = self.prefix
+	self.dialog = xml:InitStatic(p, self)
+	xml:InitStatic(p .. ":frame", self.dialog)
+	xml:InitStatic(p .. ":title", self.dialog)
+	self.subtitle = xml:InitTextWnd(p .. ":subtitle", self.dialog)
+	self.btn = {}
+	local buttons = { "f_all", "f_alive", "f_dead" }
+	if self.mode == "dialog" then buttons[#buttons + 1] = "close" end
+	for _, b in ipairs(buttons) do
+		self.btn[b] = xml:Init3tButton(p .. ":btn_" .. b, self.dialog)
+		self:Register(self.btn[b], "bac_btn_" .. b)
+	end
+	xml:InitStatic(p .. ":list_frame", self.dialog)
+	self.list = xml:InitListBox(p .. ":list", self.dialog)
+	self.list:ShowSelectedItem(true)
+	self:Register(self.list, "bac_list")
+
+	xml:InitStatic(p .. ":card_frame", self.dialog)
+	self.icon = xml:InitStatic(p .. ":icon", self.dialog)
+	self.name = xml:InitTextWnd(p .. ":name", self.dialog)
+	self.faction = xml:InitTextWnd(p .. ":faction", self.dialog)
+	self.rel = xml:InitTextWnd(p .. ":rel", self.dialog)
+	self.state = xml:InitTextWnd(p .. ":state", self.dialog)
+	xml:InitStatic(p .. ":scroll_frame", self.dialog)
+	self.scroll = xml:InitScrollView(p .. ":scroll", self.dialog)
+end
+
+function UIBacContacts:InitCallBacks()
+	local function on(name, fn)
+		self:AddCallback("bac_btn_" .. name, ui_events.BUTTON_CLICKED, function()
+			bac_util.safe("contacts_ui." .. name, fn, self)
+		end, self)
+	end
+	on("f_all", function(s) s:SetFilter("all") end)
+	on("f_alive", function(s) s:SetFilter("alive") end)
+	on("f_dead", function(s) s:SetFilter("dead") end)
+	on("close", function(s) s:Close() end)
+	self:AddCallback("bac_list", ui_events.LIST_ITEM_CLICKED, function()
+		bac_util.safe("contacts_ui.list", self.OnListClicked, self)
+	end, self)
+end
+
+-------------------------------------------------------------------------------
+-- data
+-------------------------------------------------------------------------------
+
+local function registry()
+	local ok, t = pcall(function() return bac_tracker end)
+	return ok and t and t.get_registry and t.get_registry() or nil
+end
+
+function UIBacContacts:Refresh()
+	local reg = registry()
+	local all = reg and bac_registry.contacts_view(reg, tr) or {}
+	local dead = 0
+	for _, r in ipairs(all) do if r.dead then dead = dead + 1 end end
+	self.subtitle:SetText(bac_util.fill(L("subtitle"), { n = #all - dead, dead = dead }))
+	if self.filter == "all" then
+		self.rows = all
+	else
+		self.rows = {}
+		for _, r in ipairs(all) do
+			if (self.filter == "dead") == r.dead then self.rows[#self.rows + 1] = r end
+		end
+	end
+	self:FillList()
+	local show = nil
+	for _, r in ipairs(self.rows) do
+		if r.id == self.selected then show = r end
+	end
+	show = show or self.rows[1]
+	if show then
+		self:ShowRow(show)
+	else
+		self:ShowEmpty(#all == 0)
+	end
+	self:UpdateFilterButtons()
+end
+
+function UIBacContacts:FillList()
+	self.list:RemoveAll()
+	local w = self.list:GetWidth()
+	for _, r in ipairs(self.rows) do
+		bac_util.safe("contacts_ui.row", self.AddRow, self, r, w)
+	end
+end
+
+function UIBacContacts:AddRow(r, w)
+	local item = bac_contact_item(ROW_H)
+	item.row_id = r.id
+	item:SetWndSize(vector2():set(w, ROW_H))
+	item.txt:SetWndPos(vector2():set(4, 1))
+	item.txt:SetWndSize(vector2():set(w - 8, 20))
+	item.txt:SetText((r.dead and "+ " or "") .. tostring(r.name))
+	local sub = r.faction .. " - " .. r.rel_text
+	item.sub = item:AddTextField(sub, w - 18)
+	item.sub:SetFont(GetFontLetterica16Russian())
+	item.sub:SetWndPos(vector2():set(14, 20))
+	item.sub:SetWndSize(vector2():set(w - 18, 18))
+	item.sub:SetEllipsis(true)
+	item.sub:SetText(sub)
+	self.list:AddExistingItem(item)
+	-- colours after adding: the list applies its own text colour on insert
+	item:SetTextColor(argb(r.dead and COLOR.dead or (r.missing and COLOR.missing or COLOR.alive)))
+	item.sub:SetTextColor(argb(COLOR.sub))
+end
+
+function UIBacContacts:UpdateFilterButtons()
+	for k, b in pairs({ all = self.btn.f_all, alive = self.btn.f_alive, dead = self.btn.f_dead }) do
+		pcall(function()
+			b:TextControl():SetTextColor(argb(self.filter == k and COLOR.tab_on or COLOR.tab_off))
+		end)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- details
+-------------------------------------------------------------------------------
+
+function UIBacContacts:AddLine(tpl, text)
+	local w = self.scroll:GetWidth()
+	local t = self.xml:InitTextWnd("tpl:" .. tpl, nil)
+	t:SetWndSize(vector2():set(w - 10, 1))
+	t:SetText(text or "")
+	t:AdjustHeightToText()
+	t:SetWndSize(vector2():set(w - 10, t:GetHeight() + 6))
+	self.scroll:AddWindow(t, true)
+	t:SetAutoDelete(true)
+end
+
+function UIBacContacts:ShowRow(r)
+	self.selected = r.id
+	pcall(function()
+		self.icon:InitTexture(r.icon or "ui_inGame2_neutral_1")
+		self.icon:Show(true)
+	end)
+	self.name:SetText(r.name or "")
+	self.faction:SetText(r.rank ~= "" and (r.faction .. " - " .. r.rank) or r.faction)
+	self.rel:SetText(r.rel_text or "")
+	self.rel:SetTextColor(argb(COLOR.rel[r.rel] or COLOR.rel.known))
+	local state = r.dead and L("state_dead") or (r.missing and L("state_missing") or L("state_alive"))
+	self.state:SetText(state)
+	self.state:SetTextColor(argb(r.dead and COLOR.dead or (r.missing and COLOR.missing or COLOR.alive)))
+	self.scroll:Clear()
+	for _, line in ipairs(r.details or {}) do
+		self:AddLine("line", line)
+	end
+	if r.death_text and r.death_text ~= "" then
+		self:AddLine("quote", r.death_text)
+	end
+	self.scroll:ScrollToBegin()
+end
+
+function UIBacContacts:ShowEmpty(nobody)
+	self.selected = nil
+	pcall(function() self.icon:Show(false) end)
+	self.name:SetText(L(nobody and "empty_title" or "empty_filter"))
+	self.faction:SetText("")
+	self.rel:SetText("")
+	self.state:SetText("")
+	self.scroll:Clear()
+	if nobody then self:AddLine("line", L("empty_text")) end
+end
+
+function UIBacContacts:SetFilter(f)
+	self.filter = f
+	self:Refresh()
+end
+
+function UIBacContacts:OnListClicked()
+	local item = self.list:GetSelectedItem()
+	if not (item and item.row_id ~= nil) then return end
+	for _, r in ipairs(self.rows) do
+		if r.id == item.row_id then
+			-- never rebuild the list from inside its own click
+			self:ShowRow(r)
+			return
+		end
+	end
+end
+
+function UIBacContacts:Close()
+	self:HideDialog()
+end
+
+function UIBacContacts:OnKeyboard(dik, keyboard_action)
+	local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+	if res == false and self.mode == "dialog" and keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+		local key = bac_mcm and bac_mcm.get and bac_mcm.get("contacts_key")
+		if dik == DIK_keys.DIK_ESCAPE or (key and key >= 0 and dik == key) then
+			self:Close()
+		end
+	end
+	return res
+end
+
+-------------------------------------------------------------------------------
+-- entry points
+-------------------------------------------------------------------------------
+
+local DLG = nil
+local PDA = nil
+
+function open_dialog()
+	if not (db and db.actor) then return end
+	if not DLG then
+		DLG = UIBacContacts("dialog")
+	end
+	if DLG:IsShown() then
+		DLG:Close()
+		return DLG
+	end
+	bac_util.safe("contacts_ui.refresh", DLG.Refresh, DLG)
+	pcall(hide_hud_inventory)
+	DLG:ShowDialog(true)
+	return DLG
+end
+
+function get_dialog()
+	return DLG
+end
+
+function get_pda_ui()
+	if not PDA then
+		PDA = UIBacContacts("pda")
+	end
+	bac_util.safe("contacts_ui.pda_refresh", PDA.Refresh, PDA)
+	return PDA
+end
+
+local PDA_TAB_ID = nil
+
+function register_pda_tab()
+	if PDA_TAB_ID then return end
+	local ok, tabs = pcall(function() return pda_dynamic_tabs end)
+	if not (ok and tabs and tabs.register) then return end
+	if not (CUITabControl and CUITabControl.AddTab) then return end
+	PDA_TAB_ID = tabs.register("ui_bac_pda_tab", get_pda_ui)
+end
