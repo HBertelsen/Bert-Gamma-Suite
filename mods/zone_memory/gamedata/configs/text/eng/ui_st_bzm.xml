@@ -777,4 +777,88 @@
 	<string id="ui_bzm_pda_tab">
 		<text>Journal</text>
 	</string>
+	<string id="ui_mcm_menu_zone_memory">
+		<text>Zone Memory</text>
+	</string>
+	<string id="ui_mcm_zone_memory_title">
+		<text>Zone Memory - journal and past runs</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal">
+		<text>Write a journal</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal_desc">
+		<text>Your character writes a diary entry for every day in the Zone, based on what actually happened.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_quiet_days">
+		<text>Write quiet days too</text>
+	</string>
+	<string id="ui_mcm_zone_memory_quiet_days_desc">
+		<text>Also write a short line for days where nothing worth mentioning happened.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_notify">
+		<text>Notify on new entry</text>
+	</string>
+	<string id="ui_mcm_zone_memory_notify_desc">
+		<text>Show a PDA message when a journal entry has been written.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal_events">
+		<text>Events per entry</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal_events_desc">
+		<text>How many things the character writes about per day, at most.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal_key">
+		<text>Journal hotkey</text>
+	</string>
+	<string id="ui_mcm_zone_memory_journal_key_desc">
+		<text>Opens the journal window in game. The journal is also a PDA tab.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_pda_tab">
+		<text>Journal tab in the PDA</text>
+	</string>
+	<string id="ui_mcm_zone_memory_pda_tab_desc">
+		<text>Adds a Journal tab to the PDA. Needs a modded exes version with dynamic PDA tabs. Takes effect after a restart.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_count_deaths">
+		<text>Count deaths in normal runs</text>
+	</string>
+	<string id="ui_mcm_zone_memory_count_deaths_desc">
+		<text>Outside ironman, every death is remembered as a lost life even after you load a save.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_rumours">
+		<text>Rumours of the fallen</text>
+	</string>
+	<string id="ui_mcm_zone_memory_rumours_desc">
+		<text>When you reach a place where one of your former characters died, stalkers tell you about it.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_archive_interval">
+		<text>Archive every (minutes)</text>
+	</string>
+	<string id="ui_mcm_zone_memory_archive_interval_desc">
+		<text>Also write the run to the archive this often, so a crash loses less. 0 = only when saving.</text>
+	</string>
+	<string id="ui_mcm_zone_memory_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_zone_memory_debug_desc">
+		<text>Write extra lines to the game log.</text>
+	</string>
+	<string id="ui_bzm_rumour_sender">
+		<text>Stalker gossip</text>
+	</string>
+	<string id="ui_bzm_rumour_1">
+		<text>Heard a story by the fire: $name lasted $days days in the Zone before $killer got them, $place.</text>
+	</string>
+	<string id="ui_bzm_rumour_2">
+		<text>Old-timers here still mention $name. Died $place - $killer, they say. $days days, not bad for this place.</text>
+	</string>
+	<string id="ui_bzm_rumour_3">
+		<text>Someone scratched a name on a rusty sign nearby: $name. The locals say it was $killer, $place.</text>
+	</string>
+	<string id="ui_bzm_rumour_4">
+		<text>Funny thing, a stalker asked if I knew $name. Last seen $place. $killer, apparently. Watch your step.</text>
+	</string>
+	<string id="ui_bzm_rumour_5">
+		<text>They still drink to $name around here. $days days, then $killer, $place. The Zone remembers.</text>
+	</string>
 </string_table>

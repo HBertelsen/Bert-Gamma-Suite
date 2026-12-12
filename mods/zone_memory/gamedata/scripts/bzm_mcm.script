@@ -1,0 +1,44 @@
+--[[
+	Zone Memory - MCM options. Works without MCM too (defaults below).
+--]]
+
+DEFAULTS = {
+	journal = true,          -- write a diary entry for every day
+	quiet_days = true,       -- also write a short line for days where nothing happened
+	notify = true,           -- PDA message when an entry is written
+	journal_events = 4,      -- max events mentioned per entry
+	journal_key = -1,        -- hotkey for the journal window (-1 = none)
+	pda_tab = true,          -- Journal tab in the PDA (needs modded exes with dynamic tabs)
+	count_deaths = true,     -- non-ironman: record deaths as lost lives
+	rumours = true,          -- rumours of fallen former characters
+	archive_interval = 10,   -- minutes between automatic archive writes (0 = only on save)
+	debug = false,
+}
+
+function get(key)
+	if ui_mcm and ui_mcm.get then
+		local ok, v = pcall(ui_mcm.get, "zone_memory/" .. key)
+		if ok and v ~= nil then
+			return v
+		end
+	end
+	return DEFAULTS[key]
+end
+
+function on_mcm_load()
+	return {
+		id = "zone_memory", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_zone_memory_title", size = { 512, 50 }, spacing = 20 },
+			{ id = "journal", type = "check", val = 1, def = DEFAULTS.journal },
+			{ id = "quiet_days", type = "check", val = 1, def = DEFAULTS.quiet_days },
+			{ id = "notify", type = "check", val = 1, def = DEFAULTS.notify },
+			{ id = "journal_events", type = "track", val = 2, min = 2, max = 6, step = 1, def = DEFAULTS.journal_events },
+			{ id = "journal_key", type = "key_bind", val = 2, def = DEFAULTS.journal_key },
+			{ id = "pda_tab", type = "check", val = 1, def = DEFAULTS.pda_tab },
+			{ id = "count_deaths", type = "check", val = 1, def = DEFAULTS.count_deaths },
+			{ id = "rumours", type = "check", val = 1, def = DEFAULTS.rumours },
+			{ id = "archive_interval", type = "track", val = 2, min = 0, max = 60, step = 5, def = DEFAULTS.archive_interval },
+			{ id = "debug", type = "check", val = 1, def = DEFAULTS.debug },
+		},
+	}
+end

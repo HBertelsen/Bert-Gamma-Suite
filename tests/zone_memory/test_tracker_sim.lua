@@ -223,4 +223,54 @@ function T.callback_errors_never_escape()
 	H.ok(true)
 end
 
+function T.mcm_defaults_and_overrides()
+	M.install({})
+	H.eq(bzm_mcm.get("journal"), true)
+	H.eq(bzm_mcm.get("journal_events"), 4)
+	H.eq(bzm_mcm.get("journal_key"), -1)
+	_G.ui_mcm = { get = function(k) if k == "zone_memory/journal_events" then return 6 end end }
+	H.eq(bzm_mcm.get("journal_events"), 6)
+	H.eq(bzm_mcm.get("notify"), true, "falls back when MCM has no value")
+	local op = bzm_mcm.on_mcm_load()
+	H.eq(op.id, "zone_memory")
+	local ids = {}
+	for _, o in ipairs(op.gr) do ids[o.id] = true end
+	for _, k in ipairs({ "journal", "quiet_days", "notify", "journal_events", "journal_key", "pda_tab", "count_deaths", "rumours", "archive_interval", "debug" }) do
+		H.ok(ids[k], "mcm option " .. k)
+		H.ok(H.strings["ui_mcm_zone_memory_" .. k], "mcm string for " .. k)
+	end
+	H.ok(H.strings["ui_mcm_menu_zone_memory"], "mcm menu name")
+end
+
+function T.rumours_of_the_fallen_reach_a_new_character()
+	-- an earlier character died in Cordon
+	M.install({})
+	local dir = H.fresh_dir("rumour")
+	bzm_archive.set_base_path(dir)
+	local old = bzm_model.new_run({ id = "old1", name = "Vasya Old", faction = "stalker", level = "l01_escape", day = 1 })
+	old.status = "dead"
+	old.day = 12
+	old.death = { cat = "mutant", key = "bloodsucker", level = "l01_escape", place = "in Cordon, near the bridge", hour = 1, minute = 0 }
+	old.ended_real = 5
+	bzm_archive.save_run(old)
+	-- a new run starts in Cordon
+	H.unload_all()
+	M.install({ level = "l01_escape" })
+	bzm_archive.set_base_path(dir)
+	bzm_tracker.on_game_start()
+	M.fire("load_state", {})
+	M.fire("actor_on_first_update")
+	for _, ev in ipairs(M.time_events or {}) do ev.f(unpack(ev.p)) end
+	H.eq(#M.news, 1, "one rumour")
+	H.contains(M.news[1][2], "Vasya Old")
+	-- not repeated on the next visit
+	local run = bzm_tracker.get_run()
+	H.ok(run.flags.rumoured.old1, "remembered")
+	M.time_events = {}
+	M.news = {}
+	bzm_rumours.on_level_enter(run)
+	for _, ev in ipairs(M.time_events or {}) do ev.f(unpack(ev.p)) end
+	H.eq(#M.news, 0, "told once")
+end
+
 return T
