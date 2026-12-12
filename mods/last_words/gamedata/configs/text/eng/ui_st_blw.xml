@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="blw_ui_close">
+		<text>Put it away</text>
+	</string>
+	<string id="blw_ui_fallback_head">
+		<text>A note, half rotten:</text>
+	</string>
+	<string id="blw_ui_fallback_body">
+		<text>The ink has run. Whatever this stalker wanted to say, the Zone kept it.</text>
+	</string>
+	<string id="blw_ui_journal_entry">
+		<text>Found a note on $name's body:</text>
+	</string>
+	<string id="ui_mcm_menu_last_words">
+		<text>Last Words</text>
+	</string>
+	<string id="ui_mcm_last_words_title">
+		<text>Last Words - notes on the dead</text>
+	</string>
+	<string id="ui_mcm_last_words_chance">
+		<text>Chance of a note (%)</text>
+	</string>
+	<string id="ui_mcm_last_words_chance_desc">
+		<text>How often a dead stalker near you carries a note. Acquaintances always leave one if the Acquaintances addon is installed.</text>
+	</string>
+	<string id="ui_mcm_last_words_veteran_bonus">
+		<text>Veterans write more</text>
+	</string>
+	<string id="ui_mcm_last_words_veteran_bonus_desc">
+		<text>Veterans and higher ranks have 15 percent extra chance.</text>
+	</string>
+	<string id="ui_mcm_last_words_stash_chance">
+		<text>Notes with a stash (%)</text>
+	</string>
+	<string id="ui_mcm_last_words_stash_chance_desc">
+		<text>Share of notes that point to a real hidden stash. It is marked on your PDA when you read the note.</text>
+	</string>
+	<string id="ui_mcm_last_words_journal">
+		<text>Copy notes to the journal</text>
+	</string>
+	<string id="ui_mcm_last_words_journal_desc">
+		<text>When Zone Memory is installed, every note you read is copied into your journal.</text>
+	</string>
+</string_table>

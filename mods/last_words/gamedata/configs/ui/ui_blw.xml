@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Last Words: note reading window (1024x768 UI space, stock textures). -->
+<w>
+	<note x="232" y="84" width="560" height="600">
+		<frame x="0" y="0" width="560" height="600" stretch="1">
+			<texture>ui_options_background</texture>
+		</frame>
+		<head x="28" y="22" width="504" height="40">
+			<text font="letterica16" r="160" g="150" b="130" align="l" vert_align="c" complex_mode="1"/>
+		</head>
+		<scroll x="28" y="70" width="504" height="430" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="2" always_show_scroll="0"/>
+		<sign x="28" y="508" width="504" height="30">
+			<text font="letterica18" r="215" g="190" b="140" align="r" vert_align="c" complex_mode="1"/>
+		</sign>
+		<btn_close x="216" y="548" width="128" height="30" stretch="1">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica16" align="c">blw_ui_close</text>
+		</btn_close>
+	</note>
+	<tpl>
+		<body width="500" height="1">
+			<text font="letterica18" complex_mode="1" r="228" g="222" b="205" align="l" vert_align="t" x="4" y="2"/>
+		</body>
+	</tpl>
+</w>

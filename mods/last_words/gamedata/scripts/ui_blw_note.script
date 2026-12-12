@@ -1,0 +1,82 @@
+--[[
+	Last Words - the note reading window.
+--]]
+
+local function tr(id)
+	return game.translate_string(id)
+end
+
+class "UIBlwNote" (CUIScriptWnd)
+
+function UIBlwNote:__init() super()
+	self:InitControls()
+	self:InitCallBacks()
+end
+
+function UIBlwNote:__finalize()
+end
+
+function UIBlwNote:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	self.xml = xml
+	xml:ParseFile("ui_blw.xml")
+	self.dialog = xml:InitStatic("note", self)
+	xml:InitStatic("note:frame", self.dialog)
+	self.head = xml:InitTextWnd("note:head", self.dialog)
+	self.scroll = xml:InitScrollView("note:scroll", self.dialog)
+	self.sign = xml:InitTextWnd("note:sign", self.dialog)
+	self.btn_close = xml:Init3tButton("note:btn_close", self.dialog)
+	self:Register(self.btn_close, "blw_btn_close")
+end
+
+function UIBlwNote:InitCallBacks()
+	self:AddCallback("blw_btn_close", ui_events.BUTTON_CLICKED, function()
+		blw_util.safe("note_ui.close", self.Close, self)
+	end, self)
+end
+
+function UIBlwNote:Fill(note)
+	self.head:SetText(note.head or "")
+	self.sign:SetText(note.sign or "")
+	self.scroll:Clear()
+	local body = self.xml:InitTextWnd("tpl:body", nil)
+	local w = self.scroll:GetWidth()
+	body:SetWndSize(vector2():set(w - 10, 1))
+	body:SetText(note.body or "")
+	body:AdjustHeightToText()
+	body:SetWndSize(vector2():set(w - 10, body:GetHeight() + 8))
+	self.scroll:AddWindow(body, true)
+	body:SetAutoDelete(true)
+	self.scroll:ScrollToBegin()
+end
+
+function UIBlwNote:Close()
+	self:HideDialog()
+end
+
+function UIBlwNote:OnKeyboard(dik, keyboard_action)
+	local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+	if res == false and keyboard_action == ui_events.WINDOW_KEY_PRESSED and dik == DIK_keys.DIK_ESCAPE then
+		self:Close()
+	end
+	return res
+end
+
+local DLG = nil
+
+function open(note)
+	if not DLG then
+		DLG = UIBlwNote()
+	end
+	DLG:Fill(note or {})
+	pcall(hide_hud_inventory)
+	if not DLG:IsShown() then
+		DLG:ShowDialog(true)
+	end
+	return DLG
+end
+
+function get_dialog()
+	return DLG
+end
