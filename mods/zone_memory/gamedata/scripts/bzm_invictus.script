@@ -1,0 +1,67 @@
+--[[
+	The Zone Remembers - bzm_invictus
+	Watches the G.A.M.M.A. Invictus achievement conditions for the live run. Pure Lua: the
+	tracker reads the flags from the game (the same checks as G.A.M.M.A.'s
+	invictus_requirements) and passes them in. Read-only towards the game.
+--]]
+
+CONDITIONS = { "story", "ironman", "died_twice", "gameplay", "economy", "unchanged", "debug" }
+
+-- f: { story_disabled, ironman, ironman_off, died_twice, game_type, eco_type,
+--      game_changed, eco_changed, debug, achieved }
+local CHECK = {
+	story = function(f) return not f.story_disabled end,
+	ironman = function(f) return f.ironman and not f.ironman_off end,
+	died_twice = function(f) return not f.died_twice end,
+	gameplay = function(f) return tonumber(f.game_type) == 3 end,
+	economy = function(f) return tonumber(f.eco_type) == 3 end,
+	unchanged = function(f) return not (f.game_changed or f.eco_changed) end,
+	debug = function(f) return not f.debug end,
+}
+
+function evaluate(f)
+	f = f or {}
+	local failed = {}
+	for _, k in ipairs(CONDITIONS) do
+		if not CHECK[k](f) then failed[#failed + 1] = k end
+	end
+	return { ok = #failed == 0, failed = failed }
+end
+
+-- when: { day, h, m }. Returns "broken" or "achieved" the first time either happens.
+function update(run, f, when)
+	when = when or {}
+	local e = evaluate(f)
+	local iv = run.invictus
+	if not iv then
+		-- first check: a run is an attempt only if everything holds now
+		iv = { attempt = e.ok, status = e.ok and "standing" or "broken", failed = e.failed,
+			since_day = when.day }
+		if not e.ok then
+			iv.broken = { cond = e.failed[1], day = when.day, h = when.h, m = when.m }
+		end
+		run.invictus = iv
+	end
+	iv.failed = e.failed
+	if iv.status == "achieved" or iv.status == "fallen" then
+		return nil
+	end
+	if f and f.achieved and iv.status == "standing" then
+		iv.status = "achieved"
+		iv.achieved_day = when.day
+		return "achieved"
+	end
+	if iv.status == "standing" and not e.ok then
+		iv.status = "broken"
+		iv.broken = { cond = e.failed[1], day = when.day, h = when.h, m = when.m }
+		return "broken"
+	end
+	return nil
+end
+
+function on_death(run)
+	local iv = run.invictus
+	if iv and iv.status == "standing" then
+		iv.status = "fallen"
+	end
+end

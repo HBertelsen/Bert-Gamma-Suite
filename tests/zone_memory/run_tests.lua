@@ -12,6 +12,9 @@ local files = {
 	"test_tracker_sim",
 	"test_views",
 	"test_ui_smoke",
+	"test_invictus",
+	"test_story",
+	"test_progress",
 }
 
 local filter = arg and arg[1]
