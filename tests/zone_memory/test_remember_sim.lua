@@ -111,7 +111,8 @@ function T.a_story_step_is_remembered_with_a_chapter_and_a_message()
 end
 
 function T.steps_done_before_install_are_recorded_quietly()
-	local run = boot({ info = { mortal_sin_red_forest = true, red_forester_mortal_sin = true, living_legend_doctor = true } })
+	local run = boot({ offset_sec = 20 * 86400, stats = { level_changes = 9, killed_stalkers = 40 }, info = { mortal_sin_red_forest = true, red_forester_mortal_sin = true, living_legend_doctor = true } })
+	H.ok(run.mid_run_install, "installed mid-run")
 	H.eq(bzm_story.total_done(run), 3)
 	H.eq(news_with("Mortal Sin"), 0, "no flood of messages")
 	H.eq(#timeline_kind(run, "story_step"), 0)
@@ -150,6 +151,60 @@ function T.rank_up_and_a_new_level_open_chapters()
 	M.advance(2, 12000, 2)
 	H.eq(ch[#ch].reason, "new_level")
 	H.eq(ch[#ch].data.level, "l02_garbage")
+end
+
+function T.a_new_level_after_a_level_change_opens_a_chapter()
+	-- a level change reloads every script: the new session must still notice the new level
+	local run = boot()
+	local m = {}
+	M.fire("save_state", m)
+	local base = bzm_archive.base_path()
+	H.unload_all()
+	M.install({ ironman = IRONMAN, level = "l02_garbage" })
+	bzm_archive.set_base_path(base)
+	bzm_tracker.on_game_start()
+	bzm_remember.on_game_start()
+	M.fire("load_state", m)
+	M.fire("actor_on_first_update")
+	M.advance(1, 6000, 6)
+	run = bzm_tracker.get_run()
+	local ch = run.progress.chapters
+	H.eq(ch[#ch].reason, "new_level")
+	H.eq(ch[#ch].data.level, "l02_garbage")
+	-- and back to a level already seen: nothing new
+	m = {}
+	M.fire("save_state", m)
+	H.unload_all()
+	M.install({ ironman = IRONMAN, level = "l01_escape" })
+	bzm_archive.set_base_path(base)
+	bzm_tracker.on_game_start()
+	bzm_remember.on_game_start()
+	M.fire("load_state", m)
+	M.fire("actor_on_first_update")
+	M.advance(1, 6000, 6)
+	local n = #bzm_tracker.get_run().progress.chapters
+	H.eq(n, #ch, "no chapter for a known level")
+end
+
+function T.story_already_done_at_a_new_game_is_recorded_silently()
+	-- sandbox and some factions start with the Brain Scorcher off
+	local run = boot({ info = { bar_deactivate_radar_done = true } })
+	H.eq(bzm_story.total_done(run), 1)
+	H.eq(#timeline_kind(run, "story_catch_up"), 0, "nothing to report on day 1")
+	for _, c in ipairs(run.progress.chapters) do H.ok(c.reason ~= "story", "no chapter") end
+end
+
+function T.slow_bleeding_is_seen_by_the_black_box()
+	local run = boot()
+	for i = 1, 10 do
+		M.actor.health = 1 - i * 0.02
+		M.advance(1, 1000)
+	end
+	local id = run.id
+	die(M.monster("dog_weak"))
+	local hp = 0
+	for _, e in ipairs(bzm_archive.load_run(id).blackbox.events) do if e.k == "hp" then hp = hp + 1 end end
+	H.ok(hp >= 3, "health drops of 2 % a second still show, got " .. hp)
 end
 
 -------------------------------------------------------------------------------

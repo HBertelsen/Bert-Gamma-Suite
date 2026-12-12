@@ -229,10 +229,12 @@ end
 function bb_finish(bb, t_death)
 	local out = {}
 	for _, x in ipairs((bb and bb.events) or {}) do
+		if t_death and x.t < t_death - BB_SECONDS then goto continue end
 		local e = {}
 		for k, v in pairs(x) do if k ~= "t" then e[k] = v end end
 		e.ago = math.floor(((t_death or x.t) - x.t) * 10 + 0.5) / 10
 		out[#out + 1] = e
+		::continue::
 	end
 	return out
 end

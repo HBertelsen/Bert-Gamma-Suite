@@ -12,7 +12,8 @@ local function either(title, any) return { title = title, any = any } end
 
 LINES = {
 	{ key = "ll", title = "ui_bzm_story_ll", steps = {
-		step("lttz_ll_find_doctor_task_title", { "living_legend_doctor" }),
+		-- talking to the doctor, or finding the doctor's PDA (the task's on_complete info)
+		either("lttz_ll_find_doctor_task_title", { "living_legend_doctor", "lttz_ll_visit_agro_ug_task" }),
 		step("lttz_ll_visit_agro_ug_name", { "lttz_ll_visit_agro_ug_task_done" }),
 		either("lttz_ll_visit_barkeep_task_title", { "living_legend_barkeep", "living_legend_aslan" }),
 		step("lttz_ll_call_north_task_title", { "living_legend_breakthrough" }),
@@ -30,6 +31,7 @@ LINES = {
 		step("lttz_ll_strelok_objective_task_title", { "living_legend_strelok_objective" }),
 		step("lttz_ll_chernobyl_raid_task_title", { "monolith_chernobyl_defence_squad_death" }),
 		step("lttz_ll_crucible_task_title", { "lttz_ll_crucible_task_done" }),
+		step("lttz_ll_answers_task_title", { "living_legend_strelok_answers" }),
 		either("lttz_ll_finish_task_title", { "voronin_living_legend_finish", "dushman_living_legend_finish",
 			"sidorovich_living_legend_finish", "cold_living_legend_finish", "lukash_living_legend_finish",
 			"sakharov_living_legend_finish" }),
@@ -42,8 +44,8 @@ LINES = {
 		step("lttz_ms_needle_haystack_title", { "stalker_stitch_mortal_sin_decoder" }),
 		step("lttz_ms_report_title", { "mortal_sin_report" }),
 		step("lttz_ms_ambush_title", { "mortal_sin_ambush" }),
-		step("lttz_ms_preemptive_strike_title", { "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead", "yan_greh_miracle_squad_3_dead" }),
-		step("lttz_ms_preemptive_strike_title", { "rad_greh_scorcher_squad_dead" }),
+		-- Voronin sends you to one of the two psy installations; both give this info
+		step("lttz_ms_preemptive_strike_title", { "psy_installation_defended" }),
 		step("lttz_ms_to_war_title", { "stalker_rogue_mortal_sin" }),
 		step("lttz_ms_urban_warfare_title", { "greh_castigator_1_dead", "greh_castigator_2_dead", "greh_castigator_3_dead", "stalker_rogue_mortal_sin_warfare" }),
 		step("lttz_ms_war_prisoner_title", { "greh_prisoner_dialog", "stalker_rogue_mortal_sin_interrogation" }),
@@ -62,8 +64,8 @@ LINES = {
 		step("lttz_oa_rally_point_name", { "degtyarev_rally_point_pda" }),
 		step("lttz_oa_report_name", { "operation_afterglow_transmission_report" }),
 		step("lttz_oa_special_delivery_name", { "degtyarev_further_cooperation_undercover_agent" }),
-		step("lttz_oa_undercover_agent_name", { "degtyarev_further_cooperation_undercover_agent_good_reward" }),
-		step("lttz_oa_search_unit_name", { "degtyarev_further_cooperation_final" }),
+		either("lttz_oa_undercover_agent_name", { "degtyarev_further_cooperation_undercover_agent_good_reward", "degtyarev_further_cooperation_undercover_agent_bad_reward" }),
+		either("lttz_oa_search_unit_name", { "degtyarev_further_cooperation_final", "degtyarev_further_cooperation_final_bad" }),
 		step("lttz_oa_strelok_name", { "pri_a16_strelok_dialogue" }),
 		step("lttz_oa_rogue_name", { "lttz_oa_rogue_done" }),
 		step("lttz_oa_stitch_name", { "lttz_oa_stitch_done" }),

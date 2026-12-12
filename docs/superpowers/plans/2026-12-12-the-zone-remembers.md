@@ -25,7 +25,7 @@ windows gain a Progress tab. Data lives in the run record (save + archive).
 - Schema-1 runs (no new fields) render everywhere without errors ("not recorded").
 - Bounds: snapshots thinned past 365 days; chapters ≤ 60, loadouts on ≤ 30; black box ≤ 80
   events and 120 s; graves checked ≤ 50; radius 30 m.
-- Story counts: Living Legend 19, Mortal Sin 21, Operation Afterglow 10 steps.
+- Story counts: Living Legend 20, Mortal Sin 20, Operation Afterglow 10 steps.
 - Every callback/UI handler through `bzm_util.safe/guard`; ASCII strings in XML; MCM
   defaults in code.
 
@@ -81,7 +81,7 @@ windows gain a Progress tab. Data lives in the run record (save + archive).
   index, title} }}` storing `run.story[key][index]=day` for newly done steps;
   `total_done(run_or_progress) -> n`.
 
-- [ ] Tests: totals 19/21/10; empty `has` → 0 done, current = first title; LL with
+- [ ] Tests: totals 20/20/10; empty `has` → 0 done, current = first title; LL with
   `living_legend_aslan` (alternative) counts step 3; MS faction variant info counted once;
   `update` reports a step once and stores its day; finished when last step done.
 - [ ] Implement; run tests → PASS; commit.

@@ -164,7 +164,7 @@
       {
         "header": "Day 1",
         "kind": "day",
-        "text": "It rained on Cordon all day -- that thin, cold, endless rain that gets under the collar and stays there. New ground: Cordon. Marked on the map where the counter screamed and where the dead lay. Out from behind a wall stepped a bandit, rifle up. Mine was faster. Killed a blind dog. Its eyes stayed open; closed them with the toe of my boot. Fished Jellyfish out of an anomaly field -- three bolts, one long breath and a lot of luck. Peaceful, for once. Watched the sunset through a broken roof and didn't think about anything. Tomorrow: Cordon. Need ammo, bandages and a lot of luck."
+        "text": "Drizzle over Cordon, never quite enough to call rain, never quite stopping. Smoked under a bridge and listened to it. New ground: Cordon. Marked on the map where the counter screamed and where the dead lay. A short, ugly fight with a bandit. The silence after was the worst part. Something rustled in the reeds -- a blind dog, as it turned out. It turned out badly for it. The detector finally sang. Jellyfish, half buried in mud between two burned trees. A moment of peace. The anomalies glow softly across the field, like a town seen from a night train. Tomorrow, the same: bolts, bullets, prayers."
       },
       {
         "header": "Day 2, 00:11  (found note)",
@@ -184,17 +184,17 @@
       {
         "header": "Day 2",
         "kind": "day",
-        "text": "Drizzle over Cordon, never quite enough to call rain, never quite stopping. Smoked under a bridge and listened to it. Faced a bloodsucker and lived. Hands didn't stop shaking for an hour. Dusk brought blind dogs out of the trees. 3 of them won't hunt again. Picked off a bloodsucker across 295 metres of open field. Never even saw the face. Crashed for 7 hours. Woke up stiff, cold and alive. I'll take it. Nothing hurts, nothing chases me. Writing this slowly, so it lasts. Tomorrow, the same: bolts, bullets, prayers."
+        "text": "Cordon was drowning. Water dripping off my hood into my eyes, rifle wrapped in a plastic bag. Killed a bloodsucker. Writing it down so I'll believe it tomorrow. The blind dogs wouldn't stop coming. Counted 3 afterwards, more by smell than by sight. 295 metres, one round, a bloodsucker down. The rifle and I understood each other for a moment. 7 hours of sleep, and in every one of them the Monolith was singing. Peaceful, for once. Watched the sunset through a broken roof and didn't think about anything. Thought of home tonight -- the kitchen, the radio, the smell of bread. Should never have come here."
       },
       {
         "header": "Day 3",
         "kind": "day",
-        "text": "Garbage was drowning. Water dripping off my hood into my eyes, rifle wrapped in a plastic bag. Crossed into Garbage for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. Heard someone say \"Experienced\" when I walked past. Took a moment to realise they meant me. Quiet. Even the counter has nothing to say. Savouring it. Tomorrow: Garbage. Need ammo, bandages and a lot of luck."
+        "text": "It rained on Garbage all day -- that thin, cold, endless rain that gets under the collar and stays there. Crossed into Garbage for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. People at the fire call me Experienced now. Not sure I earned it; not sure I want it. Quiet. Even the counter has nothing to say. Savouring it. One more day in the Zone. Or one fewer, depending on how you count."
       },
       {
         "header": "Day 4, 00:10  (last entry)",
         "kind": "last",
-        "text": "Killed a blind dog and cut off what the traders pay for. Left the rest steaming in the grass. Something big moving in the bushes, circling. I can hear it breathing. If it comes from the left I"
+        "text": "Put down a blind dog near the road. The flies arrived before I'd finished reloading. It found my trail. Out of shells, three rounds left in the pistol, and it's coming over the ri"
       }
     ],
     "last_minute": [
@@ -249,7 +249,7 @@
       ]
     ],
     "name": "Sasha Krot",
-    "obituary": "In memory of Sasha Krot, who wore the Loners colours and earned the title Experienced the hard way. 4 days of bolts, bullets and bad vodka. Dragged down by a bloodsucker at 00:10, in Garbage, near the train depot. The Zone feeds its own. Killed 5 blind dogs. The Zone's beasts had good reason to fear that scent. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. Left behind 11 800 roubles and a battered AK-74. The Zone gives, the Zone takes. Mostly it takes.",
+    "obituary": "Sasha Krot of the Loners, a stalker of Experienced standing, is gone from the campfires now. Survived 4 days -- long enough to learn the paths, not long enough to learn their price. Dragged down by a bloodsucker at 00:10, in Garbage, near the train depot. The Zone feeds its own. Killed 5 blind dogs. The Zone's beasts had good reason to fear that scent. The AK-74 reached out 295 metres once. People remember that kind of shot. Left behind 11 800 roubles and a battered AK-74. Pour a glass of the cheap stuff and leave it on the bar. That's the custom.",
     "progress_live": [
       {
         "style": "h2",
@@ -301,12 +301,12 @@
       {
         "key": "Living Legend",
         "style": "kv",
-        "value": "4 / 19 - Breakthrough"
+        "value": "4 / 20 - Breakthrough"
       },
       {
         "key": "Mortal Sin",
         "style": "kv",
-        "value": "1 / 21 - Red Forester"
+        "value": "1 / 20 - Red Forester"
       },
       {
         "key": "Operation Afterglow",
@@ -439,9 +439,9 @@
       "Day 2, 00:10  Killed a bloodsucker for the first time.",
       "Day 2, 00:10  Petro Shmel, someone you knew, died in Cordon.",
       "Day 2, 00:11  Slept 7 hours.",
-      "Day 3, 00:10  Became Experienced.",
       "Day 3, 00:10  Living Legend: Following the Trail.",
       "Day 3, 00:10  Mortal Sin: Mysterious Envoy.",
+      "Day 3, 00:10  Became Experienced.",
       "Day 3, 00:10  First time in Garbage.",
       "Day 4, 00:10  Living Legend: Call of the North.",
       "Day 4, 00:10  Killed by a bloodsucker in Garbage."

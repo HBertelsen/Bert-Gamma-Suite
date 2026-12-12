@@ -146,6 +146,12 @@ function T.black_box_keeps_the_last_two_minutes()
 	H.ok(fin[1].ago >= fin[#fin].ago, "oldest first")
 	H.eq(fin[#fin].ago, 5)
 	H.eq(#bzm_progress.bb_finish({}, 3), 0)
+	-- a quiet death: nothing new was pushed, old events are still outside the window
+	local q = {}
+	bzm_progress.bb_push(q, { k = "hit" }, 10)
+	bzm_progress.bb_push(q, { k = "hp", v = 0.5 }, 400)
+	H.eq(#bzm_progress.bb_finish(q, 600), 0, "older than two minutes before death")
+	H.eq(#bzm_progress.bb_finish(q, 450), 1)
 end
 
 return T

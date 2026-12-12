@@ -18,15 +18,15 @@ function T.three_storylines_with_their_step_counts()
 	H.eq(bzm_story.LINES[1].key, "ll")
 	H.eq(bzm_story.LINES[2].key, "ms")
 	H.eq(bzm_story.LINES[3].key, "oa")
-	H.eq(#line("ll").steps, 19)
-	H.eq(#line("ms").steps, 21)
+	H.eq(#line("ll").steps, 20)
+	H.eq(#line("ms").steps, 20)
 	H.eq(#line("oa").steps, 10)
 end
 
 function T.nothing_done_names_the_first_step()
 	local p = bzm_story.progress(has_set({}))
 	H.eq(p.ll.done, 0)
-	H.eq(p.ll.total, 19)
+	H.eq(p.ll.total, 20)
 	H.eq(p.ll.current, "lttz_ll_find_doctor_task_title")
 	H.eq(p.ll.finished, false)
 	H.eq(p.oa.current, "lttz_oa_encrypted_transmission_name")
@@ -40,10 +40,26 @@ function T.alternatives_and_faction_variants_count_once()
 	H.eq(m.ms.done, 1)
 end
 
+function T.every_branch_of_a_storyline_can_finish_it()
+	-- Mortal Sin: Voronin sends you to defend one psy installation, not both
+	local m = bzm_story.progress(has_set({ "psy_installation_defended" }))
+	H.eq(m.ms.done, 1)
+	-- Operation Afterglow: the late delivery branch
+	local o = bzm_story.progress(has_set({ "degtyarev_further_cooperation_undercover_agent_bad_reward", "degtyarev_further_cooperation_final_bad" }))
+	H.eq(o.oa.done, 2)
+	-- Living Legend: the doctor's PDA instead of talking to the doctor
+	local l = bzm_story.progress(has_set({ "lttz_ll_visit_agro_ug_task" }))
+	H.eq(l.ll.done, 1)
+	-- Living Legend: the answers from Strelok
+	local a = bzm_story.progress(has_set({ "living_legend_strelok_answers" }))
+	H.eq(a.ll.done, 1)
+	H.eq(bzm_story.total_steps(), 50)
+end
+
 function T.steps_needing_several_infos_need_all_of_them()
-	local p = bzm_story.progress(has_set({ "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead" }))
+	local p = bzm_story.progress(has_set({ "greh_castigator_1_dead", "greh_castigator_2_dead", "greh_castigator_3_dead" }))
 	H.eq(p.ms.done, 0)
-	p = bzm_story.progress(has_set({ "yan_greh_miracle_squad_1_dead", "yan_greh_miracle_squad_2_dead", "yan_greh_miracle_squad_3_dead" }))
+	p = bzm_story.progress(has_set({ "greh_castigator_1_dead", "greh_castigator_2_dead", "greh_castigator_3_dead", "stalker_rogue_mortal_sin_warfare" }))
 	H.eq(p.ms.done, 1)
 end
 

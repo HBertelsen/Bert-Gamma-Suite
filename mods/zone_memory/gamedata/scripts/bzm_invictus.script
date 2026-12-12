@@ -37,6 +37,12 @@ function update(run, f, when)
 		-- first check: a run is an attempt only if everything holds now
 		iv = { attempt = e.ok, status = e.ok and "standing" or "broken", failed = e.failed,
 			since_day = when.day }
+		if f and f.achieved then
+			-- installed after the game granted it: later changes do not take it back
+			iv.attempt, iv.status, iv.achieved_day = true, "achieved", when.day
+			run.invictus = iv
+			return nil
+		end
 		if not e.ok then
 			iv.broken = { cond = e.failed[1], day = when.day, h = when.h, m = when.m }
 		end

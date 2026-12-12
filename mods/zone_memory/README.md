@@ -14,7 +14,7 @@ what you carried, and the last minute before it ended. A former life is never fo
   hardest gameplay and progression difficulty, never changed, no debug. The moment one is
   lost you get a message, and the day, time and reason are kept. Read-only: the addon never
   changes anything in your game, so it cannot cost you the achievement.
-- **Lost to the Zone progress.** Living Legend (19 steps), Mortal Sin (21) and Operation
+- **Lost to the Zone progress.** Living Legend (20 steps), Mortal Sin (20) and Operation
   Afterglow (10), each step with the day you reached it and the game's own task title for
   the next one. Correct even when installed mid-run.
 - **Growth.** A snapshot of every in-game day (rank, money, carried value, kills, story

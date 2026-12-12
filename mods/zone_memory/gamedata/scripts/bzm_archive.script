@@ -144,6 +144,9 @@ local function tr_fn()
 	return function(id) return id end
 end
 
+-- bump when summary() gains fields: older index entries are rebuilt from the run files
+SUMMARY_VERSION = 2
+
 function summary(run, tr)
 	tr = tr or tr_fn()
 	local death = run.death or {}
@@ -187,8 +190,9 @@ function summary(run, tr)
 		under10 = run.body and run.body.under10,
 		invictus = run.invictus and run.invictus.status,
 		invictus_attempt = run.invictus and run.invictus.attempt,
-		story = bzm_story.counts(run),
-		story_done = bzm_story.total_done(run),
+		sv = SUMMARY_VERSION,
+		story = run.story and bzm_story.counts(run) or nil,
+		story_done = run.story and bzm_story.total_done(run) or nil,
 		pos = death.pos or (run.legacy and run.legacy.pos),
 	}
 end
@@ -285,6 +289,13 @@ function load_index(force)
 		end
 	end
 	idx.runs = clean
+	local old = false
+	for _, r in ipairs(idx.runs) do
+		if (r.sv or 1) < SUMMARY_VERSION then old = true break end
+	end
+	if old and #list_run_files() > 0 then
+		idx = rebuild_index()
+	end
 	sort_runs(idx.runs)
 	index_cache = idx
 	return idx
@@ -338,6 +349,9 @@ end
 function load_run(id)
 	local t, err = load_run_file(run_file(id), id)
 	if t then return t end
+	-- a crash between "old file -> .bak" and ".tmp -> file" leaves a complete .tmp
+	local tmp = load_run_file(run_file(id) .. ".tmp", id)
+	if tmp then return tmp end
 	local b = load_run_file(run_file(id) .. ".bak", id)
 	if b then
 		log("run %s unreadable (%s), using the backup", tostring(id), tostring(err))
@@ -359,6 +373,8 @@ function delete_run(id)
 		end
 	end
 	write_index(idx)
+	-- the index backup still lists the deleted run
+	remove_file(index_file() .. ".bak")
 	return true
 end
 

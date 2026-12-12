@@ -230,4 +230,35 @@ function T.card_export_is_short_markdown()
 	H.eq(bzm_archive.export_card("nope"), nil)
 end
 
+function T.old_index_entries_are_upgraded_from_the_run_files()
+	-- an index written by 0.1 has no story, Invictus or death position
+	local run = make_run("o1", "Old", 30, "dead")
+	run.death = { level = "l01_escape", pos = { x = 1, y = 2, z = 3 }, day = 30 }
+	bzm_archive.save_run(run)
+	local f = io.open(dir .. "zone_memory_index.bzm", "wb")
+	f:write(bzm_util.serialize({ v = 1, runs = { { id = "o1", name = "Old", status = "dead", days = 30 } } }))
+	f:close()
+	bzm_archive.set_lister(function() return { "zone_memory_run_o1.bzm" } end)
+	local idx = bzm_archive.load_index(true)
+	H.eq(idx.runs[1].pos.x, 1, "death position for graves")
+	H.eq(idx.runs[1].story_done, nil, "no story record: not 0")
+end
+
+function T.a_complete_tmp_beats_an_older_backup()
+	local run = make_run("t1", "Krot", 5)
+	bzm_archive.save_run(run)
+	run.day = 6
+	bzm_archive.save_run(run)
+	-- a crash after the old file became .bak and the new one was fully written as .tmp
+	os.rename(dir .. "zone_memory_run_t1.bzm", dir .. "zone_memory_run_t1.bzm.tmp")
+	H.eq(bzm_archive.load_run("t1").day, 6)
+end
+
+function T.deleting_a_run_does_not_leave_it_in_the_index_backup()
+	bzm_archive.save_run(make_run("d1", "A", 2))
+	bzm_archive.save_run(make_run("d2", "B", 3))
+	bzm_archive.delete_run("d1")
+	H.eq(exists(dir .. "zone_memory_index.bzm.bak"), false)
+end
+
 return T

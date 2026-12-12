@@ -1014,14 +1014,7 @@ function memorial(index, tr)
 		} }
 	end
 	if #wall.rows == 0 then wall.lines[1] = line("muted", L("no_data")) end
-	local rec = { id = "records", title = L("s_records"), lines = {} }
-	local labels = { days = "rec_days", story_done = "rec_story", kills = "rec_kills", max_money = "rec_money", artefacts = "rec_artefacts" }
-	for _, x in ipairs(bzm_progress.records(runs)) do
-		local v = x.key == "max_money" and money(x.value) or (x.key == "days" and F("day_n", { day = x.value }) or n(x.value))
-		rec.lines[#rec.lines + 1] = kv(L(labels[x.key]), (x.name or "?") .. " (" .. v .. ")")
-	end
-	if #rec.lines == 0 then rec.lines[1] = line("muted", L("no_data")) end
-	return { wall, rec }
+	return { wall }
 end
 
 -- a short card for Discord (markdown)

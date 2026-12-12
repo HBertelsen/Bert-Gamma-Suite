@@ -118,10 +118,12 @@ end
 local LINE_TITLE = {}
 for _, l in ipairs(bzm_story.LINES) do LINE_TITLE[l.key] = l.title end
 
+-- quiet: "silent" records without a line (a new game that starts with a step done),
+-- true reports one quiet line (installed mid-run), false reports each step
 local function check_story(r, quiet)
 	local res = bzm_story.update(r, has, r.day)
 	local steps = res.steps
-	if #steps == 0 then return end
+	if #steps == 0 or quiet == "silent" then return end
 	if quiet or #steps > 3 then
 		-- steps done before the addon saw them (install mid-run): one line, no flood
 		bzm_model.timeline(r, { k = "story_catch_up", n = #steps })
@@ -185,17 +187,20 @@ function on_day(old_day, new_day)
 	bzm_progress.add_snapshot(r, old_day, values(r))
 end
 
+-- the baselines live in the run: every level change reloads the scripts, and the tracker
+-- marks the new level as seen before this module starts
 local function check_chapters(r)
+	local f = r.flags
 	local rank = r.now and r.now.rank_name
-	if S.rank and rank and rank ~= S.rank then
+	if f.tzr_rank and rank and rank ~= f.tzr_rank then
 		bzm_progress.chapter(r, "rank_up", { rank = rank }, gear(), r.day)
 	end
-	S.rank = rank
+	f.tzr_rank = rank or f.tzr_rank
 	local lv = count_keys(r.seen and r.seen.levels)
-	if S.levels and lv > S.levels then
+	if f.tzr_levels and lv > f.tzr_levels then
 		bzm_progress.chapter(r, "new_level", { level = try(level.name) }, gear(), r.day)
 	end
-	S.levels = lv
+	f.tzr_levels = lv
 end
 
 -------------------------------------------------------------------------------
@@ -333,8 +338,6 @@ end
 local function start(r)
 	S.started = true
 	S.bb = {}
-	S.rank = r.now and r.now.rank_name
-	S.levels = count_keys(r.seen and r.seen.levels)
 	r.flags = r.flags or {}
 	-- former lives, from the archive index
 	local idx = try(bzm_archive.load_index) or { runs = {} }
@@ -349,8 +352,16 @@ local function start(r)
 		bzm_progress.chapter(r, "start", { level = try(level.name) }, gear(), r.day)
 	end
 	bzm_progress.add_snapshot(r, r.day, values(r))
+	if not r.flags.tzr_levels then
+		-- first session ever: today's level is not a new one
+		r.flags.tzr_levels = count_keys(r.seen and r.seen.levels)
+		r.flags.tzr_rank = r.now and r.now.rank_name
+	end
+	check_chapters(r)
 	check_invictus(r)
-	check_story(r, r.story == nil)
+	if r.story == nil then
+		check_story(r, r.mid_run_install and true or "silent")
+	end
 end
 
 local function tick5(r)
@@ -373,10 +384,13 @@ local function on_update()
 		S.t1 = t
 		local a = actor()
 		local hp = a and tonumber(a.health)
+		-- against the last recorded value, so slow bleeding shows too
 		if hp and math.abs(hp - (S.hp or hp)) >= 0.05 then
 			bb({ k = "hp", v = math.floor(hp * 100 + 0.5) / 100 })
+			S.hp = hp
+		elseif hp and not S.hp then
+			S.hp = hp
 		end
-		S.hp = hp
 	end
 	if t - (S.t5 or 0) >= 5000 then
 		S.t5 = t

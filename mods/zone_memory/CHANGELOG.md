@@ -6,7 +6,7 @@ Renamed from Zone Memory and built for Invictus players. Old archives and saves 
 
 - Invictus watch: live checklist of the achievement conditions, message and record when one
   is lost, badge on every run (standing, lost, fallen, achieved). Read-only.
-- Lost to the Zone progress: Living Legend 19, Mortal Sin 21, Operation Afterglow 10 steps,
+- Lost to the Zone progress: Living Legend 20, Mortal Sin 20, Operation Afterglow 10 steps,
   with the day of each step; works after a mid-run install.
 - Growth: one snapshot per day, shown as bar rows; the road: chapters with loadouts.
 - Ghost of the best former life (same-day comparison, messages when you pass it).

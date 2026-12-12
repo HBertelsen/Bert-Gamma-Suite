@@ -95,6 +95,14 @@ function T.achieved()
 	H.eq(r.invictus.status, "achieved")
 end
 
+function T.installed_after_it_was_already_earned()
+	local r = run()
+	r.mid_run_install = true
+	bzm_invictus.update(r, flags({ achieved = true, game_changed = true }), { day = 120, h = 1, m = 0 })
+	H.eq(r.invictus.attempt, true)
+	H.eq(r.invictus.status, "achieved", "the game granted it; changes afterwards do not matter")
+end
+
 function T.death_while_standing_is_fallen()
 	local r = run()
 	bzm_invictus.update(r, flags(), { day = 1, h = 8, m = 0 })

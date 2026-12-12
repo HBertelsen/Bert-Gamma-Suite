@@ -218,7 +218,7 @@ function T.progress_shows_invictus_story_growth_and_the_road()
 	H.contains(t, "ui_bzm_iv_broken")
 	H.contains(t, "ui_bzm_iv_k_died_twice")
 	H.contains(t, "ui_bzm_story_ll")
-	H.contains(t, "1 / 19")
+	H.contains(t, "1 / 20")
 	H.contains(t, "1 / 10")
 	H.contains(t, "lttz_ll_visit_agro_ug_name", "current step named")
 	local bars = 0
