@@ -502,7 +502,7 @@
 		<text>First time in $level.</text>
 	</string>
 	<string id="ui_bzm_tl_first_kill">
-		<text>First $target killed.</text>
+		<text>Killed $target for the first time.</text>
 	</string>
 	<string id="ui_bzm_tl_first_human_kill">
 		<text>First human kill: $target.</text>
