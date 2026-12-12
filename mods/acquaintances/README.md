@@ -1,6 +1,6 @@
 # Acquaintances – people remember you
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
 
 The stalkers you deal with remember you, and their deaths mean something.
 

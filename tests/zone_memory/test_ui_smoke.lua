@@ -580,4 +580,28 @@ function T.timer_hud_shows_hides_toggles_and_follows_the_options()
 	H.eq(H.log_contains("!BZM"), false, table.concat(H.log, " | "))
 end
 
+-- crash 2026-12-12: pda_dynamic_tabs.register asks the engine for the PDA menu at once, and
+-- the engine dereferences a null game UI when that happens in on_game_start
+function T.pda_tab_is_registered_once_the_game_ui_exists()
+	setup_runs()
+	local ui_ready, registered = false, {}
+	_G.pda_dynamic_tabs = { register = function(caption)
+		if not ui_ready then error("PDA menu asked for before the game UI exists (engine crash)") end
+		registered[#registered + 1] = caption
+		return "ept_dynamic_" .. #registered
+	end }
+	bzm_tracker.on_game_start()
+	ui_bzm_journal.on_game_start()
+	M.fire("load_state", {})
+	H.eq(#registered, 0, "nothing registered in on_game_start")
+	ui_ready = true
+	M.fire("actor_on_first_update")
+	H.eq(#registered, 1)
+	H.eq(registered[1], "ui_bzm_pda_tab")
+	M.fire("actor_on_first_update")
+	H.eq(#registered, 1, "only once")
+	_G.pda_dynamic_tabs = nil
+	H.eq(H.log_contains("!BZM"), false, table.concat(H.log, " | "))
+end
+
 return T

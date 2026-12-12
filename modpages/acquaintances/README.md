@@ -3,7 +3,7 @@
 # Acquaintances
 
 *People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0. Part of the Living Zone addons.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.1. Part of the Living Zone addons.
 
 The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.
 

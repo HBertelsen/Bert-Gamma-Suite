@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 – 2026-12-12 – crash fix
+
+- Fixed a crash to desktop while a game loads (access violation in `get_pda_menu`, from
+  `pda_dynamic_tabs` via `ui_bzm_journal.on_game_start`). The Journal tab in the PDA is now
+  added once you are in the game (`actor_on_first_update`), when the game's own HUD is
+  built; before that the PDA menu does not exist yet.
+
 ## 0.3.0 – 2026-12-12 – Run timer
 
 - Run timer on the HUD: play time as `H:MM:SS`, hours past 24, never resets, stored in the

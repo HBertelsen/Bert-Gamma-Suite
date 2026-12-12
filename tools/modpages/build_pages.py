@@ -30,7 +30,7 @@ zm_last = next((j for j in S["zm"]["journal"] if j["kind"] == "last"), None)
 MODS = {
     "zone_memory": {
         "title": "The Zone Remembers",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "tagline": "A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.",
         "pitch": "An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a clean run timer, a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.",
         "features": [
@@ -93,7 +93,7 @@ MODS = {
     },
     "acquaintances": {
         "title": "Acquaintances",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tagline": "People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.",
         "pitch": "The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.",
         "features": [

@@ -383,4 +383,32 @@ function T.greetings_do_not_drain_the_pda()
 	H.eq(drained, 1, "only the new-contact note went through the PDA news helper")
 end
 
+-- crash 2026-12-12 (seen with The Zone Remembers, same code here): the PDA tab must wait
+-- for the game UI; registering in on_game_start makes the engine read a null pointer
+function T.pda_tab_is_registered_once_the_game_ui_exists()
+	local ui_ready, registered = false, {}
+	local fake = { register = function(caption)
+		if not ui_ready then error("PDA menu asked for before the game UI exists (engine crash)") end
+		registered[#registered + 1] = caption
+		return "ept_dynamic_" .. #registered
+	end }
+	rawset(_G, "bzm_tracker", nil)
+	M.install({})
+	M.install_world({})
+	U.install_ui()
+	_G.pda_dynamic_tabs = fake
+	_G.ui_mcm = { get = function() return nil end }
+	bac_tracker.on_game_start()
+	M.fire("load_state", {})
+	H.eq(#registered, 0, "nothing registered in on_game_start")
+	ui_ready = true
+	M.fire("actor_on_first_update")
+	H.eq(#registered, 1)
+	H.eq(registered[1], "ui_bac_pda_tab")
+	M.fire("actor_on_first_update")
+	H.eq(#registered, 1, "only once")
+	_G.pda_dynamic_tabs = nil
+	no_errors()
+end
+
 return T

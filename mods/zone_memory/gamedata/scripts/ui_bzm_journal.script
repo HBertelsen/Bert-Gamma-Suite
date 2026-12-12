@@ -262,6 +262,14 @@ function register_pda_tab()
 	PDA_TAB_ID = tabs.register("ui_bzm_pda_tab", get_pda_ui)
 end
 
+-- pda_dynamic_tabs.register asks the engine for the PDA menu at once; in on_game_start the
+-- game UI does not exist yet and the engine crashes on a null pointer (no pcall can catch
+-- that). The game builds its own HUD in actor_on_first_update, so the tab waits for it too.
+local function register_pda_tab_deferred()
+	UnregisterScriptCallback("actor_on_first_update", register_pda_tab_deferred)
+	bzm_util.safe("journal_ui.register_tab", register_pda_tab)
+end
+
 function on_game_start()
 	RegisterScriptCallback("on_key_press", bzm_util.guard("journal_ui.key", on_key_press))
 	local enabled = true
@@ -270,6 +278,6 @@ function on_game_start()
 		if v ~= nil then enabled = v end
 	end
 	if enabled then
-		bzm_util.safe("journal_ui.register_tab", register_pda_tab)
+		RegisterScriptCallback("actor_on_first_update", register_pda_tab_deferred)
 	end
 end

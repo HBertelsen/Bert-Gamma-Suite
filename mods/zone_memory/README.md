@@ -1,6 +1,6 @@
 # The Zone Remembers – Journal, Past Runs & Invictus
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.0 (formerly Zone
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.1 (formerly Zone
 Memory).*
 
 An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is
@@ -142,7 +142,7 @@ All optional; each addon switches its part on only when the other one is install
 - **Dreams & Nightmares** – dreams are written into the journal as "(dream)", and you may
   dream of your own fallen characters from Past Runs.
 
-## Known limits (0.3.0)
+## Known limits (0.3.1)
 
 - Built and unit-tested outside the game (mock engine + the real DXML parser against
   G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors

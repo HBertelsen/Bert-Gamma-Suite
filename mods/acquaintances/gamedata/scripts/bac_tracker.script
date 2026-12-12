@@ -413,6 +413,11 @@ local function reg(name, fn)
 	RegisterScriptCallback(name, bac_util.guard("tracker." .. name, fn))
 end
 
+local function register_pda_tab_deferred()
+	UnregisterScriptCallback("actor_on_first_update", register_pda_tab_deferred)
+	bac_util.safe("tracker.pda_tab", ui_bac_contacts.register_pda_tab)
+end
+
 function on_game_start()
 	reg("save_state", save_state)
 	reg("load_state", load_state)
@@ -431,6 +436,8 @@ function on_game_start()
 	reg("on_key_press", on_key_press)
 	bac_util.safe("tracker.medkit_hook", hook_medkit_dialogs)
 	if opt("pda_tab", true) then
-		bac_util.safe("tracker.pda_tab", ui_bac_contacts.register_pda_tab)
+		-- not here: the PDA menu does not exist yet in on_game_start and the engine crashes
+		-- when pda_dynamic_tabs asks for it; the game builds its HUD in actor_on_first_update
+		RegisterScriptCallback("actor_on_first_update", register_pda_tab_deferred)
 	end
 end
