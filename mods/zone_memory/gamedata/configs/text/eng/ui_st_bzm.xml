@@ -1120,7 +1120,7 @@
 		<text>the Zone</text>
 	</string>
 	<string id="ui_bzm_lm_ago">
-		<text>-$s s</text>
+		<text>$s s before:</text>
 	</string>
 	<string id="ui_bzm_lm_hit">
 		<text>Hit by $source: $dmg, health $hp</text>

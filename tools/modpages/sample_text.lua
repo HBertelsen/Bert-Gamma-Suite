@@ -256,7 +256,10 @@ out.zm.name = saved.who.name
 out.zm.days = saved.day
 out.zm.timeline = {}
 for _, l in ipairs(bzm_views.timeline(saved, tr)) do out.zm.timeline[#out.zm.timeline + 1] = l.text end
-local row = bzm_views.list_row(bzm_archive.load_index(true).runs[1], tr)
+local row
+for _, sum in ipairs(bzm_archive.load_index(true).runs) do
+	if sum.id == run.id then row = bzm_views.list_row(sum, tr) end
+end
 out.zm.list_row = { title = row.title, sub = row.sub }
 
 -- contacts as they stood

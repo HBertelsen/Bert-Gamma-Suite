@@ -79,7 +79,7 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 | New contact message | on |
 | Death notices | on |
 | Death notices for | people met more than once |
-| Zone Memory timeline | on |
+| The Zone Remembers timeline | on |
 | Contacts window key | none |
 | Contacts tab in the PDA | on |
 
@@ -88,11 +88,11 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 All optional. Each part switches on only when the other addon is installed.
 
 - **Last Words**: an acquaintance always leaves a note, and part of it is written to you.
-- **Zone Memory**: deaths of acquaintances go into the timeline.
+- **The Zone Remembers**: deaths of acquaintances go into the timeline.
 
 The family:
 
-- [Zone Memory](../zone_memory/README.md): your character's diary and every run you played
+- [The Zone Remembers](../zone_memory/README.md): a former life is never forgotten; built for Invictus
 - [Last Words](../last_words/README.md): notes on the dead, written from what really happened
 - [Acquaintances](../acquaintances/README.md): people remember you, and you hear when they die (this page)
 - [Dreams & Nightmares](../dreams/README.md): the last few days follow you into sleep

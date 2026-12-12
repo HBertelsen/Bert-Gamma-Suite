@@ -46,7 +46,7 @@ function bannerShell(o) {
 	return `<div id="shot" style="position:relative;width:${W}px;height:440px;overflow:hidden;background:${o.bg}">
 ${o.back || ''}
 <div style="position:absolute;left:64px;top:${o.titleTop || 118}px;width:${o.titleW || 520}px;color:${o.ink}">
-	<div class="narrow" style="font-weight:700;font-size:92px;line-height:.95;letter-spacing:-1px">${o.title}</div>
+	<div class="narrow" style="font-weight:700;font-size:${o.titleSize || 92}px;line-height:.95;letter-spacing:-1px">${o.title}</div>
 	<div class="serif" style="font-style:italic;font-size:23px;line-height:1.38;margin-top:20px;opacity:.92">${o.sub}</div>
 	<div class="narrow" style="font-size:17px;margin-top:26px;opacity:.62">An addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. by Bert</div>
 </div>
@@ -63,8 +63,10 @@ function zmBanner() {
 		ink: '#ecede5',
 		back: `<div style="position:absolute;left:0;top:0;width:100%;height:96px;background:#d9dbd2"></div>
 			<div style="position:absolute;left:0;top:96px;width:100%;height:5px;background:#2d4338"></div>`,
-		title: 'Zone Memory',
-		sub: 'Your character keeps a diary of every day in the Zone. Every run you ever played stays in the main menu.',
+		title: 'The Zone<br>Remembers',
+		titleSize: 74,
+		titleTop: 122,
+		sub: 'A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.',
 		object: `<div style="position:absolute;left:640px;top:40px;width:640px;height:520px;transform:rotate(-4deg);${grid}box-shadow:-18px 22px 0 rgba(0,0,0,.22)">
 			<div style="position:absolute;left:58px;top:0;bottom:0;width:2px;background:#c4554e"></div>
 			<div style="position:absolute;left:80px;top:28px;right:40px;font:400 34px/44px 'Marck Script',cursive;color:#29408f">${esc(day.header)}</div>
@@ -171,7 +173,7 @@ function zmPastRunsMock() {
 	const tl = S.zm.timeline.slice(-5).map((l) => `<div style="font:400 15px 'PT Sans Narrow';color:#b9b6ad">${esc(l)}</div>`).join('');
 	return `<div id="shot" style="width:${W}px;height:680px;background:#151613;padding:30px 60px;position:relative">
 		<div class="win" style="width:1160px;height:620px;padding:16px 22px">
-			<h1>PAST RUNS</h1>
+			<h1>THE ZONE REMEMBERS</h1>
 			<div style="font:400 15px 'PT Sans Narrow';color:#97958c;margin:2px 0 10px">Every character you played, alive or dead</div>
 			<div style="display:flex;gap:6px;margin-bottom:10px"><span class="btn on">All</span><span class="btn">Fallen</span><span class="btn">Alive</span><span class="btn">Graveyard</span></div>
 			<div style="display:flex;gap:16px">
@@ -264,6 +266,51 @@ function bdrDreamMock() {
 		<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center;font:400 16px 'PT Sans Narrow';color:#6a6a6a">Click or press any key</div>${MOCK}</div>`;
 }
 
+// in-game item styles (bzm_views line items) drawn like ui_bzm_render does
+function itemsHtml(items) {
+	return items.map((it) => {
+		const st = it.style;
+		if (st === 'h2') return `<div style="font:700 18px 'PT Sans Narrow';color:#d7b978;margin:12px 0 4px">${esc(it.text)}</div>`;
+		if (st === 'body') return `<div class="serif" style="font-size:15px;line-height:1.45;color:#dedbd2">${esc(it.text)}</div>`;
+		if (st === 'muted') return `<div style="font:400 15px 'PT Sans Narrow';color:#8f8d86">${esc(it.text)}</div>`;
+		if (st === 'entry_head') return `<div style="font:700 16px 'PT Sans Narrow';color:#d7b978;margin-top:4px">${esc(it.text)}</div>`;
+		if (st === 'bullet') return `<div style="font:400 15px 'PT Sans Narrow';color:#dedbd2;padding-left:10px">- ${esc(it.text)}</div>`;
+		if (st === 'kv') {
+			const lost = /LOST/.test(it.value || '');
+			return `<div style="display:flex;font:400 15px 'PT Sans Narrow';line-height:1.5"><div style="width:36%;color:#969590">${esc(it.key)}</div><div style="color:${lost ? '#e08a7a' : '#dcdcd6'}">${esc(it.value)}</div></div>`;
+		}
+		if (st === 'bars') {
+			const bars = (it.values || []).map((v) => `<div style="width:14px;height:${Math.max(1, Math.round(v * 30))}px;background:#cdaf73;margin-right:2px"></div>`).join('');
+			return `<div style="display:flex;align-items:flex-end;height:40px;font:400 15px 'PT Sans Narrow'"><div style="width:26%;color:#969590;align-self:center">${esc(it.key)}</div><div style="display:flex;align-items:flex-end;width:44%;height:34px">${bars}</div><div style="color:#dcdcd6;align-self:center">${esc(it.first)} -> ${esc(it.last)}</div></div>`;
+		}
+		return '';
+	}).join('');
+}
+
+function zmProgressMock() {
+	const items = [...S.zm.progress_live, ...S.zm.ghost];
+	return `<div id="shot" style="width:${W}px;background:#151613;padding:30px 240px 44px;position:relative">
+		<div class="win" style="width:800px;padding:16px 22px 20px">
+			<h1>JOURNAL</h1>
+			<div style="font:400 15px 'PT Sans Narrow';color:#97958c;margin:2px 0 10px">${esc(S.zm.name)}, Loners, Day 4</div>
+			<div style="display:flex;gap:6px;margin-bottom:12px"><span class="btn">Journal</span><span class="btn">Today so far</span><span class="btn">Timeline</span><span class="btn">Nerd stats</span><span class="btn on">Progress</span></div>
+			<div class="well" style="padding:6px 16px 14px">${itemsHtml(items)}</div>
+		</div>${MOCK}</div>`;
+}
+
+function zmLastMinuteMock() {
+	return `<div id="shot" style="width:${W}px;background:#151613;padding:30px 240px 44px;position:relative">
+		<div class="win" style="width:800px;padding:16px 22px 20px">
+			<h1>THE ZONE REMEMBERS</h1>
+			<div style="display:flex;gap:6px;margin:10px 0 12px"><span class="btn on">Story</span><span class="btn">Journal</span><span class="btn">Timeline</span><span class="btn">Nerd stats</span><span class="btn">Gear</span><span class="btn">Progress</span></div>
+			<div class="well" style="padding:10px 16px 14px">
+				<div style="font:700 24px 'PT Sans Narrow';color:#e6c88c">${esc(S.zm.list_row.title)}</div>
+				<div style="font:400 17px 'PT Sans Narrow';color:#d7786e;margin-bottom:6px">${esc(S.zm.headline)}</div>
+				${itemsHtml(S.zm.last_minute)}
+			</div>
+		</div>${MOCK}</div>`;
+}
+
 // ---------------------------------------------------------------------------
 // how it works: a real sequence, so the steps are numbered
 // ---------------------------------------------------------------------------
@@ -291,13 +338,14 @@ function diagram(o) {
 
 const DIAGRAMS = {
 	zone_memory: () => diagram({
-		bg: '#d9dbd2', ink: '#1e2833', accent: '#3e5a4c', title: 'How Zone Memory works',
+		bg: '#d9dbd2', ink: '#1e2833', accent: '#3e5a4c', title: 'How the Zone remembers',
 		steps: [
-			{ t: 'You play', d: 'Kills, wounds, trades, jobs, artefacts, weather, places and sleep are tracked quietly, per faction, mutant and weapon.' },
-			{ t: 'Each night, a page', d: 'At midnight your character writes a diary entry about the day, in a mood that fits it. You can add your own notes.' },
-			{ t: 'The end of a run', d: 'Death, an ironman life lost or retirement closes the run: an obituary, the last unfinished entry and your gear are kept.' },
-			{ t: 'Past Runs', d: 'From the main menu: every run with its story, journal, timeline, nerd stats and a graveyard across all characters.' },
+			{ t: 'You play', d: 'Kills, wounds, trades, jobs, artefacts and places are tracked quietly. The Invictus conditions and the three storylines are checked as you go.' },
+			{ t: 'Each day is kept', d: 'At midnight a diary page and a snapshot of the day. Rank-ups, story steps and new places open chapters with the loadout you carried.' },
+			{ t: 'The end', d: 'Death keeps the last two minutes, the backpack, the obituary and the last unfinished entry. Invictus lost or fallen is written down.' },
+			{ t: 'Never forgotten', d: 'Past Runs keeps every life. The next character meets the ghost of the best one, and the places where the others fell.' },
 		],
+		foot: 'Read-only towards the game: the addon never changes a flag, a difficulty or the ironman state, so it cannot cost you Invictus.',
 	}),
 	last_words: () => diagram({
 		bg: '#e3dccd', ink: '#2c2620', accent: '#7a2e22', title: 'How a note gets written',
@@ -305,7 +353,7 @@ const DIAGRAMS = {
 			{ t: 'Squads remember', d: 'Where each squad has been, where it was heading and which of its members it has lost.' },
 			{ t: 'A stalker dies', d: 'Sometimes (20 % by default, more for veterans, always for someone you knew) a note is put in the body.' },
 			{ t: 'The note is composed', d: 'From the real facts: faction, rank, mates, the target, the place, the time and what actually killed them.' },
-			{ t: 'You read it', d: 'It opens in its own window. A stash it mentions is real, and the note goes into the Zone Memory journal.' },
+			{ t: 'You read it', d: 'It opens in its own window. A stash it mentions is real, and the note goes into The Zone Remembers journal.' },
 		],
 	}),
 	acquaintances: () => diagram({
@@ -314,7 +362,7 @@ const DIAGRAMS = {
 			{ t: 'You meet', d: 'Talk to a stalker, trade with them, recruit them or get them back on their feet when wounded.' },
 			{ t: 'They remember', d: 'Where and when you met, how often, what you did together. Their relationship to you grows from it.' },
 			{ t: 'You meet again', d: 'On another day they greet you by name, in a way that fits your history and the moment.' },
-			{ t: 'One of them dies', d: 'Anywhere in the Zone, even offline: a PDA message with cause and place, and a Zone Memory timeline entry.' },
+			{ t: 'One of them dies', d: 'Anywhere in the Zone, even offline: a PDA message with cause and place, and a timeline entry in The Zone Remembers.' },
 		],
 	}),
 	dreams: () => diagram({
@@ -325,7 +373,7 @@ const DIAGRAMS = {
 			{ t: 'A mood is chosen', d: 'Nightmare after a near-death, a lost companion, low psy or a bloody day; peace after quiet days; strange at random.' },
 			{ t: 'You wake', d: 'A black screen with a few lines: an opening, one to three images from real events, and the moment of waking.' },
 		],
-		foot: 'Nightmares can cost a little psy health. With Zone Memory installed, dreams go into your journal, and you may dream of your own fallen characters.',
+		foot: 'Nightmares can cost a little psy health. With The Zone Remembers installed, dreams go into your journal, and you may dream of your own fallen characters.',
 	}),
 };
 
@@ -344,8 +392,10 @@ function placeholder(file, what) {
 
 const JOBS = {
 	zone_memory: [
-		['banner.png', zmBanner], ['mock_journal.png', zmJournalMock], ['mock_past_runs.png', zmPastRunsMock],
+		['banner.png', zmBanner], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
+		['mock_journal.png', zmJournalMock], ['mock_past_runs.png', zmPastRunsMock],
 		['how_it_works.png', DIAGRAMS.zone_memory],
+		['shot_progress.png', () => placeholder('img/shot_progress.png', 'The Progress tab of a long Invictus run: the checklist, the three storylines and the growth bars.')],
 		['shot_past_runs.png', () => placeholder('img/shot_past_runs.png', 'The Past Runs screen in the main menu, with a dead ironman run selected on the Story tab.')],
 		['shot_nerd_stats.png', () => placeholder('img/shot_nerd_stats.png', 'The Nerd stats tab of a long run: factions, mutants and weapons.')],
 	],

@@ -1,49 +1,68 @@
-![Zone Memory](img/banner.png)
+![The Zone Remembers](img/banner.png)
 
-# Zone Memory
+# The Zone Remembers
 
-*Your character keeps a diary of every day in the Zone. Every run you ever played stays in the main menu.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.1. Part of the Living Zone addons.
+*A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.*  
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.2.0. Part of the Living Zone addons.
 
-Ironman runs end, and with them everything you lived through. Zone Memory keeps it: a first-person journal written from what actually happened, and a Past Runs screen in the main menu with the story, the journal, a timeline and a page of nerd stats for every character you ever played.
+An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.
 
 ## What it does
 
-- **A diary that writes itself.** Every in-game day your character writes an entry from what really happened: the bandits at the car park, the bloodsucker in the tunnel, the emission sat out in a cellar. Low psy makes it whisper, exhaustion makes it short. Read it in the PDA or on a hotkey, and add your own notes.
-- **Past Runs in the main menu.** The fallen, the retired and the ones still out there. Each run has an obituary and your own epitaph, the full journal with the last unfinished entry, a timeline, the gear you died with, and a text export.
-- **Nerd stats.** Per faction: killed, damage dealt and taken, jobs, money traded, goodwill. Per mutant and per weapon: kills, hit %, headshots, longest kill, jams. Body damage by type and body part, places, records.
-- **A graveyard across runs.** What kills you most, the deadliest places, the average lifespan, a hall of fame. When a new character reaches the place a former one died, stalkers tell the story.
-- **Built for ironman.** The run is archived before the game deletes your saves. Extra ironman lives become lost lives in the story. Normal runs can be retired by hand.
+- **Invictus watch.** A live checklist of G.A.M.M.A.'s Invictus conditions: story mode, ironman from day 1, never died twice, hardest gameplay and progression difficulty, never changed, no debug. The moment one is lost you are told why, and the day is written down. Read-only: it cannot cost you the achievement.
+- **Lost to the Zone progress.** Living Legend, Mortal Sin and Operation Afterglow step by step (19, 21 and 10 steps), with the day of each step and the game's own title for the next one. Right even when installed mid-run.
+- **Growth and the road.** A snapshot of every day shown as bar rows: rank, money, carried value, kills, story steps, distance. The run split into chapters at rank-ups, story steps and first visits, with the loadout you carried.
+- **The ghost of your best run.** Your furthest former character on the same day, side by side with you. A message when you outlive them, and when you get further in the story.
+- **Where they fell, and the last minute.** Stand where a former character died and the Zone reminds you. A dead run keeps its final two minutes: every hit, heal and kill, and the medkits still in the backpack.
+- **A diary that writes itself.** Every in-game day your character writes an entry from what really happened, in a mood that fits it. Read it in the PDA or on a hotkey, and add your own notes.
+- **Past Runs, memorial and records.** Every character you played, with obituary, epitaph, journal, timeline, nerd stats per faction, mutant and weapon, gear, an Invictus badge, a memorial wall and personal records. Export a full text or a short card for Discord.
+
+![The Progress tab: Invictus, the three storylines, growth, the road, and the ghost of your best run.](img/mock_progress.png)  
+*The Progress tab: Invictus, the three storylines, growth, the road, and the ghost of your best run.*
+
+![A dead run keeps its last minute and what was left in the backpack.](img/mock_last_minute.png)  
+*A dead run keeps its last minute and what was left in the backpack.*
 
 ![The journal in the PDA or on a hotkey. Entries from the other Living Zone addons are marked (found note) and (dream).](img/mock_journal.png)  
 *The journal in the PDA or on a hotkey. Entries from the other Living Zone addons are marked (found note) and (dream).*
 
-![Past Runs: every character, with the story of how each one ended.](img/mock_past_runs.png)  
-*Past Runs: every character, with the story of how each one ended.*
+![Past Runs in the main menu: every character, with the story of how each one ended.](img/mock_past_runs.png)  
+*Past Runs in the main menu: every character, with the story of how each one ended.*
 
 ## Real text from the addon
 
 Generated by the addon's own code during a test run, not written for this page.
 
+**Invictus, on the Progress tab**
+
+> Standing. Every condition has held since day 1.
+
+**The ghost of the best run**
+
+> Ivan Krotov reached day 61. Torn apart by a chimera, Agroprom Day 4: you / Ivan Krotov on the same day
+
 **From a journal, Day 1**
 
-> Rain in Cordon turned every road into brown soup and every puddle into a question. Crossed into Cordon for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. One more name I'll never know: a bandit, face down in the grass. Put down a blind dog near the road. The flies arrived before I'd finished reloading. Crawled close to the hiss and came back with Jellyfish. Fingers still tingling. Nothing hurts, nothing chases me. Writing this slowly, so it lasts. Past midnight. The dogs are howling again, closer than last night.
+> It rained on Cordon all day – that thin, cold, endless rain that gets under the collar and stays there. New ground: Cordon. Marked on the map where the counter screamed and where the dead lay. Out from behind a wall stepped a bandit, rifle up. Mine was faster. Killed a blind dog. Its eyes stayed open; closed them with the toe of my boot. Fished Jellyfish out of an anomaly field – three bolts, one long breath and a lot of luck. Peaceful, for once. Watched the sunset through a broken roof and didn't think about anything. Tomorrow: Cordon. Need ammo, bandages and a lot of luck.
 
 **From the obituary**
 
-> In memory of Sasha Krot, who wore the Loners colours and earned the title Novice the hard way. The Zone allowed 4 days. The Zone always sets the terms. Became a meal for a bloodsucker in Garbage, near the train depot, at 00:10. Mutant tally, mostly blind dogs: 4. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. All that remained: 2 500 roubles and the AK-74, still loaded. Good hunting, wherever the road goes now.
+> In memory of Sasha Krot, who wore the Loners colours and earned the title Experienced the hard way. 4 days of bolts, bullets and bad vodka. Dragged down by a bloodsucker at 00:10, in Garbage, near the train depot. The Zone feeds its own. Killed 5 blind dogs. The Zone's beasts had good reason to fear that scent. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. Left behind 11 800 roubles and a battered AK-74. The Zone gives, the Zone takes. Mostly it takes.
 
 **The last entry, unfinished**
 
-> It's in the room with me. Can't see it, but the air is wrong, right ther
+> Killed a blind dog and cut off what the traders pay for. Left the rest steaming in the grass. Something big moving in the bushes, circling. I can hear it breathing. If it comes from the left I
 
 ## How it works
 
-![How Zone Memory works](img/how_it_works.png)
+![How The Zone Remembers works](img/how_it_works.png)
 
 ## Screenshots
 
 In-game screenshots are coming. The images above are mockups made from real addon text; the in-game look differs.
+
+![The Progress tab of a long Invictus run](img/shot_progress.png)  
+*The Progress tab of a long Invictus run*
 
 ![Past Runs in the main menu](img/shot_past_runs.png)  
 *Past Runs in the main menu*
@@ -60,6 +79,7 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 - S.T.A.L.K.E.R. Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them); DXML for the main-menu button
 - MCM for options (defaults work without it)
 - Dynamic PDA tabs for the Journal tab (G.A.M.M.A. has them); otherwise use the hotkey
+- Updating from Zone Memory 0.1: replace it; your archive and saves carry over
 
 ## Options (MCM)
 
@@ -74,6 +94,10 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 | Count deaths in normal runs | on |
 | Rumours of the fallen | on |
 | Archive interval | 10 min |
+| Invictus watch | on |
+| Ghost of your best run | on |
+| Where they fell | on |
+| Last minute | on |
 
 ## Works with the other Living Zone addons
 
@@ -85,7 +109,7 @@ All optional. Each part switches on only when the other addon is installed.
 
 The family:
 
-- [Zone Memory](../zone_memory/README.md): your character's diary and every run you played (this page)
+- [The Zone Remembers](../zone_memory/README.md): a former life is never forgotten; built for Invictus (this page)
 - [Last Words](../last_words/README.md): notes on the dead, written from what really happened
 - [Acquaintances](../acquaintances/README.md): people remember you, and you hear when they die
 - [Dreams & Nightmares](../dreams/README.md): the last few days follow you into sleep
@@ -94,5 +118,6 @@ The family:
 
 - Not yet tested in a running game. Every callback is guarded; errors are logged once with !BZM and the game carries on.
 - One UI layout for 4:3 and 16:9.
+- Runs archived before 0.2 have no day-by-day record: their Progress tab says so.
 
 Technical details, uninstall and notes for modders: [mods/zone_memory/README.md](../../mods/zone_memory/README.md).

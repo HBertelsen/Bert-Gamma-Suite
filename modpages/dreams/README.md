@@ -12,7 +12,7 @@ After a real sleep you may wake up remembering a dream. It is woven from your la
 - **From what happened.** Mutants and people you killed, the thing that nearly got you, a companion who died, places, an emission, an artefact, money, rain. Each becomes an image in the dream.
 - **Four moods.** Nightmare after a near-death, a lost companion, low psy, a bloody day, an emission or a boss mutant. A quiet dream after quiet days. A memory most nights. A strange one when the Zone feels like it.
 - **Nightmares cost something.** Waking from one takes a little psy health. You can turn it off.
-- **Your fallen characters.** With Zone Memory installed you may dream of a character you played before and lost, without knowing why the face is familiar. Dreams go into the journal.
+- **Your fallen characters.** With The Zone Remembers installed you may dream of a character you played before and lost, without knowing why the face is familiar. Dreams go into the journal.
 
 ![The dream appears on a black screen right after you wake, and closes on a click or a key.](img/mock_dream.png)  
 *The dream appears on a black screen right after you wake, and closes on a click or a key.*
@@ -70,11 +70,11 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 
 All optional. Each part switches on only when the other addon is installed.
 
-- **Zone Memory**: dreams go into your journal, and you may dream of your own fallen characters.
+- **The Zone Remembers**: dreams go into your journal, and you may dream of your own fallen characters.
 
 The family:
 
-- [Zone Memory](../zone_memory/README.md): your character's diary and every run you played
+- [The Zone Remembers](../zone_memory/README.md): a former life is never forgotten; built for Invictus
 - [Last Words](../last_words/README.md): notes on the dead, written from what really happened
 - [Acquaintances](../acquaintances/README.md): people remember you, and you hear when they die
 - [Dreams & Nightmares](../dreams/README.md): the last few days follow you into sleep (this page)

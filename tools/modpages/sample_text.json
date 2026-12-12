@@ -164,7 +164,7 @@
       {
         "header": "Day 1",
         "kind": "day",
-        "text": "Rain on Cordon since morning. Boots soaked through within the hour, and even the Geiger counter sounded drowned. So this is Cordon. Smaller than the stories, and uglier. A short, ugly fight with a bandit. The silence after was the worst part. Killed a blind dog. Its eyes stayed open; closed them with the toe of my boot. Picked up something the traders will want: Jellyfish, glowing faintly in my glove like it knew my name. Calm tonight. The fire crackles, somebody's guitar at the next camp is out of tune, and it's perfect. Still breathing. I write that down every night, just in case."
+        "text": "It rained on Cordon all day -- that thin, cold, endless rain that gets under the collar and stays there. New ground: Cordon. Marked on the map where the counter screamed and where the dead lay. Out from behind a wall stepped a bandit, rifle up. Mine was faster. Killed a blind dog. Its eyes stayed open; closed them with the toe of my boot. Fished Jellyfish out of an anomaly field -- three bolts, one long breath and a lot of luck. Peaceful, for once. Watched the sunset through a broken roof and didn't think about anything. Tomorrow: Cordon. Need ammo, bandages and a lot of luck."
       },
       {
         "header": "Day 2, 00:11  (found note)",
@@ -184,17 +184,17 @@
       {
         "header": "Day 2",
         "kind": "day",
-        "text": "Rain hammered Cordon from first light. The ditches ran full, and something dead floated past in one of them. Faced a bloodsucker and lived. Hands didn't stop shaking for an hour. Got cornered by blind dogs in a ditch. Shot 3 before the rest lost their nerve. Took a bloodsucker at 295 metres with the wind pushing at the barrel. Lucky or good; I'll take either. Slept 7 hours with one ear open. Something scratched at the door around midnight. Quiet. Even the counter has nothing to say. Savouring it. Still breathing. I write that down every night, just in case."
+        "text": "Drizzle over Cordon, never quite enough to call rain, never quite stopping. Smoked under a bridge and listened to it. Faced a bloodsucker and lived. Hands didn't stop shaking for an hour. Dusk brought blind dogs out of the trees. 3 of them won't hunt again. Picked off a bloodsucker across 295 metres of open field. Never even saw the face. Crashed for 7 hours. Woke up stiff, cold and alive. I'll take it. Nothing hurts, nothing chases me. Writing this slowly, so it lasts. Tomorrow, the same: bolts, bullets, prayers."
       },
       {
         "header": "Day 3",
         "kind": "day",
-        "text": "Rain in Garbage turned every road into brown soup and every puddle into a question. Crossed into Garbage for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. Word gets around in the Zone. Apparently I'm Experienced now -- a fancier word for still alive. Calm tonight. The fire crackles, somebody's guitar at the next camp is out of tune, and it's perfect. Past midnight. The dogs are howling again, closer than last night."
+        "text": "Garbage was drowning. Water dripping off my hood into my eyes, rifle wrapped in a plastic bag. Crossed into Garbage for the first time, the old stalkers' warnings going round my head like a song I couldn't shake. Heard someone say \"Experienced\" when I walked past. Took a moment to realise they meant me. Quiet. Even the counter has nothing to say. Savouring it. Tomorrow: Garbage. Need ammo, bandages and a lot of luck."
       },
       {
         "header": "Day 4, 00:10  (last entry)",
         "kind": "last",
-        "text": "Killed a blind dog and cut off what the traders pay for. Left the rest steaming in the grass. It's in the room with me. Can't see it, but the air is wrong, right ther"
+        "text": "Killed a blind dog and cut off what the traders pay for. Left the rest steaming in the grass. Something big moving in the bushes, circling. I can hear it breathing. If it comes from the left I"
       }
     ],
     "last_minute": [
@@ -204,23 +204,23 @@
       },
       {
         "style": "bullet",
-        "text": "-13.0 s  Hit by a blind dog: 12%, health 80%"
+        "text": "13.0 s before:  Hit by a blind dog: 12%, health 80%"
       },
       {
         "style": "bullet",
-        "text": "-9.0 s  Killed a blind dog"
+        "text": "9.0 s before:  Killed a blind dog"
       },
       {
         "style": "bullet",
-        "text": "-9.0 s  Hit by a blind dog: 9%, health 80%"
+        "text": "9.0 s before:  Hit by a blind dog: 9%, health 80%"
       },
       {
         "style": "bullet",
-        "text": "-9.0 s  Used bandage"
+        "text": "9.0 s before:  Used bandage"
       },
       {
         "style": "bullet",
-        "text": "-0.0 s  Hit by a bloodsucker: 90%, health 80%"
+        "text": "0.0 s before:  Hit by a bloodsucker: 90%, health 80%"
       },
       {
         "key": "Still in the backpack",
@@ -229,8 +229,8 @@
       }
     ],
     "list_row": {
-      "sub": "Duty - Day 61 - Invictus: fallen  |  Torn apart by a chimera, Agroprom",
-      "title": "Ivan Krotov"
+      "sub": "Loners - Day 4 - Ironman - Invictus: fallen  |  Torn apart by a bloodsucker, Garbage",
+      "title": "Sasha Krot"
     },
     "memorial": [
       [
@@ -249,7 +249,7 @@
       ]
     ],
     "name": "Sasha Krot",
-    "obituary": "Sasha Krot of the Loners, a stalker of Experienced standing, is gone from the campfires now. 4 days in the Zone. Long enough to stop being a rookie, not long enough to get lucky. Fell to a bloodsucker in the rain in Garbage, near the train depot, around 00:10. Not much was left to bury. Mutant tally, mostly blind dogs: 5. Longest shot on record: 295 metres, made with the AK-74. Left behind 11 800 roubles and a battered AK-74. May the emissions pass gently, wherever the road ends.",
+    "obituary": "In memory of Sasha Krot, who wore the Loners colours and earned the title Experienced the hard way. 4 days of bolts, bullets and bad vodka. Dragged down by a bloodsucker at 00:10, in Garbage, near the train depot. The Zone feeds its own. Killed 5 blind dogs. The Zone's beasts had good reason to fear that scent. Once dropped a target at 295 metres with the AK-74. The bar still argues over whether it happened. Left behind 11 800 roubles and a battered AK-74. The Zone gives, the Zone takes. Mostly it takes.",
     "progress_live": [
       {
         "style": "h2",

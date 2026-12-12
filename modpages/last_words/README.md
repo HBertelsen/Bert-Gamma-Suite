@@ -66,11 +66,11 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 All optional. Each part switches on only when the other addon is installed.
 
 - **Acquaintances**: people who knew you always leave a note, partly written to you.
-- **Zone Memory**: notes you read go into your journal.
+- **The Zone Remembers**: notes you read go into your journal.
 
 The family:
 
-- [Zone Memory](../zone_memory/README.md): your character's diary and every run you played
+- [The Zone Remembers](../zone_memory/README.md): a former life is never forgotten; built for Invictus
 - [Last Words](../last_words/README.md): notes on the dead, written from what really happened (this page)
 - [Acquaintances](../acquaintances/README.md): people remember you, and you hear when they die
 - [Dreams & Nightmares](../dreams/README.md): the last few days follow you into sleep
