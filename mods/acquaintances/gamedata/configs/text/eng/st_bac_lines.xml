@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="bac_greet_again_1">
+		<text>$you! Didn't expect to run into a familiar face in $level.</text>
+	</string>
+	<string id="bac_greet_again_2">
+		<text>Hey, $you. Still in one piece, I see -- the Zone must like you.</text>
+	</string>
+	<string id="bac_greet_again_3">
+		<text>Look who it is. What brings you to $level, $you?</text>
+	</string>
+	<string id="bac_greet_again_4">
+		<text>Ah, $you. Sit down a minute and rest your legs; the bolts can wait.</text>
+	</string>
+	<string id="bac_greet_again_5">
+		<text>Well, $level just got a little less lonely. Hello, $you.</text>
+	</string>
+	<string id="bac_greet_again_6">
+		<text>$you, brother! Keep your head down around here -- $level has been restless lately.</text>
+	</string>
+	<string id="bac_greet_again_7">
+		<text>Good hunting, $you. If you find anything shiny, remember who said hello first.</text>
+	</string>
+	<string id="bac_greet_again_8">
+		<text>There you are, $you. Was just telling the lads you'd turn up in $level sooner or later.</text>
+	</string>
+	<string id="bac_greet_again_9">
+		<text>Hello again, $you. A friendly face in $level -- now that's an artefact worth finding.</text>
+	</string>
+	<string id="bac_greet_again_10">
+		<text>Oh, it's you, $you. For a second I took you for a zombie -- you walk just like one.</text>
+	</string>
+	<string id="bac_greet_again_11">
+		<text>Still breathing, $you? Good -- there are fewer old faces around $level every week.</text>
+	</string>
+	<string id="bac_greet_again_12">
+		<text>Ha, $you! Tell me you brought vodka, or at least a decent story from the road.</text>
+	</string>
+	<string id="bac_greet_again_13">
+		<text>Knock on wood, $you -- we keep running into each other and neither of us is dead yet.</text>
+	</string>
+	<string id="bac_greet_long_1">
+		<text>$you! $days days without a word -- I was starting to think the Zone had swallowed you whole.</text>
+	</string>
+	<string id="bac_greet_long_2">
+		<text>Well, I'll be damned -- $you, after $days days. And here I'd already drunk to your memory.</text>
+	</string>
+	<string id="bac_greet_long_3">
+		<text>It's been $days days, $you. Last time we talked, I swear you had fewer scars.</text>
+	</string>
+	<string id="bac_greet_long_4">
+		<text>$you, as I live and breathe. After $days days I'd started talking about you in the past tense.</text>
+	</string>
+	<string id="bac_greet_long_5">
+		<text>Back in $met_level you were just another rookie, $you. Now you vanish for $days days and come back a veteran.</text>
+	</string>
+	<string id="bac_greet_long_6">
+		<text>Hey, stranger. $days days is a long time in the Zone -- long enough to forget a face, but not yours, $you.</text>
+	</string>
+	<string id="bac_greet_long_7">
+		<text>We met in $met_level, $you, and I had a feeling you'd last. Then $days days without news had me doubting it.</text>
+	</string>
+	<string id="bac_greet_long_8">
+		<text>The Zone taketh, and sometimes it giveth back. $days days, $you -- welcome home.</text>
+	</string>
+	<string id="bac_greet_long_9">
+		<text>I've known you since $met_level, $you, and $days days is too long between drinks. Sit down and tell me everything.</text>
+	</string>
+	<string id="bac_greet_trader_1">
+		<text>Ah, my favourite customer. What have you dragged out of the Zone this time, $you?</text>
+	</string>
+	<string id="bac_greet_trader_2">
+		<text>$you, your last deal was honest, and honest is rare out here. Let's see what you've got.</text>
+	</string>
+	<string id="bac_greet_trader_3">
+		<text>Back for business, $you? I put a few things aside for you -- not for just anybody, mind.</text>
+	</string>
+	<string id="bac_greet_trader_4">
+		<text>Whatever you're selling, $you, I'm buying -- unless it glows too much, then we haggle.</text>
+	</string>
+	<string id="bac_greet_trader_5">
+		<text>Roubles or artefacts, $you -- either one makes us friends. Let's talk.</text>
+	</string>
+	<string id="bac_greet_trader_6">
+		<text>$you, if Sidorovich ever offered you more than I did, the old toad was lying. What do you need?</text>
+	</string>
+	<string id="bac_greet_trader_7">
+		<text>Business first, vodka after, $you. That's how we did it last time, and nobody got cheated.</text>
+	</string>
+	<string id="bac_greet_comrade_1">
+		<text>$you! Last time we walked together we both came back, and in my book that's a good omen.</text>
+	</string>
+	<string id="bac_greet_comrade_2">
+		<text>My old partner! I still dream about that fight, $you -- and in the dream we still win.</text>
+	</string>
+	<string id="bac_greet_comrade_3">
+		<text>$you, brother. Some people you trade with and some you drink with -- you, I'd follow into an anomaly field.</text>
+	</string>
+	<string id="bac_greet_comrade_4">
+		<text>Need a second rifle again, $you? Say the word and I'll pack my bolts.</text>
+	</string>
+	<string id="bac_greet_comrade_5">
+		<text>There's my comrade. You still owe me a tin of stew from the road, $you -- don't think I forgot.</text>
+	</string>
+	<string id="bac_greet_comrade_6">
+		<text>The others never believe half of what we saw out there, $you, so you'd better back me up tonight.</text>
+	</string>
+	<string id="bac_greet_comrade_7">
+		<text>Walked a lot of bad roads with you, $you, and every one felt shorter for it.</text>
+	</string>
+	<string id="bac_greet_saved_1">
+		<text>$you! If it weren't for you, I'd be feeding the crows right now -- I haven't forgotten.</text>
+	</string>
+	<string id="bac_greet_saved_2">
+		<text>There's the one who patched me up. Anything you need, $you -- you only have to ask.</text>
+	</string>
+	<string id="bac_greet_saved_3">
+		<text>$you, I still have the scar, and I still have my life. The second one is your doing.</text>
+	</string>
+	<string id="bac_greet_saved_4">
+		<text>Every night I drink one for you, $you. Without your bandages I'd have bled out in the grass.</text>
+	</string>
+	<string id="bac_greet_saved_5">
+		<text>Look who it is -- my guardian angel with a rifle. I owe you, $you, and I pay my debts.</text>
+	</string>
+	<string id="bac_greet_saved_6">
+		<text>Hey, $you. I wrote to my mother about you, and now a candle burns in a church back home with your name on it.</text>
+	</string>
+	<string id="bac_greet_saved_7">
+		<text>Most people would have stepped over me and checked my pockets, $you. You stopped.</text>
+	</string>
+	<string id="bac_greet_hostile_1">
+		<text>We used to share a fire, $you. Walk away now, while I still remember that.</text>
+	</string>
+	<string id="bac_greet_hostile_2">
+		<text>Don't come any closer, $you. The next step decides which end of my rifle you're looking at.</text>
+	</string>
+	<string id="bac_greet_hostile_3">
+		<text>So it's $you. Things have changed -- take one more step and find out how much.</text>
+	</string>
+	<string id="bac_greet_hostile_4">
+		<text>I know your face, $you, and right now that's the only reason you're still breathing.</text>
+	</string>
+	<string id="bac_greet_hostile_5">
+		<text>Keep your hands where I can see them, $you. Old acquaintance won't stop a bullet.</text>
+	</string>
+	<string id="bac_greet_hostile_6">
+		<text>You picked the wrong side, $you, and out here sides are written in blood.</text>
+	</string>
+	<string id="bac_greet_hostile_7">
+		<text>Turn around, $you. Next time we meet, I won't waste breath on hello.</text>
+	</string>
+	<string id="bac_greet_hurt_1">
+		<text>$you, you look like a bloodsucker chewed you up and spat you out. Sit down before you fall down.</text>
+	</string>
+	<string id="bac_greet_hurt_2">
+		<text>God, $you, you're bleeding all over the place. Here, take my bandage -- no arguments.</text>
+	</string>
+	<string id="bac_greet_hurt_3">
+		<text>$you? You're white as a ghost -- drink this vodka and let me look at that wound.</text>
+	</string>
+	<string id="bac_greet_hurt_4">
+		<text>Easy, $you, easy. You're leaving a red trail a blind dog could follow.</text>
+	</string>
+	<string id="bac_greet_hurt_5">
+		<text>Who did this to you, $you? Sit, breathe -- the Zone can wait until you stop bleeding.</text>
+	</string>
+	<string id="bac_greet_hurt_6">
+		<text>Look at the state of you, $you. Don't you dare die on me now that I've found you again.</text>
+	</string>
+	<string id="bac_greet_hurt_7">
+		<text>Hold still, $you, you're shaking. Whatever you ran into, it nearly won.</text>
+	</string>
+	<string id="bac_greet_night_1">
+		<text>Out in the dark at this hour, $you? Come closer to the fire before something mistakes you for dinner.</text>
+	</string>
+	<string id="bac_greet_night_2">
+		<text>Quiet, $you -- the night has ears out here. Sit with me and keep watch a while.</text>
+	</string>
+	<string id="bac_greet_night_3">
+		<text>Didn't recognise you in the dark, $you. Nearly put a round in you, so don't sneak up like that.</text>
+	</string>
+	<string id="bac_greet_night_4">
+		<text>A familiar face at night -- best thing in the Zone, $you. Everything else out here has too many teeth.</text>
+	</string>
+	<string id="bac_greet_night_5">
+		<text>Late for walking, $you. The dogs are hunting and the dead don't sleep, so stay by the fire till dawn.</text>
+	</string>
+	<string id="bac_greet_night_6">
+		<text>Evening, $you -- or morning, who can tell anymore. Pull up a crate; the kettle's still warm.</text>
+	</string>
+	<string id="bac_greet_many_1">
+		<text>$you again! That's $times times our paths have crossed -- either it's fate, or you're following me.</text>
+	</string>
+	<string id="bac_greet_many_2">
+		<text>Met you $times times now, $you, and you've never once tried to rob me. In the Zone, that's practically family.</text>
+	</string>
+	<string id="bac_greet_many_3">
+		<text>$times meetings and we're both still alive, $you. The Zone must be saving us for something.</text>
+	</string>
+	<string id="bac_greet_many_4">
+		<text>Ha, $you! We've bumped into each other $times times already -- the lads will start calling us brothers.</text>
+	</string>
+	<string id="bac_greet_many_5">
+		<text>You again, $you. After $times meetings, I'm going to start charging you for the company.</text>
+	</string>
+	<string id="bac_greet_many_6">
+		<text>Crossed paths $times times, $you, and not a single bottle from you. Shame on you.</text>
+	</string>
+	<string id="bac_greet_fac_stalker_1">
+		<text>Good hunting, $you. The Zone giveth and the Zone taketh -- let's hope it's feeling generous today.</text>
+	</string>
+	<string id="bac_greet_fac_stalker_2">
+		<text>$you! Come sit by the fire -- there's a guitar, half a bottle, and nobody here asks questions.</text>
+	</string>
+	<string id="bac_greet_fac_stalker_3">
+		<text>Heard Sidorovich raised the prices again, $you. That old toad will die rich and the rest of us will die broke.</text>
+	</string>
+	<string id="bac_greet_fac_stalker_4">
+		<text>Throw your bolts and watch your back, $you -- and never say 'last' out here, it's bad luck.</text>
+	</string>
+	<string id="bac_greet_fac_bandit_1">
+		<text>Oi, $you! Relax, bratan, nobody's touching your pockets -- you're one of ours, sort of.</text>
+	</string>
+	<string id="bac_greet_fac_bandit_2">
+		<text>Look who it is, lads -- $you, the only honest crook in the Zone. Want a smoke?</text>
+	</string>
+	<string id="bac_greet_fac_bandit_3">
+		<text>Ha, $you, you old dog -- got roubles to spare? Just kidding, we only shake down strangers.</text>
+	</string>
+	<string id="bac_greet_fac_dolg_1">
+		<text>Greetings, stalker $you. Duty stands guard here -- keep your weapon lowered and your mind clear.</text>
+	</string>
+	<string id="bac_greet_fac_dolg_2">
+		<text>Good to see you, $you. Every mutant you put down brings the Zone one step closer to being cleansed.</text>
+	</string>
+	<string id="bac_greet_fac_dolg_3">
+		<text>At ease, $you. If you saw any Freedom degenerates on the way, report it to the officer on duty.</text>
+	</string>
+	<string id="bac_greet_fac_freedom_1">
+		<text>Hey, $you, peace! Pull up a crate -- the herbs are fresh and the guitar's almost in tune.</text>
+	</string>
+	<string id="bac_greet_fac_freedom_2">
+		<text>$you, my friend! No rules, no ranks, no Duty stiffs -- just free people and warm beer.</text>
+	</string>
+	<string id="bac_greet_fac_freedom_3">
+		<text>Chill, $you, nobody's shooting anybody here. Freedom means you sit down without asking permission.</text>
+	</string>
+	<string id="bac_greet_fac_csky_1">
+		<text>Good to see you, $you. Lebedev says the Zone learns from us as much as we learn from it.</text>
+	</string>
+	<string id="bac_greet_fac_csky_2">
+		<text>$you! Clear Sky remembers its friends -- tell us what you've seen out there, every detail helps.</text>
+	</string>
+	<string id="bac_greet_fac_csky_3">
+		<text>Careful out there, $you. The emissions keep getting stronger, and we still don't know why -- but we will.</text>
+	</string>
+	<string id="bac_greet_fac_ecolog_1">
+		<text>Ah, $you! Statistically you should be dead by now, which makes you a very interesting data point.</text>
+	</string>
+	<string id="bac_greet_fac_ecolog_2">
+		<text>Hello, $you! If you come across unusual samples -- tissue, soil, artefacts -- the lab pays well.</text>
+	</string>
+	<string id="bac_greet_fac_ecolog_3">
+		<text>$you, welcome. Professor Sakharov asked about you just yesterday -- well, about the samples, but still.</text>
+	</string>
+	<string id="bac_greet_fac_killer_1">
+		<text>$you. Good to see a professional -- if you need work, I know clients who pay in hard currency.</text>
+	</string>
+	<string id="bac_greet_fac_killer_2">
+		<text>Contract or coincidence, $you? Either way we're on the same side today, so let's keep it that way.</text>
+	</string>
+	<string id="bac_greet_fac_killer_3">
+		<text>Easy, $you, we're off the clock. Clients come and go; reliable people are harder to find.</text>
+	</string>
+	<string id="bac_greet_fac_army_1">
+		<text>Stalker $you. You're on record as cooperative, so carry on -- and keep your papers in order.</text>
+	</string>
+	<string id="bac_greet_fac_army_2">
+		<text>Halt -- oh, it's you, $you. Proceed, but stay out of restricted sectors, by order of command.</text>
+	</string>
+	<string id="bac_greet_fac_army_3">
+		<text>Regulations say I should search you, $you, but your record is clean. Move along, and no trouble.</text>
+	</string>
+	<string id="bac_greet_fac_monolith_1">
+		<text>The Monolith sees you, $you. Walk in its light, and the Zone will not devour you.</text>
+	</string>
+	<string id="bac_greet_fac_monolith_2">
+		<text>Glory to the Monolith, $you! The Stone has spoken your name in our prayers.</text>
+	</string>
+	<string id="bac_greet_fac_monolith_3">
+		<text>$you, the Wish Granter waits for the faithful at the heart of the Zone. Have you heard its call?</text>
+	</string>
+	<string id="bac_greet_fac_monolith_4">
+		<text>Kneel with us, $you, if only in spirit. The Monolith shelters those who do not stand against it.</text>
+	</string>
+	<string id="bac_greet_fac_renegade_1">
+		<text>At least somebody still talks to us, $you. Clear Sky threw us out, and everyone else just shoots.</text>
+	</string>
+	<string id="bac_greet_fac_renegade_2">
+		<text>Don't look at us like that, $you. We didn't pick this life -- Clear Sky and the Zone picked it for us.</text>
+	</string>
+	<string id="bac_greet_fac_renegade_3">
+		<text>Hey, $you. Out here a renegade's only friends are a rifle and a grudge -- and you, apparently.</text>
+	</string>
+	<string id="bac_greet_fac_greh_1">
+		<text>We dreamed of you, $you. You were walking toward the centre, and the Zone was smiling.</text>
+	</string>
+	<string id="bac_greet_fac_greh_2">
+		<text>The Zone whispers your name to us at night, $you. Do you whisper back?</text>
+	</string>
+	<string id="bac_greet_fac_greh_3">
+		<text>Welcome, $you. One day you will understand -- there is no outside of the Zone, only rooms we have not entered yet.</text>
+	</string>
+	<string id="bac_greet_fac_isg_1">
+		<text>Identity confirmed: $you. Proceed, and forget you saw us.</text>
+	</string>
+	<string id="bac_greet_fac_isg_2">
+		<text>You again, $you. Keep moving -- this sector is classified.</text>
+	</string>
+	<string id="bac_greet_fac_isg_3">
+		<text>We know where you've been, $you. Keep quiet about where we are, and we stay friendly.</text>
+	</string>
+	<string id="bac_dead_mutant_1">
+		<text>$name was killed by $killer in $level. The body has not been recovered.</text>
+	</string>
+	<string id="bac_dead_mutant_2">
+		<text>Contact lost: $name. Last signal came from $level; stalkers report $killer in the area.</text>
+	</string>
+	<string id="bac_dead_mutant_3">
+		<text>In $level, $name fell to $killer. Somebody pour one out tonight.</text>
+	</string>
+	<string id="bac_dead_mutant_4">
+		<text>PDA signal lost: $name, $level. Cause of death: attacked by $killer.</text>
+	</string>
+	<string id="bac_dead_mutant_5">
+		<text>Bad news from $level: $killer caught $name out in the open.</text>
+	</string>
+	<string id="bac_dead_mutant_6">
+		<text>Another one gone in $level -- $name, torn apart by $killer.</text>
+	</string>
+	<string id="bac_dead_stalker_1">
+		<text>$name was shot dead by $killer in $level. Nobody has claimed the body.</text>
+	</string>
+	<string id="bac_dead_stalker_2">
+		<text>Contact lost: $name, killed in $level. Witnesses say $killer fired first.</text>
+	</string>
+	<string id="bac_dead_stalker_3">
+		<text>In $level, $killer gunned down $name. The campfire will be quieter tonight.</text>
+	</string>
+	<string id="bac_dead_stalker_4">
+		<text>Report from $level: $name died in a firefight with $killer.</text>
+	</string>
+	<string id="bac_dead_stalker_5">
+		<text>$name is dead -- caught by $killer on a road in $level. The PDA stopped mid-message.</text>
+	</string>
+	<string id="bac_dead_stalker_6">
+		<text>Network update: $name, killed by $killer in $level. Rest easy, stalker.</text>
+	</string>
+	<string id="bac_dead_player_1">
+		<text>$name was killed in $level. The PDA log shows the last shot came from your weapon.</text>
+	</string>
+	<string id="bac_dead_player_2">
+		<text>Contact lost: $name, $level. You knew that face -- and you pulled the trigger anyway.</text>
+	</string>
+	<string id="bac_dead_player_3">
+		<text>$name is dead in $level, killed by your hand. Once, the two of you shared a fire.</text>
+	</string>
+	<string id="bac_dead_player_4">
+		<text>In $level, you killed $name. The network will call it one more death; you will remember it as more.</text>
+	</string>
+	<string id="bac_dead_unknown_1">
+		<text>$name is dead. Last PDA signal from $level; cause unknown.</text>
+	</string>
+	<string id="bac_dead_unknown_2">
+		<text>Contact lost: $name. The PDA went silent somewhere in $level, and nobody knows why.</text>
+	</string>
+	<string id="bac_dead_unknown_3">
+		<text>$name was found dead in $level, without a mark anyone could explain.</text>
+	</string>
+	<string id="bac_dead_unknown_4">
+		<text>The Zone took $name in $level. How, nobody can say.</text>
+	</string>
+	<string id="bac_dead_unknown_5">
+		<text>PDA signal lost: $name, $level. Anomaly, emission or worse -- no one saw it happen.</text>
+	</string>
+	<string id="bac_dead_epitaph_1">
+		<text>You first met $name in $met_level. It feels like yesterday.</text>
+	</string>
+	<string id="bac_dead_epitaph_2">
+		<text>Ever since $met_level, $name had been one of the faces you counted on seeing again. Not anymore.</text>
+	</string>
+	<string id="bac_dead_epitaph_3">
+		<text>Somewhere in $met_level is the spot where you and $name first shook hands. Nobody else will remember it.</text>
+	</string>
+	<string id="bac_dead_epitaph_4">
+		<text>You met $name in $met_level, and the contact is still in your PDA. You leave it there.</text>
+	</string>
+	<string id="bac_dead_epitaph_5">
+		<text>$name, $met_level. One more name on a list you never wanted to keep.</text>
+	</string>
+	<string id="bac_dead_epitaph_6">
+		<text>Spill a drop of vodka for $name tonight. You two met in $met_level, a lifetime ago.</text>
+	</string>
+	<string id="bac_dead_epitaph_7">
+		<text>The Zone felt a little less empty with $name in it. You remember $met_level, and the first hello.</text>
+	</string>
+</string_table>

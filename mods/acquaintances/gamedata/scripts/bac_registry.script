@@ -1,0 +1,326 @@
+--[[
+	Acquaintances - bac_registry
+	Who the player knows, how they met, what they did together, and the lines those people
+	say or that are said about them. Pure Lua; tr(id) returns id itself when a string is
+	missing. Templates: configs/text/eng/st_bac_lines.xml, catalog docs/acquaintances/templates.md
+--]]
+
+COOLDOWN_REAL = 45      -- real seconds between any two greetings
+LONG_DAYS = 5           -- "long time no see" after this many in-game days
+MANY_TIMES = 5          -- "we keep running into each other" after this many meetings
+MAX_PEOPLE = 300
+
+FACTION_KEYS = { "stalker", "bandit", "dolg", "freedom", "csky", "ecolog", "killer",
+	"army", "monolith", "renegade", "greh", "isg" }
+
+REQUESTED_BASES = { "bac_greet_again", "bac_greet_long", "bac_greet_trader",
+	"bac_greet_comrade", "bac_greet_saved", "bac_greet_hostile", "bac_greet_hurt",
+	"bac_greet_night", "bac_greet_many", "bac_dead_mutant", "bac_dead_stalker",
+	"bac_dead_player", "bac_dead_unknown", "bac_dead_epitaph" }
+for _, f in ipairs(FACTION_KEYS) do
+	table.insert(REQUESTED_BASES, "bac_greet_fac_" .. f)
+end
+table.sort(REQUESTED_BASES)
+
+-------------------------------------------------------------------------------
+-- registry
+-------------------------------------------------------------------------------
+
+function new_registry()
+	return { v = 1, people = {}, seq = 0, last_greet_real = nil }
+end
+
+function count(reg)
+	local n = 0
+	for _ in pairs(reg.people) do n = n + 1 end
+	return n
+end
+
+-- the entry for an NPC id, only if it is still the same person
+function lookup(reg, id, name)
+	local e = id ~= nil and reg.people[id] or nil
+	if e and (name == nil or e.name == name) then
+		return e
+	end
+	return nil
+end
+
+local function worth_keeping(e)
+	return e.status == "dead" or (e.times or 0) >= 2 or (e.trades or 0) > 0
+		or (e.helped or 0) > 0 or e.companion
+end
+
+-- a new NPC got the id of someone we knew: the old one is gone for good
+local function retire(reg, e)
+	reg.people[e.id] = nil
+	if not worth_keeping(e) then return end
+	if e.status == "alive" then e.status = "missing" end
+	reg.seq = (reg.seq or 0) + 1
+	e.id = "old_" .. reg.seq
+	reg.people[e.id] = e
+end
+
+-- info: { id, name, faction, rank, icon, level }
+-- how: "talk" | "trade" | "companion" | "helped" | "greet"
+function meet(reg, info, how, day)
+	local e = reg.people[info.id]
+	local new = false
+	if e and e.name ~= info.name then
+		retire(reg, e)
+		e = nil
+	end
+	if not e then
+		e = {
+			id = info.id, name = info.name or "?", met_day = day, met_level = info.level,
+			times = 0, talks = 0, trades = 0, helped = 0, companion = false, greeted = 0,
+			status = "alive",
+		}
+		reg.people[info.id] = e
+		new = true
+	end
+	e.faction = info.faction or e.faction or "stalker"
+	e.rank = info.rank or e.rank
+	e.icon = info.icon or e.icon
+	if e.last_day ~= day then
+		e.times = e.times + 1
+	end
+	e.last_day = day
+	e.last_level = info.level or e.last_level
+	if how == "talk" then
+		e.talks = e.talks + 1
+	elseif how == "trade" then
+		if e.trade_day ~= day then
+			e.trades = e.trades + 1
+			e.trade_day = day
+		end
+	elseif how == "companion" then
+		e.companion = true
+	elseif how == "helped" then
+		e.helped = e.helped + 1
+	end
+	return e, new
+end
+
+function relationship(e)
+	if (e.helped or 0) > 0 then return "saved" end
+	if e.companion then return "comrade" end
+	if (e.trades or 0) >= 3 then return "trader" end
+	if (e.times or 0) >= MANY_TIMES then return "friend" end
+	if (e.times or 0) >= 2 then return "known" end
+	return "once"
+end
+
+-- death: { day, level, cause = { cat, key }, by_player, text }
+function record_death(e, death)
+	if not e or e.status == "dead" then return false end
+	e.status = "dead"
+	death = death or {}
+	e.death = { day = death.day, level = death.level, cause = death.cause,
+		by_player = death.by_player and true or false, text = death.text }
+	return true
+end
+
+-- keep the registry bounded: drop the least important people first
+function cap(reg, max)
+	max = max or MAX_PEOPLE
+	local list = {}
+	for id, e in pairs(reg.people) do
+		local score = (e.last_day or 0)
+		if e.status ~= "alive" then score = score - 50 end
+		if (e.helped or 0) > 0 then score = score + 1000 end
+		if e.companion then score = score + 500 end
+		score = score + math.min(e.trades or 0, 20) * 5 + math.min(e.times or 0, 20) * 3
+		list[#list + 1] = { id = id, score = score }
+	end
+	if #list <= max then return 0 end
+	table.sort(list, function(a, b)
+		if a.score ~= b.score then return a.score < b.score end
+		return tostring(a.id) < tostring(b.id)
+	end)
+	local n = #list - max
+	for i = 1, n do
+		reg.people[list[i].id] = nil
+	end
+	return n
+end
+
+-------------------------------------------------------------------------------
+-- greetings
+-------------------------------------------------------------------------------
+
+function should_greet(reg, e, now)
+	if not e or e.status ~= "alive" then return false end
+	if e.last_day == now.day then return false end
+	if e.greet_day == now.day then return false end
+	local last = reg.last_greet_real
+	if last and now.real then
+		local dt = now.real - last
+		-- dt < 0: the clock restarted (new session), so the cooldown is over
+		if dt >= 0 and dt < COOLDOWN_REAL then return false end
+	end
+	return true
+end
+
+function mark_greeted(reg, e, now)
+	e.greet_day = now.day
+	e.greeted = (e.greeted or 0) + 1
+	reg.last_greet_real = now.real
+end
+
+-- ctx: { day, level, you, hostile, hurt, night }; roll(n) -> 1..n
+function greeting_base(e, ctx, roll)
+	if ctx.hostile then return "bac_greet_hostile" end
+	if ctx.hurt then return "bac_greet_hurt" end
+	if (e.helped or 0) > 0 and roll(10) <= 6 then return "bac_greet_saved" end
+	if e.companion and roll(10) <= 6 then return "bac_greet_comrade" end
+	if (e.trades or 0) > 0 and roll(10) <= 6 then return "bac_greet_trader" end
+	local days = (ctx.day or 0) - (e.last_day or ctx.day or 0)
+	if days >= LONG_DAYS then return "bac_greet_long" end
+	if (e.times or 0) >= MANY_TIMES and roll(10) <= 5 then return "bac_greet_many" end
+	if ctx.night and roll(10) <= 6 then return "bac_greet_night" end
+	if roll(10) <= 3 then return "bac_greet_fac_" .. tostring(e.faction or "stalker") end
+	return "bac_greet_again"
+end
+
+local function count_variants(base, tr)
+	local n = 0
+	while n < 100 do
+		local id = base .. "_" .. (n + 1)
+		if tr(id) == id then break end
+		n = n + 1
+	end
+	return n
+end
+
+local function pick(base, vars, tr, r)
+	local n = count_variants(base, tr)
+	if n == 0 then return nil end
+	return bac_util.fill(tr(base .. "_" .. r(n)), vars)
+end
+
+local function level_name(tr, lvl)
+	if not lvl or lvl == "" then return "" end
+	return tr(lvl)
+end
+
+function pick_greeting(e, ctx, tr, seed, roll)
+	local r = roll or bac_util.rng(seed or 1)
+	local vars = {
+		you = ctx.you or "", level = level_name(tr, ctx.level),
+		met_level = level_name(tr, e.met_level), name = e.name or "", killer = "",
+		days = math.max(0, (ctx.day or 0) - (e.last_day or ctx.day or 0)),
+		times = e.times or 0,
+	}
+	local base = greeting_base(e, ctx, r)
+	local s = pick(base, vars, tr, r) or pick("bac_greet_again", vars, tr, r)
+	if not s then return nil end
+	return bac_util.tidy(s)
+end
+
+-------------------------------------------------------------------------------
+-- death notices
+-------------------------------------------------------------------------------
+
+local function noun(tr, prefix, key, suffix)
+	local id = prefix .. tostring(key) .. suffix
+	local s = tr(id)
+	if s ~= id then return s end
+	local fid = prefix .. "unknown" .. suffix
+	local f = tr(fid)
+	if f ~= fid then return f end
+	return ""
+end
+
+function death_text(e, death, tr, seed, roll)
+	local r = roll or bac_util.rng(seed or 1)
+	death = death or {}
+	local cat, killer = "unknown", ""
+	local c = death.cause or {}
+	if death.by_player then
+		cat = "player"
+	elseif c.cat == "mutant" then
+		cat, killer = "mutant", noun(tr, "bac_n_mut_", c.key, "_one")
+	elseif c.cat == "stalker" then
+		cat, killer = "stalker", noun(tr, "bac_n_fac_", c.key, "_one")
+	end
+	if (cat == "mutant" or cat == "stalker") and killer == "" then
+		cat = "unknown"
+	end
+	local vars = {
+		name = e.name or "?", killer = killer,
+		level = level_name(tr, death.level or e.last_level),
+		met_level = level_name(tr, e.met_level),
+	}
+	local lines = {}
+	local main = pick("bac_dead_" .. cat, vars, tr, r) or pick("bac_dead_unknown", vars, tr, r)
+	if main then lines[#lines + 1] = main end
+	local close = (e.times or 0) >= 2 or (e.helped or 0) > 0 or e.companion
+	if e.met_level and (close or r(10) <= 5) then
+		local ep = pick("bac_dead_epitaph", vars, tr, r)
+		if ep then lines[#lines + 1] = ep end
+	end
+	return bac_util.tidy(table.concat(lines, " "))
+end
+
+-------------------------------------------------------------------------------
+-- contacts view
+-------------------------------------------------------------------------------
+
+local function facname(tr, key)
+	local id = "bac_n_facname_" .. tostring(key)
+	local s = tr(id)
+	if s ~= id then return s end
+	return tostring(key)
+end
+
+local function L(tr, id, vars)
+	return bac_util.fill(tr("ui_bac_" .. id), vars or {})
+end
+
+-- lines for the details panel
+function details(e, tr)
+	local out = {}
+	local function add(id, vars) out[#out + 1] = L(tr, id, vars) end
+	add("d_met", { day = e.met_day or "?", level = level_name(tr, e.met_level) })
+	if e.status == "dead" and e.death then
+		add("d_died", { day = e.death.day or "?", level = level_name(tr, e.death.level) })
+	elseif e.status == "missing" then
+		add("d_missing", { day = e.last_day or "?", level = level_name(tr, e.last_level) })
+	else
+		add("d_last", { day = e.last_day or "?", level = level_name(tr, e.last_level) })
+	end
+	add("d_times", { n = e.times or 0 })
+	if (e.talks or 0) > 0 then add("d_talks", { n = e.talks }) end
+	if (e.trades or 0) > 0 then add("d_trades", { n = e.trades }) end
+	if e.companion then add("d_companion") end
+	if (e.helped or 0) > 0 then add("d_helped") end
+	if (e.greeted or 0) > 0 then add("d_greeted", { n = e.greeted }) end
+	return out
+end
+
+-- filter: nil | "alive" | "dead"
+function contacts_view(reg, tr, filter)
+	local rows = {}
+	for _, e in pairs(reg.people) do
+		local dead = e.status == "dead"
+		if (filter == nil) or (filter == "dead" and dead) or (filter == "alive" and not dead) then
+			local rel = relationship(e)
+			rows[#rows + 1] = {
+				id = e.id, name = e.name, icon = e.icon, dead = dead,
+				missing = e.status == "missing",
+				faction_key = e.faction, faction = facname(tr, e.faction),
+				rank = e.rank and tr("st_rank_" .. tostring(e.rank)) or "",
+				rel = rel, rel_text = L(tr, "rel_" .. rel),
+				sort_day = dead and (e.death and e.death.day or 0) or (e.last_day or 0),
+				details = details(e, tr),
+				death_text = dead and e.death and e.death.text or nil,
+			}
+		end
+	end
+	table.sort(rows, function(a, b)
+		if a.dead ~= b.dead then return not a.dead end
+		if a.sort_day ~= b.sort_day then return a.sort_day > b.sort_day end
+		return tostring(a.name) < tostring(b.name)
+	end)
+	return rows
+end

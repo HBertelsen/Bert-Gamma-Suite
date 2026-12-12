@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="blw_note_name">
+		<text>Crumpled note</text>
+	</string>
+	<string id="blw_note_descr">
+		<text>A creased scrap of paper taken from a body, written in a hurry by someone who knew time was running out. The dead don't write much -- this one is worth a read.</text>
+	</string>
+	<string id="blw_head_1">
+		<text>Scrawled in pencil on the back of a folded map:</text>
+	</string>
+	<string id="blw_head_2">
+		<text>Written on a torn-open cigarette pack, the letters cramped and shaking:</text>
+	</string>
+	<string id="blw_head_3">
+		<text>A page ripped from a trader's price list, one corner burnt through by a cigarette:</text>
+	</string>
+	<string id="blw_head_4">
+		<text>Scratched with a knife point into the paper label of an empty tin:</text>
+	</string>
+	<string id="blw_head_5">
+		<text>Across the back of a creased photograph of a woman and a small boy at the seaside:</text>
+	</string>
+	<string id="blw_head_6">
+		<text>In ballpoint on a bandage wrapper, the ink giving out halfway:</text>
+	</string>
+	<string id="blw_head_7">
+		<text>Folded small and tucked into a breast pocket, soft with sweat:</text>
+	</string>
+	<string id="blw_head_8">
+		<text>Inside a vodka label, peeled off the bottle in one careful piece:</text>
+	</string>
+	<string id="blw_head_9">
+		<text>Block capitals on a page torn from a PDA instruction booklet:</text>
+	</string>
+	<string id="blw_head_10">
+		<text>In smudged pencil along the margin of a yellowed newspaper from 1986:</text>
+	</string>
+	<string id="blw_head_11">
+		<text>Grease-stained receipt from the 100 Rads bar, the back covered edge to edge:</text>
+	</string>
+	<string id="blw_head_12">
+		<text>Ammunition box cardboard, the writing growing larger and wilder towards the end:</text>
+	</string>
+	<string id="blw_head_13">
+		<text>Pressed so hard into a pocket notebook that the pencil tore the page:</text>
+	</string>
+	<string id="blw_head_14">
+		<text>On the back of an artefact sales slip, dark fingerprints along one edge:</text>
+	</string>
+	<string id="blw_head_15">
+		<text>Shaky letters on a strip of wallpaper torn from some abandoned flat:</text>
+	</string>
+	<string id="blw_head_16">
+		<text>With a nearly dry marker on the white inside of a medkit lid:</text>
+	</string>
+	<string id="blw_head_17">
+		<text>Flyleaf of a paperback detective novel, the last chapter torn out:</text>
+	</string>
+	<string id="blw_head_18">
+		<text>Squared school paper, folded into quarters, stained brown along the creases:</text>
+	</string>
+	<string id="blw_plan_1">
+		<text>Set out for $target at first light with half a loaf, one good rifle and a bad feeling.</text>
+	</string>
+	<string id="blw_plan_2">
+		<text>The plan was simple: cross $level, reach $target before dark, sell the haul and drink for a week.</text>
+	</string>
+	<string id="blw_plan_3">
+		<text>Everybody swore the road to $target was clear. Three days in $level say otherwise.</text>
+	</string>
+	<string id="blw_plan_4">
+		<text>Should have reached $target by now. Followed the route on the PDA, threw bolts the whole way, did everything right.</text>
+	</string>
+	<string id="blw_plan_5">
+		<text>Heading for $target. Told the guys at the fire I'd be back in two days with enough money for a real coat.</text>
+	</string>
+	<string id="blw_plan_6">
+		<text>All that stood between me and $target was a stretch of $level. Two kilometres on the map. The map lies.</text>
+	</string>
+	<string id="blw_plan_7">
+		<text>Somebody at the bar paid good money for a look at $target. Should have asked why it paid so well.</text>
+	</string>
+	<string id="blw_plan_8">
+		<text>Halfway to $target. The radio has been nothing but hiss for an hour, and the road ahead looks too clean.</text>
+	</string>
+	<string id="blw_plan_9">
+		<text>Got turned around somewhere in $level on the way to $target. The compass spins here, and so does my head.</text>
+	</string>
+	<string id="blw_plan_10">
+		<text>One night's rest, then on to $target at dawn. Funny how plans sound when you write them down.</text>
+	</string>
+	<string id="blw_plan_11">
+		<text>Promised my cousin in Kiev a new television once the job at $target paid out.</text>
+	</string>
+	<string id="blw_plan_12">
+		<text>Drew lots at the campfire for who carries the detector to $target. Lost, as usual.</text>
+	</string>
+	<string id="blw_plan_13">
+		<text>Route: $level, then $target, then home. Wrote it on the back of my hand so I wouldn't forget.</text>
+	</string>
+	<string id="blw_lost_1">
+		<text>$lost didn't make it. Kept the lighter, though -- flick it now and then, just to hear something besides the wind.</text>
+	</string>
+	<string id="blw_lost_2">
+		<text>Buried $lost in a shallow hole outside $from with a bolt for a headstone. Should have dug deeper. Should have done a lot of things.</text>
+	</string>
+	<string id="blw_lost_3">
+		<text>Keep turning round to say something to $lost. Days dead, and I still do it.</text>
+	</string>
+	<string id="blw_lost_4">
+		<text>Nothing has gone right since $lost died. The rain, the road, the dogs -- the Zone keeps a tally.</text>
+	</string>
+	<string id="blw_lost_5">
+		<text>Left $from as a full squad. Somewhere along the road the Zone took $lost, and the jokes stopped.</text>
+	</string>
+	<string id="blw_lost_6">
+		<text>$lost owed me forty roubles and a bottle. Writing it here so somebody remembers -- remembers $lost, I mean, not the money.</text>
+	</string>
+	<string id="blw_lost_7">
+		<text>Carried $lost's PDA ever since. Couldn't bring myself to read the messages.</text>
+	</string>
+	<string id="blw_lost_8">
+		<text>Haven't slept since $lost died. Every time I close my eyes there's that face -- surprised, mostly, like a joke nobody explained.</text>
+	</string>
+	<string id="blw_lost_9">
+		<text>Should have been me back there, not $lost. Everyone knew which of us was the better stalker.</text>
+	</string>
+	<string id="blw_lost_10">
+		<text>Left $lost under a tarp with a note like this one. Maybe that's how it goes in the Zone -- a trail of notes.</text>
+	</string>
+	<string id="blw_lost_11">
+		<text>Still got $lost's blood under my fingernails. Scrubbed them in every puddle I passed. Didn't help.</text>
+	</string>
+	<string id="blw_friend_1">
+		<text>$friend is asleep by the fire, snoring like a tractor. At least one of us is getting some rest.</text>
+	</string>
+	<string id="blw_friend_2">
+		<text>All evening $friend has been telling jokes to keep my spirits up. Terrible jokes. Don't tell $friend I said so.</text>
+	</string>
+	<string id="blw_friend_3">
+		<text>If $friend makes it out and I don't -- the knife with the bone handle goes to $friend. No arguing.</text>
+	</string>
+	<string id="blw_friend_4">
+		<text>Sent $friend for help an hour ago. Good legs, good head. One of us should live through this.</text>
+	</string>
+	<string id="blw_friend_5">
+		<text>Split the last cigarette with $friend, half each. Burnt my lip on the stub and laughed like an idiot.</text>
+	</string>
+	<string id="blw_friend_6">
+		<text>On watch at the door: $friend, rifle across the knees, humming that stupid song from the radio.</text>
+	</string>
+	<string id="blw_friend_7">
+		<text>Without $friend I'd have died three times this week. The fourth might be the one that counts.</text>
+	</string>
+	<string id="blw_friend_8">
+		<text>Told $friend not to read this. $friend will read it anyway.</text>
+	</string>
+	<string id="blw_friend_9">
+		<text>Back to back with $friend, like always. Nobody I'd rather have behind me.</text>
+	</string>
+	<string id="blw_alone_1">
+		<text>Nobody knows I'm out here. Left $from without telling a soul -- wanted the whole find for myself. Greedy idiot.</text>
+	</string>
+	<string id="blw_alone_2">
+		<text>No squad, no radio, no friends in $level. Just me, a pencil stub and the wind in the wires.</text>
+	</string>
+	<string id="blw_alone_3">
+		<text>Two weeks now since I left $from on my own. Not a human voice in all that time, unless the static counts.</text>
+	</string>
+	<string id="blw_alone_4">
+		<text>Lone wolves don't write letters, they say. Well, here's mine.</text>
+	</string>
+	<string id="blw_alone_5">
+		<text>Been on my own in $level so long I've started talking to the Geiger counter. It clicks back. Best conversation all week.</text>
+	</string>
+	<string id="blw_alone_6">
+		<text>The others stayed behind. Said I was mad to go on alone. They were right, and they'll never know it.</text>
+	</string>
+	<string id="blw_alone_7">
+		<text>Not one friendly face in all of $level. Ate cold beans from the tin and listened to a dog barking somewhere far off.</text>
+	</string>
+	<string id="blw_alone_8">
+		<text>Always worked alone. Fewer people to share with, fewer to bury. Nobody to bury me either, it turns out.</text>
+	</string>
+	<string id="blw_alone_9">
+		<text>Seven notches on the rifle stock, one for each day out here. Nobody to show them to.</text>
+	</string>
+	<string id="blw_final_mutant_1">
+		<text>Can hear $killer scratching at the door $place. The hinges won't hold, and neither will I.</text>
+	</string>
+	<string id="blw_final_mutant_2">
+		<text>Up a rusted water tower $place with a chewed leg. Down below, $killer waiting. Patient as winter.</text>
+	</string>
+	<string id="blw_final_mutant_3">
+		<text>Ran out of shells with $killer still coming through the grass. Four rounds in the pistol. Saving the last one.</text>
+	</string>
+	<string id="blw_final_mutant_4">
+		<text>Got jumped by $killer $place. Leg's torn to the bone. Can't walk, can't run -- can still write, apparently.</text>
+	</string>
+	<string id="blw_final_mutant_5">
+		<text>Crawled into a hole $place that stank of wet fur. Noticed too late whose hole it was. Now the only way out goes past $killer.</text>
+	</string>
+	<string id="blw_final_mutant_6">
+		<text>Everything went quiet $place -- no crows, no wind -- and then $killer came out of the fog. Fired till the magazine was dry.</text>
+	</string>
+	<string id="blw_final_mutant_7">
+		<text>Shot at $killer until the barrel was too hot to touch. Wasn't enough. Never is.</text>
+	</string>
+	<string id="blw_final_mutant_8">
+		<text>Hiding in a cellar $place, holding my breath. Overhead, $killer sniffing along the floorboards.</text>
+	</string>
+	<string id="blw_final_mutant_9">
+		<text>Arm in ribbons from $killer, can't hold the rifle anymore. Can hold a pencil, though. Priorities.</text>
+	</string>
+	<string id="blw_final_mutant_10">
+		<text>Should have run when the crows went quiet. Then the bushes moved, and $killer came for me faster than I could raise the gun.</text>
+	</string>
+	<string id="blw_final_stalker_1">
+		<text>Pinned down $place by $killer. Two rounds left, and the wall I'm behind is mostly holes.</text>
+	</string>
+	<string id="blw_final_stalker_2">
+		<text>Took one in the gut from $killer and crawled behind a wall $place to write this. Hope the cartridge was worth it.</text>
+	</string>
+	<string id="blw_final_stalker_3">
+		<text>Trusted the wrong handshake. Now my rifle belongs to $killer, and the hole in my chest belongs to me.</text>
+	</string>
+	<string id="blw_final_stalker_4">
+		<text>Single shot from up on the ridge, clean through the shoulder. Has to be $killer -- nobody else shoots that well around here.</text>
+	</string>
+	<string id="blw_final_stalker_5">
+		<text>Gave $killer everything -- money, artefacts, even the boots. Got a bullet anyway, for my trouble.</text>
+	</string>
+	<string id="blw_final_stalker_6">
+		<text>Ambushed $place. Too many muzzle flashes to count. Dragged myself into a drainage pipe, and $killer still won't stop shooting at it.</text>
+	</string>
+	<string id="blw_final_stalker_7">
+		<text>Can hear $killer just past the fence, waiting for me to stop breathing so the boots come off easy. Not yet.</text>
+	</string>
+	<string id="blw_final_stalker_8">
+		<text>Shouted that I'm neutral, that I've got nothing worth taking. By way of an answer, $killer threw a grenade.</text>
+	</string>
+	<string id="blw_final_stalker_9">
+		<text>Bullet in the leg, another in the side. Lying $place, listening to $killer reload. Slow, careful, in no hurry at all.</text>
+	</string>
+	<string id="blw_final_stalker_10">
+		<text>Thought I knew every face at that campfire. One of them sold me to $killer for the price of a sausage.</text>
+	</string>
+	<string id="blw_final_stalker_11">
+		<text>Should never have taken the shortcut $place. Three steps in, $killer opened up from the windows above.</text>
+	</string>
+	<string id="blw_final_anomaly_1">
+		<text>Threw the bolt and it flew straight through. Stepped after it, and $killer woke up right under my feet.</text>
+	</string>
+	<string id="blw_final_anomaly_2">
+		<text>Never saw $killer coming $place. First the air started to hum, then both legs went numb. Skin smells of ozone.</text>
+	</string>
+	<string id="blw_final_anomaly_3">
+		<text>The artefact was right there in the middle of $killer. One step, I thought. Just one step.</text>
+	</string>
+	<string id="blw_final_anomaly_4">
+		<text>Detector went from beeping to one long scream. Burns all down my left side from $killer, and the jacket is still smouldering.</text>
+	</string>
+	<string id="blw_final_anomaly_5">
+		<text>Out of bolts, so I threw my last tin of beans. It came back flattened. Tried to go round $killer anyway. Stupid.</text>
+	</string>
+	<string id="blw_final_anomaly_6">
+		<text>Hair standing on end, teeth buzzing, $killer between me and every way out $place. Anomalies drift, they say. Waiting for this one to drift.</text>
+	</string>
+	<string id="blw_final_anomaly_7">
+		<text>The ground $place looked like ordinary mud. Then $killer took my boot and most of what was in it.</text>
+	</string>
+	<string id="blw_final_emission_1">
+		<text>Sky's gone the colour of raw meat. No cellar $place, no pipe, only a ditch. Lying in it face down, writing blind.</text>
+	</string>
+	<string id="blw_final_emission_2">
+		<text>Heard the blowout coming like a train with no tracks. Nowhere to hide $place but a culvert half full of water.</text>
+	</string>
+	<string id="blw_final_emission_3">
+		<text>Emission. Ears bleeding, teeth humming. Counted to four hundred and lost the count. Still red outside.</text>
+	</string>
+	<string id="blw_final_emission_4">
+		<text>The PDA warned me twenty minutes ago and I thought I could make it. Shelter's still a kilometre off, and the horizon is on fire.</text>
+	</string>
+	<string id="blw_final_emission_5">
+		<text>Red light pouring through every crack in this shed $place. Heard someone screaming earlier. Pretty sure now it was me.</text>
+	</string>
+	<string id="blw_final_emission_6">
+		<text>Wrapped my head in the jacket like the old-timers say. Doesn't help. The roar gets in anyway, right behind the eyes.</text>
+	</string>
+	<string id="blw_final_emission_7">
+		<text>Second wave coming. The first one fried the radio and something in my chest. Mouth tastes of copper.</text>
+	</string>
+	<string id="blw_final_psy_1">
+		<text>The voices $place are so kind. They keep asking me to take off my helmet. Getting harder to remember why I shouldn't.</text>
+	</string>
+	<string id="blw_final_psy_2">
+		<text>Someone else is looking out through my eyes. Feels like a cold hand on the back of my skull. Writing while it still lets me.</text>
+	</string>
+	<string id="blw_final_psy_3">
+		<text>Psi storm over the hill. Blue lightning, and inside my head a thousand people praying in a language I almost know.</text>
+	</string>
+	<string id="blw_final_psy_4">
+		<text>Saw a man in a torn coat $place, just standing there, staring. My nose started bleeding and hasn't stopped since.</text>
+	</string>
+	<string id="blw_final_psy_5">
+		<text>Forgot my own name for an hour. Wrote it on my hand so it can't happen again. Just looked down and couldn't read it.</text>
+	</string>
+	<string id="blw_final_psy_6">
+		<text>Something in the fog $place keeps calling me by my childhood nickname. Only Mama ever used that name.</text>
+	</string>
+	<string id="blw_final_psy_7">
+		<text>Every time I blink I'm somewhere else $place. Lost the rifle. Lost my boots. Found this pencil, so I'm writing.</text>
+	</string>
+	<string id="blw_final_bleeding_1">
+		<text>Tourniquet's as tight as my hands can pull it. Not tight enough. The letters keep sliding off the page.</text>
+	</string>
+	<string id="blw_final_bleeding_2">
+		<text>Last bandage went on an hour ago and it's already soaked through. Getting cold $place, colder than it should be.</text>
+	</string>
+	<string id="blw_final_bleeding_3">
+		<text>Pressing on the hole with one hand, writing with the other. Wrong hand. Excuse the handwriting.</text>
+	</string>
+	<string id="blw_final_bleeding_4">
+		<text>Sitting $place in a puddle that's mostly me. Funny, it doesn't even hurt now. Just tired.</text>
+	</string>
+	<string id="blw_final_bleeding_5">
+		<text>Medkit's empty, vodka too -- poured half on the wound and drank the rest. Neither helped.</text>
+	</string>
+	<string id="blw_final_bleeding_6">
+		<text>Stuffed the wound with every scrap of gauze I had, and still the red comes through. Need to rest a minute $place, then walk.</text>
+	</string>
+	<string id="blw_final_bleeding_7">
+		<text>Heart going like a rabbit's and everything greying at the edges. Tried to stand three times $place. Staying down now.</text>
+	</string>
+	<string id="blw_final_unknown_1">
+		<text>It's $time. Something is wrong with me and I can't tell what. Hands numb, mouth tasting of old coins.</text>
+	</string>
+	<string id="blw_final_unknown_2">
+		<text>Woke up $place with no memory of the last two days. Watch says $time. Boots gone, feet clean, as if somebody washed them.</text>
+	</string>
+	<string id="blw_final_unknown_3">
+		<text>$time. Writing just to see my own handwriting. Everything else looks wrong somehow.</text>
+	</string>
+	<string id="blw_final_unknown_4">
+		<text>No wound, no pain, nothing on the detector. Only this cold coming up from the ground $place. Clock says $time.</text>
+	</string>
+	<string id="blw_final_unknown_5">
+		<text>The counter stopped clicking at $time. Not low -- stopped. Shook it, swore at it. The silence $place is worse than any reading.</text>
+	</string>
+	<string id="blw_final_unknown_6">
+		<text>Lay down for a minute $place and now it's $time and my legs won't answer. Not sure what happened. Not sure it matters.</text>
+	</string>
+	<string id="blw_final_unknown_7">
+		<text>Coughing up something black since $time. Never touched an artefact bare-handed, I swear. Well. Once.</text>
+	</string>
+	<string id="blw_final_unknown_8">
+		<text>Sat down $place to change my socks, looked up and it was $time. Four hours gone somewhere. Heart beating very slowly.</text>
+	</string>
+	<string id="blw_fac_stalker_1">
+		<text>Every stalker knows the deal: the Zone pays well, and one day it sends the bill. Mine just arrived.</text>
+	</string>
+	<string id="blw_fac_stalker_2">
+		<text>Never joined a faction, never wanted a flag over my head. Just a stalker. Put that on the cross, if anyone bothers with one.</text>
+	</string>
+	<string id="blw_fac_stalker_3">
+		<text>If Sidorovich asks about the money I owe -- tell the old toad I died rich and spent it all.</text>
+	</string>
+	<string id="blw_fac_stalker_4">
+		<text>Always meant to be the one telling this story at the fire. Somebody tell it for me, and lie a little.</text>
+	</string>
+	<string id="blw_fac_bandit_1">
+		<text>Should've stayed in Kiev stealing cars. Better money, warmer nights, and the cops at least take bribes.</text>
+	</string>
+	<string id="blw_fac_bandit_2">
+		<text>Whoever finds this -- the loot's mine, the debts ain't. And tell the boss I never squealed.</text>
+	</string>
+	<string id="blw_fac_bandit_3">
+		<text>Ain't praying. Never did. If there's a God up there, we got nothing to say to each other.</text>
+	</string>
+	<string id="blw_fac_bandit_4">
+		<text>Lived like a stray dog, dying like one. At least I nicked a trader's watch on the way out. Gold. Probably fake.</text>
+	</string>
+	<string id="blw_fac_dolg_1">
+		<text>A Duty soldier does not make excuses. Weapon cleaned, ammunition counted, position held to the end.</text>
+	</string>
+	<string id="blw_fac_dolg_2">
+		<text>Report to headquarters: I held the line, the way $faction taught me. Nothing got past while I stood.</text>
+	</string>
+	<string id="blw_fac_dolg_3">
+		<text>Keep the patch on my sleeve clean, whoever you are. Someone in Rostok will want it back.</text>
+	</string>
+	<string id="blw_fac_dolg_4">
+		<text>Every mutant in this place deserves to burn. Couldn't finish the job. Someone in red and black will.</text>
+	</string>
+	<string id="blw_fac_freedom_1">
+		<text>No regrets. Lived free, smoked well, never saluted anybody. Pour one out at the Warehouses for me.</text>
+	</string>
+	<string id="blw_fac_freedom_2">
+		<text>If the guys ask -- yeah, I still owe for that last bag of grass. Tell them to smoke the rest in my memory.</text>
+	</string>
+	<string id="blw_fac_freedom_3">
+		<text>Freedom isn't a flag, it's a feeling. Feels a bit thin right about now, honestly.</text>
+	</string>
+	<string id="blw_fac_freedom_4">
+		<text>Duty would say I died for nothing. Better nothing than their orders.</text>
+	</string>
+	<string id="blw_fac_csky_1">
+		<text>Came here to understand the Zone, not to conquer it. Still believe that. Tell Lebedev the readings were worth it.</text>
+	</string>
+	<string id="blw_fac_csky_2">
+		<text>Somebody has to understand this place before it swallows the whole country. Tried my best. Keep trying.</text>
+	</string>
+	<string id="blw_fac_csky_3">
+		<text>Never did see a clear sky over the swamps. Somebody look up for me, when it finally comes.</text>
+	</string>
+	<string id="blw_fac_csky_4">
+		<text>Tell them at the base: the Zone can be understood. Not today, not by me. But it can.</text>
+	</string>
+	<string id="blw_fac_ecolog_1">
+		<text>Final observation: pulse about 130, tremor in both hands, ambient dose rising. Please pass this to Professor Sakharov.</text>
+	</string>
+	<string id="blw_fac_ecolog_2">
+		<text>Samples in the left pocket, labelled and sealed. They matter more than I do. Handle with gloves.</text>
+	</string>
+	<string id="blw_fac_ecolog_3">
+		<text>Years of science and still nobody can tell me why this place kills. Working hypothesis: it doesn't need a reason.</text>
+	</string>
+	<string id="blw_fac_ecolog_4">
+		<text>Field readings on my PDA are clean and complete. Do not let the Yantar bunker lose them. Data outlives all of us.</text>
+	</string>
+	<string id="blw_fac_killer_1">
+		<text>Contract terms didn't cover this. Half the fee was paid up front -- the client can keep the other half.</text>
+	</string>
+	<string id="blw_fac_killer_2">
+		<text>Professional to the end: no names, no client, no regrets. You never saw this note.</text>
+	</string>
+	<string id="blw_fac_killer_3">
+		<text>Rule one of the trade: never get attached. Rule two: always check the corners. Forgot rule two.</text>
+	</string>
+	<string id="blw_fac_killer_4">
+		<text>Payment for this job was due to clear on Friday. Somebody at the office is going to have a very good weekend.</text>
+	</string>
+	<string id="blw_fac_army_1">
+		<text>Report: position held as long as possible. Ammunition expended. Request that my pay go to my mother in Zhytomyr.</text>
+	</string>
+	<string id="blw_fac_army_2">
+		<text>Orders said hold, so I held. Whoever finds this, return the dog tag to the checkpoint at Cordon.</text>
+	</string>
+	<string id="blw_fac_army_3">
+		<text>Signed up for eighteen months. Five weeks left. Somebody please correct the duty roster.</text>
+	</string>
+	<string id="blw_fac_army_4">
+		<text>Number, rank and unit are on the tag. Everything else about this operation is classified, even from me.</text>
+	</string>
+	<string id="blw_fac_monolith_1">
+		<text>Monolith, shining one, I come to you whole. Take my flesh into your light and leave my bones to the unbelievers.</text>
+	</string>
+	<string id="blw_fac_monolith_2">
+		<text>Glory to the Monolith! My eyes were blind and now they burn. Let the wish be granted to the worthy, not to me.</text>
+	</string>
+	<string id="blw_fac_monolith_3">
+		<text>I was not worthy to stand before you, Monolith. Forgive this weak vessel. Let my blood feed the stone.</text>
+	</string>
+	<string id="blw_fac_monolith_4">
+		<text>Holy stone, hear me: the heretics come from the south, as you foretold. Call me home before they reach me.</text>
+	</string>
+	<string id="blw_fac_renegade_1">
+		<text>Kicked out of every camp, sold out by every friend. Only the Zone ever let me stay -- and look what it charges for rent.</text>
+	</string>
+	<string id="blw_fac_renegade_2">
+		<text>They called us $faction like that explained anything. Nobody ever asks how anyone ends up here.</text>
+	</string>
+	<string id="blw_fac_renegade_3">
+		<text>Don't bother with a grave. Nobody ever bothered with anything else for me.</text>
+	</string>
+	<string id="blw_fac_renegade_4">
+		<text>Every faction in the Zone turned me away. Funny -- now they'll all want my ammo.</text>
+	</string>
+	<string id="blw_fac_greh_1">
+		<text>The Zone is not a place. It is a mouth. For years I walked inside it, and now, at last, it swallows.</text>
+	</string>
+	<string id="blw_fac_greh_2">
+		<text>Don't mourn me. In $faction we do not mourn. Something wakes beneath the earth and I am going down to meet it.</text>
+	</string>
+	<string id="blw_fac_greh_3">
+		<text>Can you hear it under the ground? Like breathing. So clear now. Soon you will hear it too.</text>
+	</string>
+	<string id="blw_fac_greh_4">
+		<text>The Great Zone will spread past the cordon and wash the old world clean. I will not see it. I will be part of it.</text>
+	</string>
+	<string id="blw_fac_isg_1">
+		<text>Objective not reached. Comms dark since 0300. Burn this after reading.</text>
+	</string>
+	<string id="blw_fac_isg_2">
+		<text>Data drive taped inside the helmet liner. Deliver to command. Do not attempt to read it.</text>
+	</string>
+	<string id="blw_fac_isg_3">
+		<text>Operative status: compromised. Unit status: unknown. Continue the mission without me.</text>
+	</string>
+	<string id="blw_fac_isg_4">
+		<text>No flag, no medal, no grave. That was the deal. Acceptable.</text>
+	</string>
+	<string id="blw_stash_1">
+		<text>Hid a box in $level with everything I'd saved. Marked it on my PDA. Better you than the bandits.</text>
+	</string>
+	<string id="blw_stash_2">
+		<text>There's a stash. Not far. Look at the marks on my PDA, and don't tell the traders where you got it.</text>
+	</string>
+	<string id="blw_stash_3">
+		<text>Everything worth having is buried in $level, not on me. The PDA knows where.</text>
+	</string>
+	<string id="blw_stash_4">
+		<text>Put a few things away for a rainy day. Looks like the rain came. The spot is marked on my PDA.</text>
+	</string>
+	<string id="blw_stash_5">
+		<text>Ammo, a medkit, a bottle of the good stuff -- all stashed in $level. Check the PDA, and drink one for me from that bottle.</text>
+	</string>
+	<string id="blw_stash_6">
+		<text>My savings aren't in any bank. Look on the PDA for the little cross somewhere in $level.</text>
+	</string>
+	<string id="blw_stash_7">
+		<text>Whoever you are: there's a stash in $level nobody else knows about. Marked it. Use it better than I would have.</text>
+	</string>
+	<string id="blw_stash_8">
+		<text>Somewhere in $level there's a hole with a tarp over it and my whole fortune under it. Fortune's a strong word. Check the PDA.</text>
+	</string>
+	<string id="blw_stash_9">
+		<text>Don't bother looting me, I'm poor. Loot the stash on my PDA instead -- there I'm rich.</text>
+	</string>
+	<string id="blw_to_you_1">
+		<text>$you, if it's you reading this -- you were right about this place. Have a drink for me at the bar and don't pay for it.</text>
+	</string>
+	<string id="blw_to_you_2">
+		<text>Kept meaning to share a smoke with you, $you. Light one for me sometime, would you?</text>
+	</string>
+	<string id="blw_to_you_3">
+		<text>If this finds $you: you were one of the decent ones. Stay that way. It's rare out here.</text>
+	</string>
+	<string id="blw_to_you_4">
+		<text>Of all the faces in the Zone, $you, yours is the one I keep seeing now. Don't know why. Look after yourself.</text>
+	</string>
+	<string id="blw_to_you_5">
+		<text>$you -- don't stand there looking sad. Take the ammo and go, before whatever got me gets you too.</text>
+	</string>
+	<string id="blw_to_you_6">
+		<text>Tell the others I went out fighting, $you. Even if it isn't quite true.</text>
+	</string>
+	<string id="blw_to_you_7">
+		<text>Knew it'd be you who found me, $you. You always turn up where nobody expects. Close my eyes, would you?</text>
+	</string>
+	<string id="blw_to_you_8">
+		<text>Never paid you back for that favour, $you. Consider this note the receipt.</text>
+	</string>
+	<string id="blw_to_you_9">
+		<text>Say hello to the bar for me, $you. And if anyone asks, I wasn't scared. Much.</text>
+	</string>
+	<string id="blw_sign_1">
+		<text>- $name</text>
+	</string>
+	<string id="blw_sign_2">
+		<text>- $name, $faction</text>
+	</string>
+	<string id="blw_sign_3">
+		<text>Written at $time by $name, $rank.</text>
+	</string>
+	<string id="blw_sign_4">
+		<text>Yours, $name.</text>
+	</string>
+	<string id="blw_sign_5">
+		<text>- $name ($rank, $faction), $time</text>
+	</string>
+	<string id="blw_sign_6">
+		<text>$name. Still alive at $time.</text>
+	</string>
+	<string id="blw_sign_7">
+		<text>In case anybody asks: $name, $faction.</text>
+	</string>
+	<string id="blw_sign_8">
+		<text>$name -- $rank, for whatever that was worth.</text>
+	</string>
+	<string id="blw_sign_9">
+		<text>That's all. $name, $time.</text>
+	</string>
+	<string id="blw_sign_10">
+		<text>Remember me. $name.</text>
+	</string>
+	<string id="blw_sign_11">
+		<text>$name. Say it out loud once, so somebody has.</text>
+	</string>
+	<string id="blw_sign_12">
+		<text>Signed: $name, $rank, $faction. Witnessed by nobody.</text>
+	</string>
+</string_table>

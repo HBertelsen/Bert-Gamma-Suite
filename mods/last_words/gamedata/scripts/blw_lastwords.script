@@ -159,7 +159,7 @@ local function acquaintance(victim)
 	local ok, bac = pcall(function() return bac_tracker end)
 	if ok and bac and bac.knows then
 		local id = try(victim.id, victim)
-		if id and try(bac.knows, id) then
+		if id and try(bac.knows, id, try(victim.character_name, victim)) then
 			return try(bac.player_name) or ""
 		end
 	end
