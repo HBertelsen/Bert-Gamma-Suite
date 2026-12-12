@@ -175,6 +175,27 @@ function rng(seed)
 end
 
 -------------------------------------------------------------------------------
+-- Calendar (same day count as Zone Memory: calendar days since the game started)
+-------------------------------------------------------------------------------
+
+local function days_from_civil(y, m, d)
+	y = (m <= 2) and (y - 1) or y
+	local era = floor(y / 400)
+	local yoe = y - era * 400
+	local mp = (m + 9) % 12
+	local doy = floor((153 * mp + 2) / 5) + d - 1
+	local doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy
+	return era * 146097 + doe - 719468
+end
+
+-- day number (1 = the day the game started) from two dates
+function day_number(y, m, d, sy, sm, sd)
+	local n = days_from_civil(y, m, d) - days_from_civil(sy, sm, sd) + 1
+	if n < 1 then return 1 end
+	return n
+end
+
+-------------------------------------------------------------------------------
 -- Formatting
 -------------------------------------------------------------------------------
 

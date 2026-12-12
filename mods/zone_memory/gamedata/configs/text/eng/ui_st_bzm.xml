@@ -870,4 +870,7 @@
 	<string id="ui_bzm_tl_acquaintance_died">
 		<text>$name, someone you knew, died in $level.</text>
 	</string>
+	<string id="ui_bzm_day_only">
+		<text>Day $day</text>
+	</string>
 </string_table>

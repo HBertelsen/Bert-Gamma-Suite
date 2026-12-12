@@ -86,6 +86,27 @@ function T.a_friend_dies_leaves_a_note_and_haunts_your_sleep()
 	H.eq(#bad, 0, table.concat(bad, " | "))
 end
 
+function T.all_addons_count_days_like_zone_memory()
+	local run = boot()
+	-- the game starts at 08:00; ten past midnight is already day 2
+	M.set_clock(2012, 5, 13, 0, 10)
+	M.advance(0, 3000, 3)
+	H.eq(run.day, 2)
+	local v = M.stalker("Vasya Gnoy", "dolg")
+	M.fire("npc_on_use", v, M.actor)
+	local e = bac_registry.lookup(bac_tracker.get_registry(), v._id, "Vasya Gnoy")
+	H.eq(e.met_day, 2, "Acquaintances")
+	v._dead = true
+	M.fire("npc_on_death_callback", v, M.monster("dog_weak"))
+	H.eq(e.death.day, 2)
+	for _, it in ipairs(M.created) do
+		if it._sec == "blw_note" then H.eq(blw_lastwords.get_note(it._id).day, 2, "Last Words") end
+	end
+	M.fire("monster_on_death_callback", M.monster("dog_weak"), M.actor)
+	local ev = bdr_dreams.get_data().mem.events
+	H.eq(ev[#ev].d, 2, "Dreams")
+end
+
 function T.contacts_window_and_journal_coexist()
 	boot()
 	local a = M.stalker("Alpha", "stalker")

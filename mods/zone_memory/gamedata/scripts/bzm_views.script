@@ -230,7 +230,8 @@ function journal(run, tr)
 	with_tr(tr)
 	local out = {}
 	for _, e in ipairs(run.journal or {}) do
-		local header = day_time(e.day, e.h, e.m)
+		-- a day entry is written at midnight: its clock time says nothing, show the day
+		local header = e.kind == "day" and F("day_only", { day = e.day or "?" }) or day_time(e.day, e.h, e.m)
 		if e.kind == "note" then
 			header = header .. "  " .. L("note")
 		elseif e.kind == "last" then

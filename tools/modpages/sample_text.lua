@@ -1,0 +1,243 @@
+-- Generates real sample text for the mod pages by running all four addons together
+-- through a scripted run in the test mock engine. Output: JSON on stdout.
+-- Usage: luajit tools/modpages/sample_text.lua > tools/modpages/sample_text.json
+local this_dir = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
+package.path = this_dir .. "/../../tests/lib/?.lua;" .. package.path
+local H = require("harness")
+H.set_root("zone_memory", "last_words", "acquaintances", "dreams")
+local M = require("mock_engine")
+local U = require("ui_mock")
+
+-- a few vanilla strings the addons lean on
+local VANILLA = {
+	l01_escape = "Cordon", l02_garbage = "Garbage", l03_agroprom = "Agroprom",
+	l04_darkvalley = "Dark Valley", st_stash_of = "Stash of", st_item_read = "Read",
+	st_rank_novice = "Novice", st_rank_trainee = "Trainee", st_rank_experienced = "Experienced",
+	st_rank_professional = "Professional", st_rank_veteran = "Veteran", st_rank_expert = "Expert",
+	st_rank_master = "Master", st_rank_legend = "Legend", st_tip = "Tip",
+}
+
+local function tr(id)
+	return H.strings[id] or VANILLA[id] or id
+end
+
+local function json(v, ind)
+	ind = ind or ""
+	local t = type(v)
+	if t == "table" then
+		local n = #v
+		local parts = {}
+		local nind = ind .. "  "
+		if n > 0 or next(v) == nil then
+			for i = 1, n do parts[#parts + 1] = nind .. json(v[i], nind) end
+			return "[\n" .. table.concat(parts, ",\n") .. "\n" .. ind .. "]"
+		end
+		local keys = {}
+		for k in pairs(v) do keys[#keys + 1] = tostring(k) end
+		table.sort(keys)
+		for _, k in ipairs(keys) do
+			parts[#parts + 1] = nind .. string.format("%q", k) .. ": " .. json(v[k] == nil and v[tonumber(k)] or v[k], nind)
+		end
+		return "{\n" .. table.concat(parts, ",\n") .. "\n" .. ind .. "}"
+	elseif t == "string" then
+		return '"' .. v:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub("\n", "\\n") .. '"'
+	elseif t == "number" or t == "boolean" then
+		return tostring(v)
+	end
+	return "null"
+end
+
+local function boot(seed)
+	H.unload_all()
+	M.install({ ironman = { uuid = "u1", death_count = 0, death_limit = 1 } })
+	M.install_world({})
+	U.install_ui()
+	H.install_base()
+	_G.game.translate_string = tr
+	bzm_archive.set_base_path(H.fresh_dir("pages"))
+	local values = { ["last_words/chance"] = 100, ["last_words/stash_chance"] = 100, ["dreams/chance"] = 100,
+		["dreams/fallen_chance"] = 0, ["acquaintances/greet_chance"] = 100 }
+	_G.ui_mcm = { get = function(k) return values[k] end }
+	math.randomseed(seed or 7)
+	bzm_tracker.on_game_start()
+	blw_lastwords.on_game_start()
+	bac_tracker.on_game_start()
+	bdr_dreams.on_game_start()
+	M.fire("load_state", {})
+	M.fire("actor_on_first_update")
+	M.advance(1, 3000, 3)
+	return bzm_tracker.get_run()
+end
+
+local function to_day(d)
+	M.set_clock(2012, 5, 11 + d, 0, 10)
+	M.advance(0, 3000, 3)
+end
+
+local function kill(victim, killer)
+	victim._dead = true
+	if victim._kind == "monster" then
+		M.fire("monster_on_death_callback", victim, killer)
+	else
+		M.fire("npc_on_death_callback", victim, killer)
+	end
+end
+
+local function hurt(by, amount)
+	M.fire("actor_on_before_hit", { type = 5, power = amount, draftsman = by }, 3, { ret_value = true })
+	M.fire("actor_on_hit_callback", M.actor, amount, M.vec(), by, 3)
+end
+
+local out = { zm = {}, lw = {}, bac = {}, bdr = {} }
+
+-------------------------------------------------------------------------------
+-- a short ironman life: three days, a friend lost, a bad night, a death
+-------------------------------------------------------------------------------
+local run = boot(11)
+local actor = M.actor
+for i = 1, 30 do
+	actor._pos = M.vec(actor._pos.x + 10, 0, 0)
+	M.advance(10, 1000)
+end
+local sid = M.stalker("Sidorovich", "trader", M.vec(2, 0, 0))
+M.fire("npc_on_use", sid, actor)
+M.fire("actor_on_item_buy", M.spawn("bread", { sec = "bread" }), 300, sid)
+M.fire("actor_on_item_sell", M.spawn("af_fireball", { sec = "af_fireball" }), 4000, sid)
+local petro = M.stalker("Petro Shmel", "stalker", M.vec(40, 0, 0))
+M.fire("npc_on_use", petro, actor)
+local bandit = M.stalker("Vovan Kozyr", "bandit", M.vec(60, 0, 0))
+M.fire("actor_on_weapon_fired", actor, actor._active, 29, 0, 0, 0)
+M.fire("npc_on_hit_callback", bandit, 0.9, M.vec(), actor, 15)
+kill(bandit, actor)
+local dog = M.monster("dog_weak")
+hurt(dog, 0.3)
+kill(dog, actor)
+M.fire("actor_on_item_take", M.spawn("af_medusa", { sec = "af_medusa" }))
+M.fire("actor_on_item_use", M.spawn("bread", { sec = "bread" }), "bread")
+
+to_day(2)
+M.rain = 0.9
+local bs = M.monster("bloodsucker_strong")
+hurt(bs, 0.6)
+actor.health = 0.12
+M.advance(1, 2500)
+actor.health = 0.8
+kill(bs, actor)
+for i = 1, 3 do kill(M.monster("dog_weak"), actor) end
+-- Petro is found dead later that day
+kill(petro, M.monster("bloodsucker_strong"))
+M.surge = true
+M.advance(60, 2500)
+M.surge = false
+
+-- read Petro's note
+for _, it in ipairs(M.created) do
+	if it._sec == "blw_note" then
+		local n = blw_lastwords.get_note(it._id)
+		if n then
+			out.lw.friend_note = { head = n.head, body = n.body, sign = n.sign, name = n.name }
+			blw_lastwords.read_note(it)
+		end
+	end
+end
+
+-- sleep and dream
+bdr_weaver.NIGHTMARE_CHANCE = 100
+M.info.sleep_active = true
+M.fire("actor_on_sleep", 7)
+M.advance(7 * 3600, 500)
+M.info.sleep_active = nil
+M.advance(3, 3000, 3)
+local d = bdr_dreams.get_data().last
+out.bdr.nightmare = d
+
+to_day(3)
+-- meet Sidorovich again a day later
+sid._pos = M.vec(3, 0, 0)
+actor._pos = M.vec(0, 0, 0)
+M.advance(5, 3000, 2)
+for _, n in ipairs(M.news) do
+	if n[1] == "Sidorovich" then out.bac.sid_greeting = n[2] end
+end
+M.level_name = "l02_garbage"
+to_day(4)
+
+-- death
+local bs2 = M.monster("bloodsucker_strong")
+hurt(bs2, 0.9)
+actor.health = 0
+M.fire("actor_on_before_death", bs2:id(), { ret_value = true })
+M.fire("actor_on_death")
+local saved = bzm_archive.load_run(run.id)
+out.zm.journal = {}
+for _, e in ipairs(bzm_views.journal(saved, tr)) do
+	out.zm.journal[#out.zm.journal + 1] = { header = e.header, text = e.text, kind = e.kind }
+end
+out.zm.obituary = saved.obituary
+out.zm.headline = bzm_obituary.headline(saved, tr)
+out.zm.name = saved.who.name
+out.zm.days = saved.day
+out.zm.timeline = {}
+for _, l in ipairs(bzm_views.timeline(saved, tr)) do out.zm.timeline[#out.zm.timeline + 1] = l.text end
+local row = bzm_views.list_row(bzm_archive.load_index(true).runs[1], tr)
+out.zm.list_row = { title = row.title, sub = row.sub }
+
+-- contacts as they stood
+local reg = bac_tracker.get_registry()
+out.bac.contacts = {}
+for _, r in ipairs(bac_registry.contacts_view(reg, tr)) do
+	out.bac.contacts[#out.bac.contacts + 1] = { name = r.name, faction = r.faction, rank = r.rank,
+		rel = r.rel_text, dead = r.dead, details = r.details, death_text = r.death_text }
+end
+
+-------------------------------------------------------------------------------
+-- more samples straight from the composers
+-------------------------------------------------------------------------------
+local greet = {}
+local base_reg = bac_registry.new_registry()
+local function person(id, name, fac, extra)
+	local e = bac_registry.meet(base_reg, { id = id, name = name, faction = fac, level = "l01_escape" }, "talk", 1)
+	for k, v in pairs(extra or {}) do e[k] = v end
+	return e
+end
+local function g(e, ctx, seed)
+	ctx.day = ctx.day or 20
+	ctx.level = ctx.level or "l02_garbage"
+	ctx.you = "Sasha"
+	local base = bac_registry.greeting_base(e, ctx, bdr_util.rng(seed))
+	return { name = e.name, faction = tr("bac_n_facname_" .. e.faction), text = bac_registry.pick_greeting(e, ctx, tr, seed), base = base }
+end
+greet[#greet + 1] = g(person(1, "Grisha Bolotny", "stalker", { helped = 1, last_day = 15 }), {}, 3)
+greet[#greet + 1] = g(person(2, "Major Kuznetsov", "army", { last_day = 4 }), {}, 8)
+greet[#greet + 1] = g(person(3, "Lyokha Shram", "bandit", { last_day = 18 }), { hostile = true }, 5)
+greet[#greet + 1] = g(person(4, "Tolik Ryzhy", "freedom", { companion = true, last_day = 17 }), { night = true }, 2)
+out.bac.greetings = greet
+local dead = person(5, "Vasya Gnoy", "dolg", { times = 4 })
+out.bac.death_notice = bac_registry.death_text(dead, { cause = { cat = "mutant", key = "chimera" }, level = "l03_agroprom" }, tr, 9)
+
+local function note(seed, info)
+	local f = blw_story.facts(info, tr)
+	return blw_story.compose(f, tr, seed)
+end
+local n = note(21, { name = "Oleg Kostyl", faction = "dolg", rank = "veteran", mates = { "Sanya Bes" },
+	lost = { "Ivan Shpak" }, from = "the Car Park", target = "the Army Warehouses",
+	place = "near the old tunnel", level = "l02_garbage", cause = { cat = "mutant", key = "bloodsucker" },
+	hour = 2, minute = 14, stash = true })
+out.lw.stranger_note = { head = n.head, body = n.body, sign = n.sign, name = "Oleg Kostyl" }
+
+local function dream(seed, s)
+	local base = { kills_mutant = {}, kills_human = {}, places = {}, mutant_total = 0, human_total = 0 }
+	for k, v in pairs(s) do base[k] = v end
+	return bdr_weaver.compose(base, tr, seed)
+end
+bdr_weaver.NIGHTMARE_CHANCE = 85
+out.bdr.peace = dream(4, { quiet = true, places = { "l01_escape" }, rain = true })
+out.bdr.strange = dream(7, { fallen = { name = "Ivan Krotov", level = "l01_escape" }, artefact = "Jellyfish", places = { "l04_darkvalley" } })
+out.bdr.memory = dream(12, { kills_mutant = { { key = "snork", n = 3 } }, places = { "l03_agroprom" }, money = 12400 })
+
+local bad = {}
+for _, l in ipairs(H.log) do
+	if l:find("!B") then bad[#bad + 1] = l end
+end
+out.errors = bad
+print(json(out))

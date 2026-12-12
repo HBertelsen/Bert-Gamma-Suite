@@ -42,7 +42,9 @@ end
 
 local function day_now()
 	local ok, d = pcall(function()
-		return math.floor(game.get_game_time():diffSec(level.get_start_time()) / 86400) + 1
+		local y, m, dd = game.get_game_time():get(0, 0, 0, 0, 0, 0, 0)
+		local sy, sm, sd = level.get_start_time():get(0, 0, 0, 0, 0, 0, 0)
+		return bdr_util.day_number(y, m, dd, sy, sm, sd)
 	end)
 	return ok and d or 1
 end
