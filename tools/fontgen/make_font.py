@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds X-Ray font atlases (A8 .dds + .ini) from a TrueType font.
+"""Builds X-Ray font atlases (A8R8G8B8 .dds, white with the glyphs in alpha, + .ini) from a TrueType font.
 
 The engine (xray-monolith GameFont.cpp) reads `[symbol_coords] height` and, for each of the 256
 Windows-1251 characters, `NNN = x1, y1, x2, y2`; a character is drawn from (x1, y1) with the
@@ -125,20 +125,27 @@ def write_ini(path, font):
         f.write("\n".join(lines) + "\n")
 
 
-def write_dds_a8(path, img):
-    """Uncompressed 8-bit alpha DDS, the layout of the game's own A8 font atlases."""
+def write_dds_argb(path, img):
+    """Uncompressed 32-bit A8R8G8B8 DDS: white colour, the glyph shapes in alpha. Not alpha-only
+    (A8): a font shader that uses the texture's colour (G.A.M.M.A.'s Tactical Fonts set one for
+    the Arial 14 slot) would draw an A8 atlas black."""
     w, h = img.size
-    data = img.tobytes()
-    flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x80000  # caps, height, width, pixelformat, linearsize
-    header = struct.pack("<4s7I", b"DDS ", 124, flags, h, w, w * h, 0, 0)
+    alpha = img.tobytes()
+    data = bytearray(w * h * 4)
+    data[0::4] = b"\xff" * (w * h)  # B
+    data[1::4] = b"\xff" * (w * h)  # G
+    data[2::4] = b"\xff" * (w * h)  # R
+    data[3::4] = alpha               # A
+    flags = 0x1 | 0x2 | 0x4 | 0x8 | 0x1000  # caps, height, width, pitch, pixelformat
+    header = struct.pack("<4s7I", b"DDS ", 124, flags, h, w, w * 4, 0, 0)
     header += b"\0" * 44  # reserved
-    # pixel format: size, flags (DDPF_ALPHA), fourcc, bit count, r/g/b/a masks
-    header += struct.pack("<2I4s5I", 32, 0x2, b"\0\0\0\0", 8, 0, 0, 0, 0xFF)
+    # pixel format: size, flags (DDPF_RGB | DDPF_ALPHAPIXELS), fourcc, bit count, r/g/b/a masks
+    header += struct.pack("<2I4s5I", 32, 0x41, b"\0\0\0\0", 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
     header += struct.pack("<5I", 0x1000, 0, 0, 0, 0)  # caps: texture
     assert len(header) == 128
     with open(path, "wb") as f:
         f.write(header)
-        f.write(data)
+        f.write(bytes(data))
 
 
 def main():
@@ -147,7 +154,7 @@ def main():
     for h in RUNGS:
         font = build(h)
         base = os.path.join(out, PREFIX + str(h))
-        write_dds_a8(base + ".dds", font["image"])
+        write_dds_argb(base + ".dds", font["image"])
         write_ini(base + ".ini", font)
         print("%s  em %d px, line %d px, atlas %dx%d" % (os.path.relpath(base, ROOT), font["em"], font["line"],
                                                           font["image"].size[0], font["image"].size[1]))

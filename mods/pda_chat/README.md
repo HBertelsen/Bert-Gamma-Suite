@@ -1,6 +1,6 @@
 # Modern PDA Chat – a cleaner message feed
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.2.*
 
 Everything that pops up in the PDA message feed – news, stalker chatter, task updates, messages
 from traders and from other addons – gets a modern font, takes less room and is easier to read.

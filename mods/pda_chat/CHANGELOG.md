@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 – 2026-12-13 – readable text
+
+- Fixed black, unreadable message text in G.A.M.M.A. The font atlases were alpha-only; with
+  G.A.M.M.A.'s Tactical Fonts the game draws that font slot with the texture's own colour, which
+  made every letter black. The atlases are now white with the letters in alpha, so the text has
+  its colours with or without Tactical Fonts. Same letters, same sizes.
+
 ## 0.1.1 – 2026-12-13 – safety
 
 - The panel behind each message is only drawn when the game's own message windows can be

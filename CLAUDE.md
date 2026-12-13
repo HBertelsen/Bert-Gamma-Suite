@@ -68,6 +68,10 @@ its backups the same way. Follow these every time:
   it there first and watch a test fail, then fix the code.
 - **Engine-owned windows.** Never `DetachChild`, destroy or keep a window the engine owns unless
   the exe says it keeps owning it (`IsAutoDelete()` is false); otherwise skip the feature.
+- **Textures the game tints are 32-bit with white colour** (font atlases, UI pieces), never
+  alpha-only (A8): another mod may draw them with a shader that uses the texture's colour
+  (G.A.M.M.A.'s Tactical Fonts does for the Arial 14 slot), and A8 then draws black.
+  `tools/fontgen/check_font.py` (in `check_all.sh`) enforces it for font atlases.
 - **Global side effects are documented.** A change other UI also sees (a font slot, a texture,
   an ltx value) is named in the addon's README with how to undo it.
 - **A crash report** gets: the cause fixed, a test that reproduces it under the game's

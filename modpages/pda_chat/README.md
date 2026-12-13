@@ -4,7 +4,7 @@
 
 A cleaner PDA message feed that is easier to read.
 
-**[Download 0.1.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.1/Bert_Modern_PDA_Chat_0.1.1.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.2](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.2/Bert_Modern_PDA_Chat_0.1.2.zip)** (zip for Mod Organizer 2)
 
 - **Modern font.** Roboto Condensed, sharp from 720p to 4K.
 - **Less clutter.** Smaller pictures, tighter lines, a narrower column.
@@ -15,9 +15,16 @@ Needs Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional. Instal
 ![Messages in the new look](img/preview.png)
 
 <details>
-<summary>Version history (0.1.1 – 2026-12-13 – safety)</summary>
+<summary>Version history (0.1.2 – 2026-12-13 – readable text)</summary>
 
-**0.1.1 – 2026-12-13 – safety** (current)
+**0.1.2 – 2026-12-13 – readable text** (current)
+
+- Fixed black, unreadable message text in G.A.M.M.A. The font atlases were alpha-only; with
+  G.A.M.M.A.'s Tactical Fonts the game draws that font slot with the texture's own colour, which
+  made every letter black. The atlases are now white with the letters in alpha, so the text has
+  its colours with or without Tactical Fonts. Same letters, same sizes.
+
+**0.1.1 – 2026-12-13 – safety**
 
 - The panel behind each message is only drawn when the game's own message windows can be
   moved safely: on an exe that would free them, the messages show without the panel instead

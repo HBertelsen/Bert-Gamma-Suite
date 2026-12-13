@@ -24,7 +24,7 @@ own log of past messages gets the same look.
 
 ## Design
 
-- **Font.** Roboto Condensed (SIL OFL), weight 500, rendered into A8 atlases for screen
+- **Font.** Roboto Condensed (SIL OFL), weight 500, rendered into A8R8G8B8 atlases (white, letters in alpha; A8 drew black text with G.A.M.M.A.'s Tactical Fonts, fixed in 0.1.2) for screen
   heights 720 to 2160 (em = 1.39 % of the screen height, so the same size on every screen).
   Windows-1251, like the game's own fonts (Latin, Cyrillic, typographic quotes and dashes).
   It takes the `arial_14` slot through DLTX (`configs/mod_system_bpc_font.ltx`,

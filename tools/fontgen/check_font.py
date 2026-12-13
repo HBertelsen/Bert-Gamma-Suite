@@ -34,22 +34,29 @@ def read_ini(path):
     return height, coords
 
 
-def read_dds_a8(path):
+def read_dds_alpha(path):
+    """The glyph shapes (alpha) of a font atlas. The atlas must be 32-bit ARGB with white colour:
+    some fonts mods (G.A.M.M.A.'s Tactical Fonts) draw the Arial 14 slot with a shader that uses
+    the texture's colour, and an alpha-only (A8) atlas then gives black text."""
     b = open(path, "rb").read()
     assert b[:4] == b"DDS ", "not a DDS"
-    size, flags, h, w, linear = struct.unpack("<5I", b[4:24])
+    size, flags, h, w, pitch = struct.unpack("<5I", b[4:24])
     assert size == 124
     pf_size, pf_flags, fourcc, bits, rm, gm, bm, am = struct.unpack("<2I4s5I", b[76:108])
-    assert pf_size == 32 and pf_flags == 0x2 and bits == 8 and am == 0xFF, "not A8"
-    assert linear == w * h and len(b) == 128 + w * h, "size mismatch"
+    assert pf_size == 32 and pf_flags == 0x41 and bits == 32, "not 32-bit ARGB (an A8 atlas draws black text)"
+    assert (rm, gm, bm, am) == (0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000), "not A8R8G8B8"
+    assert len(b) == 128 + w * h * 4, "size mismatch"
     assert w & (w - 1) == 0 and h & (h - 1) == 0, "not a power of two"
-    return Image.frombytes("L", (w, h), b[128:])
+    img = Image.frombytes("RGBA", (w, h), b[128:], "raw", "BGRA")
+    r, g, bl, a = img.split()
+    assert r.getextrema() == (255, 255) and g.getextrema() == (255, 255) and bl.getextrema() == (255, 255), "colour is not white"
+    return a
 
 
 def check(base):
     errors = []
     height, coords = read_ini(base + ".ini")
-    img = read_dds_a8(base + ".dds")
+    img = read_dds_alpha(base + ".dds")
     w, h = img.size
     if height is None:
         errors.append("no height")
@@ -87,7 +94,7 @@ def check(base):
 def draw_text(base, text, color=(230, 230, 225)):
     """A line of text drawn with the atlas as the engine does: RGBA image, pen += cell width."""
     height, coords = read_ini(base + ".ini")
-    atlas = read_dds_a8(base + ".dds")
+    atlas = read_dds_alpha(base + ".dds")
     data = text.encode("cp1251", errors="replace")
     width = sum(max(0, coords[c][2] - coords[c][0]) for c in data)
     out = Image.new("RGBA", (max(1, width), int(height)), color + (0,))
