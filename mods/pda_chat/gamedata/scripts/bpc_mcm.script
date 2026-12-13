@@ -1,0 +1,52 @@
+--[[
+	Modern PDA Chat - MCM options. Works without MCM too (defaults below).
+--]]
+
+DEFAULTS = {
+	enabled = true,      -- the new look (off: the game's own)
+	font = true,         -- the modern font (off: letterica16)
+	panel = "light",     -- off | light | dark: the panel behind each message
+	accent = "amber",    -- amber | teal | white | green: sender name and bar
+	width = "normal",    -- compact | normal | wide
+	icons = "normal",    -- normal | small | off
+	time = true,         -- the time on the right
+	pda_log = true,      -- the same look in the PDA's message log
+}
+
+function get(key)
+	if ui_mcm and ui_mcm.get then
+		local ok, v = pcall(ui_mcm.get, "pda_chat/" .. key)
+		if ok and v ~= nil then
+			return v
+		end
+	end
+	return DEFAULTS[key]
+end
+
+-- all options as one table
+function opts()
+	local o = {}
+	for k in pairs(DEFAULTS) do o[k] = get(k) end
+	return o
+end
+
+function on_mcm_load()
+	local function list(id, values)
+		local content = {}
+		for _, v in ipairs(values) do content[#content + 1] = { v, "bpc_" .. v } end
+		return { id = id, type = "list", val = 0, def = DEFAULTS[id], content = content }
+	end
+	return {
+		id = "pda_chat", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_pda_chat_title", size = { 512, 50 }, spacing = 20 },
+			{ id = "enabled", type = "check", val = 1, def = DEFAULTS.enabled },
+			{ id = "font", type = "check", val = 1, def = DEFAULTS.font },
+			list("panel", { "off", "light", "dark" }),
+			list("accent", { "amber", "teal", "white", "green" }),
+			list("width", { "compact", "normal", "wide" }),
+			list("icons", { "normal", "small", "off" }),
+			{ id = "time", type = "check", val = 1, def = DEFAULTS.time },
+			{ id = "pda_log", type = "check", val = 1, def = DEFAULTS.pda_log },
+		},
+	}
+end

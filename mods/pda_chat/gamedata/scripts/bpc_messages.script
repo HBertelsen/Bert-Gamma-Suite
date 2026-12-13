@@ -1,0 +1,134 @@
+--[[
+	Modern PDA Chat - bpc_messages
+	The finishing touches on every message that pops up, through modded exes' callback
+	on_news_received (sent by CUIMessagesWindow::AddIconedPdaMessage after the engine has laid
+	the message out from maingame_pda_msg.xml):
+
+	- sender on the left in the accent colour, the time on the right, muted;
+	- a dark panel and a thin accent bar behind the message, under the text, fading with it;
+	- the height again, with the padding.
+
+	The engine's own windows (icon, time, caption, text) are moved behind the panel with
+	DetachChild and AttachChildKeepOwner, which leaves them owned by the engine. Without
+	AttachChildKeepOwner (older exes) there is no panel; the rest still works.
+--]]
+
+local XML = nil
+
+local function xml()
+	if not XML then
+		XML = CScriptXmlInit()
+		XML:ParseFile("ui_bpc.xml")
+	end
+	return XML
+end
+
+local function argb(c)
+	return GetARGB(c[1], c[2], c[3], c[4])
+end
+
+local function pos(w)
+	local p = w:GetWndPos()
+	return p.x, p.y
+end
+
+local function move(w, x, y)
+	w:SetWndPos(vector2():set(x, y))
+end
+
+local function resize(w, width, height)
+	w:SetWndSize(vector2():set(width, height))
+end
+
+-- puts the panel and the bar under the engine's windows
+local function to_back(item, windows)
+	if not item.AttachChildKeepOwner then return false end
+	for _, w in ipairs(windows) do
+		item:DetachChild(w)
+		item:AttachChildKeepOwner(w)
+	end
+	return true
+end
+
+function style(item, time, caption, msg, icon, o)
+	local L = bpc_style.layout(o, modxml_bpc_messages.screen_sx(false))
+	local accent = bpc_style.accent(o.accent)
+
+	-- header: sender left, time right
+	local tx, ty = pos(time)
+	local cx, cy = pos(caption)
+	local mx, my = pos(msg)
+	local right = mx + msg:GetWidth()
+	local cw = right - mx
+	if o.time ~= false then
+		local tw = time:GetWidth()
+		move(time, right - tw, ty)
+		cw = right - tw - L.gap_x - mx
+		time:SetTextColor(argb(bpc_style.MUTED))
+	else
+		time:Show(false)
+	end
+	move(caption, mx, cy)
+	resize(caption, math.max(cw, 10), caption:GetHeight())
+	caption:SetTextColor(argb(accent))
+	msg:SetTextColor(argb(bpc_style.TEXT))
+
+	-- icon
+	local bottom = my + msg:GetHeight()
+	if o.icons == "off" then
+		icon:Show(false)
+	else
+		local _, iy = pos(icon)
+		bottom = math.max(bottom, iy + icon:GetHeight())
+	end
+
+	-- height, with the padding
+	local h = bottom + L.pad
+	resize(item, item:GetWidth(), h)
+
+	-- panel and accent bar
+	local tex = bpc_style.panel_texture(o.panel)
+	if tex then
+		local x = xml()
+		local w = math.min(item:GetWidth(), right + L.pad_x)
+		local panel = x:InitStatic("bpc_panel", item)
+		panel:InitTexture(tex)
+		panel:SetTextureColor(argb(bpc_style.PANEL))
+		move(panel, 0, 0)
+		resize(panel, w, h)
+		local bar = x:InitStatic("bpc_bar", item)
+		bar:SetTextureColor(argb(accent))
+		move(bar, 0, 0)
+		resize(bar, L.bar_w, h)
+		if not to_back(item, { icon, time, caption, msg }) then
+			-- no way to put them under the text: take them away again
+			panel:Show(false)
+			bar:Show(false)
+		end
+	end
+	return h
+end
+
+local function on_news_received(item, time, caption, msg, icon, list, tags)
+	local o = bpc_mcm.opts()
+	if not o.enabled then return end
+	if not (item and time and caption and msg and icon) then return end
+	style(item, time, caption, msg, icon, o)
+end
+
+-- modded exes define the callback in callbacks_gameobject; registering an unknown one logs an
+-- error with a call stack, so only when it is there
+function has_callback()
+	pcall(function() return callbacks_gameobject end) -- loads it, which defines the hook
+	return rawget(_G, "CUIMessagesWindow__AddIconedPdaMessage") ~= nil
+end
+
+function on_game_start()
+	if not has_callback() then return end
+	RegisterScriptCallback("on_news_received", function(...)
+		local ok, err = pcall(on_news_received, ...)
+		if not ok and printf then
+			printf("!BPC news: %s", tostring(err))
+		end
+	end)
+end

@@ -532,6 +532,10 @@ const JOBS = {
 		['banner.png', g60Banner], ['layout.png', g60Layout],
 		['shot_mcm.png', () => placeholder('img/shot_mcm.png', 'The GAMMA 60% page in MCM, and the PDA message after the first load.')],
 	],
+	pda_chat: [
+		// banner.png and preview.png come from tools/modpages/pda_chat_images.py (the mod's own font atlas)
+		['shot_feed.png', () => placeholder('img/shot_feed.png', 'The message feed in game, with a few messages from traders and stalkers on screen.')],
+	],
 	dreams: [
 		['banner.png', bdrBanner], ['mock_dream.png', bdrDreamMock], ['how_it_works.png', DIAGRAMS.dreams],
 		['shot_dream.png', () => placeholder('img/shot_dream.png', 'A dream on screen right after waking up in a shelter.')],

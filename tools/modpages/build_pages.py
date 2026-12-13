@@ -159,11 +159,34 @@ MODS["gamma60"] = {
     "limits": ["Not yet tested in a running game. The PDA message and Options > Controls show what changed.", "Quick use 1-4, quick save and load, screenshot, pause, console and debugger stay on the Fn layer on purpose."],
 }
 
+MODS["pda_chat"] = {
+    "title": "Modern PDA Chat",
+    "version": "0.1.0",
+    "standalone": True,
+    "tagline": "A cleaner PDA message feed: a modern font, less room, easier to read.",
+    "pitch": "Everything that pops up in the PDA message feed (news, stalker chatter, task updates, traders, other addons) gets a modern font, takes less room and is easier to read on any scene. The PDA's own message log gets the same look.",
+    "features": [
+        ("A modern font", "Roboto Condensed, compact and clear, made for the game in one size per screen height from 720p to 4K, so it is sharp and the same size everywhere. Latin and Cyrillic, with proper quotes and dashes."),
+        ("Less room", "Smaller pictures, tighter lines, a column about two thirds as wide as the game's, and a little air between messages."),
+        ("Easier to read", "The sender on the left in an accent colour, the time on the right in a muted grey, the text below in soft white. A dark, see-through panel with a thin coloured bar behind each message, fading out with it."),
+        ("No files replaced", "The layout is changed with DXML as the game loads it and the font is added with DLTX, so other UI addons keep working and the load order does not matter."),
+    ],
+    "quotes": [],
+    "diagram": None,
+    "images": [("preview.png", "Four messages as the mod draws them, at 1920 x 1080 and 1:1 pixels: the default look, and teal with a dark panel, small pictures and no time. The pictures and the scene are stand-ins.")],
+    "shots": [("shot_feed.png", "The message feed in game")],
+    "requirements": ["G.A.M.M.A., or Anomaly 1.5.3 with modded exes (DXML, DLTX, and the on_news_received callback for the panel and the sender/time layout)", "MCM for options (defaults work without it)"],
+    "options": [("New look for PDA messages", "on"), ("Modern font", "on"), ("Panel behind each message", "light"), ("Accent colour", "amber"), ("Column width", "normal"), ("Pictures", "normal"), ("Show the time", "on"), ("Same look in the PDA's message log", "on")],
+    "together": [],
+    "limits": ["Not yet tested in a running game. Errors are logged once per message with !BPC and the game carries on.", "The modern font takes the place of Arial 14, which the game also uses for item counts, some hints and a few option labels.", "One font weight and no kerning: the game's font format has neither."],
+}
+
 THEME = {
     "zone_memory": {"band": "#3e5a4c", "bg": "#e6e7e0", "bgd": "#18201c", "ink": "#1e2833", "inkd": "#e3e6df", "acc": "#3e5a4c", "accd": "#9cc5ae", "quote": "'Marck Script',cursive", "qsize": "22px", "qcol": "#2b3f8c", "qcold": "#aab9ec", "qbg": "#eeede6", "qbgd": "#222b33"},
     "last_words": {"band": "#3b342c", "bg": "#ece6da", "bgd": "#1e1a16", "ink": "#2c2620", "inkd": "#ece4d4", "acc": "#7a2e22", "accd": "#dc9a87", "quote": "'Neucha',cursive", "qsize": "21px", "qcol": "#2f2d2a", "qcold": "#2f2d2a", "qbg": "#c4a77f", "qbgd": "#c4a77f"},
     "acquaintances": {"band": "#5f5f43", "bg": "#e8e8dc", "bgd": "#1d1e17", "ink": "#23261b", "inkd": "#eceadb", "acc": "#5f5f43", "accd": "#cfcf9e", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1f271c", "qcold": "#1f271c", "qbg": "#b4bea3", "qbgd": "#b4bea3"},
     "gamma60": {"band": "#39403b", "bg": "#e6e8e4", "bgd": "#1b1f22", "ink": "#1d2124", "inkd": "#e9ecea", "acc": "#3d6d64", "accd": "#8fd0c3", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1d2124", "qcold": "#e9ecea", "qbg": "#d9ddd8", "qbgd": "#24292c"},
+    "pda_chat": {"band": "#232823", "bg": "#e6e7e3", "bgd": "#161a17", "ink": "#1c211d", "inkd": "#e6e8e3", "acc": "#9a6a1c", "accd": "#e8bc70", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1c211d", "qcold": "#e6e8e3", "qbg": "#d9dcd6", "qbgd": "#222823"},
     "dreams": {"band": "#11161c", "bg": "#11161c", "bgd": "#11161c", "ink": "#dfe3e6", "inkd": "#dfe3e6", "acc": "#8fb0c2", "accd": "#8fb0c2", "quote": "'PT Serif',Georgia,serif", "qsize": "19px", "qcol": "#c9d3d9", "qcold": "#c9d3d9", "qbg": "#000000", "qbgd": "#000000"},
 }
 

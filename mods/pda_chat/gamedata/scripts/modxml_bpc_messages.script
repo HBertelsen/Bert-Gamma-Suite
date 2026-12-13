@@ -1,0 +1,138 @@
+--[[
+	Modern PDA Chat - DXML: the message feed and the PDA log in the modern font, with smaller
+	pictures and a narrower, tighter column. Works on whatever version of the files is
+	installed (vanilla, G.A.M.M.A. or another UI addon): only the nodes the engine reads are
+	touched, and a missing node is skipped.
+
+	ui\maingame_pda_msg(_16).xml  one message: icon_static, time_static, caption_static, msg_static
+	ui\messages_window.xml        sp_log_list: the column on the HUD
+	ui\pda_logs(_16).xml          logs_item: one entry of the PDA's message log
+--]]
+
+FILES = { "maingame_pda_msg", "messages_window", "pda_logs" }
+
+-- "maingame_pda_msg", false for ui\maingame_pda_msg.xml; "maingame_pda_msg", true for _16 etc.
+function file_kind(xml_file_name)
+	local f = tostring(xml_file_name or ""):lower():gsub("/", "\\")
+	for _, base in ipairs(FILES) do
+		if f == "ui\\" .. base .. ".xml" then return base, false end
+		if f:match("^ui\\" .. base .. "_%d+%.xml$") then return base, true end
+	end
+	return nil
+end
+
+-- x scale of the screen: 1 on 4:3, 0.75 on 16:9 (as the game's _16 files)
+function screen_sx(wide_file)
+	local ok, r = pcall(function() return utils_xml.screen_ratio() end)
+	if ok and tonumber(r) and r > 0 and r <= 1 then return r end
+	return wide_file and bpc_style.WIDE_X or 1
+end
+
+local function num(v)
+	return tonumber((tostring(v or ""):gsub("[\"']", "")))
+end
+
+local function first(xml_obj, sel, where)
+	local res = xml_obj:query(sel, where)
+	return res and res[1]
+end
+
+local function rect(xml_obj, el)
+	local a = el and xml_obj:getElementAttr(el) or {}
+	return { x = num(a.x) or 0, y = num(a.y) or 0, w = num(a.width) or 0, h = num(a.height) or 0 }
+end
+
+local function place(xml_obj, el, r)
+	local t = {}
+	if r.x then t.x = tostring(r.x) end
+	if r.y then t.y = tostring(r.y) end
+	if r.w then t.width = tostring(r.w) end
+	if r.h then t.height = tostring(r.h) end
+	xml_obj:setElementAttr(el, t)
+end
+
+-- the <text> of a node: font and colour (a named colour would win over r/g/b, so it goes)
+local function text_style(xml_obj, el, font, c)
+	local t = first(xml_obj, "text", el)
+	if not t then return end
+	local a = xml_obj:getElementAttr(t) or {}
+	if a.color then xml_obj:removeElementAttr(t, { "color" }) end
+	xml_obj:setElementAttr(t, { font = font, a = tostring(c[1]), r = tostring(c[2]), g = tostring(c[3]), b = tostring(c[4]) })
+end
+
+function patch_message(xml_obj, o, sx)
+	local L = bpc_style.layout(o, sx)
+	local accent = bpc_style.accent(o.accent)
+	local icon = first(xml_obj, "icon_static")
+	if icon then place(xml_obj, icon, L.icon) end
+	local nodes = {
+		{ "time_static", L.time, bpc_style.MUTED },
+		{ "caption_static", L.caption, accent },
+		{ "msg_static", L.msg, bpc_style.TEXT },
+	}
+	for _, n in ipairs(nodes) do
+		local el = first(xml_obj, n[1])
+		if el then
+			place(xml_obj, el, n[2])
+			text_style(xml_obj, el, L.font, n[3])
+		end
+	end
+end
+
+function patch_window(xml_obj, o, sx)
+	local L = bpc_style.layout(o, sx)
+	local el = first(xml_obj, "sp_log_list")
+	if el then
+		xml_obj:setElementAttr(el, { width = tostring(L.list_w), vert_interval = tostring(L.spacing) })
+	end
+end
+
+function patch_log(xml_obj, o, sx)
+	local item = first(xml_obj, "logs_item")
+	if not item then return end
+	local image = first(xml_obj, "image", item)
+	local date = first(xml_obj, "date_static", item)
+	local caption = first(xml_obj, "caption_static", item)
+	local text = first(xml_obj, "text_static", item)
+	local orig = { image = image and rect(xml_obj, image), date = date and rect(xml_obj, date),
+		caption = caption and rect(xml_obj, caption), text = text and rect(xml_obj, text) }
+	local L = bpc_style.log_layout(orig, o, sx)
+	local accent = bpc_style.accent(o.accent)
+	if image then place(xml_obj, image, L.image) end
+	if date then
+		place(xml_obj, date, { x = L.date.x, y = L.date.y })
+		text_style(xml_obj, date, L.font, bpc_style.MUTED)
+	end
+	if caption then
+		place(xml_obj, caption, { x = orig.caption.x + L.caption_dx })
+		text_style(xml_obj, caption, L.font, accent)
+	end
+	if text then
+		place(xml_obj, text, { x = L.text.x, y = L.text.y, w = L.text.w })
+		text_style(xml_obj, text, L.font, bpc_style.TEXT)
+	end
+end
+
+function on_read(xml_file_name, xml_obj)
+	local kind, wide = file_kind(xml_file_name)
+	if not kind then return end
+	local o = bpc_mcm.opts()
+	if not o.enabled then return end
+	local sx = screen_sx(wide)
+	if kind == "maingame_pda_msg" then
+		patch_message(xml_obj, o, sx)
+	elseif kind == "messages_window" then
+		patch_window(xml_obj, o, sx)
+	elseif kind == "pda_logs" and o.pda_log then
+		patch_log(xml_obj, o, sx)
+	end
+end
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		local ok, err = pcall(on_read, xml_file_name, xml_obj)
+		if not ok and printf then
+			printf("!BPC DXML %s: %s", tostring(xml_file_name), tostring(err))
+		end
+	end)
+end

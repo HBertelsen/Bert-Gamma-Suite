@@ -26,6 +26,7 @@ How they work together:
 | Mod | What it does | Page |
 |---|---|---|
 | **GAMMA 60%** 0.1.0 | G.A.M.M.A. on a 60% keyboard: moves the bindings that sit on the numpad and arrows to keys you have, and puts the Quick Action Wheel on the middle mouse button. Never takes a key you use. | [mod page](modpages/gamma60/README.md), [details](mods/gamma60/README.md) |
+| **Modern PDA Chat** 0.1.0 | A cleaner PDA message feed: a modern font (Roboto Condensed, sharp at every resolution), less room, sender and time on one line, a see-through panel behind each message. The PDA log gets the same look. Replaces no file. | [mod page](modpages/pda_chat/README.md), [details](mods/pda_chat/README.md) |
 
 ## Development
 
@@ -34,4 +35,6 @@ How they work together:
 - Build MO2-ready zips: `tools/package_all.sh` → `dist/`
 - Tests for one addon (LuaJIT + mock engine): `luajit tests/<addon>/run_tests.lua`
 - Mod pages and their images: see [`tools/modpages/`](tools/modpages/README.md)
+- Game font atlases from any TrueType font (Modern PDA Chat): `python3 tools/fontgen/make_font.py`,
+  checked by `python3 tools/fontgen/check_font.py`
 - Research, designs, plans and text catalogues: [`docs/`](docs/)

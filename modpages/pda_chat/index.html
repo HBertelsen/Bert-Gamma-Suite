@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Modern PDA Chat mod page</title>
+<meta name="claude:search" content="Mod page for Modern PDA Chat, an immersion addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. It describes what the addon does with a banner, in-game UI mockups made from real generated text, a how-it-works diagram, install steps and options. A game mod showcase page like a ModDB entry.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e7e3,#161a17);--ink:light-dark(#1c211d,#e6e8e3);--acc:light-dark(#9a6a1c,#e8bc70);--qc:light-dark(#1c211d,#e6e8e3);--qb:light-dark(#d9dcd6,#222823)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+.hero{background:#232823}
+.hero img{width:100%;max-width:1280px;margin:0 auto}
+main{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+h1{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:40px 0 8px}
+h2{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}
+.tag{font-style:italic;font-size:20px;margin:0 0 6px}
+.meta{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}
+.pitch{font-size:19px;max-width:68ch}
+ul{padding-left:1.2em;max-width:72ch}li{margin:0 0 10px}
+figure{margin:28px 0}figcaption{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8;margin-top:8px}
+figure img{border-radius:2px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.q{margin:0;background:var(--qb);padding:22px 24px;}
+.q blockquote{margin:0;font:400 18px/1.45 'PT Serif',Georgia,serif;color:var(--qc)}
+.q figcaption{color:var(--qc)}
+table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}td:last-child{text-align:right;font-family:'PT Sans Narrow',sans-serif;font-size:18px}
+.note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head>
+<body>
+<div class="hero"><img src="img/banner.png" alt="Modern PDA Chat: A cleaner PDA message feed: a modern font, less room, easier to read."></div>
+<main>
+<h1>Modern PDA Chat</h1>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version 0.1.0.</p>
+<p class="pitch">Everything that pops up in the PDA message feed (news, stalker chatter, task updates, traders, other addons) gets a modern font, takes less room and is easier to read on any scene. The PDA&#x27;s own message log gets the same look.</p>
+<h2>What it does</h2>
+<ul><li><b>A modern font.</b> Roboto Condensed, compact and clear, made for the game in one size per screen height from 720p to 4K, so it is sharp and the same size everywhere. Latin and Cyrillic, with proper quotes and dashes.</li><li><b>Less room.</b> Smaller pictures, tighter lines, a column about two thirds as wide as the game&#x27;s, and a little air between messages.</li><li><b>Easier to read.</b> The sender on the left in an accent colour, the time on the right in a muted grey, the text below in soft white. A dark, see-through panel with a thin coloured bar behind each message, fading out with it.</li><li><b>No files replaced.</b> The layout is changed with DXML as the game loads it and the font is added with DLTX, so other UI addons keep working and the load order does not matter.</li></ul>
+<figure><img src="img/preview.png" alt="Four messages as the mod draws them, at 1920 x 1080 and 1:1 pixels: the default look, and teal with a dark panel, small pictures and no time. The pictures and the scene are stand-ins." loading="lazy"><figcaption>Four messages as the mod draws them, at 1920 x 1080 and 1:1 pixels: the default look, and teal with a dark panel, small pictures and no time. The pictures and the scene are stand-ins.</figcaption></figure>
+
+
+<h2>Screenshots</h2>
+<p class="note">In-game screenshots are coming.</p>
+<figure><img src="img/shot_feed.png" alt="The message feed in game" loading="lazy"><figcaption>The message feed in game</figcaption></figure>
+<h2>Install</h2>
+<p>Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>
+<ul><li>G.A.M.M.A., or Anomaly 1.5.3 with modded exes (DXML, DLTX, and the on_news_received callback for the panel and the sender/time layout)</li><li>MCM for options (defaults work without it)</li></ul>
+<h2>Options</h2>
+<table><tbody><tr><td>New look for PDA messages</td><td>on</td></tr><tr><td>Modern font</td><td>on</td></tr><tr><td>Panel behind each message</td><td>light</td></tr><tr><td>Accent colour</td><td>amber</td></tr><tr><td>Column width</td><td>normal</td></tr><tr><td>Pictures</td><td>normal</td></tr><tr><td>Show the time</td><td>on</td></tr><tr><td>Same look in the PDA&#x27;s message log</td><td>on</td></tr></tbody></table>
+
+<h2>Known limits</h2>
+<ul><li>Not yet tested in a running game. Errors are logged once per message with !BPC and the game carries on.</li><li>The modern font takes the place of Arial 14, which the game also uses for item counts, some hints and a few option labels.</li><li>One font weight and no kerning: the game&#x27;s font format has neither.</li></ul>
+</main>
+</body></html>
