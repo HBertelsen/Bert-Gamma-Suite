@@ -1,0 +1,66 @@
+--[[
+	Persistent Favorites - the list file. One line per item type:
+	  fav <section>
+	  junk <section>
+	Written to <path>.tmp and renamed; the last good file is kept as <path>.bak.
+	No engine calls: tested outside the game.
+--]]
+
+function parse(text)
+	local l = { fav = {}, junk = {} }
+	for line in tostring(text or ""):gmatch("[^\n]+") do
+		local kind, sec = line:match("^%s*(%a+)%s+([%w_%.%-]+)%s*\r?$")
+		if kind == "fav" then
+			l.fav[sec] = true
+			l.junk[sec] = nil
+		elseif kind == "junk" and not l.fav[sec] then
+			l.junk[sec] = true
+		end
+	end
+	return l
+end
+
+function serialize(l)
+	local out = {}
+	for _, kind in ipairs({ "fav", "junk" }) do
+		local secs = {}
+		for sec in pairs(l[kind] or {}) do secs[#secs + 1] = sec end
+		table.sort(secs)
+		for _, sec in ipairs(secs) do out[#out + 1] = kind .. " " .. sec .. "\n" end
+	end
+	return table.concat(out)
+end
+
+local function slurp(path)
+	local f = io.open(path, "rb")
+	if not f then return nil end
+	local s = f:read("*a")
+	f:close()
+	return s
+end
+
+local function spit(path, s)
+	local f = io.open(path, "wb")
+	if not f then return false end
+	local ok = f:write(s)
+	f:close()
+	return ok and true or false
+end
+
+-- the list from path, or from path.bak when path is missing; nil when neither exists
+function read(path)
+	local s = slurp(path) or slurp(path .. ".bak")
+	if not s then return nil end
+	return parse(s)
+end
+
+function write(path, l)
+	local old = slurp(path)
+	if old then spit(path .. ".bak", old) end
+	local text = serialize(l)
+	local tmp = path .. ".tmp"
+	if not spit(tmp, text) then return false end
+	os.remove(path)
+	if os.rename(tmp, path) then return true end
+	return spit(path, text)
+end
