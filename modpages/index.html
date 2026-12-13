@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Bert-Gamma-Suite mods</title>
-<meta name="claude:search" content="Bert&#x27;s mods for S.T.A.L.K.E.R. G.A.M.M.A.: a dark page with each addon as a column, its name in a large serif, one line on what it does and a download link. Like a portfolio index or a ModDB author page.">
+<title>Berts Gamma Suite</title>
+<meta name="claude:search" content="Berts Gamma Suite: mods for S.T.A.L.K.E.R. G.A.M.M.A. A full-screen night picture of a stalker by a campfire with the name in heavy white letters, then a list of the addons, each with one line and a Download button. Like a ModDB author page or a game mod portfolio.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1b1a17;--ink:#e7dbc3;--mut:#8f8676;--rule:rgba(231,219,195,.16)}
 *{box-sizing:border-box;min-width:0}
@@ -78,19 +78,47 @@ h1 i{font-style:italic}
 .points{grid-template-columns:1fr;row-gap:24px}
 .mods{grid-template-columns:1fr 1fr;row-gap:48px}}
 @media(max-width:480px){.mods{grid-template-columns:1fr}}
+
+.home{--bg:#0e0c0a;--ink:#fff;--mut:rgba(255,255,255,.64);--rule:rgba(255,255,255,.14);--fire:#ff8a2b;font-family:'Archivo',system-ui,sans-serif}
+.home .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:0;overflow:hidden}
+.home .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 72%;z-index:0}
+.home .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,var(--bg) 100%)}
+.home .hero>*:not(img){position:relative;z-index:2}
+.home .top{display:flex;justify-content:space-between;gap:16px;padding:18px clamp(18px,4vw,48px)}
+.home .top a,.home .top span{font:700 12px/1.4 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.home .title{padding:0 clamp(18px,4vw,48px);margin-top:clamp(28px,7vh,90px)}
+.home h1{font:400 clamp(54px,10.5vw,168px)/.86 'Archivo Black','Archivo',sans-serif;letter-spacing:-.035em;max-width:none;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.home .lede{margin:18px 0 0;font:500 clamp(17px,1.6vw,21px)/1.4 'Archivo',sans-serif;color:#fff;max-width:34ch;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.home .down{align-self:flex-start;margin:auto clamp(18px,4vw,48px) 28px;font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--fire);padding-bottom:3px}
+.home .down:hover{color:var(--fire)}
+.list{padding:24px clamp(18px,4vw,48px) 72px;max-width:1240px;margin:0 auto}
+.list h2{font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:48px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px 32px;align-items:center;padding:22px 0;border-top:1px solid var(--rule)}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row h3{margin:0;font:400 clamp(26px,2.8vw,38px)/1.05 'Archivo Black','Archivo',sans-serif;letter-spacing:-.02em}
+.row h3 a:hover{color:var(--fire)}
+.row .ver{display:block;margin-top:6px;font:500 13px 'Archivo',sans-serif;color:var(--mut)}
+.row p{margin:0;font:500 17px/1.45 'Archivo',sans-serif;max-width:46ch}
+.acts{display:flex;gap:18px;align-items:center;justify-self:end}
+.dl{background:var(--fire);color:#160c03;font:700 14px 'Archivo',sans-serif;padding:13px 20px;border-radius:2px;white-space:nowrap}
+.dl:hover{background:#ffb070}
+.more{font:700 14px 'Archivo',sans-serif;white-space:nowrap;border-bottom:1px solid var(--rule)}.more:hover{color:var(--fire);border-color:var(--fire)}
+.home .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px clamp(18px,4vw,48px) 28px;font:700 12px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.home :focus-visible{outline:2px solid var(--fire);outline-offset:3px}
+@media(max-width:820px){.row{grid-template-columns:1fr}.acts{justify-self:start}}
 </style></head>
-<body>
-<div class="cols" aria-hidden="true"></div>
-<header class="nav">
-<span class="logo">Bert-Gamma-Suite</span>
-<span class="cap">Mods for G.A.M.M.A.</span>
-<div class="cap stack"><a href="#living-zone">Living Zone</a><a href="#tools">Tools</a></div>
-<a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite">+ GitHub</a>
+<body class="home">
+<header class="hero">
+<img src="img/hero.webp" alt="A stalker sits by a campfire at night in an abandoned yard in the Zone" fetchpriority="high">
+<nav class="top"><span>Mods for G.A.M.M.A.</span><a href="https://github.com/HBertelsen/Bert-Gamma-Suite">GitHub</a></nav>
+<div class="title"><h1>Berts Gamma Suite</h1><p class="lede">Addons for S.T.A.L.K.E.R. G.A.M.M.A. that make the Zone remember, and make it easier to play.</p></div>
+<a class="down" href="#mods">See the mods</a>
 </header>
-<main>
-<h1 class="sr">Bert-Gamma-Suite: mods for S.T.A.L.K.E.R. G.A.M.M.A.</h1>
-<section class="mods" id="living-zone" aria-label="The Living Zone addons"><article class="mod"><h2><a href="zone_memory/index.html"><i>T</i>he Zone Remembers</a></h2><p class="mono">Version 0.3.1</p><p>A run timer and diary for Invictus runs. Every run is kept.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.1/The_Zone_Remembers_0.3.1.zip">Download</a><a class="cap" href="zone_memory/index.html">More</a></div></article><article class="mod"><h2><a href="last_words/index.html"><i>L</i>ast Words</a></h2><p class="mono">Version 0.1.0</p><p>Some dead stalkers carry a note about how they died.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/last_words-v0.1.0/Last_Words_0.1.0.zip">Download</a><a class="cap" href="last_words/index.html">More</a></div></article><article class="mod"><h2><a href="acquaintances/index.html"><i>A</i>cquaintances</a></h2><p class="mono">Version 0.1.1</p><p>Stalkers you meet remember you. You hear when they die.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/acquaintances-v0.1.1/Acquaintances_0.1.1.zip">Download</a><a class="cap" href="acquaintances/index.html">More</a></div></article><article class="mod"><h2><a href="dreams/index.html"><i>D</i>reams &amp; Nightmares</a></h2><p class="mono">Version 0.1.0</p><p>Wake up remembering a dream made from your last three days.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Dreams_and_Nightmares_0.1.0.zip">Download</a><a class="cap" href="dreams/index.html">More</a></div></article></section>
-<section class="mods" id="tools" aria-label="Tools" style="padding-top:0"><article class="mod"><h2><a href="gamma60/index.html"><i>G</i>AMMA 60%</a></h2><p class="mono">Version 0.1.0</p><p>Play G.A.M.M.A. on a 60% keyboard.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/gamma60-v0.1.0/GAMMA_60_0.1.0.zip">Download</a><a class="cap" href="gamma60/index.html">More</a></div></article><article class="mod"><h2><a href="pda_chat/index.html"><i>M</i>odern PDA Chat</a></h2><p class="mono">Version 0.1.0</p><p>A cleaner PDA message feed that is easier to read.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.0/Modern_PDA_Chat_0.1.0.zip">Download</a><a class="cap" href="pda_chat/index.html">More</a></div></article><article class="mod"><h2><a href="loot_popups/index.html"><i>L</i>ightweight Loot Popups</a></h2><p class="mono">Version 1.3.0</p><p>See what you looted, as a popup or a PDA message.</p><div class="links"><a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.3.0/Lightweight_Loot_Popups_1.3.0.zip">Download</a><a class="cap" href="loot_popups/index.html">More</a></div></article></section>
+<main class="list" id="mods">
+<h2>The Living Zone</h2>
+<div><article class="row"><div><h3><a href="zone_memory/index.html">The Zone Remembers</a></h3><span class="ver">Version 0.3.1</span></div><p>A run timer and diary for Invictus runs. Every run is kept.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.1/The_Zone_Remembers_0.3.1.zip">Download</a><a class="more" href="zone_memory/index.html">More</a></div></article><article class="row"><div><h3><a href="last_words/index.html">Last Words</a></h3><span class="ver">Version 0.1.0</span></div><p>Some dead stalkers carry a note about how they died.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/last_words-v0.1.0/Last_Words_0.1.0.zip">Download</a><a class="more" href="last_words/index.html">More</a></div></article><article class="row"><div><h3><a href="acquaintances/index.html">Acquaintances</a></h3><span class="ver">Version 0.1.1</span></div><p>Stalkers you meet remember you. You hear when they die.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/acquaintances-v0.1.1/Acquaintances_0.1.1.zip">Download</a><a class="more" href="acquaintances/index.html">More</a></div></article><article class="row"><div><h3><a href="dreams/index.html">Dreams &amp; Nightmares</a></h3><span class="ver">Version 0.1.0</span></div><p>Wake up remembering a dream made from your last three days.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Dreams_and_Nightmares_0.1.0.zip">Download</a><a class="more" href="dreams/index.html">More</a></div></article></div>
+<h2>Tools</h2>
+<div><article class="row"><div><h3><a href="gamma60/index.html">GAMMA 60%</a></h3><span class="ver">Version 0.1.0</span></div><p>Play G.A.M.M.A. on a 60% keyboard.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/gamma60-v0.1.0/GAMMA_60_0.1.0.zip">Download</a><a class="more" href="gamma60/index.html">More</a></div></article><article class="row"><div><h3><a href="pda_chat/index.html">Modern PDA Chat</a></h3><span class="ver">Version 0.1.0</span></div><p>A cleaner PDA message feed that is easier to read.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.0/Modern_PDA_Chat_0.1.0.zip">Download</a><a class="more" href="pda_chat/index.html">More</a></div></article><article class="row"><div><h3><a href="loot_popups/index.html">Lightweight Loot Popups</a></h3><span class="ver">Version 1.3.0</span></div><p>See what you looted, as a popup or a PDA message.</p><div class="acts"><a class="dl" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.3.0/Lightweight_Loot_Popups_1.3.0.zip">Download</a><a class="more" href="loot_popups/index.html">More</a></div></article></div>
 </main>
-<footer class="foot cap"><span>&#169; 2026 Bert</span><span>7 addons</span><span>Anomaly 1.5.3</span><a href="https://github.com/HBertelsen/Bert-Gamma-Suite">GitHub</a></footer>
+<footer class="foot"><span>&#169; 2026 Bert</span><span>7 addons for Anomaly 1.5.3</span><a href="https://github.com/HBertelsen/Bert-Gamma-Suite">GitHub</a></footer>
 </body></html>

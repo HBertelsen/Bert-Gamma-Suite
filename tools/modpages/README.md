@@ -23,7 +23,8 @@ their images.
    page, a page is out of date, the README and changelog versions differ, or an image is
    missing (run by `tools/check_all.sh`).
 
-Only `banner.png` (GitHub page) and the picture named in `MODS` are used by the pages; the
+The index opens with `modpages/img/hero.webp` (the campfire picture, supplied by the owner).
+Only `banner.png` (GitHub page) and the picture named in `MODS` are used by the mod pages; the
 other images and `shot_*.png` placeholders are kept for later.
 
 Lightweight Loot Popups takes its text from the addon itself:

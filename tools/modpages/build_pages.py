@@ -355,16 +355,16 @@ def serif_title(t):
     return f"<i>{e(t[0])}</i>{e(t[1:])}"
 
 
-def head(title, search):
+def head(title, search, extra_css="", fonts=FONTS):
     e = html.escape
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{e(title)}</title>
 <meta name="claude:search" content="{e(search)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-{FONTS}
+{fonts}
 <style>
-{CSS}</style></head>"""
+{CSS}{extra_css}</style></head>"""
 
 
 def page(mod, c):
@@ -378,7 +378,7 @@ def page(mod, c):
 <body class="p3">
 <div class="cols c3" aria-hidden="true"></div>
 <header class="nav">
-<a class="logo" href="../index.html">Bert-Gamma-Suite</a>
+<a class="logo" href="../index.html">Berts Gamma Suite</a>
 <div class="cap stack"><a href="../index.html">All mods</a><a href="#history">Version {e(c['version'])}</a><a href="{REPO}/blob/main/mods/{mod}/README.md">Details</a></div>
 <a class="cap" href="{e(c['download'])}">+ Download</a>
 </header>
@@ -399,33 +399,72 @@ def page(mod, c):
 """
 
 
+SITE = "Berts Gamma Suite"
+
+HOME_FONTS = FONTS.replace("family=Instrument+Serif", "family=Archivo+Black&family=Archivo:wght@500;700&family=Instrument+Serif")
+
+# The index: the campfire picture full screen with the site name in heavy white type,
+# then every addon in a plain list with its Download button in the fire's orange.
+HOME_CSS = """
+.home{--bg:#0e0c0a;--ink:#fff;--mut:rgba(255,255,255,.64);--rule:rgba(255,255,255,.14);--fire:#ff8a2b;font-family:'Archivo',system-ui,sans-serif}
+.home .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:0;overflow:hidden}
+.home .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 72%;z-index:0}
+.home .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,var(--bg) 100%)}
+.home .hero>*:not(img){position:relative;z-index:2}
+.home .top{display:flex;justify-content:space-between;gap:16px;padding:18px clamp(18px,4vw,48px)}
+.home .top a,.home .top span{font:700 12px/1.4 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.home .title{padding:0 clamp(18px,4vw,48px);margin-top:clamp(28px,7vh,90px)}
+.home h1{font:400 clamp(54px,10.5vw,168px)/.86 'Archivo Black','Archivo',sans-serif;letter-spacing:-.035em;max-width:none;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.home .lede{margin:18px 0 0;font:500 clamp(17px,1.6vw,21px)/1.4 'Archivo',sans-serif;color:#fff;max-width:34ch;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.home .down{align-self:flex-start;margin:auto clamp(18px,4vw,48px) 28px;font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--fire);padding-bottom:3px}
+.home .down:hover{color:var(--fire)}
+.list{padding:24px clamp(18px,4vw,48px) 72px;max-width:1240px;margin:0 auto}
+.list h2{font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:48px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px 32px;align-items:center;padding:22px 0;border-top:1px solid var(--rule)}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row h3{margin:0;font:400 clamp(26px,2.8vw,38px)/1.05 'Archivo Black','Archivo',sans-serif;letter-spacing:-.02em}
+.row h3 a:hover{color:var(--fire)}
+.row .ver{display:block;margin-top:6px;font:500 13px 'Archivo',sans-serif;color:var(--mut)}
+.row p{margin:0;font:500 17px/1.45 'Archivo',sans-serif;max-width:46ch}
+.acts{display:flex;gap:18px;align-items:center;justify-self:end}
+.dl{background:var(--fire);color:#160c03;font:700 14px 'Archivo',sans-serif;padding:13px 20px;border-radius:2px;white-space:nowrap}
+.dl:hover{background:#ffb070}
+.more{font:700 14px 'Archivo',sans-serif;white-space:nowrap;border-bottom:1px solid var(--rule)}.more:hover{color:var(--fire);border-color:var(--fire)}
+.home .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px clamp(18px,4vw,48px) 28px;font:700 12px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.home :focus-visible{outline:2px solid var(--fire);outline-offset:3px}
+@media(max-width:820px){.row{grid-template-columns:1fr}.acts{justify-self:start}}
+"""
+
+
 def hub():
-    """modpages/index.html: every addon as a column: name, one line, download, page."""
+    """modpages/index.html: the campfire picture, the site name, then every addon."""
     e = html.escape
 
-    def col(mod):
+    def row(mod):
         c = MODS[mod]
-        return (f'<article class="mod"><h2><a href="{mod}/index.html">{serif_title(c["title"])}</a></h2>'
-                f'<p class="mono">Version {e(c["version"])}</p><p>{e(c["short"])}</p>'
-                f'<div class="links"><a class="cap" href="{e(c["download"])}">Download</a><a class="cap" href="{mod}/index.html">More</a></div></article>')
+        return (f'<article class="row"><div><h3><a href="{mod}/index.html">{e(c["title"])}</a></h3>'
+                f'<span class="ver">Version {e(c["version"])}</span></div><p>{e(c["short"])}</p>'
+                f'<div class="acts"><a class="dl" href="{e(c["download"])}">Download</a>'
+                f'<a class="more" href="{mod}/index.html">More</a></div></article>')
     tools = [m for m in MODS if m not in FAMILY]
-    search = ("Bert's mods for S.T.A.L.K.E.R. G.A.M.M.A.: a dark page with each addon as a column, its name in a large serif, "
-              "one line on what it does and a download link. Like a portfolio index or a ModDB author page.")
-    return head("Bert-Gamma-Suite mods", search) + f"""
-<body>
-<div class="cols" aria-hidden="true"></div>
-<header class="nav">
-<span class="logo">Bert-Gamma-Suite</span>
-<span class="cap">Mods for G.A.M.M.A.</span>
-<div class="cap stack"><a href="#living-zone">Living Zone</a><a href="#tools">Tools</a></div>
-<a class="cap" href="{REPO}">+ GitHub</a>
+    search = (f"{SITE}: mods for S.T.A.L.K.E.R. G.A.M.M.A. A full-screen night picture of a stalker by a campfire "
+              "with the name in heavy white letters, then a list of the addons, each with one line and a Download "
+              "button. Like a ModDB author page or a game mod portfolio.")
+    return head(SITE, search, HOME_CSS, HOME_FONTS) + f"""
+<body class="home">
+<header class="hero">
+<img src="img/hero.webp" alt="A stalker sits by a campfire at night in an abandoned yard in the Zone" fetchpriority="high">
+<nav class="top"><span>Mods for G.A.M.M.A.</span><a href="{REPO}">GitHub</a></nav>
+<div class="title"><h1>{SITE}</h1><p class="lede">Addons for S.T.A.L.K.E.R. G.A.M.M.A. that make the Zone remember, and make it easier to play.</p></div>
+<a class="down" href="#mods">See the mods</a>
 </header>
-<main>
-<h1 class="sr">Bert-Gamma-Suite: mods for S.T.A.L.K.E.R. G.A.M.M.A.</h1>
-<section class="mods" id="living-zone" aria-label="The Living Zone addons">{"".join(col(m) for m in FAMILY)}</section>
-<section class="mods" id="tools" aria-label="Tools" style="padding-top:0">{"".join(col(m) for m in tools)}</section>
+<main class="list" id="mods">
+<h2>The Living Zone</h2>
+<div>{"".join(row(m) for m in FAMILY)}</div>
+<h2>Tools</h2>
+<div>{"".join(row(m) for m in tools)}</div>
 </main>
-<footer class="foot cap"><span>&#169; 2026 Bert</span><span>{len(MODS)} addons</span><span>Anomaly 1.5.3</span><a href="{REPO}">GitHub</a></footer>
+<footer class="foot"><span>&#169; 2026 Bert</span><span>{len(MODS)} addons for Anomaly 1.5.3</span><a href="{REPO}">GitHub</a></footer>
 </body></html>
 """
 
@@ -456,6 +495,8 @@ def build():
         d = os.path.join(ROOT, "modpages", mod)
         files[os.path.join(d, "README.md")] = md(mod, c)
         files[os.path.join(d, "index.html")] = page(mod, c)
+    if not os.path.isfile(os.path.join(ROOT, "modpages", "img", "hero.webp")):
+        problems.append("index: picture missing: modpages/img/hero.webp")
     files[os.path.join(ROOT, "modpages", "index.html")] = hub()
     return problems, files
 

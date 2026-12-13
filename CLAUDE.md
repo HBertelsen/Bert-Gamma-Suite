@@ -31,11 +31,13 @@ This is a standing rule from the owner. It applies to every addon, new or change
   three points of under ten words, and the version history folded behind one link. No long
   descriptions, option tables or limits on the page: those stay in `mods/<mod>/README.md`
   (the page's Details link). Write tight, plain English.
-- **Look:** every page and the index share one design, the owner's choice: soot ground,
-  parchment text, Instrument Serif titles with the first letter in italic, tiny capitals
-  for the menu, DM Mono for details, faint dotted column lines (four on the index, three on
-  a mod page) and a small footer row. It lives in `CSS`, `page()` and `hub()` in
-  `build_pages.py`; keep new pages in it.
+- **Look:** the site is called "Berts Gamma Suite". The index (`hub()`) opens with the
+  campfire picture (`modpages/img/hero.webp`) full screen and the name in heavy white
+  Archivo Black, then every addon in a plain list: name, version, one line, an orange
+  Download button (the fire's colour) and More. The mod pages (`page()`) share the dark
+  look: soot ground, parchment text, Instrument Serif titles with the first letter in
+  italic, tiny capitals for the menu, DM Mono details, faint dotted column lines. It lives in
+  `CSS`, `HOME_CSS`, `page()` and `hub()` in `build_pages.py`; keep new pages in it.
 
 `modpages/index.html` lists every addon and is rebuilt with the pages. See
 `tools/modpages/README.md` for how pages and images are built.
