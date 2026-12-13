@@ -23,7 +23,8 @@ This is a standing rule from the owner. It applies to every addon, new or change
 - `tools/check_all.sh` fails when an addon has no page, a page is out of date, the README
   and changelog versions differ, or an image is missing. Run it before every commit.
 
-See `tools/modpages/README.md` for how pages and images are built.
+`modpages/index.html` lists every addon and is rebuilt with the pages. See
+`tools/modpages/README.md` for how pages and images are built.
 
 ## Other conventions
 

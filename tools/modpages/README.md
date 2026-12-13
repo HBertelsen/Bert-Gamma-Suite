@@ -11,7 +11,8 @@ their images.
 3. `node tools/modpages/render.js` – renders banners, UI mockups, diagrams and screenshot
    placeholders with Playwright into `modpages/<mod>/img/`.
 4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` and
-   `index.html`. The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
+   `index.html`, and `modpages/index.html`: one page with every addon's banner, version and
+   a link to its page (each page links back to it). The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
    version history from `mods/<mod>/CHANGELOG.md` (headings `## X.Y.Z – YYYY-MM-DD[ – title]`,
    newest first). On the web page the history is a pager: one version at a time, Older /
    Newer and a version picker, links like `#v1.3.0` open that version; without JavaScript

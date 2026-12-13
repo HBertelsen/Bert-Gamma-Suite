@@ -488,7 +488,7 @@ img{{max-width:100%;height:auto;display:block}}
 .hero{{background:{t['band']}}}
 .hero img{{width:100%;max-width:1280px;margin:0 auto}}
 main{{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}}
-h1{{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:40px 0 8px}}
+h1{{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:24px 0 8px}}
 h2{{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}}
 .tag{{font-style:italic;font-size:20px;margin:0 0 6px}}
 .meta{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}}
@@ -504,6 +504,7 @@ table{{border-collapse:collapse;width:100%;max-width:640px}}td{{padding:8px 10px
 .note{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}}
 a{{color:var(--acc)}}
 :focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
+.back{{margin:18px 0 0;font:400 17px 'PT Sans Narrow',sans-serif}}
 .vh{{max-width:760px}}
 .vh-v{{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}}
 .vh-v summary{{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}}
@@ -522,6 +523,7 @@ a{{color:var(--acc)}}
 <body>
 <div class="hero"><img src="img/banner.png" alt="{e(c['title'])}: {e(c['tagline'])}"></div>
 <main>
+<p class="back"><a href="../index.html">&#8249; All mods</a></p>
 <h1>{e(c['title'])}</h1>
 <p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">{e(c['version'])}</a>.{meta_tail}</p>
 <p class="pitch">{e(c['pitch'])}</p>
@@ -555,6 +557,63 @@ def images_of(c):
     return imgs
 
 
+def hub():
+    """modpages/index.html: every addon, its banner, version and a link to its page."""
+    e = html.escape
+    def card(mod):
+        c = MODS[mod]
+        return (f'<a class="card" href="{mod}/index.html"><img src="{mod}/img/banner.png" alt="" loading="lazy">'
+                f'<span class="txt"><span class="name">{e(c["title"])}</span><span class="ver">{e(c["version"])}</span>'
+                f'<span class="tag">{e(c["tagline"])}</span></span></a>')
+    family = [m for m, _, _ in FAMILY]
+    tools = [m for m in MODS if m not in family]
+    search = ("Index of the mod pages of Bert-Gamma-Suite, addons for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: "
+              "a grid of cards with each addon's banner, version and one line on what it does, linking to its full "
+              "page. Like a ModDB author page.")
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bert-Gamma-Suite mod pages</title>
+<meta name="claude:search" content="{e(search)}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#e7e5df,#181816);--ink:light-dark(#23211d,#ebe7de);--card:light-dark(#f3f1ec,#22211e);--acc:light-dark(#7a5420,#e9c98f)}}
+:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Serif',Georgia,serif;overflow-x:clip}}
+header{{background:#23221e;color:#efe9dd;padding:56px max(5vw,16px) 48px}}
+header div{{max-width:1240px;margin:0 auto}}
+h1{{font:700 clamp(36px,6vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:0 0 12px}}
+header p{{font-style:italic;font-size:19px;margin:0;max-width:62ch;opacity:.9}}
+main{{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 64px}}
+h2{{font:700 28px/1.1 'PT Sans Narrow',sans-serif;margin:44px 0 6px;color:var(--acc)}}
+h2+p{{margin:0 0 18px;font:400 17px 'PT Sans Narrow',sans-serif;opacity:.8}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}}
+.card{{display:flex;flex-direction:column;background:var(--card);color:inherit;text-decoration:none;border-radius:2px;overflow:hidden;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 15%,transparent)}}
+.card img{{width:100%;aspect-ratio:1280/440;object-fit:cover;object-position:left center;display:block}}
+.txt{{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 18px 18px}}
+.name{{font:700 23px/1.15 'PT Sans Narrow',sans-serif}}
+.ver{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.65}}
+.tag{{flex-basis:100%;font-size:16px;line-height:1.45}}
+.card:hover .name,.card:focus-visible .name{{color:var(--acc)}}
+:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
+</style></head>
+<body>
+<header><div><h1>Mods for G.A.M.M.A. by Bert</h1>
+<p>Addons for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. Every page has the addon's version history at the bottom.</p></div></header>
+<main>
+<h2>The Living Zone addons</h2>
+<p>Immersion addons that make the Zone remember. Each works on its own; together they talk to each other.</p>
+<div class="grid">{"".join(card(m) for m in family)}</div>
+<h2>Tools</h2>
+<p>Smaller addons that make G.A.M.M.A. easier to play.</p>
+<div class="grid">{"".join(card(m) for m in tools)}</div>
+</main>
+</body></html>
+"""
+
+
 def build():
     """{path: text} for every page, after checking each addon against its page."""
     problems, files = [], {}
@@ -573,6 +632,7 @@ def build():
         d = os.path.join(ROOT, "modpages", mod)
         files[os.path.join(d, "README.md")] = md(mod, c)
         files[os.path.join(d, "index.html")] = page(mod, c)
+    files[os.path.join(ROOT, "modpages", "index.html")] = hub()
     return problems, files
 
 
