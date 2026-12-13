@@ -32,8 +32,9 @@ This is a standing rule from the owner. It applies to every addon, new or change
   descriptions, option tables or limits on the page: those stay in `mods/<mod>/README.md`
   (the page's Details link). Write tight, plain English.
 - **Look:** the site is called "Berts Gamma Suite". The index (`hub()`) opens with the
-  campfire picture (`modpages/img/hero.webp`) full screen and the name in heavy white
-  Archivo Black, then every addon in a plain list: name, version, one line, an orange
+  campfire picture (`modpages/img/hero.webp`) full screen, the name in heavy white Geist,
+  the line "A collection of mods for Stalker Anomaly and Gamma" and a scroll arrow at the
+  bottom centre; then every addon in a plain list: name, version, one line, an orange
   Download button (the fire's colour) and More. The mod pages (`page()`) share the dark
   look: soot ground, parchment text, Instrument Serif titles with the first letter in
   italic, tiny capitals for the menu, DM Mono details, faint dotted column lines. It lives in

@@ -401,36 +401,39 @@ def page(mod, c):
 
 SITE = "Berts Gamma Suite"
 
-HOME_FONTS = FONTS.replace("family=Instrument+Serif", "family=Archivo+Black&family=Archivo:wght@500;700&family=Instrument+Serif")
+HOME_FONTS = FONTS.replace("family=Instrument+Serif", "family=Geist:wght@400..900&family=Instrument+Serif")
 
 # The index: the campfire picture full screen with the site name in heavy white type,
 # then every addon in a plain list with its Download button in the fire's orange.
 HOME_CSS = """
-.home{--bg:#0e0c0a;--ink:#fff;--mut:rgba(255,255,255,.64);--rule:rgba(255,255,255,.14);--fire:#ff8a2b;font-family:'Archivo',system-ui,sans-serif}
+.home{--bg:#0e0c0a;--ink:#fff;--mut:rgba(255,255,255,.64);--rule:rgba(255,255,255,.14);--fire:#ff8a2b;font-family:'Geist',system-ui,sans-serif}
 .home .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:0;overflow:hidden}
 .home .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 72%;z-index:0}
 .home .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,var(--bg) 100%)}
 .home .hero>*:not(img){position:relative;z-index:2}
-.home .top{display:flex;justify-content:space-between;gap:16px;padding:18px clamp(18px,4vw,48px)}
-.home .top a,.home .top span{font:700 12px/1.4 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.home .top{display:flex;justify-content:flex-end;gap:16px;padding:18px clamp(18px,4vw,48px)}
+.home .top a{font:600 13px/1.4 'Geist',sans-serif}.home .top a:hover{color:var(--fire)}
 .home .title{padding:0 clamp(18px,4vw,48px);margin-top:clamp(28px,7vh,90px)}
-.home h1{font:400 clamp(54px,10.5vw,168px)/.86 'Archivo Black','Archivo',sans-serif;letter-spacing:-.035em;max-width:none;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.45)}
-.home .lede{margin:18px 0 0;font:500 clamp(17px,1.6vw,21px)/1.4 'Archivo',sans-serif;color:#fff;max-width:34ch;text-shadow:0 1px 12px rgba(0,0,0,.6)}
-.home .down{align-self:flex-start;margin:auto clamp(18px,4vw,48px) 28px;font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--fire);padding-bottom:3px}
+.home h1{font:800 clamp(54px,10.5vw,168px)/.88 'Geist',sans-serif;letter-spacing:-.05em;max-width:none;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.home .lede{margin:20px 0 0;font:500 clamp(17px,1.6vw,22px)/1.4 'Geist',sans-serif;letter-spacing:-.01em;color:#fff;max-width:54ch;text-wrap:balance;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.home .down{align-self:center;margin:auto 0 22px;width:52px;height:52px;display:grid;place-items:center;color:#fff}
+.home .down svg{width:30px;height:30px;animation:bob 2.6s ease-in-out infinite}
 .home .down:hover{color:var(--fire)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.home .down svg{animation:none}}
 .list{padding:24px clamp(18px,4vw,48px) 72px;max-width:1240px;margin:0 auto}
-.list h2{font:700 13px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:48px 0 10px}
+.list h2{font:600 14px 'Geist',sans-serif;color:var(--mut);margin:48px 0 10px}
 .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px 32px;align-items:center;padding:22px 0;border-top:1px solid var(--rule)}
 .row:last-child{border-bottom:1px solid var(--rule)}
-.row h3{margin:0;font:400 clamp(26px,2.8vw,38px)/1.05 'Archivo Black','Archivo',sans-serif;letter-spacing:-.02em}
+.row h3{margin:0;font:750 clamp(26px,2.8vw,38px)/1.05 'Geist',sans-serif;letter-spacing:-.035em}
 .row h3 a:hover{color:var(--fire)}
-.row .ver{display:block;margin-top:6px;font:500 13px 'Archivo',sans-serif;color:var(--mut)}
-.row p{margin:0;font:500 17px/1.45 'Archivo',sans-serif;max-width:46ch}
+.row .ver{display:block;margin-top:6px;font:500 13px 'Geist',sans-serif;color:var(--mut)}
+.row p{margin:0;font:500 17px/1.45 'Geist',sans-serif;max-width:46ch}
 .acts{display:flex;gap:18px;align-items:center;justify-self:end}
-.dl{background:var(--fire);color:#160c03;font:700 14px 'Archivo',sans-serif;padding:13px 20px;border-radius:2px;white-space:nowrap}
+.dl{background:var(--fire);color:#160c03;font:650 14px 'Geist',sans-serif;padding:13px 20px;border-radius:2px;white-space:nowrap}
 .dl:hover{background:#ffb070}
-.more{font:700 14px 'Archivo',sans-serif;white-space:nowrap;border-bottom:1px solid var(--rule)}.more:hover{color:var(--fire);border-color:var(--fire)}
-.home .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px clamp(18px,4vw,48px) 28px;font:700 12px 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.more{font:650 14px 'Geist',sans-serif;white-space:nowrap;border-bottom:1px solid var(--rule)}.more:hover{color:var(--fire);border-color:var(--fire)}
+.home .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px clamp(18px,4vw,48px) 28px;font:500 13px 'Geist',sans-serif;color:var(--mut)}
 .home :focus-visible{outline:2px solid var(--fire);outline-offset:3px}
 @media(max-width:820px){.row{grid-template-columns:1fr}.acts{justify-self:start}}
 """
@@ -454,9 +457,9 @@ def hub():
 <body class="home">
 <header class="hero">
 <img src="img/hero.webp" alt="A stalker sits by a campfire at night in an abandoned yard in the Zone" fetchpriority="high">
-<nav class="top"><span>Mods for G.A.M.M.A.</span><a href="{REPO}">GitHub</a></nav>
-<div class="title"><h1>{SITE}</h1><p class="lede">Addons for S.T.A.L.K.E.R. G.A.M.M.A. that make the Zone remember, and make it easier to play.</p></div>
-<a class="down" href="#mods">See the mods</a>
+<nav class="top"><a href="{REPO}">GitHub</a></nav>
+<div class="title"><h1>{SITE}</h1><p class="lede">A collection of mods for Stalker Anomaly and Gamma</p></div>
+<a class="down" href="#mods" aria-label="Scroll down to the mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
 </header>
 <main class="list" id="mods">
 <h2>The Living Zone</h2>
