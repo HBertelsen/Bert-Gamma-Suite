@@ -4,7 +4,7 @@
 
 A bigger, rectangular minimap along the bottom edge.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/wide_minimap-v0.1.0/Wide_Minimap_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/wide_minimap-v0.1.0/Bert_Wide_Minimap_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **Rectangle.** Shaped like the PDA, not a circle.
 - **Your size.** Width, height and opacity in MCM.

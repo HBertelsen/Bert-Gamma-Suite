@@ -4,7 +4,7 @@
 
 Your inventory favorites and junk marks, kept for every run.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.0/Persistent_Favorites_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.0/Bert_Persistent_Favorites_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **One list.** Shared by every run and every save.
 - **Saved at once.** A crash or a death loses nothing.

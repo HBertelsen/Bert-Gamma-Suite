@@ -4,7 +4,7 @@
 
 Stalkers you meet remember you. You hear when they die.
 
-**[Download 0.1.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/acquaintances-v0.1.1/Acquaintances_0.1.1.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/acquaintances-v0.1.1/Bert_Acquaintances_0.1.1.zip)** (zip for Mod Organizer 2)
 
 - **Greetings.** Old contacts greet you by name.
 - **Death notices.** A PDA message when one of them dies.

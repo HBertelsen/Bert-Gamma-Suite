@@ -4,7 +4,7 @@
 
 Wake up remembering a dream made from your last three days.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Dreams_and_Nightmares_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Bert_Dreams_and_Nightmares_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **Your own days.** Kills, close calls and places become the dream.
 - **Nightmares.** After a near death. They cost a little psy.

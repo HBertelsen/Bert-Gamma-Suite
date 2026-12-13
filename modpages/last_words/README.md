@@ -4,7 +4,7 @@
 
 Some dead stalkers carry a note about how they died.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/last_words-v0.1.0/Last_Words_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/last_words-v0.1.0/Bert_Last_Words_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **Real notes.** Written from their squad, the place and the killer.
 - **Stashes.** One note in four marks a real stash.

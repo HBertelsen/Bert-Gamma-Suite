@@ -4,7 +4,7 @@
 
 A cleaner PDA message feed that is easier to read.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.0/Modern_PDA_Chat_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/pda_chat-v0.1.0/Bert_Modern_PDA_Chat_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **Modern font.** Roboto Condensed, sharp from 720p to 4K.
 - **Less clutter.** Smaller pictures, tighter lines, a narrower column.

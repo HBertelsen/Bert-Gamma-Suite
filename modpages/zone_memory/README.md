@@ -4,7 +4,7 @@
 
 A run timer and diary for Invictus runs. Every run is kept.
 
-**[Download 0.3.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.1/The_Zone_Remembers_0.3.1.zip)** (zip for Mod Organizer 2)
+**[Download 0.3.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.1/Bert_The_Zone_Remembers_0.3.1.zip)** (zip for Mod Organizer 2)
 
 - **Run timer.** Play time on the HUD, with splits.
 - **Invictus watch.** A live check of every condition.

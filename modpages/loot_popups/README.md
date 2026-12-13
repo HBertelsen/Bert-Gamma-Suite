@@ -4,7 +4,7 @@
 
 See what you looted, as a popup or a PDA message.
 
-**[Download 1.3.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.3.0/Lightweight_Loot_Popups_1.3.0.zip)** (zip for Mod Organizer 2)
+**[Download 1.3.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.3.0/Bert_Lightweight_Loot_Popups_1.3.0.zip)** (zip for Mod Organizer 2)
 
 - **Every loot.** Bodies, stashes, mutants and Autolooter.
 - **Two styles.** A short popup with icons, or one PDA message.

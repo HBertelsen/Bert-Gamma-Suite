@@ -12,7 +12,8 @@ This is a standing rule from the owner. It applies to every addon, new or change
   picture), its images to `JOBS` in `tools/modpages/render.js` (banner for GitHub, a mockup
   from the addon's real output), and a row with a `[mod page](modpages/<mod>/README.md)`
   link in the root `README.md`. Also add it to `MODS` in `tools/check_all.sh` and to
-  `tools/package_all.sh` (that name is the download's name).
+  `tools/package_all.sh` (that name is the download's name; every download starts with
+  `Bert_`, e.g. `Bert_Wide_Minimap`).
 - **Any release of an addon:** bump `Version X.Y.Z` in `mods/<mod>/README.md`, add a
   `## X.Y.Z – YYYY-MM-DD[ – title]` entry at the top of `mods/<mod>/CHANGELOG.md`, update
   the page content (features, options, limits, images) when behaviour changed, then run

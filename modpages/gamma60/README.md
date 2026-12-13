@@ -4,7 +4,7 @@
 
 Play G.A.M.M.A. on a 60% keyboard.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/gamma60-v0.1.0/GAMMA_60_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/gamma60-v0.1.0/Bert_GAMMA_60_0.1.0.zip)** (zip for Mod Organizer 2)
 
 - **Wheel on mouse 3.** The Quick Action Wheel on the middle button.
 - **No numpad needed.** Companion and HUD keys move to keys you have.
