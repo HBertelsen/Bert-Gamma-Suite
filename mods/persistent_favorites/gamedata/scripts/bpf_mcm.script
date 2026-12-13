@@ -1,0 +1,30 @@
+--[[
+	Persistent Favorites - MCM. Paths: persistent_favorites/<id>.
+	"clear" is a tick-then-apply button: bpf_favorites empties the saved list and unticks it.
+--]]
+
+DEFAULTS = { favorites = true, junk = true, clear = false }
+
+function opts()
+	local o = {}
+	for k, v in pairs(DEFAULTS) do
+		local x = ui_mcm and ui_mcm.get("persistent_favorites/" .. k)
+		if x == nil then x = v end
+		o[k] = x
+	end
+	return o
+end
+
+function on_mcm_load()
+	local function check(id) return { id = id, type = "check", val = 1, def = DEFAULTS[id] } end
+	return {
+		id = "persistent_favorites", sh = true, gr = {
+			{ id = "title", type = "desc", text = "ui_mcm_persistent_favorites_title", clr = { 255, 231, 219, 195 } },
+			{ id = "intro", type = "desc", text = "ui_mcm_persistent_favorites_intro" },
+			check("favorites"),
+			check("junk"),
+			{ id = "line1", type = "line" },
+			check("clear"),
+		},
+	}
+end

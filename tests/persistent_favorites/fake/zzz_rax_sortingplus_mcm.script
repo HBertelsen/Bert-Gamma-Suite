@@ -1,0 +1,39 @@
+-- Stand-in for SortingPlus (RavenAscendant) in the tests: the same public functions and the
+-- same save data keys, with its lists private, as in G.A.M.M.A.'s zzz_rax_sortingplus_mcm.
+local favorite_itms = {}
+local junk_itms = {}
+
+function save_state(mdata)
+	mdata.rax_favorite_itms = favorite_itms
+	mdata.rax_junk_itms = junk_itms
+end
+
+function load_state(mdata)
+	favorite_itms = mdata.rax_favorite_itms or favorite_itms
+	junk_itms = mdata.rax_junk_itms or junk_itms
+end
+
+function is_favorite(sec) return favorite_itms[sec] and true or false end
+function is_junk(sec) return junk_itms[sec] and true or false end
+
+function set_favorite(sec, state)
+	if state then
+		favorite_itms[sec] = "favorites"
+		junk_itms[sec] = nil
+	else
+		favorite_itms[sec] = nil
+	end
+end
+
+function set_junk(sec, state)
+	if state then
+		junk_itms[sec] = "junk"
+		favorite_itms[sec] = nil
+	else
+		junk_itms[sec] = nil
+	end
+end
+
+-- like its K / J key handler and right-click menu: calls through the module
+function key_toggle_fav(sec) set_favorite(sec, not favorite_itms[sec]) end
+function key_toggle_junk(sec) set_junk(sec, not junk_itms[sec]) end

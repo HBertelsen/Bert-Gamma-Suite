@@ -1,0 +1,116 @@
+--[[
+	Persistent Favorites - one list of inventory favorites and junk marks for every run.
+
+	The marks are SortingPlus's (RavenAscendant, in G.A.M.M.A.): per item type, saved inside
+	each save. This addon keeps a copy in $app_data_root$\bpf_favorites.txt:
+	- every set_favorite / set_junk call updates the file at once. SortingPlus's key handler,
+	  its right-click menu and the Indirect Parts Favoriter all call them through the module,
+	  so the wrapper sees every change;
+	- after a save loads or a new game starts, SortingPlus's lists are set to the file's;
+	- the first time (no file yet), the file is filled from the save that is loaded.
+--]]
+
+FILE = "bpf_favorites.txt"
+
+local S = nil           -- the shared list in memory ({fav = {}, junk = {}})
+local applying = false  -- our own calls while applying are not recorded
+local orig = nil        -- SortingPlus's own set_favorite / set_junk
+local told = false
+
+local function sortingplus()
+	local m = rawget(_G, "zzz_rax_sortingplus_mcm")
+	if m == nil then m = zzz_rax_sortingplus_mcm end
+	if type(m) == "table" and type(m.set_favorite) == "function" and type(m.set_junk) == "function" then
+		return m
+	end
+	if not told then
+		told = true
+		printf("!BPF SortingPlus not found: favorites are not carried between runs")
+	end
+	return nil
+end
+
+function path()
+	return getFS():update_path("$app_data_root$", FILE)
+end
+
+local function save()
+	if S then bpf_store.write(path(), S) end
+end
+
+local function record(kind, sec, state)
+	local o = bpf_mcm.opts()
+	if applying or not S or not o[kind == "fav" and "favorites" or "junk"] then return end
+	local other = kind == "fav" and "junk" or "fav"
+	S[kind][sec] = state and true or nil
+	if state then S[other][sec] = nil end
+	save()
+end
+
+local function wrap(sp)
+	if orig then return end
+	orig = { fav = sp.set_favorite, junk = sp.set_junk }
+	sp.set_favorite = function(sec, state)
+		orig.fav(sec, state)
+		pcall(record, "fav", sec, state)
+	end
+	sp.set_junk = function(sec, state)
+		orig.junk(sec, state)
+		pcall(record, "junk", sec, state)
+	end
+end
+
+local function copy_keys(t)
+	local out = {}
+	for k, v in pairs(t or {}) do if v then out[k] = true end end
+	return out
+end
+
+-- Sets SortingPlus's lists to the shared list (or fills the shared list on the first run).
+function apply()
+	local sp = sortingplus()
+	if not sp then return end
+	wrap(sp)
+	local o = bpf_mcm.opts()
+	local state = alife_storage_manager.get_state() or {}
+	local cur = { fav = state.rax_favorite_itms or {}, junk = state.rax_junk_itms or {} }
+	S = bpf_store.read(path())
+	if not S then
+		S = { fav = o.favorites and copy_keys(cur.fav) or {}, junk = o.junk and copy_keys(cur.junk) or {} }
+		for sec in pairs(S.fav) do S.junk[sec] = nil end
+		save()
+		return
+	end
+	applying = true
+	local ok, err = pcall(function()
+		local function line_up(kind, set, is)
+			for sec in pairs(copy_keys(cur[kind])) do
+				if not S[kind][sec] then orig[kind](sec, false) end
+			end
+			for sec in pairs(S[kind]) do
+				if not sp[is](sec) then orig[kind](sec, true) end
+			end
+		end
+		if o.favorites then line_up("fav", "set_favorite", "is_favorite") end
+		if o.junk then line_up("junk", "set_junk", "is_junk") end
+	end)
+	applying = false
+	if not ok then printf("!BPF apply: %s", tostring(err)) end
+end
+
+function clear()
+	S = { fav = {}, junk = {} }
+	save()
+end
+
+local function on_option_change()
+	if ui_mcm and ui_mcm.get("persistent_favorites/clear") then
+		ui_mcm.set("persistent_favorites/clear", false)
+		clear()
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", apply)
+	RegisterScriptCallback("on_option_change", on_option_change)
+end

@@ -1,0 +1,142 @@
+-- Persistent Favorites: the shared list against a stand-in SortingPlus
+local H = require("harness")
+local T = {}
+
+local E -- engine state for one test
+
+local function engine(mcm, with_sp)
+	E = { dir = H.fresh_dir("bpf"), state = {}, cb = {}, mcm = mcm or {}, sets = {} }
+	_G.getFS = function() return { update_path = function(_, root, f) return E.dir .. (f or "") end } end
+	_G.alife_storage_manager = { get_state = function() return E.state end }
+	_G.RegisterScriptCallback = function(name, fn) E.cb[name] = fn end
+	_G.ui_mcm = {
+		get = function(k) return E.mcm[(k:gsub("^persistent_favorites/", ""))] end,
+		set = function(k, v) E.sets[k] = v; E.mcm[(k:gsub("^persistent_favorites/", ""))] = v end,
+	}
+	-- false hides the stand-in SortingPlus; nil lets the script loader find it again
+	if with_sp then rawset(_G, "zzz_rax_sortingplus_mcm", nil) else rawset(_G, "zzz_rax_sortingplus_mcm", false) end
+end
+
+local function file_path() return E.dir .. "bpf_favorites.txt" end
+
+local function write_file(text)
+	local f = assert(io.open(file_path(), "wb")); f:write(text); f:close()
+end
+
+local function file_lists() return bpf_store.read(file_path()) end
+
+local function sp() return zzz_rax_sortingplus_mcm end
+
+-- a save is loaded: SortingPlus reads its lists from the save data, then the first update runs
+local function load_save(fav, junk)
+	E.state = { rax_favorite_itms = {}, rax_junk_itms = {} }
+	for _, s in ipairs(fav or {}) do E.state.rax_favorite_itms[s] = "favorites" end
+	for _, s in ipairs(junk or {}) do E.state.rax_junk_itms[s] = "junk" end
+	sp().load_state(E.state)
+	bpf_favorites.on_game_start()
+	E.cb.actor_on_first_update()
+end
+
+local function new_game()
+	E.state = {}
+	bpf_favorites.on_game_start()
+	E.cb.actor_on_first_update()
+end
+
+function T.first_load_seeds_the_file()
+	engine(nil, true)
+	load_save({ "medkit" }, { "vodka" })
+	local l = file_lists()
+	H.ok(l and l.fav.medkit, "medkit saved")
+	H.ok(l.junk.vodka, "vodka saved")
+end
+
+function T.marking_writes_at_once()
+	engine(nil, true)
+	load_save({}, {})
+	sp().set_favorite("bandage", true)
+	H.ok(file_lists().fav.bandage, "set_favorite recorded")
+	sp().key_toggle_junk("bread")
+	H.ok(file_lists().junk.bread, "SortingPlus's own key handler recorded")
+	sp().key_toggle_fav("bread")
+	H.ok(file_lists().fav.bread and not file_lists().junk.bread, "favorite wins, junk mark goes")
+end
+
+function T.new_game_gets_the_shared_list()
+	engine(nil, true)
+	write_file("fav medkit\njunk vodka\n")
+	new_game()
+	H.ok(sp().is_favorite("medkit"), "medkit marked in the new run")
+	H.ok(sp().is_junk("vodka"), "vodka junk in the new run")
+end
+
+function T.old_save_is_brought_in_line()
+	engine(nil, true)
+	write_file("fav medkit\nfav bandage\n")
+	load_save({ "medkit", "bread" }, {})
+	H.ok(sp().is_favorite("medkit"))
+	H.ok(sp().is_favorite("bandage"), "missing one added")
+	H.eq(sp().is_favorite("bread"), false, "extra one removed")
+	H.eq(file_lists().fav.bread, nil, "the file is the authority")
+end
+
+function T.junk_off_leaves_junk_alone()
+	engine({ junk = false }, true)
+	write_file("junk vodka\n")
+	load_save({}, { "bread" })
+	H.ok(sp().is_junk("bread"), "save's junk kept")
+	H.eq(sp().is_junk("vodka"), false, "file's junk not applied")
+	sp().set_junk("sausage", true)
+	H.eq(file_lists().junk.sausage, nil, "junk not saved")
+end
+
+function T.favorites_off_leaves_favorites_alone()
+	engine({ favorites = false }, true)
+	write_file("fav medkit\njunk vodka\n")
+	load_save({ "bread" }, {})
+	H.ok(sp().is_favorite("bread"), "save's favorite kept")
+	H.eq(sp().is_favorite("medkit"), false, "file's favorite not applied")
+	H.ok(sp().is_junk("vodka"), "junk still carried")
+	sp().set_favorite("sausage", true)
+	H.eq(file_lists().fav.sausage, nil, "favorite not saved")
+end
+
+function T.clear_empties_the_file()
+	engine(nil, true)
+	write_file("fav medkit\njunk vodka\n")
+	load_save({ "medkit" }, { "vodka" })
+	E.mcm.clear = true
+	E.cb.on_option_change()
+	local l = file_lists()
+	H.eq(next(l.fav), nil, "no favorites left in the file")
+	H.eq(next(l.junk), nil, "no junk left in the file")
+	H.eq(E.sets["persistent_favorites/clear"], false, "the tick is reset")
+end
+
+function T.double_toggle_ends_right()
+	engine(nil, true)
+	load_save({}, {})
+	sp().set_favorite("medkit", true)
+	sp().set_favorite("medkit", false)
+	H.eq(file_lists().fav.medkit, nil)
+end
+
+function T.unknown_section_kept()
+	engine(nil, true)
+	write_file("fav item_from_a_removed_mod\nfav medkit\n")
+	load_save({}, {})
+	sp().set_favorite("bandage", true)
+	H.ok(file_lists().fav.item_from_a_removed_mod, "kept in the file")
+end
+
+function T.no_sortingplus_logs_once()
+	engine(nil, false)
+	bpf_favorites.on_game_start()
+	E.cb.actor_on_first_update()
+	E.cb.actor_on_first_update()
+	local n = 0
+	for _, l in ipairs(H.log) do if l:find("!BPF SortingPlus not found", 1, true) then n = n + 1 end end
+	H.eq(n, 1)
+end
+
+return T
