@@ -9,6 +9,7 @@ Usage: python3 tools/modpages/build_pages.py [--check]
            every addon in mods/ without a page (exit 1 if there is any)."""
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -359,16 +360,6 @@ MODS["loot_popups"] = {
     "limits": ["The PDA chat mode (1.3.0) is not yet tested in a running game. Errors in a hook are logged once with [llp_loot_popups] and the game carries on.", "PDA messages cannot show item icons: the game's news pictures are fixed, so the message uses the game's own Item received picture.", "In PDA chat mode a message waits for the loot window, inventory, trade and dialogs to close, but not for the PDA itself."],
 }
 
-THEME = {
-    "zone_memory": {"band": "#3e5a4c", "bg": "#e6e7e0", "bgd": "#18201c", "ink": "#1e2833", "inkd": "#e3e6df", "acc": "#3e5a4c", "accd": "#9cc5ae", "quote": "'Marck Script',cursive", "qsize": "22px", "qcol": "#2b3f8c", "qcold": "#aab9ec", "qbg": "#eeede6", "qbgd": "#222b33"},
-    "last_words": {"band": "#3b342c", "bg": "#ece6da", "bgd": "#1e1a16", "ink": "#2c2620", "inkd": "#ece4d4", "acc": "#7a2e22", "accd": "#dc9a87", "quote": "'Neucha',cursive", "qsize": "21px", "qcol": "#2f2d2a", "qcold": "#2f2d2a", "qbg": "#c4a77f", "qbgd": "#c4a77f"},
-    "acquaintances": {"band": "#5f5f43", "bg": "#e8e8dc", "bgd": "#1d1e17", "ink": "#23261b", "inkd": "#eceadb", "acc": "#5f5f43", "accd": "#cfcf9e", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1f271c", "qcold": "#1f271c", "qbg": "#b4bea3", "qbgd": "#b4bea3"},
-    "gamma60": {"band": "#39403b", "bg": "#e6e8e4", "bgd": "#1b1f22", "ink": "#1d2124", "inkd": "#e9ecea", "acc": "#3d6d64", "accd": "#8fd0c3", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1d2124", "qcold": "#e9ecea", "qbg": "#d9ddd8", "qbgd": "#24292c"},
-    "pda_chat": {"band": "#232823", "bg": "#e6e7e3", "bgd": "#161a17", "ink": "#1c211d", "inkd": "#e6e8e3", "acc": "#9a6a1c", "accd": "#e8bc70", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1c211d", "qcold": "#e6e8e3", "qbg": "#d9dcd6", "qbgd": "#222823"},
-    "loot_popups": {"band": "#26241f", "bg": "#e9e6df", "bgd": "#1b1a17", "ink": "#25221d", "inkd": "#ece6da", "acc": "#8a5a1f", "accd": "#f0d9b6", "quote": "'PT Sans Narrow',sans-serif", "qsize": "20px", "qcol": "#ece6da", "qcold": "#ece6da", "qbg": "#2e2c26", "qbgd": "#2e2c26"},
-    "dreams": {"band": "#11161c", "bg": "#11161c", "bgd": "#11161c", "ink": "#dfe3e6", "inkd": "#dfe3e6", "acc": "#8fb0c2", "accd": "#8fb0c2", "quote": "'PT Serif',Georgia,serif", "qsize": "19px", "qcol": "#c9d3d9", "qcold": "#c9d3d9", "qbg": "#000000", "qbgd": "#000000"},
-}
-
 
 def md(mod, c):
     L = []
@@ -441,111 +432,215 @@ def md(mod, c):
     return "\n".join(L)
 
 
-def page(mod, c):
-    t = THEME[mod]
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">')
+
+# One look for every page: sand ground, hairline grid, small capital labels, one coral accent.
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#e6dccf,#1c1713);--ink:light-dark(#3b2f24,#ebe1d3);--mut:light-dark(#7d6f60,#a89a88);--line:light-dark(rgba(59,47,36,.2),rgba(235,225,211,.16));--acc:light-dark(#e8583a,#f27a5a);--soft:light-dark(#ece4d9,#231d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Archivo',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--acc)}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lab{font-size:11.5px;line-height:1.4;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin:0}
+a.lab,.lab a{text-decoration:none}
+.hr{display:grid;grid-template-columns:34fr 14fr 52fr;border-bottom:1px solid var(--line)}
+.hr>*{padding:14px 18px}.hr>*+*{border-left:1px solid var(--line)}
+.hero{display:grid;grid-template-rows:auto 1fr auto auto;min-height:min(100svh,1000px)}
+.top .end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mid>*{display:flex;flex-direction:column;justify-content:flex-end;min-height:120px}
+.pic>.fig{grid-column:1/3;padding:24px 18px}.pic>.fig+*{text-align:right}
+.pic img{width:100%;border-radius:2px}
+.ttl{border-bottom:0}.ttl>*{display:flex;flex-direction:column;justify-content:flex-end;padding-top:28px;padding-bottom:22px}
+h1{grid-column:1/3;margin:0;font-weight:420;font-stretch:88%;font-size:var(--ts);line-height:.92;letter-spacing:-.035em}
+.tag{margin:0;font-size:clamp(20px,2.2vw,30px);line-height:1.24;letter-spacing:-.01em;max-width:30ch}
+.tag em{font-style:normal;color:var(--acc)}
+.row{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.side{padding:18px;border-right:1px solid var(--line)}.side p{margin:10px 0 0;font-size:15px;max-width:34ch}
+.main{padding:24px 18px 44px;max-width:860px}
+.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.42;margin:0;max-width:44ch}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cells>div{padding:16px 18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cells h3{margin:0 0 6px;font-size:18px;font-weight:550;line-height:1.25}.cells p{margin:0;font-size:15.5px}
+figure{margin:0 0 30px}figure:last-child{margin-bottom:0}figcaption{font-size:14px;color:var(--mut);margin-top:9px;max-width:72ch}
+figure img{border-radius:2px}
+.q{margin:0 0 26px}.q blockquote{margin:0;font-size:20px;line-height:1.45;max-width:58ch}.q figcaption{margin-top:8px}
+ul{margin:0;padding-left:1.1em;max-width:68ch}li{margin:0 0 8px}
+.main p{max-width:68ch}
+table{border-collapse:collapse;width:100%;max-width:700px}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right;color:var(--mut);padding-left:16px}
+tr:first-child td{border-top:1px solid var(--line)}
+.vh{max-width:720px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:6px 12px;min-height:38px}
+.vh-btn{cursor:pointer;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.35;cursor:default}
+.vh-pick{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.vh-pos{font-size:13px;color:var(--mut)}
+.vh-v{border-top:1px solid var(--line);padding:12px 0}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.vh-ver{font-size:22px;font-weight:550;letter-spacing:-.01em}.vh-date{color:var(--mut);font-size:14px}.vh-title{font-size:15px}
+.vh-cur{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;color:var(--acc)}
+.vh-body{font-size:15.5px;margin-top:8px}.vh-body p{margin:8px 0}.vh-body ul{margin:8px 0}
+.vh-body code,.main code{font-size:.9em;background:var(--soft);padding:0 4px;border-radius:2px;overflow-wrap:anywhere}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.foot{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.foot>*{padding:18px 18px 28px}.foot>*+*{border-left:1px solid var(--line)}
+.foot .big{font-size:clamp(30px,4vw,52px);font-weight:420;font-stretch:88%;letter-spacing:-.03em;line-height:1;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-bottom:-1px}
+.mod{display:flex;flex-direction:column;gap:10px;padding:18px 18px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none}
+.mod img{aspect-ratio:2/1;object-fit:cover;object-position:left top;border-radius:2px}
+.mod .nm{font-size:26px;font-weight:450;font-stretch:90%;letter-spacing:-.02em;line-height:1.05}
+.mod .tg{font-size:15.5px;color:var(--ink)}.mod:hover .nm{color:var(--acc)}
+.ring{width:min(100%,300px);height:auto;color:var(--mut)}
+@media(max-width:760px){
+.hr,.row,.foot{grid-template-columns:1fr}.hr>*+*,.foot>*+*{border-left:0}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 18px}.top>*{padding:0}.top .end{gap:18px}
+.mid>*:empty{display:none}.mid>*{min-height:0}
+.pic>.fig{grid-column:auto}.pic>.fig+*{display:none}
+h1{grid-column:auto;font-size:var(--tsm)}
+.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 18px}
+.hero{min-height:0}}
+"""
+
+
+def split_tag(t):
+    """The tagline with its last part (last sentence, else what follows a colon) set apart
+    for the accent colour, as in the reference: plain text first, accent at the end."""
+    parts = re.split(r"(?<=[a-z0-9)]\.)\s+(?=[A-Z])", t)
+    if len(parts) > 1:
+        return " ".join(parts[:-1]) + " ", parts[-1]
+    if ": " in t:
+        a, b = t.split(": ", 1)
+        return a + ": ", b
+    return t, ""
+
+
+def title_size(title, share, cap=9.5):
+    """Title size so its longest word fits the share of the screen width it may use."""
+    longest = max(len(w) for w in title.split())
+    vw = min(cap, share / (max(longest, 6) * 0.5))
+    return f"clamp(40px,{vw:.2f}vw,136px)"
+
+
+def tag_html(t):
     e = html.escape
-    night = mod == "dreams"
-    feats = "".join(f"<li><b>{e(a)}.</b> {e(b)}</li>" for a, b in c["features"])
-    figs = "".join(f'<figure><img src="img/{i}" alt="{e(cap)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>' for i, cap in c["images"])
+    plain, acc = split_tag(t)
+    return f'<p class="tag">{e(plain)}<em>{e(acc)}</em></p>' if acc else f'<p class="tag">{e(t)}</p>'
+
+
+def head(title, search, extra=""):
+    e = html.escape
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{e(title)}</title>
+<meta name="claude:search" content="{e(search)}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{FONTS}
+<style>
+{CSS}{extra}</style></head>"""
+
+
+def page(mod, c):
+    e = html.escape
+    first = c["images"][0]
+    feats = "".join(f"<div><h3>{e(a)}</h3><p>{e(b)}</p></div>" for a, b in c["features"])
+    figs = "".join(f'<figure><img src="img/{i}" alt="{e(cap)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>' for i, cap in c["images"][1:])
     quotes = "".join(f'<figure class="q"><blockquote>{e(dash(txt))}</blockquote><figcaption>{e(who)}</figcaption></figure>' for who, txt in c["quotes"])
     shots = "".join(f'<figure><img src="img/{i}" alt="{e(cap)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>' for i, cap in c["shots"])
     opts = "".join(f"<tr><td>{e(o)}</td><td>{e(d)}</td></tr>" for o, d in c["options"])
     reqs = "".join(f"<li>{e(r)}</li>" for r in c["requirements"])
     tog = "".join(f"<li><b>{e(a)}</b>: {e(b)}.</li>" for a, b in c["together"])
     lims = "".join(f"<li>{e(l)}</li>" for l in c["limits"])
-    fam = "".join(f"<li>{'<b>' if m == mod else ''}{e(ti)}{'</b>' if m == mod else ''}: {e(d)}</li>" for m, ti, d in FAMILY)
+    fam = "".join(f"<li>{'<b>' if m == mod else ''}<a href=\"../{m}/index.html\">{e(ti)}</a>{'</b>' if m == mod else ''}: {e(d)}</li>" for m, ti, d in FAMILY)
     standalone = c.get("standalone")
-    quotes_block = "" if not c["quotes"] else f"""<h2>Real text from the addon</h2>
-<p class="note">Generated by the addon's own code during a test run, not written for this page.</p>
-<div class="quotes">{quotes}</div>"""
-    diagram_block = "" if not c.get("diagram", "how_it_works.png") else f"""<h2>How it works</h2>
-<figure><img src="img/how_it_works.png" alt="How {e(c['title'])} works, step by step" loading="lazy"></figure>"""
-    family_block = "" if standalone else f"""<h2>Works with the other Living Zone addons</h2>
-<p>All optional. Each part switches on only when the other addon is installed.</p>
-<ul>{tog}</ul>
-<p class="note">The family:</p>
-<ul>{fam}</ul>"""
-    meta_tail = "" if standalone else " Part of the Living Zone addons."
-    shots_note = "In-game screenshots are coming." + ("" if standalone else " The images above are mockups made from real addon text; the in-game look differs.")
-    scheme = "dark" if night else "light dark"
-    def ld(a, b):
-        return a if night else f"light-dark({a},{b})"
-    search = f"Mod page for {c['title']}, an immersion addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. It describes what the addon does with a banner, in-game UI mockups made from real generated text, a how-it-works diagram, install steps and options. A game mod showcase page like a ModDB entry."
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>{e(c['title'])} mod page</title>
-<meta name="claude:search" content="{e(search)}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
-<style>
-:root{{color-scheme:{scheme};--bg:{ld(t['bg'], t['bgd'])};--ink:{ld(t['ink'], t['inkd'])};--acc:{ld(t['acc'], t['accd'])};--qc:{ld(t['qcol'], t['qcold'])};--qb:{ld(t['qbg'], t['qbgd'])}}}
-:root[data-theme=light]{{color-scheme:{'dark' if night else 'light'}}}:root[data-theme=dark]{{color-scheme:dark}}
-*{{box-sizing:border-box;min-width:0}}
-html{{scroll-padding-top:24px}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}}
-img{{max-width:100%;height:auto;display:block}}
-.hero{{background:{t['band']}}}
-.hero img{{width:100%;max-width:1280px;margin:0 auto}}
-main{{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}}
-h1{{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:24px 0 8px}}
-h2{{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}}
-.tag{{font-style:italic;font-size:20px;margin:0 0 6px}}
-.meta{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}}
-.pitch{{font-size:19px;max-width:68ch}}
-ul{{padding-left:1.2em;max-width:72ch}}li{{margin:0 0 10px}}
-figure{{margin:28px 0}}figcaption{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8;margin-top:8px}}
-figure img{{border-radius:2px}}
-.quotes{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}}
-.q{{margin:0;background:var(--qb);padding:22px 24px;{'border:1px solid #2b3440;' if night else ''}}}
-.q blockquote{{margin:0;font:400 {t['qsize']}/1.45 {t['quote']};color:var(--qc)}}
-.q figcaption{{color:var(--qc)}}
-table{{border-collapse:collapse;width:100%;max-width:640px}}td{{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}}td:last-child{{text-align:right;font-family:'PT Sans Narrow',sans-serif;font-size:18px}}
-.note{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}}
-a{{color:var(--acc)}}
-:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
-.back{{margin:18px 0 0;font:400 17px 'PT Sans Narrow',sans-serif}}
-.vh{{max-width:760px}}
-.vh-v{{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}}
-.vh-v summary{{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}}
-.vh-ver{{font-weight:700;font-size:20px}}.vh-date{{opacity:.7}}.vh-title{{font-style:italic}}
-.vh-cur{{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}}
-.vh-body{{font-size:16px}}.vh-body ul{{margin:8px 0}}.vh-body li{{margin:0 0 6px}}.vh-body p{{margin:8px 0}}
-.vh-body code{{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}}
-.vh-nav{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}}
-.vh-nav[hidden]{{display:none}}
-.vh-btn,.vh-pick select{{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}}
-.vh-btn{{cursor:pointer}}.vh-btn:hover:not(:disabled){{border-color:var(--acc);color:var(--acc)}}.vh-btn:disabled{{opacity:.4;cursor:default}}
-.vh-pos{{opacity:.7}}
-.vh.js .vh-v summary{{cursor:default;list-style:none}}.vh.js .vh-v summary::-webkit-details-marker{{display:none}}
-.vh.js .vh-v{{margin:0}}
-</style></head>
+    mock_note = "In-game screenshots are coming." + ("" if standalone else " The pictures above are mockups made from real addon text; the in-game look differs.")
+    rows = []
+
+    def row(rid, label, body):
+        rows.append(f'<section class="row" id="{rid}"><div class="side"><h2 class="lab">{e(label)}</h2></div><div class="main">{body}</div></section>')
+
+    row("about", "What it is", f'<p class="lead">{e(c["pitch"])}</p>')
+    row("features", "What it does", f'<div class="cells">{feats}</div>')
+    if figs:
+        row("looks", "How it looks", figs)
+    if c["quotes"]:
+        row("text", "Real text from the addon", '<p style="margin:0 0 18px;color:var(--mut);font-size:14px">Generated by the addon\'s own code during a test run, not written for this page.</p>' + quotes)
+    if c.get("diagram", "how_it_works.png"):
+        row("how", "How it works", f'<figure><img src="img/how_it_works.png" alt="How {e(c["title"])} works, step by step" loading="lazy"></figure>')
+    row("shots", "Screenshots", f'<p style="margin:0 0 18px;color:var(--mut);font-size:14px">{e(mock_note)}</p>{shots}')
+    row("install", "Install", '<p style="margin-top:0">Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>' + f"<ul>{reqs}</ul>")
+    row("options", "Options in MCM", f"<table><tbody>{opts}</tbody></table>")
+    if not standalone:
+        row("together", "Works with the Living Zone addons", f'<p style="margin-top:0">All optional. Each part switches on only when the other addon is installed.</p><ul>{tog}</ul><p>The family:</p><ul>{fam}</ul>')
+    row("limits", "Known limits", f"<ul>{lims}</ul>")
+    row("history", "Version history", history_html(c["history"]).split("\n", 1)[1])
+    search = (f"Mod page for {c['title']}, an addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a sand-coloured page "
+              "ruled into a grid of thin lines, a huge title, a mockup of the addon in game, what it does, options, install "
+              "steps and a version history you page through. Like a ModDB entry or a studio landing page.")
+    extra = f":root{{--ts:{title_size(c['title'], 46)};--tsm:{title_size(c['title'], 88, 15)}}}\n"
+    return head(f"{c['title']} mod page", search, extra) + f"""
 <body>
-<div class="hero"><img src="img/banner.png" alt="{e(c['title'])}: {e(c['tagline'])}"></div>
+<header class="hero">
+<div class="hr top"><a class="lab" href="../index.html">Bert-Gamma-Suite</a><a class="lab" href="#features">What it does</a><div class="end lab"><a href="#options">Options</a><a href="#history">Version {e(c['version'])}</a></div></div>
+<div class="hr mid"><p class="lab">An addon for G.A.M.M.A.<br>and Anomaly 1.5.3</p><div></div><div></div></div>
+<div class="hr pic"><div class="fig"><img src="img/{first[0]}" alt="{e(first[1])}"></div><a class="lab" href="#about">Scroll down</a></div>
+<div class="hr ttl"><h1>{e(c['title'])}</h1><div>{tag_html(c['tagline'])}</div></div>
+</header>
 <main>
-<p class="back"><a href="../index.html">&#8249; All mods</a></p>
-<h1>{e(c['title'])}</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">{e(c['version'])}</a>.{meta_tail}</p>
-<p class="pitch">{e(c['pitch'])}</p>
-<h2>What it does</h2>
-<ul>{feats}</ul>
-{figs}
-{quotes_block}
-{diagram_block}
-<h2>Screenshots</h2>
-<p class="note">{shots_note}</p>
-{shots}
-<h2>Install</h2>
-<p>Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>
-<ul>{reqs}</ul>
-<h2>Options</h2>
-<table><tbody>{opts}</tbody></table>
-{family_block}
-<h2>Known limits</h2>
-<ul>{lims}</ul>
-{history_html(c['history'])}
+{"".join(rows)}
 </main>
+<footer class="foot"><p class="lab">Bert-Gamma-Suite</p><div><a class="big" href="../index.html">All mods</a></div></footer>
 {HISTORY_JS}
+</body></html>
+"""
+
+
+def ring_svg():
+    """An anomaly drawn as a ring of thin circles: coral on one side, dust on the other."""
+    out = []
+    for i in range(72):
+        t = math.radians(i * 5)
+        x = 150 + 78 * math.cos(t)
+        y = 150 + 78 * math.sin(t)
+        hot = 95 <= (i * 5) % 360 <= 250
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="44" stroke="{"var(--acc)" if hot else "currentColor"}" stroke-opacity="{0.75 if hot else 0.5}"/>')
+    return ('<svg class="ring" viewBox="0 0 300 300" role="img" aria-label="A ring of thin lines, like an anomaly">'
+            '<g fill="none" stroke-width=".7" transform="rotate(-24 150 150) translate(0 10) scale(1 .9)">' + "".join(out) + "</g></svg>")
+
+
+def hub():
+    """modpages/index.html: every addon with a picture, version and a link to its page."""
+    e = html.escape
+
+    def card(mod):
+        c = MODS[mod]
+        img = c["images"][0][0]
+        return (f'<a class="mod" href="{mod}/index.html"><img src="{mod}/img/{img}" alt="" loading="lazy">'
+                f'<span class="lab">Version {e(c["version"])}</span><span class="nm">{e(c["title"])}</span>'
+                f'<span class="tg">{e(c["tagline"])}</span></a>')
+    family = [m for m, _, _ in FAMILY]
+    tools = [m for m in MODS if m not in family]
+    search = ("Index of Bert's mod pages for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a sand-coloured page ruled into a grid "
+              "of thin lines, a huge title, a ring drawn in thin lines, and a grid of addons with a picture, version and "
+              "one line each, linking to their pages. Like a ModDB author page.")
+    tag = "Addons for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. that make the Zone remember and make it easier to play. Each page ends with the addon's full version history."
+    extra = f":root{{--ts:{title_size('Mods for G.A.M.M.A.', 46)};--tsm:{title_size('Mods for G.A.M.M.A.', 88, 15)}}}\n"
+    return head("Bert-Gamma-Suite mod pages", search, extra) + f"""
+<body>
+<header class="hero">
+<div class="hr top"><span class="lab">Bert-Gamma-Suite</span><a class="lab" href="#living-zone">The Living Zone</a><div class="end lab"><a href="#tools">Tools</a><span>{len(MODS)} addons</span></div></div>
+<div class="hr mid"><p class="lab">Made for G.A.M.M.A.<br>and Anomaly 1.5.3</p><div></div><div></div></div>
+<div class="hr pic"><div class="fig">{ring_svg()}</div><a class="lab" href="#living-zone">Scroll down</a></div>
+<div class="hr ttl"><h1>Mods for G.A.M.M.A.</h1><div>{tag_html(tag)}</div></div>
+</header>
+<main>
+<section class="row" id="living-zone"><div class="side"><h2 class="lab">The Living Zone</h2><p>Immersion addons. Each works on its own; installed together they talk to each other.</p></div><div class="grid">{"".join(card(m) for m in family)}</div></section>
+<section class="row" id="tools"><div class="side"><h2 class="lab">Tools</h2><p>Smaller addons that make G.A.M.M.A. easier to play.</p></div><div class="grid">{"".join(card(m) for m in tools)}</div></section>
+</main>
+<footer class="foot"><p class="lab">Bert-Gamma-Suite</p><div><span class="lab" style="color:var(--mut)">Addons for S.T.A.L.K.E.R. G.A.M.M.A.</span></div></footer>
 </body></html>
 """
 
@@ -557,70 +652,13 @@ def images_of(c):
     return imgs
 
 
-def hub():
-    """modpages/index.html: every addon, its banner, version and a link to its page."""
-    e = html.escape
-    def card(mod):
-        c = MODS[mod]
-        return (f'<a class="card" href="{mod}/index.html"><img src="{mod}/img/banner.png" alt="" loading="lazy">'
-                f'<span class="txt"><span class="name">{e(c["title"])}</span><span class="ver">{e(c["version"])}</span>'
-                f'<span class="tag">{e(c["tagline"])}</span></span></a>')
-    family = [m for m, _, _ in FAMILY]
-    tools = [m for m in MODS if m not in family]
-    search = ("Index of the mod pages of Bert-Gamma-Suite, addons for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: "
-              "a grid of cards with each addon's banner, version and one line on what it does, linking to its full "
-              "page. Like a ModDB author page.")
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Bert-Gamma-Suite mod pages</title>
-<meta name="claude:search" content="{e(search)}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<style>
-:root{{color-scheme:light dark;--bg:light-dark(#e7e5df,#181816);--ink:light-dark(#23211d,#ebe7de);--card:light-dark(#f3f1ec,#22211e);--acc:light-dark(#7a5420,#e9c98f)}}
-:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
-*{{box-sizing:border-box;min-width:0}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Serif',Georgia,serif;overflow-x:clip}}
-header{{background:#23221e;color:#efe9dd;padding:56px max(5vw,16px) 48px}}
-header div{{max-width:1240px;margin:0 auto}}
-h1{{font:700 clamp(36px,6vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:0 0 12px}}
-header p{{font-style:italic;font-size:19px;margin:0;max-width:62ch;opacity:.9}}
-main{{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 64px}}
-h2{{font:700 28px/1.1 'PT Sans Narrow',sans-serif;margin:44px 0 6px;color:var(--acc)}}
-h2+p{{margin:0 0 18px;font:400 17px 'PT Sans Narrow',sans-serif;opacity:.8}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}}
-.card{{display:flex;flex-direction:column;background:var(--card);color:inherit;text-decoration:none;border-radius:2px;overflow:hidden;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 15%,transparent)}}
-.card img{{width:100%;aspect-ratio:1280/440;object-fit:cover;object-position:left center;display:block}}
-.txt{{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 18px 18px}}
-.name{{font:700 23px/1.15 'PT Sans Narrow',sans-serif}}
-.ver{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.65}}
-.tag{{flex-basis:100%;font-size:16px;line-height:1.45}}
-.card:hover .name,.card:focus-visible .name{{color:var(--acc)}}
-:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
-</style></head>
-<body>
-<header><div><h1>Mods for G.A.M.M.A. by Bert</h1>
-<p>Addons for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. Every page has the addon's version history at the bottom.</p></div></header>
-<main>
-<h2>The Living Zone addons</h2>
-<p>Immersion addons that make the Zone remember. Each works on its own; together they talk to each other.</p>
-<div class="grid">{"".join(card(m) for m in family)}</div>
-<h2>Tools</h2>
-<p>Smaller addons that make G.A.M.M.A. easier to play.</p>
-<div class="grid">{"".join(card(m) for m in tools)}</div>
-</main>
-</body></html>
-"""
-
-
 def build():
     """{path: text} for every page, after checking each addon against its page."""
     problems, files = [], {}
     addons = sorted(d for d in os.listdir(os.path.join(ROOT, "mods")) if os.path.isdir(os.path.join(ROOT, "mods", d)))
     for mod in addons:
         if mod not in MODS:
-            problems.append(f"{mod}: no mod page (add it to MODS and THEME in tools/modpages/build_pages.py)")
+            problems.append(f"{mod}: no mod page (add it to MODS in tools/modpages/build_pages.py)")
     for mod, c in MODS.items():
         c["version"] = mod_version(mod)
         c["history"] = changelog(mod)

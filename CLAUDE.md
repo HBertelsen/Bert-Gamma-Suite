@@ -7,8 +7,8 @@ tests in `tests/<mod>/`, mod pages in `modpages/<mod>/`, tools in `tools/`.
 
 This is a standing rule from the owner. It applies to every addon, new or changed.
 
-- **New addon:** give it a mod page in the same change. Add its content to `MODS` and
-  `THEME` in `tools/modpages/build_pages.py`, its images to `JOBS` in
+- **New addon:** give it a mod page in the same change. Add its content to `MODS` in
+  `tools/modpages/build_pages.py`, its images to `JOBS` in
   `tools/modpages/render.js` (banner, mockups from the addon's real output, `shot_*.png`
   screenshot placeholders), and a row with a `[mod page](modpages/<mod>/README.md)` link in
   the root `README.md`. Also add it to `MODS` in `tools/check_all.sh` and to
@@ -22,6 +22,12 @@ This is a standing rule from the owner. It applies to every addon, new or change
   history open on the page (the owner finds that cluttered).
 - `tools/check_all.sh` fails when an addon has no page, a page is out of date, the README
   and changelog versions differ, or an image is missing. Run it before every commit.
+
+- **Look:** every page and the index share one design, the owner's choice: sand ground, a
+  grid of thin lines, small capital labels and menu, a huge title bottom left with the
+  tagline bottom right (its last part in the coral accent), one picture in a grid cell
+  (the addon's first mockup). It lives in `CSS`, `page()` and `hub()` in `build_pages.py`;
+  keep new pages in it.
 
 `modpages/index.html` lists every addon and is rebuilt with the pages. See
 `tools/modpages/README.md` for how pages and images are built.

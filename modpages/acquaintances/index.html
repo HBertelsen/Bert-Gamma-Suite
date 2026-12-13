@@ -1,85 +1,91 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Acquaintances mod page</title>
-<meta name="claude:search" content="Mod page for Acquaintances, an immersion addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. It describes what the addon does with a banner, in-game UI mockups made from real generated text, a how-it-works diagram, install steps and options. A game mod showcase page like a ModDB entry.">
+<meta name="claude:search" content="Mod page for Acquaintances, an addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a sand-coloured page ruled into a grid of thin lines, a huge title, a mockup of the addon in game, what it does, options, install steps and a version history you page through. Like a ModDB entry or a studio landing page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e8e8dc,#1d1e17);--ink:light-dark(#23261b,#eceadb);--acc:light-dark(#5f5f43,#cfcf9e);--qc:light-dark(#1f271c,#1f271c);--qb:light-dark(#b4bea3,#b4bea3)}
+:root{color-scheme:light dark;--bg:light-dark(#e6dccf,#1c1713);--ink:light-dark(#3b2f24,#ebe1d3);--mut:light-dark(#7d6f60,#a89a88);--line:light-dark(rgba(59,47,36,.2),rgba(235,225,211,.16));--acc:light-dark(#e8583a,#f27a5a);--soft:light-dark(#ece4d9,#231d18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Archivo',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--acc)}
 img{max-width:100%;height:auto;display:block}
-.hero{background:#5f5f43}
-.hero img{width:100%;max-width:1280px;margin:0 auto}
-main{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}
-h1{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:24px 0 8px}
-h2{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}
-.tag{font-style:italic;font-size:20px;margin:0 0 6px}
-.meta{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}
-.pitch{font-size:19px;max-width:68ch}
-ul{padding-left:1.2em;max-width:72ch}li{margin:0 0 10px}
-figure{margin:28px 0}figcaption{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8;margin-top:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lab{font-size:11.5px;line-height:1.4;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin:0}
+a.lab,.lab a{text-decoration:none}
+.hr{display:grid;grid-template-columns:34fr 14fr 52fr;border-bottom:1px solid var(--line)}
+.hr>*{padding:14px 18px}.hr>*+*{border-left:1px solid var(--line)}
+.hero{display:grid;grid-template-rows:auto 1fr auto auto;min-height:min(100svh,1000px)}
+.top .end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mid>*{display:flex;flex-direction:column;justify-content:flex-end;min-height:120px}
+.pic>.fig{grid-column:1/3;padding:24px 18px}.pic>.fig+*{text-align:right}
+.pic img{width:100%;border-radius:2px}
+.ttl{border-bottom:0}.ttl>*{display:flex;flex-direction:column;justify-content:flex-end;padding-top:28px;padding-bottom:22px}
+h1{grid-column:1/3;margin:0;font-weight:420;font-stretch:88%;font-size:var(--ts);line-height:.92;letter-spacing:-.035em}
+.tag{margin:0;font-size:clamp(20px,2.2vw,30px);line-height:1.24;letter-spacing:-.01em;max-width:30ch}
+.tag em{font-style:normal;color:var(--acc)}
+.row{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.side{padding:18px;border-right:1px solid var(--line)}.side p{margin:10px 0 0;font-size:15px;max-width:34ch}
+.main{padding:24px 18px 44px;max-width:860px}
+.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.42;margin:0;max-width:44ch}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cells>div{padding:16px 18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cells h3{margin:0 0 6px;font-size:18px;font-weight:550;line-height:1.25}.cells p{margin:0;font-size:15.5px}
+figure{margin:0 0 30px}figure:last-child{margin-bottom:0}figcaption{font-size:14px;color:var(--mut);margin-top:9px;max-width:72ch}
 figure img{border-radius:2px}
-.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
-.q{margin:0;background:var(--qb);padding:22px 24px;}
-.q blockquote{margin:0;font:400 18px/1.45 'PT Serif',Georgia,serif;color:var(--qc)}
-.q figcaption{color:var(--qc)}
-table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}td:last-child{text-align:right;font-family:'PT Sans Narrow',sans-serif;font-size:18px}
-.note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
-a{color:var(--acc)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.back{margin:18px 0 0;font:400 17px 'PT Sans Narrow',sans-serif}
-.vh{max-width:760px}
-.vh-v{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}
-.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}
-.vh-ver{font-weight:700;font-size:20px}.vh-date{opacity:.7}.vh-title{font-style:italic}
-.vh-cur{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}
-.vh-body{font-size:16px}.vh-body ul{margin:8px 0}.vh-body li{margin:0 0 6px}.vh-body p{margin:8px 0}
-.vh-body code{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}
-.vh-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}
+.q{margin:0 0 26px}.q blockquote{margin:0;font-size:20px;line-height:1.45;max-width:58ch}.q figcaption{margin-top:8px}
+ul{margin:0;padding-left:1.1em;max-width:68ch}li{margin:0 0 8px}
+.main p{max-width:68ch}
+table{border-collapse:collapse;width:100%;max-width:700px}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right;color:var(--mut);padding-left:16px}
+tr:first-child td{border-top:1px solid var(--line)}
+.vh{max-width:720px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .vh-nav[hidden]{display:none}
-.vh-btn,.vh-pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}
-.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.4;cursor:default}
-.vh-pos{opacity:.7}
+.vh-btn,.vh-pick select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:6px 12px;min-height:38px}
+.vh-btn{cursor:pointer;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.35;cursor:default}
+.vh-pick{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.vh-pos{font-size:13px;color:var(--mut)}
+.vh-v{border-top:1px solid var(--line);padding:12px 0}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.vh-ver{font-size:22px;font-weight:550;letter-spacing:-.01em}.vh-date{color:var(--mut);font-size:14px}.vh-title{font-size:15px}
+.vh-cur{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;color:var(--acc)}
+.vh-body{font-size:15.5px;margin-top:8px}.vh-body p{margin:8px 0}.vh-body ul{margin:8px 0}
+.vh-body code,.main code{font-size:.9em;background:var(--soft);padding:0 4px;border-radius:2px;overflow-wrap:anywhere}
 .vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
-.vh.js .vh-v{margin:0}
+.foot{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.foot>*{padding:18px 18px 28px}.foot>*+*{border-left:1px solid var(--line)}
+.foot .big{font-size:clamp(30px,4vw,52px);font-weight:420;font-stretch:88%;letter-spacing:-.03em;line-height:1;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-bottom:-1px}
+.mod{display:flex;flex-direction:column;gap:10px;padding:18px 18px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none}
+.mod img{aspect-ratio:2/1;object-fit:cover;object-position:left top;border-radius:2px}
+.mod .nm{font-size:26px;font-weight:450;font-stretch:90%;letter-spacing:-.02em;line-height:1.05}
+.mod .tg{font-size:15.5px;color:var(--ink)}.mod:hover .nm{color:var(--acc)}
+.ring{width:min(100%,300px);height:auto;color:var(--mut)}
+@media(max-width:760px){
+.hr,.row,.foot{grid-template-columns:1fr}.hr>*+*,.foot>*+*{border-left:0}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 18px}.top>*{padding:0}.top .end{gap:18px}
+.mid>*:empty{display:none}.mid>*{min-height:0}
+.pic>.fig{grid-column:auto}.pic>.fig+*{display:none}
+h1{grid-column:auto;font-size:var(--tsm)}
+.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 18px}
+.hero{min-height:0}}
+:root{--ts:clamp(40px,7.08vw,136px);--tsm:clamp(40px,13.54vw,136px)}
 </style></head>
 <body>
-<div class="hero"><img src="img/banner.png" alt="Acquaintances: People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it."></div>
+<header class="hero">
+<div class="hr top"><a class="lab" href="../index.html">Bert-Gamma-Suite</a><a class="lab" href="#features">What it does</a><div class="end lab"><a href="#options">Options</a><a href="#history">Version 0.1.1</a></div></div>
+<div class="hr mid"><p class="lab">An addon for G.A.M.M.A.<br>and Anomaly 1.5.3</p><div></div><div></div></div>
+<div class="hr pic"><div class="fig"><img src="img/mock_greetings.png" alt="Greetings and a death notice arrive as PDA messages with the stalker&#x27;s portrait."></div><a class="lab" href="#about">Scroll down</a></div>
+<div class="hr ttl"><h1>Acquaintances</h1><div><p class="tag">People you talk to, trade with and fight beside remember you. <em>When one of them dies, you hear about it.</em></p></div></div>
+</header>
 <main>
-<p class="back"><a href="../index.html">&#8249; All mods</a></p>
-<h1>Acquaintances</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">0.1.1</a>. Part of the Living Zone addons.</p>
-<p class="pitch">The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.</p>
-<h2>What it does</h2>
-<ul><li><b>You become someone to them.</b> Talk to a stalker, trade, walk together as companions, or get a wounded one back on their feet. They remember where and when, how often, and what you did.</li><li><b>Reunions.</b> On another day they greet you by name, in a way that fits: the trader, the comrade, the one you saved, someone you have not seen for weeks, a faction that has turned on you. They notice when you look half dead, or when it is the middle of the night. Once a day at most.</li><li><b>Death notices.</b> When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met. By default only for people you met more than once.</li><li><b>Contacts.</b> A window on a hotkey and a PDA tab: everyone you know, alive or fallen, with relationship, first meeting, last sighting and what you did together.</li></ul>
-<figure><img src="img/mock_greetings.png" alt="Greetings and a death notice arrive as PDA messages with the stalker&#x27;s portrait." loading="lazy"><figcaption>Greetings and a death notice arrive as PDA messages with the stalker&#x27;s portrait.</figcaption></figure><figure><img src="img/mock_contacts.png" alt="The Contacts window. The same list is a tab in the PDA." loading="lazy"><figcaption>The Contacts window. The same list is a tab in the PDA.</figcaption></figure>
-<h2>Real text from the addon</h2>
-<p class="note">Generated by the addon's own code during a test run, not written for this page.</p>
-<div class="quotes"><figure class="q"><blockquote>Sasha! If it weren&#x27;t for you, I&#x27;d be feeding the crows right now – I haven&#x27;t forgotten.</blockquote><figcaption>Grisha Bolotny, the Loners</figcaption></figure><figure class="q"><blockquote>Hey, stranger. 16 days is a long time in the Zone – long enough to forget a face, but not yours, Sasha.</blockquote><figcaption>Major Kuznetsov, the Military</figcaption></figure><figure class="q"><blockquote>So it&#x27;s Sasha. Things have changed – take one more step and find out how much.</blockquote><figcaption>Lyokha Shram, the Bandits</figcaption></figure><figure class="q"><blockquote>Sasha! Last time we walked together we both came back, and in my book that&#x27;s a good omen.</blockquote><figcaption>Tolik Ryzhy, Freedom</figcaption></figure><figure class="q"><blockquote>PDA signal lost: Vasya Gnoy, Agroprom. Cause of death: attacked by a chimera. You first met Vasya Gnoy in Cordon. It feels like yesterday.</blockquote><figcaption>PDA network</figcaption></figure></div>
-<h2>How it works</h2>
-<figure><img src="img/how_it_works.png" alt="How Acquaintances works, step by step" loading="lazy"></figure>
-<h2>Screenshots</h2>
-<p class="note">In-game screenshots are coming. The images above are mockups made from real addon text; the in-game look differs.</p>
-<figure><img src="img/shot_greeting.png" alt="A greeting in a base" loading="lazy"><figcaption>A greeting in a base</figcaption></figure><figure><img src="img/shot_contacts_pda.png" alt="The Contacts tab in the PDA" loading="lazy"><figcaption>The Contacts tab in the PDA</figcaption></figure>
-<h2>Install</h2>
-<p>Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>
-<ul><li>S.T.A.L.K.E.R. Anomaly 1.5.3 (G.A.M.M.A. works); no DXML, no file overrides</li><li>MCM for options (defaults work without it)</li><li>Dynamic PDA tabs for the Contacts tab (G.A.M.M.A. has them); otherwise use the hotkey</li></ul>
-<h2>Options</h2>
-<table><tbody><tr><td>Greetings</td><td>on</td></tr><tr><td>Greeting chance</td><td>75 %</td></tr><tr><td>Greeting distance</td><td>8 m</td></tr><tr><td>They call you by</td><td>first name</td></tr><tr><td>New contact message</td><td>on</td></tr><tr><td>Death notices</td><td>on</td></tr><tr><td>Death notices for</td><td>people met more than once</td></tr><tr><td>The Zone Remembers timeline</td><td>on</td></tr><tr><td>Contacts window key</td><td>none</td></tr><tr><td>Contacts tab in the PDA</td><td>on</td></tr></tbody></table>
-<h2>Works with the other Living Zone addons</h2>
-<p>All optional. Each part switches on only when the other addon is installed.</p>
-<ul><li><b>Last Words</b>: an acquaintance always leaves a note, and part of it is written to you.</li><li><b>The Zone Remembers</b>: deaths of acquaintances go into the timeline.</li></ul>
-<p class="note">The family:</p>
-<ul><li>The Zone Remembers: a former life is never forgotten; built for Invictus</li><li>Last Words: notes on the dead, written from what really happened</li><li><b>Acquaintances</b>: people remember you, and you hear when they die</li><li>Dreams &amp; Nightmares: the last few days follow you into sleep</li></ul>
-<h2>Known limits</h2>
-<ul><li>Not yet tested in a running game. Errors are logged once with !BAC and the game carries on.</li><li>Greetings are PDA messages; NPCs do not speak them aloud.</li><li>At most 300 people are kept; the least important go first.</li></ul>
-<h2 id="history">Version history</h2>
-<div class="vh" data-vh><div class="vh-nav" hidden><button type="button" class="vh-btn" data-step="1">&#8249; Older</button><label class="vh-pick">Version <select aria-label="Version"><option value="0">0.1.1 (current)</option><option value="1">0.1.0</option></select></label><span class="vh-pos" aria-live="polite"></span><button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div><details class="vh-v" id="v0.1.1" open><summary><span class="vh-ver">0.1.1</span><span class="vh-date">2026-12-12</span><span class="vh-title">crash fix</span><span class="vh-cur">current</span></summary><div class="vh-body"><ul><li>Fixed the same load crash as in The Zone Remembers 0.3.1: the Contacts tab in the PDA was added in <code>on_game_start</code>, before the PDA menu exists (access violation in <code>get_pda_menu</code>). It is now added in <code>actor_on_first_update</code>.</li></ul></div></details><details class="vh-v" id="v0.1.0"><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span></summary><div class="vh-body"><p>First build: acquaintances from talk, trade, companions and helping the wounded; reunion greetings by relationship and situation; death notices online and offline; Contacts window and PDA tab; Zone Memory timeline and Last Words integration; MCM options.</p></div></details></div>
+<section class="row" id="about"><div class="side"><h2 class="lab">What it is</h2></div><div class="main"><p class="lead">The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.</p></div></section><section class="row" id="features"><div class="side"><h2 class="lab">What it does</h2></div><div class="main"><div class="cells"><div><h3>You become someone to them</h3><p>Talk to a stalker, trade, walk together as companions, or get a wounded one back on their feet. They remember where and when, how often, and what you did.</p></div><div><h3>Reunions</h3><p>On another day they greet you by name, in a way that fits: the trader, the comrade, the one you saved, someone you have not seen for weeks, a faction that has turned on you. They notice when you look half dead, or when it is the middle of the night. Once a day at most.</p></div><div><h3>Death notices</h3><p>When an acquaintance dies, even on another level, a PDA message tells you how and where, and remembers where you met. By default only for people you met more than once.</p></div><div><h3>Contacts</h3><p>A window on a hotkey and a PDA tab: everyone you know, alive or fallen, with relationship, first meeting, last sighting and what you did together.</p></div></div></div></section><section class="row" id="looks"><div class="side"><h2 class="lab">How it looks</h2></div><div class="main"><figure><img src="img/mock_contacts.png" alt="The Contacts window. The same list is a tab in the PDA." loading="lazy"><figcaption>The Contacts window. The same list is a tab in the PDA.</figcaption></figure></div></section><section class="row" id="text"><div class="side"><h2 class="lab">Real text from the addon</h2></div><div class="main"><p style="margin:0 0 18px;color:var(--mut);font-size:14px">Generated by the addon's own code during a test run, not written for this page.</p><figure class="q"><blockquote>Sasha! If it weren&#x27;t for you, I&#x27;d be feeding the crows right now – I haven&#x27;t forgotten.</blockquote><figcaption>Grisha Bolotny, the Loners</figcaption></figure><figure class="q"><blockquote>Hey, stranger. 16 days is a long time in the Zone – long enough to forget a face, but not yours, Sasha.</blockquote><figcaption>Major Kuznetsov, the Military</figcaption></figure><figure class="q"><blockquote>So it&#x27;s Sasha. Things have changed – take one more step and find out how much.</blockquote><figcaption>Lyokha Shram, the Bandits</figcaption></figure><figure class="q"><blockquote>Sasha! Last time we walked together we both came back, and in my book that&#x27;s a good omen.</blockquote><figcaption>Tolik Ryzhy, Freedom</figcaption></figure><figure class="q"><blockquote>PDA signal lost: Vasya Gnoy, Agroprom. Cause of death: attacked by a chimera. You first met Vasya Gnoy in Cordon. It feels like yesterday.</blockquote><figcaption>PDA network</figcaption></figure></div></section><section class="row" id="how"><div class="side"><h2 class="lab">How it works</h2></div><div class="main"><figure><img src="img/how_it_works.png" alt="How Acquaintances works, step by step" loading="lazy"></figure></div></section><section class="row" id="shots"><div class="side"><h2 class="lab">Screenshots</h2></div><div class="main"><p style="margin:0 0 18px;color:var(--mut);font-size:14px">In-game screenshots are coming. The pictures above are mockups made from real addon text; the in-game look differs.</p><figure><img src="img/shot_greeting.png" alt="A greeting in a base" loading="lazy"><figcaption>A greeting in a base</figcaption></figure><figure><img src="img/shot_contacts_pda.png" alt="The Contacts tab in the PDA" loading="lazy"><figcaption>The Contacts tab in the PDA</figcaption></figure></div></section><section class="row" id="install"><div class="side"><h2 class="lab">Install</h2></div><div class="main"><p style="margin-top:0">Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p><ul><li>S.T.A.L.K.E.R. Anomaly 1.5.3 (G.A.M.M.A. works); no DXML, no file overrides</li><li>MCM for options (defaults work without it)</li><li>Dynamic PDA tabs for the Contacts tab (G.A.M.M.A. has them); otherwise use the hotkey</li></ul></div></section><section class="row" id="options"><div class="side"><h2 class="lab">Options in MCM</h2></div><div class="main"><table><tbody><tr><td>Greetings</td><td>on</td></tr><tr><td>Greeting chance</td><td>75 %</td></tr><tr><td>Greeting distance</td><td>8 m</td></tr><tr><td>They call you by</td><td>first name</td></tr><tr><td>New contact message</td><td>on</td></tr><tr><td>Death notices</td><td>on</td></tr><tr><td>Death notices for</td><td>people met more than once</td></tr><tr><td>The Zone Remembers timeline</td><td>on</td></tr><tr><td>Contacts window key</td><td>none</td></tr><tr><td>Contacts tab in the PDA</td><td>on</td></tr></tbody></table></div></section><section class="row" id="together"><div class="side"><h2 class="lab">Works with the Living Zone addons</h2></div><div class="main"><p style="margin-top:0">All optional. Each part switches on only when the other addon is installed.</p><ul><li><b>Last Words</b>: an acquaintance always leaves a note, and part of it is written to you.</li><li><b>The Zone Remembers</b>: deaths of acquaintances go into the timeline.</li></ul><p>The family:</p><ul><li><a href="../zone_memory/index.html">The Zone Remembers</a>: a former life is never forgotten; built for Invictus</li><li><a href="../last_words/index.html">Last Words</a>: notes on the dead, written from what really happened</li><li><b><a href="../acquaintances/index.html">Acquaintances</a></b>: people remember you, and you hear when they die</li><li><a href="../dreams/index.html">Dreams &amp; Nightmares</a>: the last few days follow you into sleep</li></ul></div></section><section class="row" id="limits"><div class="side"><h2 class="lab">Known limits</h2></div><div class="main"><ul><li>Not yet tested in a running game. Errors are logged once with !BAC and the game carries on.</li><li>Greetings are PDA messages; NPCs do not speak them aloud.</li><li>At most 300 people are kept; the least important go first.</li></ul></div></section><section class="row" id="history"><div class="side"><h2 class="lab">Version history</h2></div><div class="main"><div class="vh" data-vh><div class="vh-nav" hidden><button type="button" class="vh-btn" data-step="1">&#8249; Older</button><label class="vh-pick">Version <select aria-label="Version"><option value="0">0.1.1 (current)</option><option value="1">0.1.0</option></select></label><span class="vh-pos" aria-live="polite"></span><button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div><details class="vh-v" id="v0.1.1" open><summary><span class="vh-ver">0.1.1</span><span class="vh-date">2026-12-12</span><span class="vh-title">crash fix</span><span class="vh-cur">current</span></summary><div class="vh-body"><ul><li>Fixed the same load crash as in The Zone Remembers 0.3.1: the Contacts tab in the PDA was added in <code>on_game_start</code>, before the PDA menu exists (access violation in <code>get_pda_menu</code>). It is now added in <code>actor_on_first_update</code>.</li></ul></div></details><details class="vh-v" id="v0.1.0"><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span></summary><div class="vh-body"><p>First build: acquaintances from talk, trade, companions and helping the wounded; reunion greetings by relationship and situation; death notices online and offline; Contacts window and PDA tab; Zone Memory timeline and Last Words integration; MCM options.</p></div></details></div></div></section>
 </main>
+<footer class="foot"><p class="lab">Bert-Gamma-Suite</p><div><a class="big" href="../index.html">All mods</a></div></footer>
 <script>
 document.querySelectorAll('[data-vh]').forEach(function (box) {
 	var vs = [].slice.call(box.querySelectorAll('.vh-v'));

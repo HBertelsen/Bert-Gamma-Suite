@@ -12,7 +12,9 @@ their images.
    placeholders with Playwright into `modpages/<mod>/img/`.
 4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` and
    `index.html`, and `modpages/index.html`: one page with every addon's banner, version and
-   a link to its page (each page links back to it). The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
+   a link to its page (each page links back to it). All pages share one look (`CSS` in
+   `build_pages.py`): sand ground, thin grid lines, a huge title, the tagline with a coral
+   accent, and the addon's first mockup as the picture on the first screen. The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
    version history from `mods/<mod>/CHANGELOG.md` (headings `## X.Y.Z – YYYY-MM-DD[ – title]`,
    newest first). On the web page the history is a pager: one version at a time, Older /
    Newer and a version picker, links like `#v1.3.0` open that version; without JavaScript

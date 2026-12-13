@@ -1,41 +1,90 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bert-Gamma-Suite mod pages</title>
-<meta name="claude:search" content="Index of the mod pages of Bert-Gamma-Suite, addons for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a grid of cards with each addon&#x27;s banner, version and one line on what it does, linking to its full page. Like a ModDB author page.">
+<meta name="claude:search" content="Index of Bert&#x27;s mod pages for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a sand-coloured page ruled into a grid of thin lines, a huge title, a ring drawn in thin lines, and a grid of addons with a picture, version and one line each, linking to their pages. Like a ModDB author page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e5df,#181816);--ink:light-dark(#23211d,#ebe7de);--card:light-dark(#f3f1ec,#22211e);--acc:light-dark(#7a5420,#e9c98f)}
+:root{color-scheme:light dark;--bg:light-dark(#e6dccf,#1c1713);--ink:light-dark(#3b2f24,#ebe1d3);--mut:light-dark(#7d6f60,#a89a88);--line:light-dark(rgba(59,47,36,.2),rgba(235,225,211,.16));--acc:light-dark(#e8583a,#f27a5a);--soft:light-dark(#ece4d9,#231d18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Serif',Georgia,serif;overflow-x:clip}
-header{background:#23221e;color:#efe9dd;padding:56px max(5vw,16px) 48px}
-header div{max-width:1240px;margin:0 auto}
-h1{font:700 clamp(36px,6vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:0 0 12px}
-header p{font-style:italic;font-size:19px;margin:0;max-width:62ch;opacity:.9}
-main{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 64px}
-h2{font:700 28px/1.1 'PT Sans Narrow',sans-serif;margin:44px 0 6px;color:var(--acc)}
-h2+p{margin:0 0 18px;font:400 17px 'PT Sans Narrow',sans-serif;opacity:.8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}
-.card{display:flex;flex-direction:column;background:var(--card);color:inherit;text-decoration:none;border-radius:2px;overflow:hidden;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
-.card img{width:100%;aspect-ratio:1280/440;object-fit:cover;object-position:left center;display:block}
-.txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 18px 18px}
-.name{font:700 23px/1.15 'PT Sans Narrow',sans-serif}
-.ver{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.65}
-.tag{flex-basis:100%;font-size:16px;line-height:1.45}
-.card:hover .name,.card:focus-visible .name{color:var(--acc)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Archivo',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--acc)}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lab{font-size:11.5px;line-height:1.4;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin:0}
+a.lab,.lab a{text-decoration:none}
+.hr{display:grid;grid-template-columns:34fr 14fr 52fr;border-bottom:1px solid var(--line)}
+.hr>*{padding:14px 18px}.hr>*+*{border-left:1px solid var(--line)}
+.hero{display:grid;grid-template-rows:auto 1fr auto auto;min-height:min(100svh,1000px)}
+.top .end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mid>*{display:flex;flex-direction:column;justify-content:flex-end;min-height:120px}
+.pic>.fig{grid-column:1/3;padding:24px 18px}.pic>.fig+*{text-align:right}
+.pic img{width:100%;border-radius:2px}
+.ttl{border-bottom:0}.ttl>*{display:flex;flex-direction:column;justify-content:flex-end;padding-top:28px;padding-bottom:22px}
+h1{grid-column:1/3;margin:0;font-weight:420;font-stretch:88%;font-size:var(--ts);line-height:.92;letter-spacing:-.035em}
+.tag{margin:0;font-size:clamp(20px,2.2vw,30px);line-height:1.24;letter-spacing:-.01em;max-width:30ch}
+.tag em{font-style:normal;color:var(--acc)}
+.row{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.side{padding:18px;border-right:1px solid var(--line)}.side p{margin:10px 0 0;font-size:15px;max-width:34ch}
+.main{padding:24px 18px 44px;max-width:860px}
+.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.42;margin:0;max-width:44ch}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cells>div{padding:16px 18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cells h3{margin:0 0 6px;font-size:18px;font-weight:550;line-height:1.25}.cells p{margin:0;font-size:15.5px}
+figure{margin:0 0 30px}figure:last-child{margin-bottom:0}figcaption{font-size:14px;color:var(--mut);margin-top:9px;max-width:72ch}
+figure img{border-radius:2px}
+.q{margin:0 0 26px}.q blockquote{margin:0;font-size:20px;line-height:1.45;max-width:58ch}.q figcaption{margin-top:8px}
+ul{margin:0;padding-left:1.1em;max-width:68ch}li{margin:0 0 8px}
+.main p{max-width:68ch}
+table{border-collapse:collapse;width:100%;max-width:700px}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right;color:var(--mut);padding-left:16px}
+tr:first-child td{border-top:1px solid var(--line)}
+.vh{max-width:720px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:6px 12px;min-height:38px}
+.vh-btn{cursor:pointer;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
+.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.35;cursor:default}
+.vh-pick{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.vh-pos{font-size:13px;color:var(--mut)}
+.vh-v{border-top:1px solid var(--line);padding:12px 0}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.vh-ver{font-size:22px;font-weight:550;letter-spacing:-.01em}.vh-date{color:var(--mut);font-size:14px}.vh-title{font-size:15px}
+.vh-cur{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;color:var(--acc)}
+.vh-body{font-size:15.5px;margin-top:8px}.vh-body p{margin:8px 0}.vh-body ul{margin:8px 0}
+.vh-body code,.main code{font-size:.9em;background:var(--soft);padding:0 4px;border-radius:2px;overflow-wrap:anywhere}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.foot{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
+.foot>*{padding:18px 18px 28px}.foot>*+*{border-left:1px solid var(--line)}
+.foot .big{font-size:clamp(30px,4vw,52px);font-weight:420;font-stretch:88%;letter-spacing:-.03em;line-height:1;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-bottom:-1px}
+.mod{display:flex;flex-direction:column;gap:10px;padding:18px 18px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none}
+.mod img{aspect-ratio:2/1;object-fit:cover;object-position:left top;border-radius:2px}
+.mod .nm{font-size:26px;font-weight:450;font-stretch:90%;letter-spacing:-.02em;line-height:1.05}
+.mod .tg{font-size:15.5px;color:var(--ink)}.mod:hover .nm{color:var(--acc)}
+.ring{width:min(100%,300px);height:auto;color:var(--mut)}
+@media(max-width:760px){
+.hr,.row,.foot{grid-template-columns:1fr}.hr>*+*,.foot>*+*{border-left:0}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 18px}.top>*{padding:0}.top .end{gap:18px}
+.mid>*:empty{display:none}.mid>*{min-height:0}
+.pic>.fig{grid-column:auto}.pic>.fig+*{display:none}
+h1{grid-column:auto;font-size:var(--tsm)}
+.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 18px}
+.hero{min-height:0}}
+:root{--ts:clamp(40px,9.20vw,136px);--tsm:clamp(40px,15.00vw,136px)}
 </style></head>
 <body>
-<header><div><h1>Mods for G.A.M.M.A. by Bert</h1>
-<p>Addons for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. Every page has the addon's version history at the bottom.</p></div></header>
+<header class="hero">
+<div class="hr top"><span class="lab">Bert-Gamma-Suite</span><a class="lab" href="#living-zone">The Living Zone</a><div class="end lab"><a href="#tools">Tools</a><span>7 addons</span></div></div>
+<div class="hr mid"><p class="lab">Made for G.A.M.M.A.<br>and Anomaly 1.5.3</p><div></div><div></div></div>
+<div class="hr pic"><div class="fig"><svg class="ring" viewBox="0 0 300 300" role="img" aria-label="A ring of thin lines, like an anomaly"><g fill="none" stroke-width=".7" transform="rotate(-24 150 150) translate(0 10) scale(1 .9)"><circle cx="228.0" cy="150.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="227.7" cy="156.8" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="226.8" cy="163.5" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="225.3" cy="170.2" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="223.3" cy="176.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="220.7" cy="183.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="217.5" cy="189.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="213.9" cy="194.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="209.8" cy="200.1" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="205.2" cy="205.2" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="200.1" cy="209.8" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="194.7" cy="213.9" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="189.0" cy="217.5" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="183.0" cy="220.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="176.7" cy="223.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="170.2" cy="225.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="163.5" cy="226.8" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="156.8" cy="227.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="150.0" cy="228.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="143.2" cy="227.7" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="136.5" cy="226.8" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="129.8" cy="225.3" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="123.3" cy="223.3" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="117.0" cy="220.7" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="111.0" cy="217.5" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="105.3" cy="213.9" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="99.9" cy="209.8" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="94.8" cy="205.2" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="90.2" cy="200.1" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="86.1" cy="194.7" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="82.5" cy="189.0" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="79.3" cy="183.0" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="76.7" cy="176.7" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="74.7" cy="170.2" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="73.2" cy="163.5" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="72.3" cy="156.8" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="72.0" cy="150.0" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="72.3" cy="143.2" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="73.2" cy="136.5" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="74.7" cy="129.8" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="76.7" cy="123.3" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="79.3" cy="117.0" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="82.5" cy="111.0" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="86.1" cy="105.3" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="90.2" cy="99.9" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="94.8" cy="94.8" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="99.9" cy="90.2" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="105.3" cy="86.1" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="111.0" cy="82.5" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="117.0" cy="79.3" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="123.3" cy="76.7" r="44" stroke="var(--acc)" stroke-opacity="0.75"/><circle cx="129.8" cy="74.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="136.5" cy="73.2" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="143.2" cy="72.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="150.0" cy="72.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="156.8" cy="72.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="163.5" cy="73.2" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="170.2" cy="74.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="176.7" cy="76.7" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="183.0" cy="79.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="189.0" cy="82.5" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="194.7" cy="86.1" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="200.1" cy="90.2" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="205.2" cy="94.8" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="209.8" cy="99.9" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="213.9" cy="105.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="217.5" cy="111.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="220.7" cy="117.0" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="223.3" cy="123.3" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="225.3" cy="129.8" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="226.8" cy="136.5" r="44" stroke="currentColor" stroke-opacity="0.5"/><circle cx="227.7" cy="143.2" r="44" stroke="currentColor" stroke-opacity="0.5"/></g></svg></div><a class="lab" href="#living-zone">Scroll down</a></div>
+<div class="hr ttl"><h1>Mods for G.A.M.M.A.</h1><div><p class="tag">Addons for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. that make the Zone remember and make it easier to play. <em>Each page ends with the addon&#x27;s full version history.</em></p></div></div>
+</header>
 <main>
-<h2>The Living Zone addons</h2>
-<p>Immersion addons that make the Zone remember. Each works on its own; together they talk to each other.</p>
-<div class="grid"><a class="card" href="zone_memory/index.html"><img src="zone_memory/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">The Zone Remembers</span><span class="ver">0.3.1</span><span class="tag">A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.</span></span></a><a class="card" href="last_words/index.html"><img src="last_words/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">Last Words</span><span class="ver">0.1.0</span><span class="tag">Some of the dead carry a note. It was written by them, about what really happened to them.</span></span></a><a class="card" href="acquaintances/index.html"><img src="acquaintances/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">Acquaintances</span><span class="ver">0.1.1</span><span class="tag">People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.</span></span></a><a class="card" href="dreams/index.html"><img src="dreams/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">Dreams &amp; Nightmares</span><span class="ver">0.1.0</span><span class="tag">Sleep is more than a time skip. The last few days follow you into it.</span></span></a></div>
-<h2>Tools</h2>
-<p>Smaller addons that make G.A.M.M.A. easier to play.</p>
-<div class="grid"><a class="card" href="gamma60/index.html"><img src="gamma60/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">GAMMA 60%</span><span class="ver">0.1.0</span><span class="tag">G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button.</span></span></a><a class="card" href="pda_chat/index.html"><img src="pda_chat/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">Modern PDA Chat</span><span class="ver">0.1.0</span><span class="tag">A cleaner PDA message feed: a modern font, less room, easier to read.</span></span></a><a class="card" href="loot_popups/index.html"><img src="loot_popups/img/banner.png" alt="" loading="lazy"><span class="txt"><span class="name">Lightweight Loot Popups</span><span class="ver">1.3.0</span><span class="tag">See what you looted: a short popup with icons, or one message in the PDA chat.</span></span></a></div>
+<section class="row" id="living-zone"><div class="side"><h2 class="lab">The Living Zone</h2><p>Immersion addons. Each works on its own; installed together they talk to each other.</p></div><div class="grid"><a class="mod" href="zone_memory/index.html"><img src="zone_memory/img/mock_timer.png" alt="" loading="lazy"><span class="lab">Version 0.3.1</span><span class="nm">The Zone Remembers</span><span class="tg">A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.</span></a><a class="mod" href="last_words/index.html"><img src="last_words/img/mock_note.png" alt="" loading="lazy"><span class="lab">Version 0.1.0</span><span class="nm">Last Words</span><span class="tg">Some of the dead carry a note. It was written by them, about what really happened to them.</span></a><a class="mod" href="acquaintances/index.html"><img src="acquaintances/img/mock_greetings.png" alt="" loading="lazy"><span class="lab">Version 0.1.1</span><span class="nm">Acquaintances</span><span class="tg">People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.</span></a><a class="mod" href="dreams/index.html"><img src="dreams/img/mock_dream.png" alt="" loading="lazy"><span class="lab">Version 0.1.0</span><span class="nm">Dreams &amp; Nightmares</span><span class="tg">Sleep is more than a time skip. The last few days follow you into it.</span></a></div></section>
+<section class="row" id="tools"><div class="side"><h2 class="lab">Tools</h2><p>Smaller addons that make G.A.M.M.A. easier to play.</p></div><div class="grid"><a class="mod" href="gamma60/index.html"><img src="gamma60/img/layout.png" alt="" loading="lazy"><span class="lab">Version 0.1.0</span><span class="nm">GAMMA 60%</span><span class="tg">G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button.</span></a><a class="mod" href="pda_chat/index.html"><img src="pda_chat/img/preview.png" alt="" loading="lazy"><span class="lab">Version 0.1.0</span><span class="nm">Modern PDA Chat</span><span class="tg">A cleaner PDA message feed: a modern font, less room, easier to read.</span></a><a class="mod" href="loot_popups/index.html"><img src="loot_popups/img/mock_popup.png" alt="" loading="lazy"><span class="lab">Version 1.3.0</span><span class="nm">Lightweight Loot Popups</span><span class="tg">See what you looted: a short popup with icons, or one message in the PDA chat.</span></a></div></section>
 </main>
+<footer class="foot"><p class="lab">Bert-Gamma-Suite</p><div><span class="lab" style="color:var(--mut)">Addons for S.T.A.L.K.E.R. G.A.M.M.A.</span></div></footer>
 </body></html>
