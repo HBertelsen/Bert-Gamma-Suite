@@ -7,7 +7,8 @@ PDA. You set its size, how see-through it is, and where it sits.
 
 - **A rectangle, not a circle.** In G.A.M.M.A. the map is clipped to a circle inside a square
   frame; here it fills a rectangle.
-- **Bigger.** 22 % of the screen wide and 24 % high by default (about 420 × 260 px at 1080p).
+- **Bigger.** 22 % of the screen wide and 29 % high by default (about 420 × 310 px at 1080p),
+  showing as much ahead of you as G.A.M.M.A.'s round map.
 - **Your settings.** Width, height, opacity, left, centre or right, north up or turning with
   you, and a small compass in the corner.
 
@@ -31,7 +32,7 @@ Changes show after you load a save (the game builds the minimap then).
 |---|---|
 | Wide minimap | on |
 | Width (% of the screen width) | 22 (10–45) |
-| Height (% of the screen height) | 24 (10–45) |
+| Height (% of the screen height) | 29 (10–45) |
 | Map opacity (%) | 80 (20–100) |
 | Position on the bottom edge | right (left, centre, right) |
 | North up | off (the map turns with you) |
@@ -47,7 +48,8 @@ draws it square); the compass, clock and counter are moved inside the rectangle.
 ## Known limits
 
 - Not yet tested in a running game.
-- No zoom setting: the game zooms the map with its width.
+- No zoom setting. The game zooms the map with its width, so the distance shown left to right
+  stays the same: a wider map is bigger, not wider in area. A taller map shows more ahead.
 - A big map in the bottom right may cover other HUD elements; move it in MCM.
 
 ## Uninstall

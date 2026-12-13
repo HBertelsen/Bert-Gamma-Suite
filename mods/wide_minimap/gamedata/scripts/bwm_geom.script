@@ -14,7 +14,8 @@
 DEFAULTS = {
 	enabled = true,
 	width = 22,      -- % of the screen width
-	height = 24,     -- % of the screen height
+	height = 29,     -- % of the screen height: at 16:9 as much ahead as G.A.M.M.A.'s round map
+	                 -- (the engine zooms with the width, so the view ahead grows with height / width)
 	opacity = 80,    -- % of the map picture
 	position = "right",
 	north_up = false,

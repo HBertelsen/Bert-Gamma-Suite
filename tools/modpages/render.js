@@ -640,7 +640,7 @@ function bwmMock() {
 	const [W, Hs] = BWM.screen;
 	return `<div id="shot" style="position:relative;width:${W}px">${llpScene(W, Hs,
 		`${bwmMinimap()}
-		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.72)">Default size and place on a 1280 x 720 screen: 22 % wide, 24 % high, bottom right, 80 % opacity</div>`, { tree: 0.18, towers: 0.46 })}
+		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.72)">Default size and place on a 1280 x 720 screen: 22 % wide, 29 % high, bottom right, 80 % opacity</div>`, { tree: 0.18, towers: 0.46 })}
 		<div class="mocknote" style="right:auto;left:14px">The size and place are the addon's real output. The map picture and the scene are stand-ins.</div></div>`;
 }
 

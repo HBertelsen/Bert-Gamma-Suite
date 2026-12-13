@@ -18,8 +18,14 @@
 	<string id="ui_mcm_wide_minimap_width">
 		<text>Width (% of the screen width)</text>
 	</string>
+	<string id="ui_mcm_wide_minimap_width_desc">
+		<text>The game zooms the map with its width: wider makes the map bigger, not the area larger.</text>
+	</string>
 	<string id="ui_mcm_wide_minimap_height">
 		<text>Height (% of the screen height)</text>
+	</string>
+	<string id="ui_mcm_wide_minimap_height_desc">
+		<text>Taller shows more of what is ahead and behind you.</text>
 	</string>
 	<string id="ui_mcm_wide_minimap_opacity">
 		<text>Map opacity (%)</text>

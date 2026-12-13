@@ -41,8 +41,9 @@ them).
 - Settings are read when the HUD is built: changes apply after loading a save.
 
 ## Defaults
-Width 22 % of the screen width, height 24 % of the screen height (about 420 × 260 px at
-1080p, today ~165 × 165), opacity 80 %, bottom right with a margin of 2 % of the screen height,
+Width 22 % of the screen width, height 29 % of the screen height (about 420 × 310 px at
+1080p, today ~165 × 165; changed from 24 % after review so the view ahead is no less than
+G.A.M.M.A.'s round map: the engine zooms with the width), opacity 80 %, bottom right with a margin of 2 % of the screen height,
 turns with you, compass on (40 px, top left corner inside the map), clock top right inside,
 counter bottom left inside. MCM: width 10–45 %, height 10–45 %, opacity 20–100 %, position
 bottom left / bottom centre / bottom right, north up, compass, and an off switch.

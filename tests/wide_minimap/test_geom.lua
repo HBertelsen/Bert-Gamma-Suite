@@ -41,11 +41,20 @@ end
 
 function T.default_1080p_is_a_bigger_rectangle_bottom_right()
 	local r = px(bwm_geom.layout(opts(), 1920, 1080, SIZES), 1920, 1080)
-	near(r.w, 0.22 * 1920, "width")
-	near(r.h, 0.24 * 1080, "height")
+	near(r.w, bwm_geom.DEFAULTS.width / 100 * 1920, "width")
+	near(r.h, bwm_geom.DEFAULTS.height / 100 * 1080, "height")
 	near(r.right, 1920 - 21.6, "right edge")
 	near(r.bottom, 1080 - 21.6, "bottom edge")
 	H.ok(r.w > r.h, "a rectangle, wider than tall")
+end
+
+-- The engine zooms the map with its width (UIZoneMap.cpp: zoom = width / 100), so the
+-- distance shown east-west is fixed and the distance ahead grows with height / width.
+-- G.A.M.M.A.'s round map is square: the default must show at least ~as much ahead at 16:9.
+function T.default_shows_as_much_ahead_as_gammas_round_map()
+	local r = px(bwm_geom.layout(opts(), 1920, 1080, SIZES), 1920, 1080)
+	H.ok(r.h / r.w >= 0.74, string.format("height/width %.3f at 16:9", r.h / r.w))
+	H.ok(r.w > r.h, "still a rectangle, wider than tall")
 end
 
 function T.fits_4_3_and_21_9()
