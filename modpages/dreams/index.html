@@ -1,94 +1,107 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Dreams &amp; Nightmares mod page</title>
-<meta name="claude:search" content="Mod page for Dreams &amp; Nightmares, an addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a sand-coloured page ruled into a grid of thin lines, a huge title, a mockup of the addon in game, what it does, options, install steps and a version history you page through. Like a ModDB entry or a studio landing page.">
+<title>Dreams &amp; Nightmares, download</title>
+<meta name="claude:search" content="Download page for Dreams &amp; Nightmares, an addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A.: a dark page with a large serif title, one line on what it does, a download button, one picture, three short points and the version history behind a link. Like a ModDB or itch.io download page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6dccf,#1c1713);--ink:light-dark(#3b2f24,#ebe1d3);--mut:light-dark(#7d6f60,#a89a88);--line:light-dark(rgba(59,47,36,.2),rgba(235,225,211,.16));--acc:light-dark(#e8583a,#f27a5a);--soft:light-dark(#ece4d9,#231d18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#1b1a17;--ink:#e7dbc3;--mut:#8f8676;--rule:rgba(231,219,195,.16)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:12px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Archivo',system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-underline-offset:3px}a:hover{color:var(--acc)}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;position:relative;min-height:100svh;display:flex;flex-direction:column}
+main{flex:1}
+h1,.short,.mod p,.points p{text-wrap:balance}
+a{color:inherit;text-decoration:none}
 img{max-width:100%;height:auto;display:block}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.lab{font-size:11.5px;line-height:1.4;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin:0}
-a.lab,.lab a{text-decoration:none}
-.hr{display:grid;grid-template-columns:34fr 14fr 52fr;border-bottom:1px solid var(--line)}
-.hr>*{padding:14px 18px}.hr>*+*{border-left:1px solid var(--line)}
-.hero{display:grid;grid-template-rows:auto 1fr auto auto;min-height:min(100svh,1000px)}
-.top .end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.mid>*{display:flex;flex-direction:column;justify-content:flex-end;min-height:120px}
-.pic>.fig{grid-column:1/3;padding:24px 18px}.pic>.fig+*{text-align:right}
-.pic img{width:100%;border-radius:2px}
-.ttl{border-bottom:0}.ttl>*{display:flex;flex-direction:column;justify-content:flex-end;padding-top:28px;padding-bottom:22px}
-h1{grid-column:1/3;margin:0;font-weight:420;font-stretch:88%;font-size:var(--ts);line-height:.92;letter-spacing:-.035em}
-.tag{margin:0;font-size:clamp(20px,2.2vw,30px);line-height:1.24;letter-spacing:-.01em;max-width:30ch}
-.tag em{font-style:normal;color:var(--acc)}
-.row{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
-.side{padding:18px;border-right:1px solid var(--line)}.side p{margin:10px 0 0;font-size:15px;max-width:34ch}
-.main{padding:24px 18px 44px;max-width:860px}
-.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.42;margin:0;max-width:44ch}
-.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.cells>div{padding:16px 18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cells h3{margin:0 0 6px;font-size:18px;font-weight:550;line-height:1.25}.cells p{margin:0;font-size:15.5px}
-figure{margin:0 0 30px}figure:last-child{margin-bottom:0}figcaption{font-size:14px;color:var(--mut);margin-top:9px;max-width:72ch}
-figure img{border-radius:2px}
-.q{margin:0 0 26px}.q blockquote{margin:0;font-size:20px;line-height:1.45;max-width:58ch}.q figcaption{margin-top:8px}
-ul{margin:0;padding-left:1.1em;max-width:68ch}li{margin:0 0 8px}
-.main p{max-width:68ch}
-table{border-collapse:collapse;width:100%;max-width:700px}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right;color:var(--mut);padding-left:16px}
-tr:first-child td{border-top:1px solid var(--line)}
-.vh{max-width:720px}
-.vh-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cols{position:absolute;inset:0;pointer-events:none;z-index:0;--dot:repeating-linear-gradient(180deg,var(--rule) 0 7px,transparent 7px 46px);
+ background:var(--dot) 25% 0/1px 100% no-repeat,var(--dot) 50% 0/1px 100% no-repeat,var(--dot) 75% 0/1px 100% no-repeat}
+.cols.c3{background:var(--dot) 33.333% 0/1px 100% no-repeat,var(--dot) 66.667% 0/1px 100% no-repeat}
+.stack{display:grid;gap:2px;justify-items:end}
+.p3 .nav,.p3 .foot{grid-template-columns:repeat(3,1fr)}.p3 .nav>*:nth-child(2),.p3 .foot>*:nth-child(2){justify-self:start;padding-left:6px}.p3 .stack{justify-items:start}
+header,main,footer{position:relative;z-index:1}
+.cap{font:600 10.5px/1.45 'Instrument Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.mono{font:300 12px/1.6 'DM Mono',ui-monospace,monospace;color:var(--mut);letter-spacing:.02em}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;padding:16px 18px}
+.nav>*:nth-child(2){padding-left:6px}.nav>*:nth-child(n+3){justify-self:end}
+.logo{font:italic 400 21px/1 'Instrument Serif',serif}
+.nav a.cap:hover,.foot a:hover,.links a:hover{color:var(--mut)}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+.serif i{font-style:italic}
+.hero{min-height:min(78svh,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 18px}
+h1{margin:0;font:400 clamp(46px,7.4vw,104px)/.95 'Instrument Serif',serif;letter-spacing:-.01em;max-width:14ch}
+h1 i{font-style:italic}
+.short{margin:18px 0 0;font:400 clamp(19px,1.9vw,24px)/1.3 'Instrument Serif',serif;max-width:30ch}
+.btn{display:inline-flex;align-items:baseline;gap:12px;margin-top:30px;background:var(--ink);color:var(--bg);padding:15px 26px;border-radius:1px}
+.btn .cap{font-size:12px}.btn .mono{color:var(--bg);opacity:.7}
+.btn:hover{background:#fff6e4}
+.needs{margin:16px 0 0}
+.shot{margin:0 auto;padding:0 18px 64px;max-width:900px}
+.shot img{width:100%;border-radius:1px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 64px;text-align:center}
+.points>div{padding:0 18px}
+.points h2{margin:0 0 6px}.points p{margin:0}
+.hist{display:flex;justify-content:center;padding:0 18px 72px}
+.hist>details{width:min(100%,640px)}
+.hist>details>summary{cursor:pointer;list-style:none;text-align:center}.hist>details>summary::-webkit-details-marker{display:none}
+.hist>details>summary:hover{color:var(--mut)}
+.hist>details[open]>summary{margin-bottom:20px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 0 16px}
 .vh-nav[hidden]{display:none}
-.vh-btn,.vh-pick select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:6px 12px;min-height:38px}
-.vh-btn{cursor:pointer;text-transform:uppercase;letter-spacing:.03em;font-weight:500}
-.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.35;cursor:default}
-.vh-pick{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
-.vh-pos{font-size:13px;color:var(--mut)}
-.vh-v{border-top:1px solid var(--line);padding:12px 0}
+.vh-btn,.vh-pick select{font:300 12px 'DM Mono',monospace;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:1px;padding:6px 12px;min-height:36px}
+.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--ink)}.vh-btn:disabled{opacity:.3;cursor:default}
+.vh-pick,.vh-pos{font:300 12px 'DM Mono',monospace;color:var(--mut);display:inline-flex;gap:8px;align-items:center}
+.vh-v{border-top:1px solid var(--rule);padding:12px 0}
 .vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
-.vh-ver{font-size:22px;font-weight:550;letter-spacing:-.01em}.vh-date{color:var(--mut);font-size:14px}.vh-title{font-size:15px}
-.vh-cur{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;color:var(--acc)}
-.vh-body{font-size:15.5px;margin-top:8px}.vh-body p{margin:8px 0}.vh-body ul{margin:8px 0}
-.vh-body code,.main code{font-size:.9em;background:var(--soft);padding:0 4px;border-radius:2px;overflow-wrap:anywhere}
+.vh-ver{font:400 26px/1 'Instrument Serif',serif}.vh-date{font:300 12px 'DM Mono',monospace;color:var(--mut)}.vh-title{font:italic 400 18px 'Instrument Serif',serif}
+.vh-cur{font:600 10px 'Instrument Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.vh-body{font-size:14px;color:var(--ink);opacity:.86;margin-top:6px}.vh-body p,.vh-body ul{margin:8px 0}.vh-body ul{padding-left:1.1em}.vh-body li{margin:0 0 5px}
+.vh-body code{font:300 12.5px 'DM Mono',monospace;overflow-wrap:anywhere}
 .vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
-.foot{display:grid;grid-template-columns:34fr 66fr;border-top:1px solid var(--line)}
-.foot>*{padding:18px 18px 28px}.foot>*+*{border-left:1px solid var(--line)}
-.foot .big{font-size:clamp(30px,4vw,52px);font-weight:420;font-stretch:88%;letter-spacing:-.03em;line-height:1;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-bottom:-1px}
-.mod{display:flex;flex-direction:column;gap:10px;padding:18px 18px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none}
-.mod img{aspect-ratio:2/1;object-fit:cover;object-position:left top;border-radius:2px}
-.mod .nm{font-size:26px;font-weight:450;font-stretch:90%;letter-spacing:-.02em;line-height:1.05}
-.mod .tg{font-size:15.5px;color:var(--ink)}.mod:hover .nm{color:var(--acc)}
-.ring{width:min(100%,300px);height:auto;color:var(--mut)}
-@media(max-width:760px){
-.hr,.row,.foot{grid-template-columns:1fr}.hr>*+*,.foot>*+*{border-left:0}
-.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 18px}.top>*{padding:0}.top .end{gap:18px}
-.mid>*:empty{display:none}.mid>*{min-height:0}
-.pic>.fig{grid-column:auto}.pic>.fig+*{display:none}
-h1{grid-column:auto;font-size:var(--tsm)}
-.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 18px}
-.hero{min-height:0}}
-:root{--ts:clamp(40px,9.20vw,136px);--tsm:clamp(40px,15.00vw,136px)}
+.foot{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 18px 20px;color:var(--mut)}
+.foot>*:nth-child(2){padding-left:6px}.foot>*:nth-child(n+3){justify-self:end}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);row-gap:72px;padding:56px 0 80px}
+.mod{padding:0 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mod h2{margin:0 0 6px;font:400 clamp(30px,3.3vw,46px)/1 'Instrument Serif',serif}.mod h2 a:hover{color:var(--mut)}
+.mod p{margin:0;max-width:26ch}
+.links{display:flex;gap:16px;margin-top:4px}
+.links a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.links a.cap{color:var(--ink)}
+@media(max-width:820px){
+.cols{display:none}
+.nav,.p3 .nav{grid-template-columns:1fr auto}.nav>*:nth-child(2),.nav>*:nth-child(3){display:none}.p3 .nav>*:nth-child(3){display:block}
+.p3 .foot{grid-template-columns:1fr 1fr}.p3 .foot>*:nth-child(2){justify-self:end;padding-left:0}.p3 .foot>*:nth-child(3){justify-self:start}
+.foot{grid-template-columns:1fr 1fr;row-gap:8px}.foot>*:nth-child(n+3){justify-self:start}.foot>*:nth-child(even){justify-self:end;padding-left:0}
+.hero{min-height:0;padding:72px 18px 56px}
+.points{grid-template-columns:1fr;row-gap:24px}
+.mods{grid-template-columns:1fr 1fr;row-gap:48px}}
+@media(max-width:480px){.mods{grid-template-columns:1fr}}
 </style></head>
-<body>
-<header class="hero">
-<div class="hr top"><a class="lab" href="../index.html">Bert-Gamma-Suite</a><a class="lab" href="#features">What it does</a><div class="end lab"><a href="#options">Options</a><a href="#history">Version 0.1.0</a></div></div>
-<div class="hr mid"><p class="lab">An addon for G.A.M.M.A.<br>and Anomaly 1.5.3</p><div></div><div></div></div>
-<div class="hr pic"><div class="fig"><img src="img/mock_dream.png" alt="The dream appears on a black screen right after you wake, and closes on a click or a key."></div><a class="lab" href="#about">Scroll down</a></div>
-<div class="hr ttl"><h1>Dreams &amp; Nightmares</h1><div><p class="tag">Sleep is more than a time skip. <em>The last few days follow you into it.</em></p></div></div>
+<body class="p3">
+<div class="cols c3" aria-hidden="true"></div>
+<header class="nav">
+<a class="logo" href="../index.html">Bert-Gamma-Suite</a>
+<div class="cap stack"><a href="../index.html">All mods</a><a href="#history">Version 0.1.0</a><a href="https://github.com/HBertelsen/Bert-Gamma-Suite/blob/main/mods/dreams/README.md">Details</a></div>
+<a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Dreams_and_Nightmares_0.1.0.zip">+ Download</a>
 </header>
 <main>
-<section class="row" id="about"><div class="side"><h2 class="lab">What it is</h2></div><div class="main"><p class="lead">After a real sleep you may wake up remembering a dream. It is woven from your last three days: what you killed, what nearly killed you, who died, where you were. A near-death brings a nightmare, quiet days a quiet dream, and now and then the Zone sends something strange.</p></div></section><section class="row" id="features"><div class="side"><h2 class="lab">What it does</h2></div><div class="main"><div class="cells"><div><h3>From what happened</h3><p>Mutants and people you killed, the thing that nearly got you, a companion who died, places, an emission, an artefact, money, rain. Each becomes an image in the dream.</p></div><div><h3>Four moods</h3><p>Nightmare after a near-death, a lost companion, low psy, a bloody day, an emission or a boss mutant. A quiet dream after quiet days. A memory most nights. A strange one when the Zone feels like it.</p></div><div><h3>Nightmares cost something</h3><p>Waking from one takes a little psy health. You can turn it off.</p></div><div><h3>Your fallen characters</h3><p>With The Zone Remembers installed you may dream of a character you played before and lost, without knowing why the face is familiar. Dreams go into the journal.</p></div></div></div></section><section class="row" id="text"><div class="side"><h2 class="lab">Real text from the addon</h2></div><div class="main"><p style="margin:0 0 18px;color:var(--mut);font-size:14px">Generated by the addon's own code during a test run, not written for this page.</p><figure class="q"><blockquote>Black snow is falling in the middle of summer. It settles on your sleeves and does not melt, and nobody else seems to notice. Your heart stops and starts, stops and starts, as if the Zone has not made up its mind. Somewhere close, a bloodsucker waits for the verdict. You lie awake without moving and count to a hundred, very slowly, before you dare to look around.</blockquote><figcaption>Bad Night</figcaption></figure><figure class="q"><blockquote>You are standing at a bus stop in summer. The asphalt is soft with heat, the bus is late, and you do not mind at all. You stand on a roof in Cordon and watch the whole place turn over slowly in its sleep, like an old dog by a stove. You wake slowly, warm, and for one long moment you do not know where you are, and it does not matter.</blockquote><figcaption>A Quiet Dream</figcaption></figure><figure class="q"><blockquote>By torchlight you are writing in your notebook, but the pages fill faster than your hand can move. In Cordon there is a grave with a helmet on a stake and Ivan Krotov scratched into the metal. You do not know why you have taken your cap off. A kitchen with yellow curtains and a pot lid rattling on the stove. Your grandmother&#x27;s hands, floury to the wrist, press dough flat on the oilcloth. The wind in Dark Valley is saying your name, but only the first half, as if it has forgotten the rest. You wake to the ordinary sounds of the Zone: wind, a distant shot, the counter muttering to itself. It all fades before you can hold it.</blockquote><figcaption>Afterimage</figcaption></figure></div></section><section class="row" id="how"><div class="side"><h2 class="lab">How it works</h2></div><div class="main"><figure><img src="img/how_it_works.png" alt="How Dreams &amp; Nightmares works, step by step" loading="lazy"></figure></div></section><section class="row" id="shots"><div class="side"><h2 class="lab">Screenshots</h2></div><div class="main"><p style="margin:0 0 18px;color:var(--mut);font-size:14px">In-game screenshots are coming. The pictures above are mockups made from real addon text; the in-game look differs.</p><figure><img src="img/shot_dream.png" alt="A dream after waking in a shelter" loading="lazy"><figcaption>A dream after waking in a shelter</figcaption></figure></div></section><section class="row" id="install"><div class="side"><h2 class="lab">Install</h2></div><div class="main"><p style="margin-top:0">Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p><ul><li>S.T.A.L.K.E.R. Anomaly 1.5.3 (G.A.M.M.A. works); no DXML, no file overrides</li><li>MCM for options (defaults work without it)</li></ul></div></section><section class="row" id="options"><div class="side"><h2 class="lab">Options in MCM</h2></div><div class="main"><table><tbody><tr><td>Dream chance</td><td>60 %</td></tr><tr><td>Minimum sleep</td><td>3 h</td></tr><tr><td>Nightmares cost psy health</td><td>on</td></tr><tr><td>Nightmare psy cost</td><td>10 %</td></tr><tr><td>Dream of fallen characters</td><td>on</td></tr><tr><td>Fallen characters</td><td>30 %</td></tr><tr><td>Write dreams in the journal</td><td>on</td></tr><tr><td>Last dream key</td><td>none</td></tr></tbody></table></div></section><section class="row" id="together"><div class="side"><h2 class="lab">Works with the Living Zone addons</h2></div><div class="main"><p style="margin-top:0">All optional. Each part switches on only when the other addon is installed.</p><ul><li><b>The Zone Remembers</b>: dreams go into your journal, and you may dream of your own fallen characters.</li></ul><p>The family:</p><ul><li><a href="../zone_memory/index.html">The Zone Remembers</a>: a former life is never forgotten; built for Invictus</li><li><a href="../last_words/index.html">Last Words</a>: notes on the dead, written from what really happened</li><li><a href="../acquaintances/index.html">Acquaintances</a>: people remember you, and you hear when they die</li><li><b><a href="../dreams/index.html">Dreams &amp; Nightmares</a></b>: the last few days follow you into sleep</li></ul></div></section><section class="row" id="limits"><div class="side"><h2 class="lab">Known limits</h2></div><div class="main"><ul><li>Not yet tested in a running game. Errors are logged once with !BDR and the game carries on.</li><li>The dream screen uses stock textures; report it if it looks grey rather than black.</li></ul></div></section><section class="row" id="history"><div class="side"><h2 class="lab">Version history</h2></div><div class="main"><div class="vh" data-vh><details class="vh-v" id="v0.1.0" open><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span><span class="vh-cur">current</span></summary><div class="vh-body"><p>First build: three-day memory, nightmare/memory/peace/strange moods, about 160 dream lines, dream screen after waking, nightmare psy cost, fallen characters and journal via Zone Memory, last-dream hotkey, MCM options.</p></div></details></div></div></section>
+<section class="hero">
+<h1><i>D</i>reams &amp; Nightmares</h1>
+<p class="short">Wake up remembering a dream made from your last three days.</p>
+<a class="btn" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/dreams-v0.1.0/Dreams_and_Nightmares_0.1.0.zip"><span class="cap">Download</span><span class="mono">0.1.0, zip</span></a>
+<p class="mono needs">Needs G.A.M.M.A. or Anomaly 1.5.3. MCM optional. Install with Mod Organizer 2.</p>
+</section>
+<figure class="shot"><img src="img/mock_dream.png" alt="A dream on screen after waking"></figure>
+<section class="points"><div><h2 class="cap">Your own days</h2><p class="mono">Kills, close calls and places become the dream.</p></div><div><h2 class="cap">Nightmares</h2><p class="mono">After a near death. They cost a little psy.</p></div><div><h2 class="cap">Kept</h2><p class="mono">Dreams go into The Zone Remembers&#x27; journal.</p></div></section>
+<section class="hist"><details id="history"><summary class="cap">Version history</summary><div class="vh" data-vh><details class="vh-v" id="v0.1.0" open><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span><span class="vh-cur">current</span></summary><div class="vh-body"><p>First build: three-day memory, nightmare/memory/peace/strange moods, about 160 dream lines, dream screen after waking, nightmare psy cost, fallen characters and journal via Zone Memory, last-dream hotkey, MCM options.</p></div></details></div></details></section>
 </main>
-<footer class="foot"><p class="lab">Bert-Gamma-Suite</p><div><a class="big" href="../index.html">All mods</a></div></footer>
+<footer class="foot cap"><span>&#169; 2026 Bert</span><span>S.T.A.L.K.E.R. G.A.M.M.A.</span><a href="../index.html">All mods</a></footer>
 <script>
 document.querySelectorAll('[data-vh]').forEach(function (box) {
 	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var wrap = box.closest('details');
 	var nav = box.querySelector('.vh-nav');
 	if (!nav || vs.length < 2) return;
 	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
@@ -114,7 +127,8 @@ document.querySelectorAll('[data-vh]').forEach(function (box) {
 	function fromHash() {
 		var h = decodeURIComponent(location.hash.slice(1));
 		var k = vs.findIndex(function (v) { return v.id === h; });
-		if (k >= 0) { show(k); box.scrollIntoView(); }
+		if (h === 'history' && wrap) wrap.open = true;
+		if (k >= 0) { if (wrap) wrap.open = true; show(k); box.scrollIntoView(); }
 		return k;
 	}
 	window.addEventListener('hashchange', fromHash);

@@ -10,18 +10,21 @@ their images.
    Script, Neucha; all SIL Open Font License) into `tools/modpages/.fonts/`.
 3. `node tools/modpages/render.js` – renders banners, UI mockups, diagrams and screenshot
    placeholders with Playwright into `modpages/<mod>/img/`.
-4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` and
-   `index.html`, and `modpages/index.html`: one page with every addon's banner, version and
-   a link to its page (each page links back to it). All pages share one look (`CSS` in
-   `build_pages.py`): sand ground, thin grid lines, a huge title, the tagline with a coral
-   accent, and the addon's first mockup as the picture on the first screen. The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
-   version history from `mods/<mod>/CHANGELOG.md` (headings `## X.Y.Z – YYYY-MM-DD[ – title]`,
-   newest first). On the web page the history is a pager: one version at a time, Older /
-   Newer and a version picker, links like `#v1.3.0` open that version; without JavaScript
-   it is a list with only the newest open. On GitHub the older versions are folded away.
-   `--check` writes nothing and fails if an addon in `mods/` has no page, a page is out of
-   date, the README and changelog versions differ, or an image is missing (run by
-   `tools/check_all.sh`).
+4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` (GitHub) and
+   `index.html` (the download page), and `modpages/index.html` (every addon). Pages are short
+   on purpose: title, one line, Download button, what it needs, one picture (`image` in
+   `MODS`), three points and the version history behind one link. The version comes from
+   `mods/<mod>/README.md` ("Version X.Y.Z"), the history from `mods/<mod>/CHANGELOG.md`
+   (headings `## X.Y.Z – YYYY-MM-DD[ – title]`, newest first) and the download name from
+   `tools/package_all.sh`. The Download button points to the GitHub release that
+   `tools/release.py --publish` creates (tag `<mod>-v<version>`). On the web page the history
+   is a pager (one version at a time, `#v1.3.0` links open it); without JavaScript a list
+   with the newest open. `--check` writes nothing and fails if an addon in `mods/` has no
+   page, a page is out of date, the README and changelog versions differ, or an image is
+   missing (run by `tools/check_all.sh`).
+
+Only `banner.png` (GitHub page) and the picture named in `MODS` are used by the pages; the
+other images and `shot_*.png` placeholders are kept for later.
 
 Lightweight Loot Popups takes its text from the addon itself:
 `luajit tools/modpages/llp_sample.lua > tools/modpages/llp_sample.json` (runs the addon in

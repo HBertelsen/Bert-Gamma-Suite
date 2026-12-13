@@ -34,6 +34,8 @@ How they work together:
 - All checks (syntax, XML, ASCII, tests for every addon and the integration test):
   `tools/check_all.sh`
 - Build MO2-ready zips: `tools/package_all.sh` → `dist/`
+- Publish the downloads the mod pages point to: `python3 tools/release.py --publish [mod]`
+  (GitHub releases `<mod>-v<version>`; without `--publish` a dry run)
 - Tests for one addon (LuaJIT + mock engine): `luajit tests/<addon>/run_tests.lua`
 - Mod pages and their images: see [`tools/modpages/`](tools/modpages/README.md). Every addon has
   one, with a browsable version history read from its `CHANGELOG.md`; `tools/check_all.sh`
