@@ -3,7 +3,7 @@
 # Acquaintances
 
 *People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.1. Part of the Living Zone addons.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.1 ([version history](#version-history)). Part of the Living Zone addons.
 
 The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.
 
@@ -102,5 +102,24 @@ The family:
 - Not yet tested in a running game. Errors are logged once with !BAC and the game carries on.
 - Greetings are PDA messages; NPCs do not speak them aloud.
 - At most 300 people are kept; the least important go first.
+
+## Version history
+
+**0.1.1 – 2026-12-12 – crash fix** (current)
+
+- Fixed the same load crash as in The Zone Remembers 0.3.1: the Contacts tab in the PDA was
+  added in `on_game_start`, before the PDA menu exists (access violation in
+  `get_pda_menu`). It is now added in `actor_on_first_update`.
+
+<details>
+<summary>Older versions (1)</summary>
+
+**0.1.0 – 2026-12-12**
+
+First build: acquaintances from talk, trade, companions and helping the wounded; reunion
+greetings by relationship and situation; death notices online and offline; Contacts window
+and PDA tab; Zone Memory timeline and Last Words integration; MCM options.
+
+</details>
 
 Technical details, uninstall and notes for modders: [mods/acquaintances/README.md](../../mods/acquaintances/README.md).

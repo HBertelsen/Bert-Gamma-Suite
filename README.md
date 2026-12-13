@@ -27,7 +27,7 @@ How they work together:
 |---|---|---|
 | **GAMMA 60%** 0.1.0 | G.A.M.M.A. on a 60% keyboard: moves the bindings that sit on the numpad and arrows to keys you have, and puts the Quick Action Wheel on the middle mouse button. Never takes a key you use. | [mod page](modpages/gamma60/README.md), [details](mods/gamma60/README.md) |
 | **Modern PDA Chat** 0.1.0 | A cleaner PDA message feed: a modern font (Roboto Condensed, sharp at every resolution), less room, sender and time on one line, a see-through panel behind each message. The PDA log gets the same look. Replaces no file. | [mod page](modpages/pda_chat/README.md), [details](mods/pda_chat/README.md) |
-| **Lightweight Loot Popups** 1.3.0 | See what you looted: each item with its icon and count as a short popup, or as one PDA chat message per loot that looks like the game's own *Item received:* messages. Disassembled and field-stripped items show with their parts. | [details](mods/loot_popups/README.md) |
+| **Lightweight Loot Popups** 1.3.0 | See what you looted: each item with its icon and count as a short popup, or as one PDA chat message per loot that looks like the game's own *Item received:* messages. Disassembled and field-stripped items show with their parts. | [mod page](modpages/loot_popups/README.md), [details](mods/loot_popups/README.md) |
 
 ## Development
 
@@ -35,7 +35,9 @@ How they work together:
   `tools/check_all.sh`
 - Build MO2-ready zips: `tools/package_all.sh` → `dist/`
 - Tests for one addon (LuaJIT + mock engine): `luajit tests/<addon>/run_tests.lua`
-- Mod pages and their images: see [`tools/modpages/`](tools/modpages/README.md)
+- Mod pages and their images: see [`tools/modpages/`](tools/modpages/README.md). Every addon has
+  one, with a browsable version history read from its `CHANGELOG.md`; `tools/check_all.sh`
+  fails when a page is missing or out of date
 - Game font atlases from any TrueType font (Modern PDA Chat): `python3 tools/fontgen/make_font.py`,
   checked by `python3 tools/fontgen/check_font.py`
 - Research, designs, plans and text catalogues: [`docs/`](docs/)

@@ -31,12 +31,26 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;bo
 .note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
 a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vh{max-width:760px}
+.vh-v{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-ver{font-weight:700;font-size:20px}.vh-date{opacity:.7}.vh-title{font-style:italic}
+.vh-cur{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}
+.vh-body{font-size:16px}.vh-body ul{margin:8px 0}.vh-body li{margin:0 0 6px}.vh-body p{margin:8px 0}
+.vh-body code{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}
+.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.4;cursor:default}
+.vh-pos{opacity:.7}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.vh.js .vh-v{margin:0}
 </style></head>
 <body>
 <div class="hero"><img src="img/banner.png" alt="The Zone Remembers: A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended."></div>
 <main>
 <h1>The Zone Remembers</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version 0.3.1. Part of the Living Zone addons.</p>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">0.3.1</a>. Part of the Living Zone addons.</p>
 <p class="pitch">An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a clean run timer, a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.</p>
 <h2>What it does</h2>
 <ul><li><b>A clean run timer.</b> Your run&#x27;s play time in a corner of the HUD, 47:12:09, muted and without a box. It counts only real play (not menus, pause, loading or sleep), the hours go past 24, it never resets, and it lives in your save. Nothing else on screen unless you turn it on: thirteen optional lines (day, session, kills, accuracy, money, storyline steps and more), all off by default. Past Runs shows the run time, sessions, saves and the splits: the run time at every step of the road.</li><li><b>Invictus watch.</b> A live checklist of G.A.M.M.A.&#x27;s Invictus conditions: story mode, ironman from day 1, never died twice, hardest gameplay and progression difficulty, never changed, no debug. The moment one is lost you are told why, and the day is written down. Read-only: it cannot cost you the achievement.</li><li><b>Lost to the Zone progress.</b> Living Legend, Mortal Sin and Operation Afterglow step by step (20, 20 and 10 steps), with the day of each step and the game&#x27;s own title for the next one. Right even when installed mid-run.</li><li><b>Growth and the road.</b> A snapshot of every day shown as bar rows: rank, money, carried value, kills, story steps, distance. The run split into chapters at rank-ups, story steps and first visits, with the loadout you carried.</li><li><b>The ghost of your best run.</b> Your furthest former character on the same day, side by side with you. A message when you outlive them, and when you get further in the story.</li><li><b>Where they fell, and the last minute.</b> Stand where a former character died and the Zone reminds you. A dead run keeps its final two minutes: every hit, heal and kill, and the medkits still in the backpack.</li><li><b>A diary that writes itself.</b> Every in-game day your character writes an entry from what really happened, in a mood that fits it. Read it in the PDA or on a hotkey, and add your own notes.</li><li><b>Past Runs, memorial and records.</b> Every character you played, with obituary, epitaph, journal, timeline, nerd stats per faction, mutant and weapon, gear, an Invictus badge, a memorial wall and personal records. Export a full text or a short card for Discord.</li></ul>
@@ -61,5 +75,42 @@ a{color:var(--acc)}
 <ul><li><b>The Zone Remembers</b>: a former life is never forgotten; built for Invictus</li><li>Last Words: notes on the dead, written from what really happened</li><li>Acquaintances: people remember you, and you hear when they die</li><li>Dreams &amp; Nightmares: the last few days follow you into sleep</li></ul>
 <h2>Known limits</h2>
 <ul><li>Not yet tested in a running game. Every callback is guarded; errors are logged once with !BZM and the game carries on.</li><li>One UI layout for 4:3 and 16:9.</li><li>Runs archived before 0.2 have no day-by-day record: their Progress tab says so.</li><li>The run timer counts from the moment the addon first saw the run; runs archived before 0.3 have no splits.</li></ul>
+<h2 id="history">Version history</h2>
+<div class="vh" data-vh><div class="vh-nav" hidden><button type="button" class="vh-btn" data-step="1">&#8249; Older</button><label class="vh-pick">Version <select aria-label="Version"><option value="0">0.3.1 (current)</option><option value="1">0.3.0</option><option value="2">0.2.0</option><option value="3">0.1.1</option><option value="4">0.1.0</option></select></label><span class="vh-pos" aria-live="polite"></span><button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div><details class="vh-v" id="v0.3.1" open><summary><span class="vh-ver">0.3.1</span><span class="vh-date">2026-12-12</span><span class="vh-title">crash fix</span><span class="vh-cur">current</span></summary><div class="vh-body"><ul><li>Fixed a crash to desktop while a game loads (access violation in <code>get_pda_menu</code>, from <code>pda_dynamic_tabs</code> via <code>ui_bzm_journal.on_game_start</code>). The Journal tab in the PDA is now added once you are in the game (<code>actor_on_first_update</code>), when the game's own HUD is built; before that the PDA menu does not exist yet.</li></ul></div></details><details class="vh-v" id="v0.3.0"><summary><span class="vh-ver">0.3.0</span><span class="vh-date">2026-12-12</span><span class="vh-title">Run timer</span></summary><div class="vh-body"><ul><li>Run timer on the HUD: play time as <code>H:MM:SS</code>, hours past 24, never resets, stored in the save. Counts only real play. Hidden with the HUD. MCM: on/off (on), hotkey, corner, nudge, size, seconds, colour.</li><li>Thirteen optional lines under the clock (day, session, kills, headshots, accuracy, distance, money, artefacts, stashes, tasks, storyline steps, close calls, Invictus), all off by default.</li><li>New records: sessions, longest session, saves (autosaves count, the level-change save does not), headshot kills (from 0.3.0 on), and the run time of every chapter, timeline event and daily snapshot (splits). A load right after a level change continues the session; loading that autosave again later, or after a crash, starts a new one.</li><li>Past Runs: the Progress tab opens with Run time and the splits. The Discord card shows the run time.</li><li>Play time: a frame gap over 5 seconds (was 60) is no longer counted.</li></ul></div></details><details class="vh-v" id="v0.2.0"><summary><span class="vh-ver">0.2.0</span><span class="vh-date">2026-12-12</span><span class="vh-title">The Zone Remembers</span></summary><div class="vh-body"><p>Renamed from Zone Memory and built for Invictus players. Old archives and saves keep working.</p><ul><li>Invictus watch: live checklist of the achievement conditions, message and record when one is lost, badge on every run (standing, lost, fallen, achieved). Read-only.</li><li>Lost to the Zone progress: Living Legend 20, Mortal Sin 20, Operation Afterglow 10 steps, with the day of each step; works after a mid-run install.</li><li>Growth: one snapshot per day, shown as bar rows; the road: chapters with loadouts.</li><li>Ghost of the best former life (same-day comparison, messages when you pass it).</li><li>Where they fell: message at the death spot of a former character.</li><li>The last minute: hits, heals, kills and health of the final two minutes, plus unused medicine.</li><li>Graveyard: memorial wall, "furthest in the story" record. Discord card export.</li><li>Archive: <code>.bak</code> of every run file and the index; damaged files fall back to it.</li><li>New Progress tab in Past Runs and in the journal window / PDA tab.</li></ul></div></details><details class="vh-v" id="v0.1.1"><summary><span class="vh-ver">0.1.1</span><span class="vh-date">2026-12-12</span></summary><div class="vh-body"><p>Works together with the other Living Zone addons (all optional).</p><ul><li>New public API for other addons: <code>bzm_tracker.add_entry(kind, text)</code> (journal kinds <code>note</code>, <code>dream</code>, <code>found_note</code>) and <code>bzm_tracker.add_timeline(kind, fields)</code> (only <code>acquaintance_died</code>; core events cannot be faked).</li><li>Journal shows "(dream)" and "(found note)" entries from Dreams &amp; Nightmares and Last Words.</li><li>Timeline shows "&lt;name&gt;, someone you knew, died in &lt;level&gt;." from Acquaintances.</li><li>Dreams &amp; Nightmares reads the Past Runs archive to dream of your fallen characters.</li></ul></div></details><details class="vh-v" id="v0.1.0"><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span></summary><div class="vh-body"><p>First build.</p><ul><li>Stalker's Journal: daily first-person entries from tracked events, mood-dependent tone, last unfinished entry at death, own notes, "today so far" preview. PDA tab + hotkey.</li><li>Past Runs main-menu screen: Story, Journal, Timeline, Nerd stats, Gear, Graveyard, epitaph, text export, delete.</li><li>Tracking: kills, damage dealt/taken per faction and mutant kind, weapons (shots, hits, headshots, longest kill, jams), body damage by type and part, medicine and food, trades per trader, jobs per faction, goodwill, artefacts, stashes, emissions, psi storms, companions, rank-ups, achievements, places and time, distance walked, sleep, records.</li><li>Ironman-aware archiving (extra lives = lost lives), retire for normal runs.</li><li>Rumours of fallen former characters.</li><li>MCM options.</li></ul></div></details></div>
 </main>
+<script>
+document.querySelectorAll('[data-vh]').forEach(function (box) {
+	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var nav = box.querySelector('.vh-nav');
+	if (!nav || vs.length < 2) return;
+	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
+	var older = nav.querySelector('[data-step="1"]'), newer = nav.querySelector('[data-step="-1"]');
+	var i = 0;
+	box.classList.add('js');
+	nav.hidden = false;
+	vs.forEach(function (v) {
+		v.open = true;
+		v.querySelector('summary').addEventListener('click', function (ev) { ev.preventDefault(); });
+	});
+	function show(n) {
+		i = Math.max(0, Math.min(vs.length - 1, n));
+		vs.forEach(function (v, k) { v.hidden = k !== i; });
+		sel.value = String(i);
+		older.disabled = i === vs.length - 1;
+		newer.disabled = i === 0;
+		pos.textContent = (i + 1) + ' of ' + vs.length;
+	}
+	older.addEventListener('click', function () { show(i + 1); });
+	newer.addEventListener('click', function () { show(i - 1); });
+	sel.addEventListener('change', function () { show(Number(sel.value)); });
+	function fromHash() {
+		var h = decodeURIComponent(location.hash.slice(1));
+		var k = vs.findIndex(function (v) { return v.id === h; });
+		if (k >= 0) { show(k); box.scrollIntoView(); }
+		return k;
+	}
+	window.addEventListener('hashchange', fromHash);
+	if (fromHash() < 0) show(0);
+});
+</script>
 </body></html>

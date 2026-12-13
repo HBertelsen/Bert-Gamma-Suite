@@ -31,12 +31,26 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;bo
 .note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
 a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vh{max-width:760px}
+.vh-v{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-ver{font-weight:700;font-size:20px}.vh-date{opacity:.7}.vh-title{font-style:italic}
+.vh-cur{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}
+.vh-body{font-size:16px}.vh-body ul{margin:8px 0}.vh-body li{margin:0 0 6px}.vh-body p{margin:8px 0}
+.vh-body code{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}
+.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.4;cursor:default}
+.vh-pos{opacity:.7}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.vh.js .vh-v{margin:0}
 </style></head>
 <body>
 <div class="hero"><img src="img/banner.png" alt="Last Words: Some of the dead carry a note. It was written by them, about what really happened to them."></div>
 <main>
 <h1>Last Words</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version 0.1.0. Part of the Living Zone addons.</p>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">0.1.0</a>. Part of the Living Zone addons.</p>
 <p class="pitch">A dead stalker may have a crumpled note on them. It is not a random line from a list: it knows their faction and rank, the mates still alive in the squad and the ones they lost, where they were heading, the place, the hour, and what killed them.</p>
 <h2>What it does</h2>
 <ul><li><b>Written from the facts.</b> Faction, rank, squad mates alive and lost, where the squad came from and where it was going, place, time, weather and the real cause of death: a bloodsucker, a Duty patrol, an Electro, the emission, a psi storm, bleeding out.</li><li><b>Many voices.</b> About 200 hand-written lines. Duty reports to headquarters, Monolith prays, Sin talks about the Zone as a mouth, bandits curse, loners joke. Written on whatever was at hand: a vodka label, the back of a map, a cigarette packet.</li><li><b>Some notes lead somewhere.</b> A quarter of the notes point to a real stash, marked on your PDA when you read them.</li><li><b>Notes to you.</b> With Acquaintances installed, a stalker who knew you always leaves a note, and part of it is written to you by name.</li></ul>
@@ -61,5 +75,42 @@ a{color:var(--acc)}
 <ul><li>The Zone Remembers: a former life is never forgotten; built for Invictus</li><li><b>Last Words</b>: notes on the dead, written from what really happened</li><li>Acquaintances: people remember you, and you hear when they die</li><li>Dreams &amp; Nightmares: the last few days follow you into sleep</li></ul>
 <h2>Known limits</h2>
 <ul><li>Not yet tested in a running game. Errors are logged once with !BLW and the game carries on.</li><li>Story characters, traders and zombified stalkers never carry notes.</li><li>Stalkers killed by an anomaly carry no note: the game only reports deaths with a stalker or mutant as the killer.</li></ul>
+<h2 id="history">Version history</h2>
+<div class="vh" data-vh><details class="vh-v" id="v0.1.0" open><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span><span class="vh-cur">current</span></summary><div class="vh-body"><p>First build: notes composed from the squad's real story, about 200 template lines in 29 groups, note reading window, real stashes, guaranteed notes from acquaintances, Zone Memory journal copy, MCM options.</p></div></details></div>
 </main>
+<script>
+document.querySelectorAll('[data-vh]').forEach(function (box) {
+	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var nav = box.querySelector('.vh-nav');
+	if (!nav || vs.length < 2) return;
+	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
+	var older = nav.querySelector('[data-step="1"]'), newer = nav.querySelector('[data-step="-1"]');
+	var i = 0;
+	box.classList.add('js');
+	nav.hidden = false;
+	vs.forEach(function (v) {
+		v.open = true;
+		v.querySelector('summary').addEventListener('click', function (ev) { ev.preventDefault(); });
+	});
+	function show(n) {
+		i = Math.max(0, Math.min(vs.length - 1, n));
+		vs.forEach(function (v, k) { v.hidden = k !== i; });
+		sel.value = String(i);
+		older.disabled = i === vs.length - 1;
+		newer.disabled = i === 0;
+		pos.textContent = (i + 1) + ' of ' + vs.length;
+	}
+	older.addEventListener('click', function () { show(i + 1); });
+	newer.addEventListener('click', function () { show(i - 1); });
+	sel.addEventListener('change', function () { show(Number(sel.value)); });
+	function fromHash() {
+		var h = decodeURIComponent(location.hash.slice(1));
+		var k = vs.findIndex(function (v) { return v.id === h; });
+		if (k >= 0) { show(k); box.scrollIntoView(); }
+		return k;
+	}
+	window.addEventListener('hashchange', fromHash);
+	if (fromHash() < 0) show(0);
+});
+</script>
 </body></html>

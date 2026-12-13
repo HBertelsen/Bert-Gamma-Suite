@@ -3,7 +3,7 @@
 # Last Words
 
 *Some of the dead carry a note. It was written by them, about what really happened to them.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0. Part of the Living Zone addons.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0 ([version history](#version-history)). Part of the Living Zone addons.
 
 A dead stalker may have a crumpled note on them. It is not a random line from a list: it knows their faction and rank, the mates still alive in the squad and the ones they lost, where they were heading, the place, the hour, and what killed them.
 
@@ -80,5 +80,13 @@ The family:
 - Not yet tested in a running game. Errors are logged once with !BLW and the game carries on.
 - Story characters, traders and zombified stalkers never carry notes.
 - Stalkers killed by an anomaly carry no note: the game only reports deaths with a stalker or mutant as the killer.
+
+## Version history
+
+**0.1.0 – 2026-12-12** (current)
+
+First build: notes composed from the squad's real story, about 200 template lines in 29
+groups, note reading window, real stashes, guaranteed notes from acquaintances, Zone Memory
+journal copy, MCM options.
 
 Technical details, uninstall and notes for modders: [mods/last_words/README.md](../../mods/last_words/README.md).

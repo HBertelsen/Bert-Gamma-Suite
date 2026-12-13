@@ -13,7 +13,9 @@
 - New options: time on screen for the PDA message (5 s) and the PDA message sound (off).
 - Tests for the PDA text, the waiting and the MCM menu.
 
-## 1.2.1 and earlier
+## 1.2.1 – 2026-12-11 – the popup
 
-The popup: item lines with icons, one by one with fade and slide, disassembly and field strip
-groups, skinned pelts with their quality, quest items and money, MCM options.
+The popup, as it was before the addon joined the suite (1.0 to 1.2.1): item lines with icons,
+one by one with fade and slide, disassembly and field strip groups, skinned pelts with their
+quality, quest items and money in the popup, MCM options. Font names from 1.0 (small, normal,
+large) are converted on load.

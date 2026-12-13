@@ -31,12 +31,26 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;bo
 .note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
 a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vh{max-width:760px}
+.vh-v{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-ver{font-weight:700;font-size:20px}.vh-date{opacity:.7}.vh-title{font-style:italic}
+.vh-cur{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}
+.vh-body{font-size:16px}.vh-body ul{margin:8px 0}.vh-body li{margin:0 0 6px}.vh-body p{margin:8px 0}
+.vh-body code{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}
+.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.4;cursor:default}
+.vh-pos{opacity:.7}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.vh.js .vh-v{margin:0}
 </style></head>
 <body>
 <div class="hero"><img src="img/banner.png" alt="Dreams &amp; Nightmares: Sleep is more than a time skip. The last few days follow you into it."></div>
 <main>
 <h1>Dreams &amp; Nightmares</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version 0.1.0. Part of the Living Zone addons.</p>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">0.1.0</a>. Part of the Living Zone addons.</p>
 <p class="pitch">After a real sleep you may wake up remembering a dream. It is woven from your last three days: what you killed, what nearly killed you, who died, where you were. A near-death brings a nightmare, quiet days a quiet dream, and now and then the Zone sends something strange.</p>
 <h2>What it does</h2>
 <ul><li><b>From what happened.</b> Mutants and people you killed, the thing that nearly got you, a companion who died, places, an emission, an artefact, money, rain. Each becomes an image in the dream.</li><li><b>Four moods.</b> Nightmare after a near-death, a lost companion, low psy, a bloody day, an emission or a boss mutant. A quiet dream after quiet days. A memory most nights. A strange one when the Zone feels like it.</li><li><b>Nightmares cost something.</b> Waking from one takes a little psy health. You can turn it off.</li><li><b>Your fallen characters.</b> With The Zone Remembers installed you may dream of a character you played before and lost, without knowing why the face is familiar. Dreams go into the journal.</li></ul>
@@ -61,5 +75,42 @@ a{color:var(--acc)}
 <ul><li>The Zone Remembers: a former life is never forgotten; built for Invictus</li><li>Last Words: notes on the dead, written from what really happened</li><li>Acquaintances: people remember you, and you hear when they die</li><li><b>Dreams &amp; Nightmares</b>: the last few days follow you into sleep</li></ul>
 <h2>Known limits</h2>
 <ul><li>Not yet tested in a running game. Errors are logged once with !BDR and the game carries on.</li><li>The dream screen uses stock textures; report it if it looks grey rather than black.</li></ul>
+<h2 id="history">Version history</h2>
+<div class="vh" data-vh><details class="vh-v" id="v0.1.0" open><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-12</span><span class="vh-cur">current</span></summary><div class="vh-body"><p>First build: three-day memory, nightmare/memory/peace/strange moods, about 160 dream lines, dream screen after waking, nightmare psy cost, fallen characters and journal via Zone Memory, last-dream hotkey, MCM options.</p></div></details></div>
 </main>
+<script>
+document.querySelectorAll('[data-vh]').forEach(function (box) {
+	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var nav = box.querySelector('.vh-nav');
+	if (!nav || vs.length < 2) return;
+	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
+	var older = nav.querySelector('[data-step="1"]'), newer = nav.querySelector('[data-step="-1"]');
+	var i = 0;
+	box.classList.add('js');
+	nav.hidden = false;
+	vs.forEach(function (v) {
+		v.open = true;
+		v.querySelector('summary').addEventListener('click', function (ev) { ev.preventDefault(); });
+	});
+	function show(n) {
+		i = Math.max(0, Math.min(vs.length - 1, n));
+		vs.forEach(function (v, k) { v.hidden = k !== i; });
+		sel.value = String(i);
+		older.disabled = i === vs.length - 1;
+		newer.disabled = i === 0;
+		pos.textContent = (i + 1) + ' of ' + vs.length;
+	}
+	older.addEventListener('click', function () { show(i + 1); });
+	newer.addEventListener('click', function () { show(i - 1); });
+	sel.addEventListener('change', function () { show(Number(sel.value)); });
+	function fromHash() {
+		var h = decodeURIComponent(location.hash.slice(1));
+		var k = vs.findIndex(function (v) { return v.id === h; });
+		if (k >= 0) { show(k); box.scrollIntoView(); }
+		return k;
+	}
+	window.addEventListener('hashchange', fromHash);
+	if (fromHash() < 0) show(0);
+});
+</script>
 </body></html>

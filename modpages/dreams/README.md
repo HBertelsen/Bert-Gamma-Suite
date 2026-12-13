@@ -3,7 +3,7 @@
 # Dreams & Nightmares
 
 *Sleep is more than a time skip. The last few days follow you into it.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0. Part of the Living Zone addons.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0 ([version history](#version-history)). Part of the Living Zone addons.
 
 After a real sleep you may wake up remembering a dream. It is woven from your last three days: what you killed, what nearly killed you, who died, where you were. A near-death brings a nightmare, quiet days a quiet dream, and now and then the Zone sends something strange.
 
@@ -83,5 +83,13 @@ The family:
 
 - Not yet tested in a running game. Errors are logged once with !BDR and the game carries on.
 - The dream screen uses stock textures; report it if it looks grey rather than black.
+
+## Version history
+
+**0.1.0 – 2026-12-12** (current)
+
+First build: three-day memory, nightmare/memory/peace/strange moods, about 160 dream lines,
+dream screen after waking, nightmare psy cost, fallen characters and journal via Zone Memory,
+last-dream hotkey, MCM options.
 
 Technical details, uninstall and notes for modders: [mods/dreams/README.md](../../mods/dreams/README.md).

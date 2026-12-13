@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lightweight Loot Popups mod page</title>
+<meta name="claude:search" content="Mod page for Lightweight Loot Popups, an immersion addon for S.T.A.L.K.E.R. Anomaly and G.A.M.M.A. It describes what the addon does with a banner, in-game UI mockups made from real generated text, a how-it-works diagram, install steps and options. A game mod showcase page like a ModDB entry.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#1b1a17);--ink:light-dark(#25221d,#ece6da);--acc:light-dark(#8a5a1f,#f0d9b6);--qc:light-dark(#ece6da,#ece6da);--qb:light-dark(#2e2c26,#2e2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+.hero{background:#26241f}
+.hero img{width:100%;max-width:1280px;margin:0 auto}
+main{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+h1{font:700 clamp(36px,5vw,52px)/1.05 'PT Sans Narrow',sans-serif;margin:40px 0 8px}
+h2{font:700 30px/1.1 'PT Sans Narrow',sans-serif;margin:56px 0 16px;color:var(--acc)}
+.tag{font-style:italic;font-size:20px;margin:0 0 6px}
+.meta{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.75;margin:0 0 22px}
+.pitch{font-size:19px;max-width:68ch}
+ul{padding-left:1.2em;max-width:72ch}li{margin:0 0 10px}
+figure{margin:28px 0}figcaption{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8;margin-top:8px}
+figure img{border-radius:2px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.q{margin:0;background:var(--qb);padding:22px 24px;}
+.q blockquote{margin:0;font:400 20px/1.45 'PT Sans Narrow',sans-serif;color:var(--qc)}
+.q figcaption{color:var(--qc)}
+table{border-collapse:collapse;width:100%;max-width:640px}td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}td:last-child{text-align:right;font-family:'PT Sans Narrow',sans-serif;font-size:18px}
+.note{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vh{max-width:760px}
+.vh-v{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}
+.vh-v summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-ver{font-weight:700;font-size:20px}.vh-date{opacity:.7}.vh-title{font-style:italic}
+.vh-cur{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}
+.vh-body{font-size:16px}.vh-body ul{margin:8px 0}.vh-body li{margin:0 0 6px}.vh-body p{margin:8px 0}
+.vh-body code{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}
+.vh-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}
+.vh-nav[hidden]{display:none}
+.vh-btn,.vh-pick select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}
+.vh-btn{cursor:pointer}.vh-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.vh-btn:disabled{opacity:.4;cursor:default}
+.vh-pos{opacity:.7}
+.vh.js .vh-v summary{cursor:default;list-style:none}.vh.js .vh-v summary::-webkit-details-marker{display:none}
+.vh.js .vh-v{margin:0}
+</style></head>
+<body>
+<div class="hero"><img src="img/banner.png" alt="Lightweight Loot Popups: See what you looted: a short popup with icons, or one message in the PDA chat."></div>
+<main>
+<h1>Lightweight Loot Popups</h1>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">1.3.0</a>.</p>
+<p class="pitch">Whatever you take from a body, a stash or a mutant shows up for a moment with its icon and count, so you know what you got without opening the inventory. Items that Autolooter takes apart or field strips show as the item with the parts under it. Pick how: a light popup on the screen, or one message in the PDA chat that looks like the game&#x27;s own.</p>
+<h2>What it does</h2>
+<ul><li><b>Every way of looting.</b> Picked up with the use key, taken in the loot window, grabbed with Autolooter&#x27;s key, skinned from a mutant. Skinned pelts show their quality. What you buy from a trader is left out.</li><li><b>Groups for parts.</b> When Autolooter disassembles or field strips an item, you see the item with the parts you got listed under it, not a pile of loose parts.</li><li><b>Popup.</b> Short lines on the screen with the item&#x27;s icon, one at a time, sliding in and fading out after a moment. Position, font, colour, icons, animation and timing are all in MCM. Quest rewards and money can show here too.</li><li><b>PDA chat (new in 1.3.0).</b> One message for each loot, made exactly like the game&#x27;s own Item received message: the same caption, the same picture, the same call. It looks like every other PDA message, gets the Modern PDA Chat look when that addon is installed, and stays in the PDA log. What you take in a loot window is sent as one message when the window closes.</li><li><b>Lightweight.</b> No per-frame work when nothing is shown: the popup is drawn only while it has something to say. Its hooks wrap the game&#x27;s functions without changing them, and an error in the addon never reaches the game.</li></ul>
+<figure><img src="img/mock_popup.png" alt="Popup mode after emptying a body: a walkie-talkie Autolooter took apart, then the rest. The text is the addon&#x27;s real output; font, icons and scene are stand-ins." loading="lazy"><figcaption>Popup mode after emptying a body: a walkie-talkie Autolooter took apart, then the rest. The text is the addon&#x27;s real output; font, icons and scene are stand-ins.</figcaption></figure><figure><img src="img/mock_pda.png" alt="PDA chat mode: the game&#x27;s own quest reward message, and the addon&#x27;s message for the same body, in the same style." loading="lazy"><figcaption>PDA chat mode: the game&#x27;s own quest reward message, and the addon&#x27;s message for the same body, in the same style.</figcaption></figure>
+<h2>Real text from the addon</h2>
+<p class="note">Generated by the addon's own code during a test run, not written for this page.</p>
+<div class="quotes"><figure class="q"><blockquote>Item received: Walkie-talkie - disassembled: Resistors, Transistors, Fasteners / Bandage x2, Medkit, 5.45x39 PS x60, Vodka</blockquote><figcaption>PDA chat mode, after emptying a body: the message as the addon hands it to the game</figcaption></figure></div>
+
+<h2>Screenshots</h2>
+<p class="note">In-game screenshots are coming.</p>
+<figure><img src="img/shot_popup.png" alt="The popup in game" loading="lazy"><figcaption>The popup in game</figcaption></figure><figure><img src="img/shot_pda.png" alt="The loot message in the PDA chat" loading="lazy"><figcaption>The loot message in the PDA chat</figcaption></figure>
+<h2>Install</h2>
+<p>Install with Mod Organizer 2 like any addon (the archive has gamedata at the root). It overrides no existing file, so the load order does not matter. Works on an existing save.</p>
+<ul><li>G.A.M.M.A., or S.T.A.L.K.E.R. Anomaly 1.5.3</li><li>MCM for options (defaults work without it)</li><li>Optional: Autolooter (its loot key counts as looting) and G.A.M.M.A.&#x27;s weapon field strip, for the part groups</li></ul>
+<h2>Options</h2>
+<table><tbody><tr><td>Show loot popups</td><td>on</td></tr><tr><td>Show loot as</td><td>Popup (or PDA chat)</td></tr><tr><td>PDA chat: time on screen</td><td>5 s</td></tr><tr><td>PDA chat: message sound</td><td>off</td></tr><tr><td>Position X / Y</td><td>50 % / 75 %</td></tr><tr><td>Alignment, new lines grow</td><td>center, upwards</td></tr><tr><td>Font, text shadow, colour</td><td>Graffiti 22, on, beige</td></tr><tr><td>Item icons, icon size</td><td>on, 100 %</td></tr><tr><td>One line at a time, delay</td><td>on, 120 ms</td></tr><tr><td>Entry animation, time</td><td>slide, 150 ms</td></tr><tr><td>Display time, max lines</td><td>2 s, 8</td></tr><tr><td>Disassembly and field strip as groups</td><td>on</td></tr><tr><td>Quest items and money in popup</td><td>on</td></tr></tbody></table>
+
+<h2>Known limits</h2>
+<ul><li>The PDA chat mode (1.3.0) is not yet tested in a running game. Errors in a hook are logged once with [llp_loot_popups] and the game carries on.</li><li>PDA messages cannot show item icons: the game&#x27;s news pictures are fixed, so the message uses the game&#x27;s own Item received picture.</li><li>In PDA chat mode a message waits for the loot window, inventory, trade and dialogs to close, but not for the PDA itself.</li></ul>
+<h2 id="history">Version history</h2>
+<div class="vh" data-vh><div class="vh-nav" hidden><button type="button" class="vh-btn" data-step="1">&#8249; Older</button><label class="vh-pick">Version <select aria-label="Version"><option value="0">1.3.0 (current)</option><option value="1">1.2.1</option></select></label><span class="vh-pos" aria-live="polite"></span><button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div><details class="vh-v" id="v1.3.0" open><summary><span class="vh-ver">1.3.0</span><span class="vh-date">2026-12-13</span><span class="vh-cur">current</span></summary><div class="vh-body"><ul><li>New <b>PDA chat</b> mode (MCM: <i>Show loot as</i>). Each loot becomes one PDA chat message made like the game's own <i>Item received:</i> message (same caption, icon and call), so it has the look of every other PDA message and stays in the PDA log. Loose items share one line, disassembled and field-stripped items get a line each with their parts, long lists end with <i>+ N more</i>.</li><li>In PDA chat mode a message waits while the loot window, inventory, trade or a dialog is open and goes out when it closes, so a body emptied in the loot window is one message.</li><li>In PDA chat mode quest rewards, handed-in items and money keep the game's own PDA message.</li><li>New options: time on screen for the PDA message (5 s) and the PDA message sound (off).</li><li>Tests for the PDA text, the waiting and the MCM menu.</li></ul></div></details><details class="vh-v" id="v1.2.1"><summary><span class="vh-ver">1.2.1</span><span class="vh-date">2026-12-11</span><span class="vh-title">the popup</span></summary><div class="vh-body"><p>The popup, as it was before the addon joined the suite (1.0 to 1.2.1): item lines with icons, one by one with fade and slide, disassembly and field strip groups, skinned pelts with their quality, quest items and money in the popup, MCM options. Font names from 1.0 (small, normal, large) are converted on load.</p></div></details></div>
+</main>
+<script>
+document.querySelectorAll('[data-vh]').forEach(function (box) {
+	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var nav = box.querySelector('.vh-nav');
+	if (!nav || vs.length < 2) return;
+	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
+	var older = nav.querySelector('[data-step="1"]'), newer = nav.querySelector('[data-step="-1"]');
+	var i = 0;
+	box.classList.add('js');
+	nav.hidden = false;
+	vs.forEach(function (v) {
+		v.open = true;
+		v.querySelector('summary').addEventListener('click', function (ev) { ev.preventDefault(); });
+	});
+	function show(n) {
+		i = Math.max(0, Math.min(vs.length - 1, n));
+		vs.forEach(function (v, k) { v.hidden = k !== i; });
+		sel.value = String(i);
+		older.disabled = i === vs.length - 1;
+		newer.disabled = i === 0;
+		pos.textContent = (i + 1) + ' of ' + vs.length;
+	}
+	older.addEventListener('click', function () { show(i + 1); });
+	newer.addEventListener('click', function () { show(i - 1); });
+	sel.addEventListener('change', function () { show(Number(sel.value)); });
+	function fromHash() {
+		var h = decodeURIComponent(location.hash.slice(1));
+		var k = vs.findIndex(function (v) { return v.id === h; });
+		if (k >= 0) { show(k); box.scrollIntoView(); }
+		return k;
+	}
+	window.addEventListener('hashchange', fromHash);
+	if (fromHash() < 0) show(0);
+});
+</script>
+</body></html>

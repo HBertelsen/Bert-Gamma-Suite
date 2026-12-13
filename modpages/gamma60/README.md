@@ -3,7 +3,7 @@
 # GAMMA 60%
 
 *G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button.*  
-An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0.
+An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version 0.1.0 ([version history](#version-history)).
 
 A 60% keyboard has no F-row, numpad, arrows or Home/End/Insert/Delete, and G.A.M.M.A. puts several bindings there. GAMMA 60% moves them to keys you have, and puts the Quick Action Wheel on the middle mouse button, which the MCM key picker cannot capture.
 
@@ -51,5 +51,13 @@ Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the 
 
 - Not yet tested in a running game. The PDA message and Options > Controls show what changed.
 - Quick use 1-4, quick save and load, screenshot, pause, console and debugger stay on the Fn layer on purpose.
+
+## Version history
+
+**0.1.0 – 2026-12-12** (current)
+
+First build: Quick Action Wheel on the middle mouse button, quick melee to Z, companion
+orders and HUD toggle off the numpad, Hideout Furniture placement off the arrows; MCM
+key pickers, apply on load, restore, PDA summary.
 
 Technical details, uninstall and how it works: [mods/gamma60/README.md](../../mods/gamma60/README.md).

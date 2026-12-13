@@ -60,8 +60,9 @@ option shows a preview (in PDA chat mode the preview message arrives when MCM is
 ## Install
 
 Install with Mod Organizer 2 like any addon (the archive has `gamedata/` at the root). It
-replaces no file of the game or of other addons: it hooks a few functions and calls the original
-every time. Works on an existing save.
+replaces no file of the game or of other addons: it wraps a few of the game's functions (the
+game's own quest item message is left out only while the popup shows it instead). Works on an
+existing save.
 
 ## Uninstall
 

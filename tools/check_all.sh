@@ -48,6 +48,9 @@ for m in sys.argv[1:]:
 sys.exit(1 if bad else 0)
 PY
 echo "ok"
+echo "== every addon has an up-to-date mod page with its version history"
+python3 tools/modpages/build_pages.py --check || { echo "rebuild: python3 tools/modpages/build_pages.py"; exit 1; }
+echo "ok"
 echo "== tests"
 for t in $MODS integration; do
 	printf "%-14s" "$t"

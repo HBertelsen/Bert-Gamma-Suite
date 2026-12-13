@@ -11,7 +11,18 @@ their images.
 3. `node tools/modpages/render.js` – renders banners, UI mockups, diagrams and screenshot
    placeholders with Playwright into `modpages/<mod>/img/`.
 4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` and
-   `index.html`.
+   `index.html`. The version comes from `mods/<mod>/README.md` ("Version X.Y.Z") and the
+   version history from `mods/<mod>/CHANGELOG.md` (headings `## X.Y.Z – YYYY-MM-DD[ – title]`,
+   newest first). On the web page the history is a pager: one version at a time, Older /
+   Newer and a version picker, links like `#v1.3.0` open that version; without JavaScript
+   it is a list with only the newest open. On GitHub the older versions are folded away.
+   `--check` writes nothing and fails if an addon in `mods/` has no page, a page is out of
+   date, the README and changelog versions differ, or an image is missing (run by
+   `tools/check_all.sh`).
+
+Lightweight Loot Popups takes its text from the addon itself:
+`luajit tools/modpages/llp_sample.lua > tools/modpages/llp_sample.json` (runs the addon in
+its test engine through one looted body) before step 3.
 
 Modern PDA Chat draws its banner and preview with its own font atlases:
 `python3 tools/modpages/pda_chat_images.py` (after `tools/fontgen/make_font.py`).

@@ -2,11 +2,16 @@
 """Builds the mod pages: modpages/<mod>/README.md (GitHub / ModDB) and
 modpages/<mod>/index.html (a standalone web page) from one content source.
 Quotes come from sample_text.json, written by the addons' own composers.
-Usage: python3 tools/modpages/build_pages.py"""
+The version comes from mods/<mod>/README.md and the version history from
+mods/<mod>/CHANGELOG.md, so a page is up to date as soon as it is rebuilt.
+Usage: python3 tools/modpages/build_pages.py [--check]
+  --check: write nothing; list every page that is missing or out of date, and
+           every addon in mods/ without a page (exit 1 if there is any)."""
 import html
 import json
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -15,6 +20,158 @@ S = json.load(open(os.path.join(HERE, "sample_text.json")))
 
 def dash(s):
     return s.replace(" -- ", " – ").replace("--", "–")
+
+
+# ---------------------------------------------------------------------------
+# version and version history, read from the addon itself
+# ---------------------------------------------------------------------------
+def mod_version(mod):
+    txt = open(os.path.join(ROOT, "mods", mod, "README.md"), encoding="utf-8").read()
+    m = re.search(r"Version (\d+\.\d+\.\d+)", txt)
+    if not m:
+        raise SystemExit(f"{mod}: no 'Version X.Y.Z' in mods/{mod}/README.md")
+    return m.group(1)
+
+
+CL_HEAD = re.compile(r"^## (\d+\.\d+\.\d+)(?:\s+[–-]\s+(\d{4}-\d{2}-\d{2}))?(?:\s+[–-]\s+(.+?))?\s*$")
+
+
+def changelog(mod):
+    """[{version, date, title, body}] from mods/<mod>/CHANGELOG.md, newest first."""
+    out, cur = [], None
+    for line in open(os.path.join(ROOT, "mods", mod, "CHANGELOG.md"), encoding="utf-8").read().splitlines():
+        if line.startswith("## "):
+            m = CL_HEAD.match(line)
+            if not m:
+                raise SystemExit(f"{mod}: changelog heading not '## X.Y.Z – YYYY-MM-DD[ – title]': {line}")
+            cur = {"version": m.group(1), "date": m.group(2) or "", "title": m.group(3) or "", "lines": []}
+            out.append(cur)
+        elif cur is not None:
+            cur["lines"].append(line)
+    for v in out:
+        v["body"] = "\n".join(v.pop("lines")).strip()
+    if not out:
+        raise SystemExit(f"{mod}: no versions in mods/{mod}/CHANGELOG.md")
+    return out
+
+
+def md_inline(s):
+    s = html.escape(dash(s), quote=False)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<![*\w])\*([^*\n]+)\*(?!\w)", r"<i>\1</i>", s)
+    return s
+
+
+def md_blocks(text):
+    """The changelog's markdown (paragraphs and '- ' lists) as HTML."""
+    out, para, items = [], [], []
+
+    def flush_para():
+        if para:
+            out.append("<p>" + md_inline(" ".join(para)) + "</p>")
+            para.clear()
+
+    def flush_list():
+        if items:
+            out.append("<ul>" + "".join("<li>" + md_inline(" ".join(i)) + "</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            flush_para()
+            continue
+        if line.startswith("- "):
+            flush_para()
+            items.append([line[2:].strip()])
+        elif items and line.startswith("  "):
+            items[-1].append(line.strip())
+        else:
+            flush_list()
+            para.append(line.strip())
+    flush_para()
+    flush_list()
+    return "".join(out)
+
+
+def version_label(v):
+    return " – ".join(x for x in (v["version"], v["date"], v["title"]) if x)
+
+
+def history_md(hist):
+    L = ["## Version history\n"]
+    cur = hist[0]
+    L.append(f"**{version_label(cur)}** (current)\n")
+    L.append(cur["body"] + "\n")
+    older = hist[1:]
+    if older:
+        L.append("<details>")
+        L.append(f"<summary>Older versions ({len(older)})</summary>\n")
+        for v in older:
+            L.append(f"**{version_label(v)}**\n")
+            L.append(v["body"] + "\n")
+        L.append("</details>\n")
+    return "\n".join(L)
+
+
+def history_html(hist):
+    """One version at a time. Without JavaScript: a list of <details>, the newest
+    open. With it: a pager (older / newer / pick a version), one version shown."""
+    e = html.escape
+    arts = []
+    for i, v in enumerate(hist):
+        cur = '<span class="vh-cur">current</span>' if i == 0 else ""
+        title = f'<span class="vh-title">{e(v["title"])}</span>' if v["title"] else ""
+        date = f'<span class="vh-date">{e(v["date"])}</span>' if v["date"] else ""
+        arts.append(f'<details class="vh-v" id="v{e(v["version"])}"{" open" if i == 0 else ""}>'
+                    f'<summary><span class="vh-ver">{e(v["version"])}</span>{date}{title}{cur}</summary>'
+                    f'<div class="vh-body">{md_blocks(v["body"])}</div></details>')
+    opts = "".join(f'<option value="{i}">{e(v["version"])}{" (current)" if i == 0 else ""}</option>' for i, v in enumerate(hist))
+    nav = "" if len(hist) < 2 else (
+        '<div class="vh-nav" hidden>'
+        '<button type="button" class="vh-btn" data-step="1">&#8249; Older</button>'
+        f'<label class="vh-pick">Version <select aria-label="Version">{opts}</select></label>'
+        '<span class="vh-pos" aria-live="polite"></span>'
+        '<button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div>')
+    return f'<h2 id="history">Version history</h2>\n<div class="vh" data-vh>{nav}{"".join(arts)}</div>'
+
+
+HISTORY_JS = """<script>
+document.querySelectorAll('[data-vh]').forEach(function (box) {
+	var vs = [].slice.call(box.querySelectorAll('.vh-v'));
+	var nav = box.querySelector('.vh-nav');
+	if (!nav || vs.length < 2) return;
+	var sel = nav.querySelector('select'), pos = nav.querySelector('.vh-pos');
+	var older = nav.querySelector('[data-step="1"]'), newer = nav.querySelector('[data-step="-1"]');
+	var i = 0;
+	box.classList.add('js');
+	nav.hidden = false;
+	vs.forEach(function (v) {
+		v.open = true;
+		v.querySelector('summary').addEventListener('click', function (ev) { ev.preventDefault(); });
+	});
+	function show(n) {
+		i = Math.max(0, Math.min(vs.length - 1, n));
+		vs.forEach(function (v, k) { v.hidden = k !== i; });
+		sel.value = String(i);
+		older.disabled = i === vs.length - 1;
+		newer.disabled = i === 0;
+		pos.textContent = (i + 1) + ' of ' + vs.length;
+	}
+	older.addEventListener('click', function () { show(i + 1); });
+	newer.addEventListener('click', function () { show(i - 1); });
+	sel.addEventListener('change', function () { show(Number(sel.value)); });
+	function fromHash() {
+		var h = decodeURIComponent(location.hash.slice(1));
+		var k = vs.findIndex(function (v) { return v.id === h; });
+		if (k >= 0) { show(k); box.scrollIntoView(); }
+		return k;
+	}
+	window.addEventListener('hashchange', fromHash);
+	if (fromHash() < 0) show(0);
+});
+</script>"""
 
 
 FAMILY = [
@@ -30,7 +187,6 @@ zm_last = next((j for j in S["zm"]["journal"] if j["kind"] == "last"), None)
 MODS = {
     "zone_memory": {
         "title": "The Zone Remembers",
-        "version": "0.3.1",
         "tagline": "A former life is never forgotten. Built for Invictus: every run, how far it got, and how it ended.",
         "pitch": "An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is gone. The Zone Remembers keeps it: a clean run timer, a diary written from what actually happened, a live check of every Invictus condition, your progress through the three Lost to the Zone storylines, how the run grew day by day, what you carried, and the last minute before it ended. Formerly Zone Memory.",
         "features": [
@@ -68,7 +224,6 @@ MODS = {
     },
     "last_words": {
         "title": "Last Words",
-        "version": "0.1.0",
         "tagline": "Some of the dead carry a note. It was written by them, about what really happened to them.",
         "pitch": "A dead stalker may have a crumpled note on them. It is not a random line from a list: it knows their faction and rank, the mates still alive in the squad and the ones they lost, where they were heading, the place, the hour, and what killed them.",
         "features": [
@@ -93,7 +248,6 @@ MODS = {
     },
     "acquaintances": {
         "title": "Acquaintances",
-        "version": "0.1.1",
         "tagline": "People you talk to, trade with and fight beside remember you. When one of them dies, you hear about it.",
         "pitch": "The Zone is full of people you meet once and never think about again. Acquaintances makes them stay: they remember how you met and what you did together, greet you by name when you meet again, and when one of them dies, anywhere in the Zone, the PDA tells you.",
         "features": [
@@ -118,7 +272,6 @@ MODS = {
     },
     "dreams": {
         "title": "Dreams & Nightmares",
-        "version": "0.1.0",
         "tagline": "Sleep is more than a time skip. The last few days follow you into it.",
         "pitch": "After a real sleep you may wake up remembering a dream. It is woven from your last three days: what you killed, what nearly killed you, who died, where you were. A near-death brings a nightmare, quiet days a quiet dream, and now and then the Zone sends something strange.",
         "features": [
@@ -139,7 +292,6 @@ MODS = {
 
 MODS["gamma60"] = {
     "title": "GAMMA 60%",
-    "version": "0.1.0",
     "standalone": True,
     "tagline": "G.A.M.M.A. on a keyboard without F-keys, numpad or arrows. The Quick Action Wheel on the middle mouse button.",
     "pitch": "A 60% keyboard has no F-row, numpad, arrows or Home/End/Insert/Delete, and G.A.M.M.A. puts several bindings there. GAMMA 60% moves them to keys you have, and puts the Quick Action Wheel on the middle mouse button, which the MCM key picker cannot capture.",
@@ -161,7 +313,6 @@ MODS["gamma60"] = {
 
 MODS["pda_chat"] = {
     "title": "Modern PDA Chat",
-    "version": "0.1.0",
     "standalone": True,
     "tagline": "A cleaner PDA message feed: a modern font, less room, easier to read.",
     "pitch": "Everything that pops up in the PDA message feed (news, stalker chatter, task updates, traders, other addons) gets a modern font, takes less room and is easier to read on any scene. The PDA's own message log gets the same look.",
@@ -181,12 +332,40 @@ MODS["pda_chat"] = {
     "limits": ["Not yet tested in a running game. Errors are logged once per message with !BPC and the game carries on.", "The modern font takes the place of Arial 14, which the game also uses for item counts, some hints and a few option labels.", "One font weight and no kerning: the game's font format has neither."],
 }
 
+LLP = json.load(open(os.path.join(HERE, "llp_sample.json")))
+
+MODS["loot_popups"] = {
+    "title": "Lightweight Loot Popups",
+    "standalone": True,
+    "tagline": "See what you looted: a short popup with icons, or one message in the PDA chat.",
+    "pitch": "Whatever you take from a body, a stash or a mutant shows up for a moment with its icon and count, so you know what you got without opening the inventory. Items that Autolooter takes apart or field strips show as the item with the parts under it. Pick how: a light popup on the screen, or one message in the PDA chat that looks like the game's own.",
+    "features": [
+        ("Every way of looting", "Picked up with the use key, taken in the loot window, grabbed with Autolooter's key, skinned from a mutant. Skinned pelts show their quality. What you buy from a trader is left out."),
+        ("Groups for parts", "When Autolooter disassembles or field strips an item, you see the item with the parts you got listed under it, not a pile of loose parts."),
+        ("Popup", "Short lines on the screen with the item's icon, one at a time, sliding in and fading out after a moment. Position, font, colour, icons, animation and timing are all in MCM. Quest rewards and money can show here too."),
+        ("PDA chat (new in 1.3.0)", "One message for each loot, made exactly like the game's own Item received message: the same caption, the same picture, the same call. It looks like every other PDA message, gets the Modern PDA Chat look when that addon is installed, and stays in the PDA log. What you take in a loot window is sent as one message when the window closes."),
+        ("Lightweight", "No per-frame work when nothing is shown: the popup is drawn only while it has something to say. Its hooks wrap the game's functions without changing them, and an error in the addon never reaches the game."),
+    ],
+    "quotes": [("PDA chat mode, after emptying a body: the message as the addon hands it to the game", LLP["pda"]["caption"] + " " + LLP["pda"]["text"].replace("\\n", " / "))],
+    "diagram": None,
+    "images": [
+        ("mock_popup.png", "Popup mode after emptying a body: a walkie-talkie Autolooter took apart, then the rest. The text is the addon's real output; font, icons and scene are stand-ins."),
+        ("mock_pda.png", "PDA chat mode: the game's own quest reward message, and the addon's message for the same body, in the same style."),
+    ],
+    "shots": [("shot_popup.png", "The popup in game"), ("shot_pda.png", "The loot message in the PDA chat")],
+    "requirements": ["G.A.M.M.A., or S.T.A.L.K.E.R. Anomaly 1.5.3", "MCM for options (defaults work without it)", "Optional: Autolooter (its loot key counts as looting) and G.A.M.M.A.'s weapon field strip, for the part groups"],
+    "options": [("Show loot popups", "on"), ("Show loot as", "Popup (or PDA chat)"), ("PDA chat: time on screen", "5 s"), ("PDA chat: message sound", "off"), ("Position X / Y", "50 % / 75 %"), ("Alignment, new lines grow", "center, upwards"), ("Font, text shadow, colour", "Graffiti 22, on, beige"), ("Item icons, icon size", "on, 100 %"), ("One line at a time, delay", "on, 120 ms"), ("Entry animation, time", "slide, 150 ms"), ("Display time, max lines", "2 s, 8"), ("Disassembly and field strip as groups", "on"), ("Quest items and money in popup", "on")],
+    "together": [],
+    "limits": ["The PDA chat mode (1.3.0) is not yet tested in a running game. Errors in a hook are logged once with [llp_loot_popups] and the game carries on.", "PDA messages cannot show item icons: the game's news pictures are fixed, so the message uses the game's own Item received picture.", "In PDA chat mode a message waits for the loot window, inventory, trade and dialogs to close, but not for the PDA itself."],
+}
+
 THEME = {
     "zone_memory": {"band": "#3e5a4c", "bg": "#e6e7e0", "bgd": "#18201c", "ink": "#1e2833", "inkd": "#e3e6df", "acc": "#3e5a4c", "accd": "#9cc5ae", "quote": "'Marck Script',cursive", "qsize": "22px", "qcol": "#2b3f8c", "qcold": "#aab9ec", "qbg": "#eeede6", "qbgd": "#222b33"},
     "last_words": {"band": "#3b342c", "bg": "#ece6da", "bgd": "#1e1a16", "ink": "#2c2620", "inkd": "#ece4d4", "acc": "#7a2e22", "accd": "#dc9a87", "quote": "'Neucha',cursive", "qsize": "21px", "qcol": "#2f2d2a", "qcold": "#2f2d2a", "qbg": "#c4a77f", "qbgd": "#c4a77f"},
     "acquaintances": {"band": "#5f5f43", "bg": "#e8e8dc", "bgd": "#1d1e17", "ink": "#23261b", "inkd": "#eceadb", "acc": "#5f5f43", "accd": "#cfcf9e", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1f271c", "qcold": "#1f271c", "qbg": "#b4bea3", "qbgd": "#b4bea3"},
     "gamma60": {"band": "#39403b", "bg": "#e6e8e4", "bgd": "#1b1f22", "ink": "#1d2124", "inkd": "#e9ecea", "acc": "#3d6d64", "accd": "#8fd0c3", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1d2124", "qcold": "#e9ecea", "qbg": "#d9ddd8", "qbgd": "#24292c"},
     "pda_chat": {"band": "#232823", "bg": "#e6e7e3", "bgd": "#161a17", "ink": "#1c211d", "inkd": "#e6e8e3", "acc": "#9a6a1c", "accd": "#e8bc70", "quote": "'PT Serif',Georgia,serif", "qsize": "18px", "qcol": "#1c211d", "qcold": "#e6e8e3", "qbg": "#d9dcd6", "qbgd": "#222823"},
+    "loot_popups": {"band": "#26241f", "bg": "#e9e6df", "bgd": "#1b1a17", "ink": "#25221d", "inkd": "#ece6da", "acc": "#8a5a1f", "accd": "#f0d9b6", "quote": "'PT Sans Narrow',sans-serif", "qsize": "20px", "qcol": "#ece6da", "qcold": "#ece6da", "qbg": "#2e2c26", "qbgd": "#2e2c26"},
     "dreams": {"band": "#11161c", "bg": "#11161c", "bgd": "#11161c", "ink": "#dfe3e6", "inkd": "#dfe3e6", "acc": "#8fb0c2", "accd": "#8fb0c2", "quote": "'PT Serif',Georgia,serif", "qsize": "19px", "qcol": "#c9d3d9", "qcold": "#c9d3d9", "qbg": "#000000", "qbgd": "#000000"},
 }
 
@@ -195,7 +374,7 @@ def md(mod, c):
     L = []
     L.append(f"![{c['title']}](img/banner.png)\n")
     L.append(f"# {c['title']}\n")
-    L.append(f"*{c['tagline']}*  \nAn addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version {c['version']}." + ("" if c.get("standalone") else " Part of the Living Zone addons.") + "\n")
+    L.append(f"*{c['tagline']}*  \nAn addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert. Version {c['version']} ([version history](#version-history))." + ("" if c.get("standalone") else " Part of the Living Zone addons.") + "\n")
     L.append(c["pitch"] + "\n")
     L.append("## What it does\n")
     for t, d in c["features"]:
@@ -232,6 +411,7 @@ def md(mod, c):
         for l in c["limits"]:
             L.append(f"- {l}")
         L.append("")
+        L.append(history_md(c["history"]))
         L.append(f"Technical details, uninstall and how it works: [mods/{mod}/README.md](../../mods/{mod}/README.md).\n")
         return "\n".join(L)
     L.append("**Requirements**\n")
@@ -256,6 +436,7 @@ def md(mod, c):
     for l in c["limits"]:
         L.append(f"- {l}")
     L.append("")
+    L.append(history_md(c["history"]))
     L.append(f"Technical details, uninstall and notes for modders: [mods/{mod}/README.md](../../mods/{mod}/README.md).\n")
     return "\n".join(L)
 
@@ -323,12 +504,26 @@ table{{border-collapse:collapse;width:100%;max-width:640px}}td{{padding:8px 10px
 .note{{font:400 16px 'PT Sans Narrow',sans-serif;opacity:.8}}
 a{{color:var(--acc)}}
 :focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
+.vh{{max-width:760px}}
+.vh-v{{margin:0 0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-left:3px solid var(--acc);padding:10px 18px}}
+.vh-v summary{{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:400 17px 'PT Sans Narrow',sans-serif}}
+.vh-ver{{font-weight:700;font-size:20px}}.vh-date{{opacity:.7}}.vh-title{{font-style:italic}}
+.vh-cur{{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid var(--acc);border-radius:2px;padding:0 6px}}
+.vh-body{{font-size:16px}}.vh-body ul{{margin:8px 0}}.vh-body li{{margin:0 0 6px}}.vh-body p{{margin:8px 0}}
+.vh-body code{{font-size:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:0 4px;border-radius:2px}}
+.vh-nav{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;font:400 17px 'PT Sans Narrow',sans-serif}}
+.vh-nav[hidden]{{display:none}}
+.vh-btn,.vh-pick select{{font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:4px 12px;min-height:36px}}
+.vh-btn{{cursor:pointer}}.vh-btn:hover:not(:disabled){{border-color:var(--acc);color:var(--acc)}}.vh-btn:disabled{{opacity:.4;cursor:default}}
+.vh-pos{{opacity:.7}}
+.vh.js .vh-v summary{{cursor:default;list-style:none}}.vh.js .vh-v summary::-webkit-details-marker{{display:none}}
+.vh.js .vh-v{{margin:0}}
 </style></head>
 <body>
 <div class="hero"><img src="img/banner.png" alt="{e(c['title'])}: {e(c['tagline'])}"></div>
 <main>
 <h1>{e(c['title'])}</h1>
-<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version {e(c['version'])}.{meta_tail}</p>
+<p class="meta">An addon for S.T.A.L.K.E.R. Anomaly 1.5.3 and G.A.M.M.A. by Bert, version <a href="#history">{e(c['version'])}</a>.{meta_tail}</p>
 <p class="pitch">{e(c['pitch'])}</p>
 <h2>What it does</h2>
 <ul>{feats}</ul>
@@ -346,14 +541,55 @@ a{{color:var(--acc)}}
 {family_block}
 <h2>Known limits</h2>
 <ul>{lims}</ul>
+{history_html(c['history'])}
 </main>
+{HISTORY_JS}
 </body></html>
 """
 
 
-for mod, c in MODS.items():
-    d = os.path.join(ROOT, "modpages", mod)
-    os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, "README.md"), "w").write(md(mod, c))
-    open(os.path.join(d, "index.html"), "w").write(page(mod, c))
-    print(mod, "ok")
+def images_of(c):
+    imgs = ["banner.png"] + [i for i, _ in c["images"]] + [i for i, _ in c["shots"]]
+    if c.get("diagram", "how_it_works.png"):
+        imgs.append("how_it_works.png")
+    return imgs
+
+
+def build():
+    """{path: text} for every page, after checking each addon against its page."""
+    problems, files = [], {}
+    addons = sorted(d for d in os.listdir(os.path.join(ROOT, "mods")) if os.path.isdir(os.path.join(ROOT, "mods", d)))
+    for mod in addons:
+        if mod not in MODS:
+            problems.append(f"{mod}: no mod page (add it to MODS and THEME in tools/modpages/build_pages.py)")
+    for mod, c in MODS.items():
+        c["version"] = mod_version(mod)
+        c["history"] = changelog(mod)
+        if c["history"][0]["version"] != c["version"]:
+            problems.append(f"{mod}: README says {c['version']} but the newest changelog entry is {c['history'][0]['version']}")
+        for img in images_of(c):
+            if not os.path.isfile(os.path.join(ROOT, "modpages", mod, "img", img)):
+                problems.append(f"{mod}: image missing: modpages/{mod}/img/{img} (node tools/modpages/render.js {mod})")
+        d = os.path.join(ROOT, "modpages", mod)
+        files[os.path.join(d, "README.md")] = md(mod, c)
+        files[os.path.join(d, "index.html")] = page(mod, c)
+    return problems, files
+
+
+if __name__ == "__main__":
+    check = "--check" in sys.argv[1:]
+    problems, files = build()
+    if check:
+        for path, text in files.items():
+            old = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
+            if old != text:
+                problems.append(f"{os.path.relpath(path, ROOT)}: out of date (python3 tools/modpages/build_pages.py)")
+        for p in problems:
+            print(p)
+        sys.exit(1 if problems else 0)
+    for path, text in files.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w", encoding="utf-8").write(text)
+        print(os.path.relpath(path, ROOT))
+    for p in problems:
+        print("WARNING:", p)
