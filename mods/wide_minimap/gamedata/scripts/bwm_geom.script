@@ -1,0 +1,77 @@
+--[[
+	Wide Minimap - geometry. Turns the options and the screen size into the values the
+	engine reads from ui\zone_map*.xml. No engine calls: tested outside the game.
+
+	Engine maths (xray-monolith src/xrGame/UIZoneMap.cpp, ui/UIXmlInit.cpp), with
+	alignment="c", ratio_mode="1" and rounded="0" on level_frame:
+	  centre in pixels   = (x * 0.75 * screen width, y * screen height)
+	  size in pixels     = (width * screen height, height * screen height)
+	  background         = a square of side height * screen height, centred on the map
+	  compass, clock_wnd, static_counter = (x, y) * that side from the background's top left;
+	                       their own sizes are UI units of a 1024 x 768 screen
+--]]
+
+DEFAULTS = {
+	enabled = true,
+	width = 22,      -- % of the screen width
+	height = 24,     -- % of the screen height
+	opacity = 80,    -- % of the map picture
+	position = "right",
+	north_up = false,
+	compass = true,
+}
+
+RANGE = { width = { 10, 45 }, height = { 10, 45 }, opacity = { 20, 100 } }
+
+local MARGIN = 0.02   -- to the screen edges, of the screen height
+local PAD = 0.008     -- inside the map, of the screen height
+local COMPASS = 0.037 -- compass size, of the screen height
+
+local function clamp(v, r, def)
+	v = tonumber(v) or def
+	if v < r[1] then return r[1] end
+	if v > r[2] then return r[2] end
+	return v
+end
+
+-- o: options (see DEFAULTS); W, H: screen size in pixels;
+-- sizes: { clock = {w, h}, counter = {w, h} } in UI units, as the installed file has them.
+function layout(o, W, H, sizes)
+	local width = clamp(o.width, RANGE.width, DEFAULTS.width)
+	local height = clamp(o.height, RANGE.height, DEFAULTS.height)
+	local opacity = clamp(o.opacity, RANGE.opacity, DEFAULTS.opacity)
+	local wpx, hpx = width / 100 * W, height / 100 * H
+	local m, pad = MARGIN * H, PAD * H
+
+	local cx = W - m - wpx / 2
+	if o.position == "left" then
+		cx = m + wpx / 2
+	elseif o.position == "center" then
+		cx = W / 2
+	end
+	local cy = H - m - hpx / 2
+
+	local side = math.max(wpx, hpx)
+	-- a child centred at (dx, dy) pixels from the map's centre, as background-relative x, y
+	local function rel(dx, dy)
+		return (side / 2 + dx) / side, (side / 2 + dy) / side
+	end
+	local function ui_px(s) return s.w * W / 1024, s.h * H / 768 end
+
+	local c = o.compass and COMPASS * H or 0
+	local compass_x, compass_y = rel(-wpx / 2 + pad + c / 2, -hpx / 2 + pad + c / 2)
+	local cw, ch = ui_px(sizes.clock)
+	local clock_x, clock_y = rel(wpx / 2 - pad - cw / 2, -hpx / 2 + pad + ch / 2)
+	local nw, nh = ui_px(sizes.counter)
+	local counter_x, counter_y = rel(-wpx / 2 + pad + nw / 2, hpx / 2 - pad - nh / 2)
+
+	return {
+		frame = { x = cx / (0.75 * W), y = cy / H, w = wpx / H, h = hpx / H },
+		a = math.floor(opacity / 100 * 255 + 0.5),
+		rotate = o.north_up and 0 or 1,
+		bg = side / H,
+		compass = { x = compass_x, y = compass_y, w = c * 1024 / W, h = c * 768 / H },
+		clock = { x = clock_x, y = clock_y },
+		counter = { x = counter_x, y = counter_y },
+	}
+end
