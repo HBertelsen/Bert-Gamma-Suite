@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_llp_disassembled">
+		<text>disassembled</text>
+	</string>
+	<string id="st_llp_stripped">
+		<text>field stripped</text>
+	</string>
+	<string id="st_llp_more">
+		<text>+ %d more</text>
+	</string>
+	<string id="st_llp_preview_1">
+		<text>Loot popup preview</text>
+	</string>
+	<string id="st_llp_money_in">
+		<text>+%d RU</text>
+	</string>
+	<string id="st_llp_money_out">
+		<text>-%d RU</text>
+	</string>
+</string_table>

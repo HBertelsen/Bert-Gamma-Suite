@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_llp_loot_popups">
+		<text>Loot Popups</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_title">
+		<text>Lightweight Loot Popups</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_enabled">
+		<text>Show loot popups</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_pos_x">
+		<text>Position X (% of screen width)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pos_x_desc">
+		<text>Horizontal anchor point. 0 = left edge, 50 = middle, 100 = right edge. Icon and text are aligned to this point.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pos_y">
+		<text>Position Y (% of screen height)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pos_y_desc">
+		<text>Vertical anchor point. 0 = top edge, 100 = bottom edge. New lines grow away from this point.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_align">
+		<text>Alignment</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_grow">
+		<text>New lines grow</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_font">
+		<text>Font</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_font_desc">
+		<text>Graffiti 22 is the font of the game's location popup. Larger sizes look bolder.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_shadow">
+		<text>Text shadow</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_shadow_desc">
+		<text>Draws a dark copy of the text one pixel behind it. Makes the text look bolder and easier to read on bright backgrounds.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_color">
+		<text>Text color</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_r">
+		<text>Custom color: red</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_r_desc">
+		<text>The red, green and blue sliders are only used when Text color is set to Custom.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_g">
+		<text>Custom color: green</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_b">
+		<text>Custom color: blue</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_icons">
+		<text>Show item icons</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_icon_size">
+		<text>Icon size (% of line height)</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_stagger">
+		<text>Show one line at a time</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_stagger_ms">
+		<text>Time between lines (ms)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_stagger_ms_desc">
+		<text>How long to wait before the next line pops up. Each line then stays for the display time, so lines also leave one by one.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_anim">
+		<text>Entry animation</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_anim_desc">
+		<text>How a new line appears. Slide moves it in from the side while it fades in.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_anim_ms">
+		<text>Animation time (ms)</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_duration">
+		<text>Display time (seconds)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_max_lines">
+		<text>Max lines on screen</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_groups">
+		<text>Show disassembly and field strip as groups</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_groups_desc">
+		<text>When Autolooter disassembles or field strips an item, show the item with the parts you received listed under it. Off: parts are shown as normal lines.</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_quest_items">
+		<text>Quest items and money in popup</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_quest_items_desc">
+		<text>Quest rewards, handed-in items and money show in the popup instead of the PDA chat. In dialogs the game's own line is kept and the popup shows after the dialog closes.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_debug_log">
+		<text>Log game HUD messages (diagnostic)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_debug_log_desc">
+		<text>Writes the game's HUD messages (set_msg, send_tip, item news) to the xray log with the tag [llp] HUD. Turn on, pick up an item, then send the matching log lines. Turn off afterwards.</text>
+	</string>
+
+	<string id="ui_mcm_lst_llp_left">
+		<text>Left</text>
+	</string>
+	<string id="ui_mcm_lst_llp_center">
+		<text>Center</text>
+	</string>
+	<string id="ui_mcm_lst_llp_right">
+		<text>Right</text>
+	</string>
+	<string id="ui_mcm_lst_llp_up">
+		<text>Upwards</text>
+	</string>
+	<string id="ui_mcm_lst_llp_down">
+		<text>Downwards</text>
+	</string>
+	<string id="ui_mcm_lst_llp_beige">
+		<text>Beige (location popup)</text>
+	</string>
+	<string id="ui_mcm_lst_llp_white">
+		<text>White</text>
+	</string>
+	<string id="ui_mcm_lst_llp_pickup">
+		<text>Pickup popup (light beige)</text>
+	</string>
+	<string id="ui_mcm_lst_llp_custom">
+		<text>Custom</text>
+	</string>
+	<string id="ui_mcm_lst_llp_graffiti19">
+		<text>Graffiti 19</text>
+	</string>
+	<string id="ui_mcm_lst_llp_graffiti22">
+		<text>Graffiti 22 (location popup)</text>
+	</string>
+	<string id="ui_mcm_lst_llp_graffiti32">
+		<text>Graffiti 32</text>
+	</string>
+	<string id="ui_mcm_lst_llp_graffiti50">
+		<text>Graffiti 50</text>
+	</string>
+	<string id="ui_mcm_lst_llp_letterica16">
+		<text>Letterica 16</text>
+	</string>
+	<string id="ui_mcm_lst_llp_letterica18">
+		<text>Letterica 18</text>
+	</string>
+	<string id="ui_mcm_lst_llp_letterica25">
+		<text>Letterica 25</text>
+	</string>
+	<string id="ui_mcm_lst_llp_none">
+		<text>None</text>
+	</string>
+	<string id="ui_mcm_lst_llp_fade">
+		<text>Fade in</text>
+	</string>
+	<string id="ui_mcm_lst_llp_slide">
+		<text>Slide in</text>
+	</string>
+</string_table>

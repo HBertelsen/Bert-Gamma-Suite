@@ -1,0 +1,65 @@
+--[[
+	Lightweight Loot Popups - MCM menu
+	Paths: llp_loot_popups/<key>. Keys and defaults must match DEF in
+	llp_loot_popups.script (checked by tests/test_mcm.lua).
+	Changes are picked up through on_option_change in llp_loot_popups.
+--]]
+
+function on_mcm_load()
+	local op = {
+		id = "llp_loot_popups", sh = true, gr = {
+			{ id = "title", type = "desc", text = "ui_mcm_llp_loot_popups_title", clr = { 255, 240, 217, 182 } },
+			{ id = "enabled", type = "check", val = 1, def = true },
+
+			-- Position
+			{ id = "div_pos", type = "line" },
+			{ id = "pos_x", type = "track", val = 2, def = 50, min = 0, max = 100, step = 1 },
+			{ id = "pos_y", type = "track", val = 2, def = 75, min = 0, max = 100, step = 1 },
+			{ id = "align", type = "list", val = 0, def = "center",
+				content = { { "left", "llp_left" }, { "center", "llp_center" }, { "right", "llp_right" } } },
+			{ id = "grow", type = "list", val = 0, def = "up",
+				content = { { "up", "llp_up" }, { "down", "llp_down" } } },
+
+			-- Look
+			{ id = "div_look", type = "line" },
+			{ id = "font", type = "list", val = 0, def = "graffiti22",
+				content = {
+					{ "graffiti19", "llp_graffiti19" }, { "graffiti22", "llp_graffiti22" },
+					{ "graffiti32", "llp_graffiti32" }, { "graffiti50", "llp_graffiti50" },
+					{ "letterica16", "llp_letterica16" }, { "letterica18", "llp_letterica18" },
+					{ "letterica25", "llp_letterica25" },
+				} },
+			{ id = "shadow", type = "check", val = 1, def = true },
+			{ id = "color", type = "list", val = 0, def = "beige",
+				content = { { "beige", "llp_beige" }, { "white", "llp_white" }, { "pickup", "llp_pickup" }, { "custom", "llp_custom" } } },
+			{ id = "r", type = "track", val = 2, def = 240, min = 0, max = 255, step = 1 },
+			{ id = "g", type = "track", val = 2, def = 217, min = 0, max = 255, step = 1 },
+			{ id = "b", type = "track", val = 2, def = 182, min = 0, max = 255, step = 1 },
+
+			-- Icons
+			{ id = "div_icons", type = "line" },
+			{ id = "icons", type = "check", val = 1, def = true },
+			{ id = "icon_size", type = "track", val = 2, def = 100, min = 50, max = 150, step = 5 },
+
+			-- One by one
+			{ id = "div_stagger", type = "line" },
+			{ id = "stagger", type = "check", val = 1, def = true },
+			{ id = "stagger_ms", type = "track", val = 2, def = 120, min = 40, max = 500, step = 10 },
+			{ id = "anim", type = "list", val = 0, def = "slide",
+				content = { { "none", "llp_none" }, { "fade", "llp_fade" }, { "slide", "llp_slide" } } },
+			{ id = "anim_ms", type = "track", val = 2, def = 150, min = 50, max = 400, step = 10 },
+
+			-- Timing and content
+			{ id = "div_time", type = "line" },
+			{ id = "duration", type = "track", val = 2, def = 2.0, min = 0.5, max = 6, step = 0.1, prec = 1 },
+			{ id = "max_lines", type = "track", val = 2, def = 8, min = 1, max = 14, step = 1 },
+			{ id = "groups", type = "check", val = 1, def = true },
+			{ id = "quest_items", type = "check", val = 1, def = true },
+
+			-- Diagnostics
+			{ id = "div_debug", type = "line" },
+			{ id = "debug_log", type = "check", val = 1, def = false },
+		}
+	}
+	return op
+end

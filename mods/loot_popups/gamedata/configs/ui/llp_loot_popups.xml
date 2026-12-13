@@ -1,0 +1,9 @@
+<w>
+	<!-- One text line of the loot popup. Created 14 times and reused.
+	     Font, alignment, size, colour and position are set from script. -->
+	<llp_line x="0" y="0" width="600" height="24">
+		<text font="graffiti22" r="240" g="217" b="182" a="255" align="c" vert_align="c"/>
+	</llp_line>
+	<!-- One item icon. Texture, rect, size and position are set from script. -->
+	<llp_icon x="0" y="0" width="24" height="24" stretch="1"/>
+</w>

@@ -1,0 +1,577 @@
+--[[
+	Lightweight Loot Popups - core logic
+	Engine-free: no game calls in this file, so it can be unit-tested outside
+	the game (see tests/). All times are milliseconds passed in by the caller.
+--]]
+
+-- Timing constants (ms)
+LOAD_GUARD_MS     = 2000  -- ignore pickups this long after actor_on_first_update
+KEY_CTX_MS        = 3000  -- a timed loot context (autoloot key, mutant loot) lasts this long
+KEY_CTX_EXTEND_MS = 500   -- pickups near the end of the context extend it by this much
+KEY_CTX_MAX_MS    = 6000  -- hard cap for a key context
+DEBOUNCE_MS       = 250   -- flush after this long without new pickups
+GROUP_TTL_MS      = 8000  -- disassembly / field strip groups expire after this
+FADE_MS           = 300   -- fade-out duration at the end of a block's lifetime
+MIN_BUSY_MS       = 1000  -- shortest display time when a long queue is waiting
+
+local min, max = math.min, math.max
+local HUGE = math.huge
+
+------------------------------------------------------------------------
+-- State
+------------------------------------------------------------------------
+function new_state()
+	return {
+		ready_at = 0,
+		key_until = -1,
+		key_max = -1,
+		pickups = {},       -- [id] = true, marked by actor_on_item_before_pickup
+		pending = {},       -- [sec] = count, loot waiting for the next flush
+		pending_order = {}, -- row keys in first-seen order
+		pending_info = {},  -- [key] = {sec, variant}
+		groups = {},        -- disassembly / field strip candidates (see flush)
+		dis_stash = nil,    -- parts list from the last create_disassemble_list call
+		strip_cur = nil,    -- {id, name, sec} of the weapon being field stripped
+		dis_secs = {},      -- [display name] = section, from func_disassembly
+		view = {},          -- visible blocks, oldest first
+		seq = 0,            -- counter for unique block keys
+		last_reveal = -HUGE, -- time the last line was revealed
+	}
+end
+
+function set_ready_at(S, t)
+	S.ready_at = t
+end
+
+------------------------------------------------------------------------
+-- Loot contexts / filter
+------------------------------------------------------------------------
+-- Opens a timed loot context (autoloot key, mutant looting).
+function open_ctx(S, now)
+	S.key_until = now + KEY_CTX_MS
+	S.key_max = now + KEY_CTX_MAX_MS
+end
+
+function mark_pickup(S, id)
+	S.pickups[id] = true
+end
+
+local function key_ctx_active(S, now)
+	return now <= S.key_until
+end
+
+function ctx_active(S, now, ui_mode)
+	return ui_mode == "loot" or key_ctx_active(S, now)
+end
+
+-- Decides whether an item that just entered the actor's inventory is loot.
+function classify(S, id, now, ui_mode)
+	if now < S.ready_at then
+		return false
+	end
+	if ui_mode == "trade" then
+		return false
+	end
+	if S.pickups[id] then
+		S.pickups[id] = nil
+		return true
+	end
+	if ui_mode == "loot" then
+		return true
+	end
+	if key_ctx_active(S, now) then
+		S.key_until = min(max(S.key_until, now + KEY_CTX_EXTEND_MS), S.key_max)
+		return true
+	end
+	return false
+end
+
+local excluded = {
+	bolt = true,
+	bolt_bullet = true,
+}
+
+function is_excluded(sec)
+	return excluded[sec] == true or sec:sub(1, 10) == "items_anm_"
+end
+
+------------------------------------------------------------------------
+-- Batch
+------------------------------------------------------------------------
+-- variant (optional) keeps rows of the same section apart, e.g. pelts by %.
+function add_loot(S, sec, n, variant)
+	local key = variant and (sec .. "@" .. variant) or sec
+	local cur = S.pending[key]
+	if not cur then
+		S.pending_order[#S.pending_order + 1] = key
+		S.pending_info[key] = { sec = sec, variant = variant }
+		cur = 0
+	end
+	S.pending[key] = cur + n
+end
+
+function has_pending(S)
+	return next(S.pending) ~= nil
+end
+
+------------------------------------------------------------------------
+-- Groups: disassembly and field strip
+------------------------------------------------------------------------
+local DIS_OK   = { st_dis_text_11 = true, st_dis_text_7 = true, st_dis_text_8 = true }
+local DIS_FAIL = { st_dis_text_2 = true, st_dis_text_10 = true }
+
+local function new_group(gkind, name, key, now)
+	return { gkind = gkind, name = name, key = key, t = now, need = {}, need_order = {} }
+end
+
+local function group_need(g, sec, n)
+	local cur = g.need[sec]
+	if not cur then
+		g.need_order[#g.need_order + 1] = sec
+		cur = 0
+	end
+	g.need[sec] = cur + n
+end
+
+-- Drops expired groups (in place). Called on every capture, so the list
+-- stays small even when no flush runs for a long time.
+local function prune_groups(S, now)
+	local groups = S.groups
+	local n, j = #groups, 0
+	for i = 1, n do
+		local g = groups[i]
+		if now - g.t <= GROUP_TTL_MS then
+			j = j + 1
+			groups[j] = g
+		end
+	end
+	for i = j + 1, n do
+		groups[i] = nil
+	end
+end
+
+-- Remembers which section a disassembly display name belongs to, so the
+-- group header can show the right icon.
+function dis_item(S, sec, name)
+	if sec and name then
+		S.dis_secs[name] = sec
+	end
+end
+
+-- Called with the parts table right before the disassembly news message.
+function dis_list(S, parts)
+	local copy = {}
+	for i = 1, #parts do copy[i] = parts[i] end
+	S.dis_stash = copy
+end
+
+-- Called with the news text id and the disassembled item's display name.
+function dis_news(S, text_id, name, now, ui_mode)
+	if DIS_OK[text_id] then
+		if S.dis_stash and ctx_active(S, now, ui_mode) then
+			prune_groups(S, now)
+			local g = new_group("dis", name, nil, now)
+			g.sec = S.dis_secs[name]
+			for i = 1, #S.dis_stash do group_need(g, S.dis_stash[i], 1) end
+			S.groups[#S.groups + 1] = g
+		end
+		S.dis_stash = nil
+	elseif DIS_FAIL[text_id] then
+		S.dis_stash = nil
+	end
+end
+
+function strip_begin(S, wpn_id, name, sec)
+	S.strip_cur = { id = wpn_id, name = name, sec = sec }
+end
+
+function strip_end(S)
+	S.strip_cur = nil
+end
+
+function strip_part(S, part_sec, now, ui_mode)
+	local cur = S.strip_cur
+	if not cur or not ctx_active(S, now, ui_mode) then
+		return
+	end
+	prune_groups(S, now)
+	local g
+	for i = 1, #S.groups do
+		local h = S.groups[i]
+		if h.gkind == "strip" and h.key == cur.id and now - h.t <= GROUP_TTL_MS then
+			g = h
+			break
+		end
+	end
+	if not g then
+		g = new_group("strip", cur.name, cur.id, now)
+		g.sec = cur.sec
+		S.groups[#S.groups + 1] = g
+	end
+	group_need(g, part_sec, 1)
+end
+
+------------------------------------------------------------------------
+-- Flush: turn pending loot into display blocks
+-- Groups get first pick of received sections; the rest become rows.
+------------------------------------------------------------------------
+function flush(S, now)
+	local blocks = {}
+	local pending = S.pending
+
+	local kept = {}
+	for i = 1, #S.groups do
+		local g = S.groups[i]
+		if now - g.t <= GROUP_TTL_MS then
+			local got, open = {}, false
+			for j = 1, #g.need_order do
+				local sec = g.need_order[j]
+				local need = g.need[sec]
+				local take = min(need, pending[sec] or 0)
+				if take > 0 then
+					pending[sec] = pending[sec] - take
+					need = need - take
+					g.need[sec] = need
+					got[#got + 1] = { sec, take }
+				end
+				if need > 0 then open = true end
+			end
+			if #got > 0 then
+				blocks[#blocks + 1] = { kind = "group", gkind = g.gkind, name = g.name, sec = g.sec, parts = got }
+			end
+			if open then kept[#kept + 1] = g end
+		end
+	end
+	S.groups = kept
+
+	for i = 1, #S.pending_order do
+		local key = S.pending_order[i]
+		local n = pending[key]
+		if n and n > 0 then
+			local info = S.pending_info[key]
+			blocks[#blocks + 1] = { kind = "row", sec = info.sec, n = n, variant = info.variant }
+		end
+	end
+
+	S.pending = {}
+	S.pending_order = {}
+	S.pending_info = {}
+	return blocks
+end
+
+------------------------------------------------------------------------
+-- Display model (queue)
+-- A view block is {key, lines = {{text, part, sec, icon_tex, t_show}},
+-- t_end, batch}. Lines wait in the view (t_show == nil) until a slot is
+-- free; tick() reveals them one by one in FIFO order. A block's display
+-- time counts from the reveal of its last line, so a group leaves together.
+-- Row blocks also keep sec and n so repeated pickups merge into one row.
+------------------------------------------------------------------------
+function fmt_row(name, n)
+	if n > 1 then
+		return name .. " x" .. n
+	end
+	return name
+end
+
+local function next_key(S, prefix)
+	S.seq = S.seq + 1
+	return prefix .. S.seq
+end
+
+-- Lines for a group block, truncated to at most `maxl` lines.
+local function group_lines(b, cfg, maxl)
+	local suffix = (b.gkind == "dis") and cfg.str.dis or cfg.str.strip
+	local lines = { { text = b.name .. " - " .. suffix, part = false, sec = b.sec } }
+	local parts = b.parts
+	local shown = #parts
+	if 1 + #parts > maxl then
+		shown = max(maxl - 2, 0)
+	end
+	for i = 1, shown do
+		local p = parts[i]
+		lines[#lines + 1] = { text = "- " .. fmt_row(cfg.name_of(p[1]), p[2]), part = true, sec = p[1] }
+	end
+	if shown < #parts and maxl >= 2 then
+		lines[#lines + 1] = { text = "- " .. string.format(cfg.str.more, #parts - shown), part = true }
+	end
+	return lines
+end
+
+local function find_block(S, key)
+	for i = 1, #S.view do
+		if S.view[i].key == key then return i end
+	end
+end
+
+local function text_lines(b)
+	local out = {}
+	for j = 1, #b.lines do
+		local l = b.lines[j]
+		out[j] = { text = l.text, part = l.part and true or false, sec = l.sec, icon_tex = l.icon_tex }
+	end
+	return out
+end
+
+-- Row text: label (quest money) or item name, optional variant ("73%"),
+-- optional prefix ("- " for handed-in items), then " xN".
+local function row_text(b, n, cfg)
+	local base = b.label or cfg.name_of(b.sec)
+	if b.variant then base = base .. " " .. b.variant end
+	return (b.prefix or "") .. fmt_row(base, n)
+end
+
+local function block_waiting(b)
+	local ls = b.lines
+	return ls[#ls].t_show == nil
+end
+
+-- Index of the first block that still has a waiting line (or #view + 1).
+local function first_waiting_index(S)
+	for i = 1, #S.view do
+		if block_waiting(S.view[i]) then return i end
+	end
+	return #S.view + 1
+end
+
+local function next_batch(S)
+	S.batch_seq = (S.batch_seq or 0) + 1
+	return S.batch_seq
+end
+
+-- Adds one batch of blocks (from flush, quest hooks or the preview) to the
+-- queue. Nothing is revealed here; tick() does that.
+function push(S, blocks, now, cfg)
+	local maxl = cfg.max_lines
+	S.max_lines = maxl
+	S.stagger_ms = cfg.stagger_ms or 0
+	S.duration_ms = cfg.duration_ms
+	local batch = next_batch(S)
+
+	for i = 1, #blocks do
+		local b = blocks[i]
+		if b.kind == "row" then
+			local key = b.key
+			if not key then
+				key = b.label and next_key(S, "lbl:") or ("row:" .. b.sec .. (b.variant and ("@" .. b.variant) or ""))
+			end
+			local idx = find_block(S, key)
+			if idx then
+				local v = S.view[idx]
+				v.n = v.n + b.n
+				local l = v.lines[1]
+				l.text = row_text(b, v.n, cfg)
+				if l.t_show then
+					-- Visible: restart its timer and make it the newest visible
+					-- block (just before the first waiting one).
+					table.remove(S.view, idx)
+					v.t_end = now + S.duration_ms
+					v.batch = next_batch(S)
+					table.insert(S.view, first_waiting_index(S), v)
+				end
+			else
+				S.view[#S.view + 1] = {
+					key = key, sec = b.sec, n = b.n, t_end = HUGE, batch = batch,
+					lines = { { text = row_text(b, b.n, cfg), part = b.dim and true or false,
+						sec = b.sec, icon_tex = b.icon_tex } },
+				}
+			end
+		elseif b.kind == "group" or b.kind == "text" then
+			local ls = (b.kind == "group") and group_lines(b, cfg, maxl) or text_lines(b)
+			if #ls > 0 then
+				S.view[#S.view + 1] = { key = next_key(S, "blk:"), lines = ls, t_end = HUGE, batch = batch }
+			end
+		end
+	end
+end
+
+-- Runs every frame while a popup is visible: compacts in place, no allocation.
+function expire(S, now)
+	local view = S.view
+	local n, j = #view, 0
+	for i = 1, n do
+		local b = view[i]
+		if b.t_end > now then
+			j = j + 1
+			view[j] = b
+		end
+	end
+	for i = j + 1, n do
+		view[i] = nil
+	end
+	return j < n
+end
+
+-- Display time for a block whose last line is revealed now. When more
+-- lines are waiting for a slot than fit on screen, it shrinks so a long
+-- queue drains faster (never below MIN_BUSY_MS).
+local function display_time(S, waiting)
+	local d, maxl = S.duration_ms or 2000, S.max_lines or 8
+	if waiting > maxl then
+		-- never longer than the normal display time (short durations)
+		return min(d, max(MIN_BUSY_MS, d * maxl / waiting))
+	end
+	return d
+end
+
+-- Per-frame step while visible: expires blocks, then reveals waiting lines
+-- in FIFO order while fewer than max_lines are showing and the one-by-one
+-- delay has passed. Returns true when the layout must be rebuilt.
+function tick(S, now)
+	local changed = expire(S, now)
+	local view, maxl = S.view, S.max_lines or 8
+	-- vis_incomplete: visible lines of blocks still revealing (t_end HUGE).
+	-- If every visible line is such a line (max_lines was lowered while a big
+	-- group was half shown), keep revealing that group so it can finish and
+	-- leave; otherwise the queue would lock up for good.
+	local visible, waiting_total, vis_incomplete = 0, 0, 0
+	for i = 1, #view do
+		local b = view[i]
+		local ls = b.lines
+		for j = 1, #ls do
+			if ls[j].t_show then
+				visible = visible + 1
+				if b.t_end == HUGE then vis_incomplete = vis_incomplete + 1 end
+			else
+				waiting_total = waiting_total + 1
+			end
+		end
+	end
+	local stagger = S.stagger_ms or 0
+	while waiting_total > 0 and (visible < maxl or vis_incomplete >= visible)
+		and now >= S.last_reveal + stagger do
+		-- first waiting line in FIFO order
+		local b, l
+		for i = 1, #view do
+			local ls = view[i].lines
+			for j = 1, #ls do
+				if not ls[j].t_show then b, l = view[i], ls[j]; break end
+			end
+			if l then break end
+		end
+		l.t_show = now
+		S.last_reveal = now
+		visible = visible + 1
+		waiting_total = waiting_total - 1
+		changed = true
+		if block_waiting(b) then
+			vis_incomplete = vis_incomplete + 1
+		else
+			-- Its earlier lines are no longer "incomplete".
+			vis_incomplete = vis_incomplete - (#b.lines - 1)
+			-- Lines behind this block that will not fit in the free slots.
+			local waiting = max(0, waiting_total - max(0, maxl - visible))
+			b.t_end = now + display_time(S, waiting)
+		end
+		if stagger > 0 then break end
+	end
+	return changed
+end
+
+-- Holds all timers: block ends, revealed lines and the one-by-one delay.
+function pause(S, dt)
+	if S.last_reveal > -HUGE then S.last_reveal = S.last_reveal + dt end
+	for i = 1, #S.view do
+		local b = S.view[i]
+		if b.t_end < HUGE then b.t_end = b.t_end + dt end
+		for j = 1, #b.lines do
+			local l = b.lines[j]
+			if l.t_show then l.t_show = l.t_show + dt end
+		end
+	end
+end
+
+function is_empty(S)
+	return #S.view == 0
+end
+
+-- Entry animation progress of a line, 0..1.
+function anim_p(line, now, anim_ms)
+	if not anim_ms or anim_ms <= 0 then return 1 end
+	local p = (now - (line.t_show or now)) / anim_ms
+	if p > 1 then return 1 end
+	if p < 0 then return 0 end
+	return p
+end
+
+-- Lines in top-to-bottom order. grow_up: newest batch at the bottom
+-- (nearest an anchor below); otherwise newest batch at the top. Inside a
+-- batch the order is always as pushed, and the header of a block always
+-- comes first. With `now`, only revealed lines are returned.
+function lines(S, grow_up, now)
+	local out = {}
+	local view = S.view
+	local function emit(b)
+		for j = 1, #b.lines do
+			local l = b.lines[j]
+			if not now or (l.t_show and l.t_show <= now) then
+				out[#out + 1] = { text = l.text, part = l.part, sec = l.sec, icon_tex = l.icon_tex,
+					t_show = l.t_show, block = b }
+			end
+		end
+	end
+	if grow_up then
+		for i = 1, #view do emit(view[i]) end
+	else
+		-- Blocks of one batch are contiguous in the view: walk batches
+		-- newest first, each batch front to back.
+		local i = #view
+		while i >= 1 do
+			local j = i
+			while j > 1 and view[j - 1].batch == view[i].batch do j = j - 1 end
+			for k = j, i do emit(view[k]) end
+			i = j - 1
+		end
+	end
+	return out
+end
+
+function alpha(b, now)
+	local a = (b.t_end - now) / FADE_MS
+	if a > 1 then return 1 end
+	if a < 0 then return 0 end
+	return a
+end
+
+------------------------------------------------------------------------
+-- Safe function wrapper for hooks into other mods.
+-- before/after run in pcall and can never break the original call;
+-- orig runs unprotected and all its return values are passed through.
+-- on_error (optional) receives the error of a failed before/after.
+------------------------------------------------------------------------
+local function pack(...)
+	return { n = select("#", ...), ... }
+end
+
+local function guarded(fn, on_error, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok and on_error then
+		pcall(on_error, err)
+	end
+end
+
+function wrap(orig, before, after, on_error)
+	return function(...)
+		if before then guarded(before, on_error, ...) end
+		local r = pack(orig(...))
+		if after then guarded(after, on_error, ...) end
+		return unpack(r, 1, r.n)
+	end
+end
+
+-- Wrapper for hooks that may take over a call (quest item / money news).
+-- handler(...) runs in pcall; when it returns true the original is skipped.
+-- If it returns anything else, or errors (reported to on_error), the
+-- original runs unchanged and its results are passed through, so the player
+-- never loses the game's own message because of us.
+function wrap_replace(orig, handler, on_error)
+	return function(...)
+		local ok, handled = pcall(handler, ...)
+		if not ok then
+			if on_error then pcall(on_error, handled) end
+		elseif handled == true then
+			return
+		end
+		return orig(...)
+	end
+end

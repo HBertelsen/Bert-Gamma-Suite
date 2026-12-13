@@ -1,0 +1,719 @@
+--[[
+	Lightweight Loot Popups - engine glue
+	Shows a short text popup of looted items (incl. auto-disassembly and
+	field strip as item + parts). All decisions live in llp_core.script;
+	this file only wires engine callbacks, hooks and the HUD window.
+
+	Cost when idle: no per-frame callback at all. The HUD window is in the
+	HUD render list only while something is visible.
+--]]
+
+local C = llp_core
+
+------------------------------------------------------------------------
+-- Options
+------------------------------------------------------------------------
+local DEF = {
+	enabled   = true,
+	pos_x     = 50,
+	pos_y     = 75,
+	align     = "center",
+	grow      = "up",
+	color     = "beige",
+	r         = 240,
+	g         = 217,
+	b         = 182,
+	font      = "graffiti22",
+	duration  = 2.0,
+	max_lines = 8,
+	groups    = true,
+	shadow    = true,
+	icons     = true,
+	icon_size = 100,
+	stagger    = true,
+	stagger_ms = 120,
+	anim       = "slide",
+	anim_ms    = 150,
+	quest_items = true,
+	debug_log   = false,
+}
+
+local COLORS = {
+	beige = { 240, 217, 182 }, -- same as Anomaly's gameplay_notification
+	white = { 255, 255, 255 },
+	pickup = { 255, 232, 208 }, -- the game's bottom pickup popup (showcase_notification)
+}
+
+-- Game fonts with line heights in 1024x768 UI units. graffiti22 is the font
+-- of Anomaly's location popup (gameplay_notification).
+local FONTS = {
+	graffiti19  = { h = 21, get = function() return GetFontGraffiti19Russian() end },
+	graffiti22  = { h = 24, get = function() return GetFontGraffiti22Russian() end },
+	graffiti32  = { h = 34, get = function() return GetFontGraffiti32Russian() end },
+	graffiti50  = { h = 52, get = function() return GetFontGraffiti50Russian() end },
+	letterica16 = { h = 18, get = function() return GetFontLetterica16Russian() end },
+	letterica18 = { h = 20, get = function() return GetFontLetterica18Russian() end },
+	letterica25 = { h = 27, get = function() return GetFontLetterica25() end },
+}
+-- v1.0 option values, converted on load (see load_options)
+local FONT_ALIAS = { small = "letterica16", normal = "graffiti22", large = "graffiti32" }
+
+local POOL         = 14   -- lines created once (max of the max_lines option)
+local PART_ALPHA   = 0.75 -- part lines under a group header are a bit fainter
+local ALIGN_LEFT   = 0    -- CGameFont alignment; lines are placed from measured widths
+local ICON_GAP     = 4    -- UI units between icon and text
+local ICON_MAX_AR  = 2    -- widest icon: 2 x its height
+local SHADOW_OFF   = 1    -- shadow offset in UI units (right and down)
+local SHADOW_ALPHA = 200  -- shadow opacity at full text alpha
+local STALL_MS     = 1000 -- an Update gap this long means we were not rendered (menu/loading)
+local SLIDE_PX     = 24   -- slide-in distance in UI units
+local MONEY_ICON   = "ui_inGame2_Dengi_polucheni" -- the game's money news icon
+local NEWS_ICON_AR = 83 / 47 -- PDA news icons are 83x47
+
+opt = {}  -- current options (public)
+HUD = nil -- the window instance (public)
+
+local S = C.new_state()
+local looter_key = nil
+local str = { dis = "disassembled", strip = "field stripped", more = "+ %d more",
+	money_in = "+%d RU", money_out = "-%d RU" }
+local names = {}
+local icon_info = {} -- [sec] = {tex, x1, y1, x2, y2} or false (no icon)
+local pelt_cache = {} -- [sec] = true/false
+local pending_pelts = {} -- { {id, sec}, ... } taken, condition read at flush
+local show -- forward declaration: used by hooks above its definition
+
+local function get_option(k)
+	if ui_mcm then
+		local v = ui_mcm.get("llp_loot_popups/" .. k)
+		if v ~= nil then return v end
+	end
+	return DEF[k]
+end
+
+local function name_of(sec)
+	local n = names[sec]
+	if not n then
+		n = ui_item.get_sec_name(sec)
+		if not n or n == "" then
+			n = sec -- no inv_name: show the section id rather than a blank line
+		end
+		names[sec] = n
+	end
+	return n
+end
+
+-- Inventory icon of a section, from the game's own icon textures (cached).
+local function get_icon(sec)
+	local info = icon_info[sec]
+	if info == nil then
+		info = false
+		local ok, tex = pcall(utils_xml.get_icons_texture, sec)
+		if ok and tex then
+			local ok2, x1, y1, x2, y2 = pcall(utils_xml.get_item_axis, sec, nil, true)
+			if ok2 and x1 and x2 > x1 and y2 > y1 then
+				info = { tex = tex, x1 = x1, y1 = y1, x2 = x2, y2 = y2 }
+			end
+		end
+		icon_info[sec] = info
+	end
+	return info
+end
+
+-- Pelts (hide_boar, hide_pseudodog, ...) show their quality per row.
+local function is_pelt(sec)
+	local v = pelt_cache[sec]
+	if v == nil then
+		v = (sec:match("^hide_") ~= nil) and (sec:match("_absorbation$") == nil)
+			and (ini_sys:r_string_ex(sec, "inv_name") ~= nil)
+		pelt_cache[sec] = v
+	end
+	return v
+end
+
+local function ui_mode()
+	local g = ui_inventory and ui_inventory.GUI
+	if g and g:IsShown() then
+		return g.mode
+	end
+	-- Mutant skinning window: everything taken while it is open is loot.
+	local m = ui_mutant_loot and ui_mutant_loot.GUI
+	if m and m:IsShown() then
+		return "loot"
+	end
+	return nil
+end
+
+local function push_cfg()
+	return {
+		duration_ms = opt.duration * 1000,
+		max_lines = opt.max_lines,
+		stagger_ms = opt.stagger and opt.stagger_ms or 0,
+		name_of = name_of,
+		str = str,
+	}
+end
+
+------------------------------------------------------------------------
+-- Hooks into disassembly and field strip (see PLAN.md)
+-- Each hook calls the original unchanged; our part runs in pcall.
+------------------------------------------------------------------------
+local hooked = false
+
+-- Errors in our capture code never reach the hooked function; they are
+-- written to the xray log once per hook so they can still be found.
+local function reporter(hook_name)
+	local told = false
+	return function(err)
+		if not told then
+			told = true
+			printf("! [llp_loot_popups] %s hook error (further errors suppressed): %s", hook_name, tostring(err))
+		end
+	end
+end
+
+function install_hooks()
+	if hooked then return end
+	hooked = true
+
+	-- Display name -> section, so a disassembly group header gets its icon.
+	if item_parts and item_parts.func_disassembly then
+		item_parts.func_disassembly = C.wrap(item_parts.func_disassembly, function(obj)
+			if opt.enabled and opt.groups and obj then
+				local sec = obj:section()
+				C.dis_item(S, sec, ui_item.get_sec_name(sec))
+			end
+		end, nil, reporter("func_disassembly"))
+	end
+
+	if item_parts and item_parts.create_disassemble_list then
+		item_parts.create_disassemble_list = C.wrap(item_parts.create_disassemble_list, function(t)
+			if opt.enabled and opt.groups and type(t) == "table" then
+				C.dis_list(S, t)
+			end
+		end, nil, reporter("create_disassemble_list"))
+	end
+
+	if actor_menu and actor_menu.set_item_news then
+		actor_menu.set_item_news = C.wrap(actor_menu.set_item_news, function(color, type_m, text, name)
+			if opt.enabled and opt.groups and type(name) == "string" then
+				C.dis_news(S, text, name, time_global(), ui_mode())
+			end
+		end, nil, reporter("set_item_news"))
+	end
+
+	local jr = zzzz_arti_jamming_repairs
+	if jr and jr.act_fieldstrip and jr.remove_part then
+		jr.act_fieldstrip = C.wrap(jr.act_fieldstrip, function(id)
+			if opt.enabled and opt.groups then
+				local wpn = id and level.object_by_id(id)
+				if wpn then
+					local sec = wpn:section()
+					C.strip_begin(S, id, name_of(sec), sec)
+				end
+			end
+		end, function()
+			C.strip_end(S)
+		end, reporter("act_fieldstrip"))
+
+		jr.remove_part = C.wrap(jr.remove_part, function(part, part_con)
+			if opt.enabled and opt.groups and part_con and part_con[part] and part_con[part] ~= -1 then
+				C.strip_part(S, part, time_global(), ui_mode())
+			end
+		end, nil, reporter("remove_part"))
+	end
+end
+
+-- Mutant skinning creates the parts directly in the actor's inventory.
+-- ui_mutant_loot.start runs both for the loot window and for FDDA's
+-- "loot all" (no window), so it opens a timed loot context.
+local loot_hooked = false
+
+function install_loot_hooks()
+	if loot_hooked then return end
+	loot_hooked = true
+
+	-- Quest rewards, handed-in items and money: shown in the popup instead of
+	-- the PDA chat. While talking the game's own dialog line is kept (the
+	-- original runs) and the popup shows after the dialog closes.
+	local function talking()
+		return db.actor and db.actor.is_talking and db.actor:is_talking() or false
+	end
+	if news_manager and news_manager.relocate_item then
+		news_manager.relocate_item = C.wrap_replace(news_manager.relocate_item, function(actor, typ, sec, amount)
+			if not (opt.enabled and opt.quest_items and HUD and sec) then return false end
+			if not ini_sys:section_exist(sec) then return false end
+			-- If our popup can't be seen right now (zoom, HUD off) keep the
+			-- game's own message, so the player never loses it.
+			local t = talking()
+			if not t and not main_hud_shown() then return false end
+			local out = (typ == "out")
+			show({ {
+				kind = "row", sec = sec, n = amount or 1,
+				key = (out and "q:out:" or "q:in:") .. sec,
+				prefix = out and "- " or nil, dim = out or nil,
+			} }, time_global())
+			return not t
+		end, reporter("relocate_item"))
+	end
+	if news_manager and news_manager.relocate_money then
+		news_manager.relocate_money = C.wrap_replace(news_manager.relocate_money, function(actor, typ, amount)
+			if not (opt.enabled and opt.quest_items and HUD and amount) then return false end
+			local t = talking()
+			if not t and not main_hud_shown() then return false end
+			local fmt = (typ == "out") and str.money_out or str.money_in
+			show({ {
+				kind = "row", n = 1, label = string.format(fmt, math.floor(amount)), icon_tex = MONEY_ICON,
+			} }, time_global())
+			return not t
+		end, reporter("relocate_money"))
+	end
+
+	-- Diagnostic: log the game's HUD messages to find the source of the
+	-- after-pickup popup. No effect unless "Log game HUD messages" is on.
+	if actor_menu and actor_menu.set_msg then
+		actor_menu.set_msg = C.wrap(actor_menu.set_msg, function(typ, msg)
+			if opt.debug_log then printf("[llp] HUD set_msg(%s): %s", tostring(typ), tostring(msg)) end
+		end, nil, reporter("set_msg"))
+	end
+	if news_manager and news_manager.send_tip then
+		news_manager.send_tip = C.wrap(news_manager.send_tip, function(actor, text)
+			if opt.debug_log then printf("[llp] HUD send_tip: %s", tostring(text)) end
+		end, nil, reporter("send_tip"))
+	end
+	if actor_menu and actor_menu.set_item_news then
+		actor_menu.set_item_news = C.wrap(actor_menu.set_item_news, function(color, type_m, text)
+			if opt.debug_log then printf("[llp] HUD set_item_news(%s): %s", tostring(type_m), tostring(text)) end
+		end, nil, reporter("set_item_news_log"))
+	end
+	if ui_mutant_loot and ui_mutant_loot.start then
+		ui_mutant_loot.start = C.wrap(ui_mutant_loot.start, function()
+			if opt.enabled then
+				C.open_ctx(S, time_global())
+			end
+		end, nil, reporter("ui_mutant_loot.start"))
+	end
+end
+
+------------------------------------------------------------------------
+-- HUD window
+------------------------------------------------------------------------
+class "LlpHud" (CUIScriptWnd)
+
+function LlpHud:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self.xml = CScriptXmlInit()
+	self.xml:ParseFile("llp_loot_popups.xml")
+	-- Created once, in draw order: shadows under icons under text.
+	self.shadows, self.icons, self.rows = {}, {}, {}
+	for i = 1, POOL do
+		self.shadows[i] = self.xml:InitTextWnd("llp_line", self)
+		self.shadows[i]:Show(false)
+	end
+	for i = 1, POOL do
+		self.icons[i] = self.xml:InitStatic("llp_icon", self)
+		self.icons[i]:Show(false)
+	end
+	for i = 1, POOL do
+		self.rows[i] = self.xml:InitTextWnd("llp_line", self)
+		self.rows[i]:Show(false)
+	end
+	self.vis, self.svis, self.ivis = {}, {}, {} -- [i] = element currently shown
+	self.acache = {}   -- [i] = last alpha applied to slot i
+	self.line_of = {}  -- [i] = core line drawn in slot i
+	self.has_icon = {} -- [i] = slot i has an icon
+	self.icon_sec = {} -- [i] = section whose texture is set on icon i
+	self.base = {}     -- [i] = {tx, ty, ix, iy} resting positions of slot i
+	self.ocache = {}   -- [i] = slide offset currently applied to slot i
+	self.used = 0
+	self.attached = false
+	self.detach_pending = false
+	self.last_now = time_global()
+	self:ApplyStyle()
+end
+
+function LlpHud:ApplyStyle()
+	local f = FONTS[opt.font] or FONTS.graffiti22
+	self.line_h = f.h
+	local font = f.get()
+	for i = 1, POOL do
+		for _, t in ipairs({ self.rows[i], self.shadows[i] }) do
+			t:SetFont(font)
+			t:SetTextAlignment(ALIGN_LEFT)
+			t:SetWndSize(vector2():set(600, f.h))
+		end
+	end
+	self.color = COLORS[opt.color] or { opt.r, opt.g, opt.b }
+	self:Relayout()
+end
+
+local function set_shown(el, cache, i, want)
+	if cache[i] ~= want then
+		el:Show(want)
+		cache[i] = want
+	end
+end
+
+-- Measures every visible line and places shadow, icon and text so that
+-- icon + text are aligned together as one unit. Runs only when the list
+-- changes, never per frame.
+function LlpHud:Relayout()
+	local up = (opt.grow == "up")
+	local ls = C.lines(S, up, time_global())
+	local n = math.min(#ls, POOL)
+	local h = self.line_h
+	local X = opt.pos_x / 100 * 1024
+	local y0 = opt.pos_y / 100 * 768
+	local ih = h * (opt.icon_size or 100) / 100
+	local ratio = utils_xml.screen_ratio()
+	for i = 1, POOL do
+		self.acache[i] = nil
+		self.ocache[i] = 0
+		if i <= n then
+			local l = ls[i]
+			local t, sh, ic = self.rows[i], self.shadows[i], self.icons[i]
+			t:SetText(l.text)
+			t:AdjustWidthToText()
+			local tw = t:GetWidth()
+			sh:SetText(l.text)
+			sh:AdjustWidthToText()
+
+			-- Icon: an item icon (section) or a plain game texture (money).
+			local info, tex_only = nil, nil
+			if opt.icons then
+				if l.icon_tex then
+					tex_only = l.icon_tex
+				elseif l.sec then
+					info = get_icon(l.sec)
+				end
+			end
+			local iw, lih = 0, ih
+			if info then
+				-- Keep the icon's aspect: very long items (rifles) are capped
+				-- at ICON_MAX_AR x the line height wide and shrink in height.
+				local ar = (info.x2 - info.x1) / (info.y2 - info.y1)
+				if ar > ICON_MAX_AR then
+					lih = ih * ICON_MAX_AR / ar
+				end
+				iw = lih * ar * ratio
+			elseif tex_only then
+				iw = ih * NEWS_ICON_AR * ratio
+			end
+			-- The text is aligned on its own width, so every line's text lines
+			-- up; the icon hangs to the left of the text.
+			local tx = X
+			if opt.align == "center" then
+				tx = X - tw / 2
+			elseif opt.align == "right" then
+				tx = X - tw
+			end
+			local ix = tx - ICON_GAP - iw
+			local y = up and (y0 - (n - i + 1) * h) or (y0 + (i - 1) * h)
+			local iy = y + (h - lih) / 2
+			self.base[i] = { tx = tx, ty = y, ix = ix, iy = iy }
+
+			t:SetWndPos(vector2():set(tx, y))
+			sh:SetWndPos(vector2():set(tx + SHADOW_OFF, y + SHADOW_OFF))
+			if info or tex_only then
+				local key = tex_only and ("tex:" .. tex_only) or l.sec
+				if self.icon_sec[i] ~= key then
+					if tex_only then
+						ic:InitTexture(tex_only)
+					else
+						ic:InitTexture(info.tex)
+						ic:SetTextureRect(Frect():set(info.x1, info.y1, info.x2, info.y2))
+					end
+					ic:SetStretchTexture(true)
+					self.icon_sec[i] = key
+				end
+				ic:SetWndSize(vector2():set(iw, lih))
+				ic:SetWndPos(vector2():set(ix, iy))
+				self.has_icon[i] = true
+			else
+				self.has_icon[i] = false
+				set_shown(ic, self.ivis, i, false)
+			end
+			if not opt.shadow then
+				set_shown(sh, self.svis, i, false)
+			end
+			self.line_of[i] = l
+		else
+			self.line_of[i] = nil
+			self.has_icon[i] = false
+			set_shown(self.rows[i], self.vis, i, false)
+			set_shown(self.shadows[i], self.svis, i, false)
+			set_shown(self.icons[i], self.ivis, i, false)
+		end
+	end
+	self.used = n
+end
+
+function LlpHud:Attach()
+	if not self.attached then
+		get_hud():AddDialogToRender(self)
+		self.attached = true
+		self.last_now = time_global()
+	end
+end
+
+function LlpHud:HideAll()
+	for i = 1, POOL do
+		set_shown(self.rows[i], self.vis, i, false)
+		set_shown(self.shadows[i], self.svis, i, false)
+		set_shown(self.icons[i], self.ivis, i, false)
+	end
+end
+
+local function detach_now()
+	if HUD then
+		HUD.detach_pending = false
+		if HUD.attached and C.is_empty(S) then
+			HUD:HideAll()
+			get_hud():RemoveDialogToRender(HUD)
+			HUD.attached = false
+		end
+	end
+	return true
+end
+
+function LlpHud:Update()
+	CUIScriptWnd.Update(self)
+
+	local now = time_global()
+	local dt = now - self.last_now
+	self.last_now = now
+
+	-- Inventory, loot window, PDA or dialog open: hide and hold the timers.
+	-- A long gap between updates means we were not rendered (menu, loading):
+	-- hold the timers for that too, so nothing expires unseen.
+	local pause = (actor_menu.last_mode ~= 0) or (pda.dialog_closed ~= true) or Check_UI()
+	if (pause or dt >= STALL_MS) and dt > 0 then
+		C.pause(S, dt)
+	end
+
+	-- Something expired or the next line is due: rebuild the layout.
+	if C.tick(S, now) then
+		self:Relayout()
+	end
+
+	-- Scope zoom or hud_draw off: hide, but let the timers run.
+	local hidden = pause or not main_hud_shown()
+	local col = self.color
+	local anim = opt.anim
+	local dir = (opt.align == "right") and 1 or -1
+	for i = 1, self.used do
+		local t, sh, ic = self.rows[i], self.shadows[i], self.icons[i]
+		if hidden then
+			set_shown(t, self.vis, i, false)
+			set_shown(sh, self.svis, i, false)
+			set_shown(ic, self.ivis, i, false)
+		else
+			local l = self.line_of[i]
+			local p = (anim ~= "none") and C.anim_p(l, now, opt.anim_ms) or 1
+			local a = C.alpha(l.block, now) * (l.part and PART_ALPHA or 1) * p
+			local off = (anim == "slide") and ((1 - p) * SLIDE_PX * dir) or 0
+			if off ~= self.ocache[i] then
+				local b = self.base[i]
+				t:SetWndPos(vector2():set(b.tx + off, b.ty))
+				sh:SetWndPos(vector2():set(b.tx + off + SHADOW_OFF, b.ty + SHADOW_OFF))
+				if self.has_icon[i] then
+					ic:SetWndPos(vector2():set(b.ix + off, b.iy))
+				end
+				self.ocache[i] = off
+			end
+			if a ~= self.acache[i] then
+				t:SetTextColor(GetARGB(math.floor(255 * a), col[1], col[2], col[3]))
+				if opt.shadow then
+					sh:SetTextColor(GetARGB(math.floor(SHADOW_ALPHA * a), 0, 0, 0))
+				end
+				if self.has_icon[i] then
+					ic:SetTextureColor(GetARGB(math.floor(255 * a), 255, 255, 255))
+				end
+				self.acache[i] = a
+			end
+			set_shown(t, self.vis, i, true)
+			set_shown(sh, self.svis, i, opt.shadow and true or false)
+			set_shown(ic, self.ivis, i, self.has_icon[i] and true or false)
+		end
+	end
+
+	-- Never remove ourselves from the render list inside our own Update.
+	if C.is_empty(S) and self.attached and not self.detach_pending then
+		self.detach_pending = true
+		CreateTimeEvent("llp_loot_popups", "detach", 0, detach_now)
+	end
+end
+
+------------------------------------------------------------------------
+-- Showing blocks
+------------------------------------------------------------------------
+show = function(blocks, now)
+	if not HUD or #blocks == 0 then return end
+	C.push(S, blocks, now, push_cfg())
+	C.tick(S, now)
+	HUD:Relayout()
+	HUD:Attach()
+end
+
+-- A skinned pelt is spawned at 100% and itms_manager sets its real condition
+-- on the next actor update, after actor_on_item_take. So read it at flush,
+-- DEBOUNCE_MS later. A pelt that is gone by then gets no percentage.
+local function add_pelts()
+	for i = 1, #pending_pelts do
+		local p = pending_pelts[i]
+		local obj = level.object_by_id(p[1])
+		local variant = obj and (math.floor(obj:condition() * 100 + 0.5) .. "%") or nil
+		C.add_loot(S, p[2], 1, variant)
+		pending_pelts[i] = nil
+	end
+end
+
+local function do_flush()
+	local now = time_global()
+	add_pelts()
+	show(C.flush(S, now), now)
+	return true
+end
+
+-- Debounce: every new pickup restarts the wait. Remove + create keeps this
+-- robust even if a save/load replaced the time event queue.
+local function schedule_flush()
+	RemoveTimeEvent("llp_loot_popups", "flush")
+	CreateTimeEvent("llp_loot_popups", "flush", C.DEBOUNCE_MS / 1000, do_flush)
+end
+
+function preview()
+	if not (HUD and db.actor and opt.enabled) then return end
+	local tr = game.translate_string
+	show({
+		{ kind = "text", lines = { { text = tr("st_llp_preview_1") } } },
+		{ kind = "row", sec = "bandage", n = 3 },
+		{ kind = "row", sec = "medkit", n = 1 },
+	}, time_global())
+end
+
+------------------------------------------------------------------------
+-- Options loading
+------------------------------------------------------------------------
+local function options_signature()
+	local parts = {}
+	for k in pairs(DEF) do parts[#parts + 1] = k .. "=" .. tostring(opt[k]) end
+	table.sort(parts)
+	return table.concat(parts, ";")
+end
+
+function load_options()
+	for k in pairs(DEF) do
+		opt[k] = get_option(k)
+	end
+
+	-- v1.0 stored small/normal/large. Convert and store the new name, so the
+	-- MCM list shows (and on OK keeps) the font that is actually drawn.
+	local new_font = FONT_ALIAS[opt.font]
+	if new_font then
+		opt.font = new_font
+		if ui_mcm and ui_mcm.set then
+			pcall(ui_mcm.set, "llp_loot_popups/font", new_font)
+		end
+	end
+
+	-- Autolooter's key, read from its public MCM setting. Without
+	-- Autolooter there is no key context (F-pickup and loot window still work).
+	looter_key = nil
+	if z_auto_looter then
+		looter_key = (ui_mcm and ui_mcm.get("auto_looter/looter_key"))
+			or (z_auto_looter.config and z_auto_looter.config.looter_key)
+			or DIK_keys.DIK_LMENU
+	end
+
+	local tr = game.translate_string
+	str = { dis = tr("st_llp_disassembled"), strip = tr("st_llp_stripped"), more = tr("st_llp_more"),
+		money_in = tr("st_llp_money_in"), money_out = tr("st_llp_money_out") }
+
+	if opt.groups then
+		install_hooks()
+	end
+	install_loot_hooks()
+	if HUD then
+		HUD:ApplyStyle()
+	end
+end
+
+------------------------------------------------------------------------
+-- Callbacks
+------------------------------------------------------------------------
+local function actor_on_first_update()
+	S = C.new_state()
+	pending_pelts = {}
+	C.set_ready_at(S, time_global() + C.LOAD_GUARD_MS)
+	load_options()
+	if not HUD then
+		HUD = LlpHud()
+	end
+	HUD.detach_pending = false
+end
+
+local function actor_on_item_before_pickup(item)
+	if item and opt.enabled then
+		C.mark_pickup(S, item:id())
+	end
+end
+
+local function actor_on_item_take(item)
+	if not (item and HUD and opt.enabled) then return end
+	local sec = item:section()
+	if C.is_excluded(sec) then return end
+	if not C.classify(S, item:id(), time_global(), ui_mode()) then return end
+	local n, variant = 1, nil
+	if IsAmmo(item) then
+		n = item:ammo_get_count()
+	elseif is_pelt(sec) then
+		pending_pelts[#pending_pelts + 1] = { item:id(), sec }
+		schedule_flush()
+		return
+	end
+	C.add_loot(S, sec, n, variant)
+	schedule_flush()
+end
+
+local function on_key_press(key)
+	if opt.enabled and looter_key and key == looter_key then
+		C.open_ctx(S, time_global())
+	end
+end
+
+local function GUI_on_hide(name)
+	if name == "UIMutantLoot" and opt.enabled then
+		-- Parts taken with the last click arrive just after the window closes.
+		C.open_ctx(S, time_global())
+	end
+end
+
+local function on_option_change()
+	local before = options_signature()
+	load_options()
+	if options_signature() ~= before then
+		preview()
+	end
+end
+
+local function actor_on_net_destroy()
+	if HUD then
+		if HUD.attached then
+			get_hud():RemoveDialogToRender(HUD)
+		end
+		HUD = nil
+	end
+	S = C.new_state()
+	pending_pelts = {}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_item_before_pickup", actor_on_item_before_pickup)
+	RegisterScriptCallback("actor_on_item_take", actor_on_item_take)
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("GUI_on_hide", GUI_on_hide)
+end
