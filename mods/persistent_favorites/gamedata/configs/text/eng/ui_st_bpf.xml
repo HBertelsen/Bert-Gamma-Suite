@@ -19,6 +19,6 @@
 		<text>Clear the saved list (tick, then Apply)</text>
 	</string>
 	<string id="ui_mcm_persistent_favorites_clear_desc">
-		<text>Empties the shared list. The marks in this run stay until you change them.</text>
+		<text>Removes every kept favorite and junk mark: from the saved list and from this run.</text>
 	</string>
 </string_table>

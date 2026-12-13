@@ -7,7 +7,9 @@
 	  its right-click menu and the Indirect Parts Favoriter all call them through the module,
 	  so the wrapper sees every change;
 	- after a save loads or a new game starts, SortingPlus's lists are set to the file's;
-	- the first time (no file yet), the file is filled from the save that is loaded.
+	- a save the addon has not lined up yet (made before it was installed, or while that
+	  kind was switched off) keeps its marks: they are added to the file first. The save
+	  remembers which kinds were lined up (bpf_seen_fav, bpf_seen_junk in its data).
 --]]
 
 FILE = "bpf_favorites.txt"
@@ -38,13 +40,24 @@ local function save()
 	if S then bpf_store.write(path(), S) end
 end
 
+local SWITCH = { fav = "favorites", junk = "junk" }
+local OTHER = { fav = "junk", junk = "fav" }
+
 local function record(kind, sec, state)
+	if applying or not S then return end
 	local o = bpf_mcm.opts()
-	if applying or not S or not o[kind == "fav" and "favorites" or "junk"] then return end
-	local other = kind == "fav" and "junk" or "fav"
-	S[kind][sec] = state and true or nil
-	if state then S[other][sec] = nil end
-	save()
+	local changed = false
+	if o[SWITCH[kind]] then
+		S[kind][sec] = state and true or nil
+		changed = true
+	end
+	-- SortingPlus drops the other mark of this item: follow it while that kind is kept
+	local other = OTHER[kind]
+	if state and o[SWITCH[other]] and S[other][sec] then
+		S[other][sec] = nil
+		changed = true
+	end
+	if changed then save() end
 end
 
 local function wrap(sp)
@@ -66,39 +79,60 @@ local function copy_keys(t)
 	return out
 end
 
--- Sets SortingPlus's lists to the shared list (or fills the shared list on the first run).
+-- Sets SortingPlus's lists to the shared list. A kind this save has not lined up yet first
+-- adds the save's marks to the list, so nothing marked before is lost.
 function apply()
 	local sp = sortingplus()
 	if not sp then return end
 	wrap(sp)
 	local o = bpf_mcm.opts()
 	local state = alife_storage_manager.get_state() or {}
-	local cur = { fav = state.rax_favorite_itms or {}, junk = state.rax_junk_itms or {} }
-	S = bpf_store.read(path())
-	if not S then
-		S = { fav = o.favorites and copy_keys(cur.fav) or {}, junk = o.junk and copy_keys(cur.junk) or {} }
-		for sec in pairs(S.fav) do S.junk[sec] = nil end
-		save()
-		return
-	end
-	applying = true
-	local ok, err = pcall(function()
-		local function line_up(kind, set, is)
-			for sec in pairs(copy_keys(cur[kind])) do
-				if not S[kind][sec] then orig[kind](sec, false) end
-			end
-			for sec in pairs(S[kind]) do
-				if not sp[is](sec) then orig[kind](sec, true) end
+	local cur = { fav = copy_keys(state.rax_favorite_itms), junk = copy_keys(state.rax_junk_itms) }
+	local loaded = bpf_store.read(path())
+	S = loaded or { fav = {}, junk = {} }
+	local changed = not loaded
+	for _, kind in ipairs({ "fav", "junk" }) do
+		if o[SWITCH[kind]] and not state["bpf_seen_" .. kind] then
+			for sec in pairs(cur[kind]) do
+				if not S[OTHER[kind]][sec] and not S[kind][sec] then
+					S[kind][sec] = true
+					changed = true
+				end
 			end
 		end
-		if o.favorites then line_up("fav", "set_favorite", "is_favorite") end
-		if o.junk then line_up("junk", "set_junk", "is_junk") end
+	end
+	if changed then save() end
+	applying = true
+	local ok, err = pcall(function()
+		for _, kind in ipairs({ "fav", "junk" }) do
+			if o[SWITCH[kind]] then
+				local is = kind == "fav" and "is_favorite" or "is_junk"
+				for sec in pairs(cur[kind]) do
+					if not S[kind][sec] then orig[kind](sec, false) end
+				end
+				for sec in pairs(S[kind]) do
+					if not sp[is](sec) then orig[kind](sec, true) end
+				end
+				state["bpf_seen_" .. kind] = true
+			end
+		end
 	end)
 	applying = false
 	if not ok then printf("!BPF apply: %s", tostring(err)) end
 end
 
+-- Empties the shared list and removes its marks from this run (kinds that are kept).
 function clear()
+	local o = bpf_mcm.opts()
+	if S and orig then
+		applying = true
+		for _, kind in ipairs({ "fav", "junk" }) do
+			if o[SWITCH[kind]] then
+				for sec in pairs(S[kind]) do pcall(orig[kind], sec, false) end
+			end
+		end
+		applying = false
+	end
 	S = { fav = {}, junk = {} }
 	save()
 end

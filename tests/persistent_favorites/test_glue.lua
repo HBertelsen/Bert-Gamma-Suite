@@ -28,8 +28,11 @@ local function file_lists() return bpf_store.read(file_path()) end
 local function sp() return zzz_rax_sortingplus_mcm end
 
 -- a save is loaded: SortingPlus reads its lists from the save data, then the first update runs
-local function load_save(fav, junk)
+-- seen: the save was made with the addon running (it has lined this save up before)
+local function load_save(fav, junk, seen)
 	E.state = { rax_favorite_itms = {}, rax_junk_itms = {} }
+	if seen == true then seen = { fav = true, junk = true } end
+	if seen then E.state.bpf_seen_fav = seen.fav; E.state.bpf_seen_junk = seen.junk end
 	for _, s in ipairs(fav or {}) do E.state.rax_favorite_itms[s] = "favorites" end
 	for _, s in ipairs(junk or {}) do E.state.rax_junk_itms[s] = "junk" end
 	sp().load_state(E.state)
@@ -70,10 +73,10 @@ function T.new_game_gets_the_shared_list()
 	H.ok(sp().is_junk("vodka"), "vodka junk in the new run")
 end
 
-function T.old_save_is_brought_in_line()
+function T.seen_save_is_brought_in_line()
 	engine(nil, true)
 	write_file("fav medkit\nfav bandage\n")
-	load_save({ "medkit", "bread" }, {})
+	load_save({ "medkit", "bread" }, {}, true)
 	H.ok(sp().is_favorite("medkit"))
 	H.ok(sp().is_favorite("bandage"), "missing one added")
 	H.eq(sp().is_favorite("bread"), false, "extra one removed")
@@ -99,6 +102,67 @@ function T.favorites_off_leaves_favorites_alone()
 	H.ok(sp().is_junk("vodka"), "junk still carried")
 	sp().set_favorite("sausage", true)
 	H.eq(file_lists().fav.sausage, nil, "favorite not saved")
+end
+
+function T.new_game_first_then_old_save_keeps_its_marks()
+	engine(nil, true)
+	new_game() -- the first run with the addon is a fresh one: nothing to seed
+	load_save({ "medkit" }, { "vodka" })
+	H.ok(sp().is_favorite("medkit"), "the old save keeps its favorite")
+	H.ok(sp().is_junk("vodka"), "and its junk mark")
+	H.ok(file_lists().fav.medkit and file_lists().junk.vodka, "both join the shared list")
+end
+
+function T.unseen_old_save_merges_into_the_list()
+	engine(nil, true)
+	write_file("fav bandage\n")
+	load_save({ "medkit", "bread" }, {})
+	for _, s in ipairs({ "bandage", "medkit", "bread" }) do
+		H.ok(sp().is_favorite(s), s .. " marked")
+		H.ok(file_lists().fav[s], s .. " in the file")
+	end
+end
+
+function T.clear_removes_the_marks_now()
+	engine(nil, true)
+	write_file("fav medkit\njunk vodka\n")
+	load_save({ "medkit" }, { "vodka" }, true)
+	E.mcm.clear = true
+	E.cb.on_option_change()
+	H.eq(sp().is_favorite("medkit"), false, "favorite gone in this run")
+	H.eq(sp().is_junk("vodka"), false, "junk mark gone in this run")
+	load_save({}, {}, true)
+	H.eq(sp().is_favorite("medkit"), false, "and stays gone after a reload")
+end
+
+function T.favorites_off_still_clears_a_junk_mark_that_became_favorite()
+	engine({ favorites = false }, true)
+	load_save({}, {}, true)
+	sp().set_junk("bread", true)
+	sp().set_favorite("bread", true) -- SortingPlus drops the junk mark
+	H.eq(file_lists().junk.bread, nil, "the file follows")
+	load_save({ "bread" }, {}, true)
+	H.ok(sp().is_favorite("bread"), "a reload keeps the favorite")
+end
+
+function T.junk_off_still_clears_a_favorite_that_became_junk()
+	engine({ junk = false }, true)
+	load_save({}, {}, true)
+	sp().set_favorite("bread", true)
+	sp().set_junk("bread", true) -- SortingPlus drops the favorite
+	H.eq(file_lists().fav.bread, nil, "the file follows")
+	load_save({}, { "bread" }, true)
+	H.ok(sp().is_junk("bread"), "a reload keeps the junk mark")
+end
+
+function T.turning_favorites_on_later_keeps_them()
+	engine({ favorites = false }, true)
+	load_save({ "medkit" }, {})        -- the file is made without favorites
+	E.mcm.favorites = true
+	-- the same save again, as it was saved: lined up for junk marks only
+	load_save({ "medkit" }, {}, { junk = true })
+	H.ok(sp().is_favorite("medkit"), "not wiped by the empty favorites list")
+	H.ok(file_lists().fav.medkit, "now kept")
 end
 
 function T.clear_empties_the_file()
