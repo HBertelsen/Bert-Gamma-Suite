@@ -4,6 +4,15 @@
 	field strip as item + parts). All decisions live in llp_core.script;
 	this file only wires engine callbacks, hooks and the HUD window.
 
+	Two modes (MCM "Show loot as"):
+	- popup: lines on the HUD (the window below).
+	- pda:   one PDA chat message per batch, made like the game's own
+	         "Item received:" message (news_manager.relocate_item: same
+	         caption, icon and call), so it looks like every other PDA
+	         message. A batch waits while a menu is open (loot window,
+	         inventory, dialog, other script windows) and goes out when
+	         it closes.
+
 	Cost when idle: no per-frame callback at all. The HUD window is in the
 	HUD render list only while something is visible.
 --]]
@@ -15,6 +24,9 @@ local C = llp_core
 ------------------------------------------------------------------------
 local DEF = {
 	enabled   = true,
+	mode      = "popup", -- "popup" (HUD lines) or "pda" (PDA chat message)
+	pda_duration = 5,    -- seconds the PDA message stays on screen
+	pda_sound    = false, -- PDA message sound (the game's item message has none)
 	pos_x     = 50,
 	pos_y     = 75,
 	align     = "center",
@@ -69,6 +81,12 @@ local STALL_MS     = 1000 -- an Update gap this long means we were not rendered 
 local SLIDE_PX     = 24   -- slide-in distance in UI units
 local MONEY_ICON   = "ui_inGame2_Dengi_polucheni" -- the game's money news icon
 local NEWS_ICON_AR = 83 / 47 -- PDA news icons are 83x47
+-- PDA chat mode: caption, icon and sound of the game's own item messages
+-- (news_manager.relocate_item / send_tip in Anomaly 1.5.3).
+local PDA_CAPTION  = "general_in_item"             -- "Item received:"
+local PDA_ICON     = "ui_inGame2_Predmet_poluchen" -- "item received" news icon
+local PDA_SOUND    = "pda_tips"
+local PDA_WAIT_S   = 0.25 -- re-check this often while a menu holds a message
 
 opt = {}  -- current options (public)
 HUD = nil -- the window instance (public)
@@ -81,6 +99,7 @@ local names = {}
 local icon_info = {} -- [sec] = {tex, x1, y1, x2, y2} or false (no icon)
 local pelt_cache = {} -- [sec] = true/false
 local pending_pelts = {} -- { {id, sec}, ... } taken, condition read at flush
+local pda_queue = {} -- PDA mode: blocks waiting for the next message
 local show -- forward declaration: used by hooks above its definition
 
 local function get_option(k)
@@ -142,6 +161,12 @@ local function ui_mode()
 		return "loot"
 	end
 	return nil
+end
+
+-- Inventory, loot window, trade, upgrade, a dialog or a script window
+-- (MCM and the like) open: actor_menu modes, pda.dialog_closed, _GUIs.
+local function menus_open()
+	return (actor_menu.last_mode ~= 0) or (pda.dialog_closed ~= true) or Check_UI()
 end
 
 local function push_cfg()
@@ -235,13 +260,17 @@ function install_loot_hooks()
 
 	-- Quest rewards, handed-in items and money: shown in the popup instead of
 	-- the PDA chat. While talking the game's own dialog line is kept (the
-	-- original runs) and the popup shows after the dialog closes.
+	-- original runs) and the popup shows after the dialog closes. In PDA
+	-- mode the game's own PDA message already is the right place: pass.
 	local function talking()
 		return db.actor and db.actor.is_talking and db.actor:is_talking() or false
 	end
+	local function take_quest_news()
+		return opt.enabled and opt.quest_items and opt.mode ~= "pda" and HUD ~= nil
+	end
 	if news_manager and news_manager.relocate_item then
 		news_manager.relocate_item = C.wrap_replace(news_manager.relocate_item, function(actor, typ, sec, amount)
-			if not (opt.enabled and opt.quest_items and HUD and sec) then return false end
+			if not (take_quest_news() and sec) then return false end
 			if not ini_sys:section_exist(sec) then return false end
 			-- If our popup can't be seen right now (zoom, HUD off) keep the
 			-- game's own message, so the player never loses it.
@@ -258,7 +287,7 @@ function install_loot_hooks()
 	end
 	if news_manager and news_manager.relocate_money then
 		news_manager.relocate_money = C.wrap_replace(news_manager.relocate_money, function(actor, typ, amount)
-			if not (opt.enabled and opt.quest_items and HUD and amount) then return false end
+			if not (take_quest_news() and amount) then return false end
 			local t = talking()
 			if not t and not main_hud_shown() then return false end
 			local fmt = (typ == "out") and str.money_out or str.money_in
@@ -486,7 +515,7 @@ function LlpHud:Update()
 	-- Inventory, loot window, PDA or dialog open: hide and hold the timers.
 	-- A long gap between updates means we were not rendered (menu, loading):
 	-- hold the timers for that too, so nothing expires unseen.
-	local pause = (actor_menu.last_mode ~= 0) or (pda.dialog_closed ~= true) or Check_UI()
+	local pause = menus_open()
 	if (pause or dt >= STALL_MS) and dt > 0 then
 		C.pause(S, dt)
 	end
@@ -545,10 +574,51 @@ function LlpHud:Update()
 end
 
 ------------------------------------------------------------------------
+-- PDA chat mode
+------------------------------------------------------------------------
+local schedule_flush -- forward declaration (defined with the flush below)
+
+local function queue_pda(blocks)
+	for i = 1, #blocks do
+		pda_queue[#pda_queue + 1] = blocks[i]
+	end
+end
+
+local pda_reporter = nil
+
+-- Sends everything queued as one message, made like the game's own
+-- "Item received:" message (news_manager.relocate_item).
+local function send_pda()
+	local text = C.pda_text(pda_queue, { name_of = name_of, str = str, max_items = C.PDA_MAX_ITEMS })
+	pda_queue = {}
+	if not (text and db.actor) then return end
+	local ok, err = pcall(function()
+		db.actor:give_game_news(game.translate_string(PDA_CAPTION), text, PDA_ICON, 0,
+			math.floor((opt.pda_duration or DEF.pda_duration) * 1000))
+		if opt.pda_sound then
+			xr_sound.set_sound_play(AC_ID, PDA_SOUND)
+		end
+	end)
+	if not ok then
+		pda_reporter = pda_reporter or reporter("PDA message")
+		pda_reporter(err)
+	end
+end
+
+------------------------------------------------------------------------
 -- Showing blocks
 ------------------------------------------------------------------------
 show = function(blocks, now)
-	if not HUD or #blocks == 0 then return end
+	if #blocks == 0 then return end
+	if opt.mode == "pda" then
+		-- Quest hooks pass in this mode, so this is only the preview, called
+		-- from a callback: the flush event picks the blocks up and sends them
+		-- once the menu (MCM) is closed.
+		queue_pda(blocks)
+		schedule_flush()
+		return
+	end
+	if not HUD then return end
 	C.push(S, blocks, now, push_cfg())
 	C.tick(S, now)
 	HUD:Relayout()
@@ -568,16 +638,35 @@ local function add_pelts()
 	end
 end
 
+-- Runs as a time event. In PDA mode it never creates events (it may run
+-- inside the event queue's loop); while a menu is open it keeps itself
+-- alive with ResetTimeEvent and checks again a little later.
 local function do_flush()
 	local now = time_global()
 	add_pelts()
-	show(C.flush(S, now), now)
+	local blocks = C.flush(S, now)
+	if opt.mode == "pda" then
+		queue_pda(blocks)
+		if #pda_queue == 0 then return true end
+		if menus_open() then
+			ResetTimeEvent("llp_loot_popups", "flush", PDA_WAIT_S)
+			return false
+		end
+		send_pda()
+		return true
+	end
+	-- Switched from PDA to popup while a message was waiting: show it here.
+	if #pda_queue > 0 then
+		queue_pda(blocks)
+		blocks, pda_queue = pda_queue, {}
+	end
+	show(blocks, now)
 	return true
 end
 
 -- Debounce: every new pickup restarts the wait. Remove + create keeps this
 -- robust even if a save/load replaced the time event queue.
-local function schedule_flush()
+schedule_flush = function()
 	RemoveTimeEvent("llp_loot_popups", "flush")
 	CreateTimeEvent("llp_loot_popups", "flush", C.DEBOUNCE_MS / 1000, do_flush)
 end
@@ -645,6 +734,7 @@ end
 local function actor_on_first_update()
 	S = C.new_state()
 	pending_pelts = {}
+	pda_queue = {}
 	C.set_ready_at(S, time_global() + C.LOAD_GUARD_MS)
 	load_options()
 	if not HUD then
@@ -706,6 +796,7 @@ local function actor_on_net_destroy()
 	end
 	S = C.new_state()
 	pending_pelts = {}
+	pda_queue = {}
 end
 
 function on_game_start()

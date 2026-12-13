@@ -534,6 +534,80 @@ function alpha(b, now)
 end
 
 ------------------------------------------------------------------------
+-- PDA chat mode: the text of one PDA message for a list of blocks (one
+-- or more flushes). Loose items share one line, comma separated, in loot
+-- order; the same item from several flushes is counted once ("x3"). Each
+-- disassembly or field strip group gets its own line
+-- ("Walkie-talkie - disassembled: Resistors, Transistors x2") and text
+-- blocks (the preview) keep their lines. Lines keep first-seen order; the
+-- item line sits where the first item was. At most cfg.max_items names
+-- per line, the rest as "+ N more". Returns nil when there is nothing.
+------------------------------------------------------------------------
+PDA_MAX_ITEMS = 12
+PDA_NL  = "\\n" -- line break in game UI text (the engine reads backslash + n)
+PDA_SEP = ", "
+
+local function join_capped(names, maxn, more_fmt)
+	local n = #names
+	if n > maxn then
+		local out = {}
+		for i = 1, maxn do out[i] = names[i] end
+		return table.concat(out, PDA_SEP) .. " " .. string.format(more_fmt, n - maxn)
+	end
+	return table.concat(names, PDA_SEP)
+end
+
+function pda_text(blocks, cfg)
+	local maxn = max(cfg.max_items or PDA_MAX_ITEMS, 1)
+	local lines = {}
+	local rows, order, row_at = {}, {}, nil
+	for i = 1, #blocks do
+		local b = blocks[i]
+		if b.kind == "row" then
+			-- Labelled rows (quest money) are never merged.
+			local key = b.label and ("lbl:" .. i)
+				or b.key or (b.sec .. (b.variant and ("@" .. b.variant) or ""))
+			local r = rows[key]
+			if r then
+				r.n = r.n + (b.n or 1)
+			else
+				rows[key] = { b = b, n = b.n or 1 }
+				order[#order + 1] = key
+				if not row_at then
+					lines[#lines + 1] = false -- filled in below
+					row_at = #lines
+				end
+			end
+		elseif b.kind == "group" then
+			local names = {}
+			for j = 1, #b.parts do
+				local p = b.parts[j]
+				names[j] = fmt_row(cfg.name_of(p[1]), p[2])
+			end
+			if #names > 0 then
+				local suffix = (b.gkind == "dis") and cfg.str.dis or cfg.str.strip
+				lines[#lines + 1] = b.name .. " - " .. suffix .. ": " .. join_capped(names, maxn, cfg.str.more)
+			end
+		elseif b.kind == "text" then
+			for j = 1, #b.lines do
+				local t = b.lines[j].text
+				if t and t ~= "" then lines[#lines + 1] = t end
+			end
+		end
+	end
+	if row_at then
+		local names = {}
+		for k = 1, #order do
+			local r = rows[order[k]]
+			names[k] = row_text(r.b, r.n, cfg)
+		end
+		lines[row_at] = join_capped(names, maxn, cfg.str.more)
+	end
+	if #lines == 0 then return nil end
+	return table.concat(lines, cfg.nl or PDA_NL)
+end
+
+------------------------------------------------------------------------
 -- Safe function wrapper for hooks into other mods.
 -- before/after run in pcall and can never break the original call;
 -- orig runs unprotected and all its return values are passed through.

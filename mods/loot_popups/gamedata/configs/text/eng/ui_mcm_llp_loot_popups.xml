@@ -11,6 +11,26 @@
 		<text>Show loot popups</text>
 	</string>
 
+	<string id="ui_mcm_llp_loot_popups_mode">
+		<text>Show loot as</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_mode_desc">
+		<text>Popup: lines on the screen, set up with the options below. PDA chat: one message in the PDA chat for each loot, like the game's own "Item received" messages, and kept in the PDA log. Loot taken in a loot window is sent when the window closes.</text>
+	</string>
+
+	<string id="ui_mcm_llp_loot_popups_pda_duration">
+		<text>PDA chat: time on screen (seconds)</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pda_duration_desc">
+		<text>How long the loot message stays in the PDA chat on screen. The game shows its own item messages for 3 seconds. Only used when Show loot as is PDA chat.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pda_sound">
+		<text>PDA chat: message sound</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_pda_sound_desc">
+		<text>Plays the PDA message beep with each loot message. Off: silent, like the game's own item messages.</text>
+	</string>
+
 	<string id="ui_mcm_llp_loot_popups_pos_x">
 		<text>Position X (% of screen width)</text>
 	</string>
@@ -101,7 +121,7 @@
 		<text>Quest items and money in popup</text>
 	</string>
 	<string id="ui_mcm_llp_loot_popups_quest_items_desc">
-		<text>Quest rewards, handed-in items and money show in the popup instead of the PDA chat. In dialogs the game's own line is kept and the popup shows after the dialog closes.</text>
+		<text>Quest rewards, handed-in items and money show in the popup instead of the PDA chat. In dialogs the game's own line is kept and the popup shows after the dialog closes. In PDA chat mode they keep the game's own PDA message.</text>
 	</string>
 	<string id="ui_mcm_llp_loot_popups_debug_log">
 		<text>Log game HUD messages (diagnostic)</text>
@@ -110,6 +130,12 @@
 		<text>Writes the game's HUD messages (set_msg, send_tip, item news) to the xray log with the tag [llp] HUD. Turn on, pick up an item, then send the matching log lines. Turn off afterwards.</text>
 	</string>
 
+	<string id="ui_mcm_lst_llp_mode_popup">
+		<text>Popup</text>
+	</string>
+	<string id="ui_mcm_lst_llp_mode_pda">
+		<text>PDA chat</text>
+	</string>
 	<string id="ui_mcm_lst_llp_left">
 		<text>Left</text>
 	</string>
