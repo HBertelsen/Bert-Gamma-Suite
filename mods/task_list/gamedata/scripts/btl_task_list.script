@@ -1,0 +1,192 @@
+--[[
+	Task List - the HUD glue. A window drawn with the HUD shows the PDA's tasks, one title
+	per line, just above the minimap (Wide Minimap's place when it is installed).
+	The place is taken when a save loads, like the minimap itself; the tasks are read about
+	once a second, and the lines are only rebuilt when their text changes.
+--]]
+
+local POOL = 8          -- most lines (btl_core.RANGE.lines[2])
+local REFRESH_MS = 1000
+local COLOR = { 235, 235, 235 }
+local SHADOW_SHARE = 0.6
+local SHADOW_OFF = 1
+local FONTS = {
+	letterica16 = function() return GetFontLetterica16Russian() end,
+	letterica18 = function() return GetFontLetterica18Russian() end,
+	graffiti22 = function() return GetFontGraffiti22Russian() end,
+}
+
+local opt = btl_core.DEFAULTS
+HUD = nil
+
+-- Wide Minimap's scripts, when it is installed.
+local function wide_minimap()
+	local g = rawget(_G, "bwm_geom")
+	if g == nil then g = bwm_geom end
+	local m = rawget(_G, "bwm_mcm")
+	if m == nil then m = bwm_mcm end
+	if type(g) == "table" and type(g.layout) == "function" and type(m) == "table" and type(m.opts) == "function" then
+		return g, m
+	end
+	return nil, nil
+end
+
+-- The PDA's tasks still in progress: { {title, active, priority}, ... }
+function tasks()
+	local out = {}
+	local tm = task_manager.get_task_manager()
+	local actor = db.actor
+	if not (tm and tm.task_info and actor) then return out end
+	for id, info in pairs(tm.task_info) do
+		local status = type(info) == "table" and info.status
+		if status ~= "completed" and status ~= "fail" then
+			local t = actor:get_task(id, true)
+			if t then
+				out[#out + 1] = {
+					title = game.translate_string(t:get_title() or ""),
+					active = actor:is_active_task(t) and true or false,
+					priority = t:get_priority(),
+				}
+			end
+		end
+	end
+	return out
+end
+
+------------------------------------------------------------------------
+-- HUD window
+------------------------------------------------------------------------
+class "BtlHud" (CUIScriptWnd)
+
+function BtlHud:__init(rect, W, H) super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self.rect, self.W, self.H = rect, W, H
+	self.xml = CScriptXmlInit()
+	self.xml:ParseFile("btl_task_list.xml")
+	-- created once, in draw order: shadows under text
+	self.shadows, self.rows = {}, {}
+	for i = 1, POOL do
+		self.shadows[i] = self.xml:InitTextWnd("btl_line", self)
+		self.shadows[i]:Show(false)
+	end
+	for i = 1, POOL do
+		self.rows[i] = self.xml:InitTextWnd("btl_line", self)
+		self.rows[i]:Show(false)
+	end
+	self.ruler = self.xml:InitTextWnd("btl_line", self)
+	self.ruler:Show(false)
+	self.used = 0
+	self.showing = false
+	self.next_refresh = 0
+	self:ApplyStyle()
+end
+
+function BtlHud:ApplyStyle()
+	local size = btl_core.SIZES[opt.size] or btl_core.SIZES[btl_core.DEFAULTS.size]
+	self.line_h = size.h
+	local font = FONTS[size.font]()
+	for i = 1, POOL do
+		self.rows[i]:SetFont(font)
+		self.shadows[i]:SetFont(font)
+	end
+	self.ruler:SetFont(font)
+	self.sig = nil
+end
+
+function BtlHud:Measure(s)
+	self.ruler:SetText(s)
+	self.ruler:AdjustWidthToText()
+	return self.ruler:GetWidth()
+end
+
+-- Reads the tasks; lays the lines out again only when their text changed.
+function BtlHud:Refresh()
+	local lines = opt.enabled and btl_core.pick(tasks(), opt) or {}
+	local parts = {}
+	for i, l in ipairs(lines) do parts[i] = (l.active and "*" or "-") .. l.text end
+	local sig = table.concat(parts, "\n")
+	if sig ~= self.sig then
+		self.sig = sig
+		self:Relayout(lines)
+	end
+end
+
+function BtlHud:Relayout(lines)
+	local n = math.min(#lines, POOL)
+	local p = btl_core.place(self.rect, self.W, self.H, n, self.line_h)
+	local measure = function(s) return self:Measure(s) end
+	for i = 1, POOL do
+		local row, sh = self.rows[i], self.shadows[i]
+		if i <= n then
+			local text = btl_core.fit(lines[i].text, p.w, measure)
+			local a = btl_core.alpha(opt, lines[i].active)
+			row:SetText(text)
+			sh:SetText(text)
+			row:SetWndSize(vector2():set(p.w, self.line_h))
+			sh:SetWndSize(vector2():set(p.w, self.line_h))
+			row:SetWndPos(vector2():set(p.x, p.y[i]))
+			sh:SetWndPos(vector2():set(p.x + SHADOW_OFF, p.y[i] + SHADOW_OFF))
+			row:SetTextColor(GetARGB(a, COLOR[1], COLOR[2], COLOR[3]))
+			sh:SetTextColor(GetARGB(math.floor(a * SHADOW_SHARE + 0.5), 0, 0, 0))
+		end
+		row:Show(self.showing and i <= n)
+		sh:Show(self.showing and i <= n)
+	end
+	self.used = n
+end
+
+function BtlHud:SetShowing(show)
+	if show == self.showing then return end
+	self.showing = show
+	for i = 1, self.used do
+		self.rows[i]:Show(show)
+		self.shadows[i]:Show(show)
+	end
+end
+
+function BtlHud:Update()
+	CUIScriptWnd.Update(self)
+	local now = time_global()
+	if now >= self.next_refresh then
+		self.next_refresh = now + REFRESH_MS
+		self:Refresh()
+	end
+	self:SetShowing(main_hud_shown() and true or false)
+end
+
+------------------------------------------------------------------------
+-- callbacks
+------------------------------------------------------------------------
+local function screen()
+	local d = device and device()
+	local W = d and tonumber(d.width) or 0
+	local H = d and tonumber(d.height) or 0
+	if W <= 0 or H <= 0 then W, H = 1920, 1080 end
+	return W, H
+end
+
+local function actor_on_first_update()
+	opt = btl_mcm.opts()
+	if HUD then
+		get_hud():RemoveDialogToRender(HUD)
+		HUD = nil
+	end
+	local W, H = screen()
+	local geom, mcm = wide_minimap()
+	local rect = btl_core.map_rect(W, H, geom, mcm and mcm.opts())
+	HUD = BtlHud(rect, W, H)
+	get_hud():AddDialogToRender(HUD)
+end
+
+local function on_option_change()
+	opt = btl_mcm.opts()
+	if HUD then
+		HUD:ApplyStyle()
+		HUD:Refresh()
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("on_option_change", on_option_change)
+end

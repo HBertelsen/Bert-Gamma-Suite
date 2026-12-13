@@ -5,5 +5,5 @@ local H = require("harness")
 local function setup() H.set_root("task_list", "wide_minimap") end
 setup()
 local R = require("runner")
-local ok = R.run(this_dir, { "test_core" }, arg and arg[1], setup)
+local ok = R.run(this_dir, { "test_core", "test_hud", "test_mcm" }, arg and arg[1], setup)
 os.exit(ok and 0 or 1)
