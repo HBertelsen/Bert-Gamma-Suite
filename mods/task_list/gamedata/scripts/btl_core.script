@@ -1,0 +1,119 @@
+--[[
+	Task List - core. No engine calls: which lines to show, in which order, cut to the
+	width, and where they go above the minimap.
+
+	Places are worked out in screen pixels, then turned into the HUD's 1024 x 768 units.
+	Wide Minimap's frame (bwm_geom.layout) is in its XML units:
+	  centre x = x * 0.75 * screen width, centre y = y * screen height,
+	  width = w * screen height, height = h * screen height.
+--]]
+
+DEFAULTS = {
+	enabled = true,
+	lines = 4,           -- most tasks shown
+	only_active = false, -- only the task with the PDA's guide arrow
+	size = "medium",     -- text size
+	opacity = 80,        -- % of the brightest line, like the map
+}
+
+RANGE = { lines = { 1, 8 }, opacity = { 20, 100 } }
+
+-- h: line height in HUD units
+SIZES = {
+	small = { font = "letterica16", h = 18 },
+	medium = { font = "letterica18", h = 20 },
+	large = { font = "graffiti22", h = 24 },
+}
+
+local GAP = 0.006      -- between the list and the map, of the screen height
+local DIM = 0.55       -- other tasks' share of the active task's alpha
+local CUT = "..."
+-- without Wide Minimap: where a default Wide Minimap would sit
+local FALLBACK = { w = 0.22, h = 0.29, margin = 0.02 }
+-- Wide Minimap's clock and counter sizes; they do not move the frame
+local CHILD_SIZES = { clock = { w = 39, h = 16 }, counter = { w = 18, h = 17 } }
+
+local function clamp(v, r, def)
+	v = tonumber(v) or def
+	if v < r[1] then return r[1] end
+	if v > r[2] then return r[2] end
+	return v
+end
+
+-- A task title as one clean line: no colour codes, no line breaks, single spaces.
+function clean(s)
+	s = tostring(s or "")
+	s = s:gsub("%%c%[[^%]]*%]", "")
+	s = s:gsub("\\n", " "):gsub("[\r\n\t]", " ")
+	s = s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+	return s
+end
+
+-- tasks: { {title, active, priority}, ... }  ->  { {text, active}, ... }
+function pick(tasks, o)
+	local n = math.floor(clamp(o.lines, RANGE.lines, DEFAULTS.lines))
+	local list = {}
+	for _, t in ipairs(tasks) do
+		local text = clean(t.title)
+		if text ~= "" and (t.active or not o.only_active) then
+			list[#list + 1] = { text = text, active = t.active and true or false,
+				priority = tonumber(t.priority) or 0, key = text:lower() }
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.active ~= b.active then return a.active end
+		if a.priority ~= b.priority then return a.priority > b.priority end
+		if a.key ~= b.key then return a.key < b.key end
+		return a.text < b.text
+	end)
+	local out = {}
+	for i = 1, math.min(n, #list) do
+		out[i] = { text = list[i].text, active = list[i].active }
+	end
+	return out
+end
+
+-- The text if it fits in max_w, else its longest start that fits with "..." after it.
+function fit(text, max_w, measure)
+	if measure(text) <= max_w then return text end
+	local lo, hi, best = 1, #text - 1, nil
+	while lo <= hi do
+		local mid = math.floor((lo + hi) / 2)
+		local s = text:sub(1, mid):gsub("%s+$", "") .. CUT
+		if measure(s) <= max_w then
+			best, lo = s, mid + 1
+		else
+			hi = mid - 1
+		end
+	end
+	return best or CUT
+end
+
+-- The minimap's rectangle in pixels: Wide Minimap's when it is on, else the fallback.
+function map_rect(W, H, geom, bo)
+	if geom and bo and bo.enabled then
+		local f = geom.layout(bo, W, H, CHILD_SIZES).frame
+		local cx, cy, w, h = f.x * 0.75 * W, f.y * H, f.w * H, f.h * H
+		return { x = cx - w / 2, y = cy - h / 2, w = w, h = h }
+	end
+	local m = FALLBACK.margin * H
+	local w, h = FALLBACK.w * W, FALLBACK.h * H
+	return { x = W - m - w, y = H - m - h, w = w, h = h }
+end
+
+-- n lines of line_h HUD units, stacked up from just above rect; HUD units.
+function place(rect, W, H, n, line_h)
+	local sx, sy = 1024 / W, 768 / H
+	local bottom = (rect.y - GAP * H) * sy
+	local y = {}
+	for i = 1, n do
+		y[i] = bottom - (n - i + 1) * line_h
+	end
+	return { x = rect.x * sx, w = rect.w * sx, y = y }
+end
+
+function alpha(o, active)
+	local a = math.floor(clamp(o.opacity, RANGE.opacity, DEFAULTS.opacity) / 100 * 255 + 0.5)
+	if active then return a end
+	return math.floor(a * DIM + 0.5)
+end
