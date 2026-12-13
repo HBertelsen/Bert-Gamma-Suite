@@ -31,6 +31,9 @@ function Wnd:DetachChild(c)
 	error("not a child")
 end
 function Wnd:AttachChildKeepOwner(c) table.insert(self.kids, c) end
+function Wnd:SetEllipsis(b) self.ellipsis = b end
+FONT_LINE = 12.8 -- one line of the font, in UI units (18 px at 1080p)
+function Wnd:AdjustHeightToText() self.h = FONT_LINE end
 
 local function order(item)
 	local t = {}
@@ -87,8 +90,32 @@ function T.header_sender_left_time_right()
 	H.eq(caption.text_color, "255,232,188,112", "accent")
 	H.eq(time.text_color, "255,138,140,134", "muted")
 	H.eq(msg.text_color, "255,218,218,210")
-	H.eq(h, L.msg.y + 26 + L.pad, "height: text plus padding")
+	H.eq(caption.ellipsis, true, "a long sender is cut, never drawn under the time")
+	H.eq(msg.y, L.caption.y + FONT_LINE + 1, "the text starts one font line under the sender")
+	H.eq(caption.h, FONT_LINE)
+	H.eq(h, msg.y + 26 + L.pad, "height: text plus padding")
 	H.eq(item.h, h)
+end
+
+function T.the_header_line_follows_the_real_font()
+	-- older exes may pick a bigger atlas (or 720p with its minimum size): no overlap
+	boot()
+	FONT_LINE = 15.4
+	local item, time, caption, msg, icon, L = message()
+	local h = bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
+	H.eq(msg.y, L.caption.y + 15.4 + 1)
+	H.eq(h, msg.y + 26 + L.pad)
+	FONT_LINE = 12.8
+end
+
+function T.a_wider_text_than_the_column_stays_inside()
+	-- width switched to "wide" mid-session: messages are wider, the column is not (until reload)
+	boot()
+	local item, time, caption, msg, icon, L = message()
+	msg.w = 600
+	bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
+	H.eq(time.x + time.w, item.w - L.pad_x, "time inside the column")
+	H.ok(created[1].s.w <= item.w, "panel inside the column")
 end
 
 function T.panel_and_bar_under_the_text()
@@ -115,7 +142,7 @@ function T.options()
 	H.eq(time.shown, false)
 	H.eq(caption.w, L.msg.w, "the whole line for the sender")
 	H.eq(icon.shown, false)
-	H.eq(h, L.msg.y + 26 + L.pad)
+	H.eq(h, msg.y + 26 + L.pad)
 	H.eq(created[1].s.texture, "ui\\bpc_panel_dark")
 	H.eq(caption.text_color, "255,152,214,140")
 
@@ -133,6 +160,7 @@ function T.a_tall_icon_sets_the_height()
 	icon.h = 30
 	local h = bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
 	H.eq(h, L.icon.y + 30 + L.pad)
+	H.ok(msg.y + msg.h < h)
 end
 
 function T.older_exes_without_keep_owner_get_no_panel()
@@ -140,9 +168,19 @@ function T.older_exes_without_keep_owner_get_no_panel()
 	local item, time, caption, msg, icon = message()
 	item.AttachChildKeepOwner = false -- the method is missing
 	bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
-	H.eq(created[1].s.shown, false, "panel hidden rather than drawn over the text")
-	H.eq(created[2].s.shown, false)
-	H.eq(order(item), "icon,time,caption,msg,bpc_panel,bpc_bar", "engine windows not moved")
+	H.eq(#created, 0, "no panel at all")
+	H.eq(order(item), "icon,time,caption,msg", "engine windows not moved")
+	-- luabind may raise on an unknown member instead of giving nil
+	boot()
+	item, time, caption, msg, icon = message()
+	setmetatable(item, { __index = function(t, k)
+		if k == "AttachChildKeepOwner" or k == "SetEllipsis" then error("no such member") end
+		return Wnd[k]
+	end })
+	item.AttachChildKeepOwner = nil
+	bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
+	H.eq(#created, 0)
+	H.eq(H.log_contains("!BPC"), false)
 end
 
 function T.callback_registration()
@@ -166,8 +204,12 @@ function T.callback_registration()
 	H.eq(#item.kids, 4)
 	-- an error is logged once per message, never thrown into the engine
 	_G.ui_mcm = nil
+	local before_log = #H.log
 	M.fire("on_news_received", item, nil, caption, msg, icon, nil, {})
-	M.fire("on_news_received", item, time, caption, msg, { GetWndPos = function() error("boom") end }, nil, {})
+	H.eq(#H.log, before_log, "a missing window is skipped quietly")
+	item, time, caption, msg, icon = message()
+	M.fire("on_news_received", item, time, caption, msg, { GetWndPos = function() error("boom") end, Show = function() end }, nil, {})
+	H.eq(#H.log, before_log + 1, "one line for one bad message")
 	H.ok(H.log_contains("!BPC news"), "logged")
 	rawset(_G, "CUIMessagesWindow__AddIconedPdaMessage", nil)
 end

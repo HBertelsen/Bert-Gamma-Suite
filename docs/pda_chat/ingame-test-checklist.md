@@ -32,5 +32,5 @@ Første test i et kjørende spill. Rundt 10 minutter.
 - Teksten er litt for stor eller liten for smaken: si fra, så justeres størrelsen
   (`EM_PER_HEIGHT` i `tools/fontgen/make_font.py`).
 - Panelet er for mørkt eller for lyst: prøv «dark» eller «light», eller si fra.
-- Hvis panelet ligger oppå teksten, er det en eldre exe-versjon uten
-  `AttachChildKeepOwner`. Da skal panelet egentlig skjules av seg selv; si fra.
+- Mangler panelet helt, er exe-versjonen eldre enn `AttachChildKeepOwner`. Da lages det med
+  vilje ikke, så det aldri kan legge seg over teksten. Resten skal virke.

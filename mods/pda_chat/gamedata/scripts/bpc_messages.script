@@ -40,25 +40,34 @@ local function resize(w, width, height)
 	w:SetWndSize(vector2():set(width, height))
 end
 
+-- luabind may give nil or raise for a method these exes do not have
+local function has_method(obj, name)
+	local ok, v = pcall(function() return obj[name] end)
+	return ok and v ~= nil and v ~= false
+end
+
 -- puts the panel and the bar under the engine's windows
 local function to_back(item, windows)
-	if not item.AttachChildKeepOwner then return false end
 	for _, w in ipairs(windows) do
 		item:DetachChild(w)
 		item:AttachChildKeepOwner(w)
 	end
-	return true
 end
 
 function style(item, time, caption, msg, icon, o)
 	local L = bpc_style.layout(o, modxml_bpc_messages.screen_sx(false))
 	local accent = bpc_style.accent(o.accent)
 
-	-- header: sender left, time right
+	-- one line of the font in use, in UI units: the time is always one line
 	local tx, ty = pos(time)
 	local cx, cy = pos(caption)
-	local mx, my = pos(msg)
-	local right = mx + msg:GetWidth()
+	local mx = pos(msg)
+	time:AdjustHeightToText()
+	local line = time:GetHeight()
+
+	-- header: sender left, time right, inside the column (the column is set at level load,
+	-- so a wider setting chosen since then must not run past it)
+	local right = math.min(mx + msg:GetWidth(), item:GetWidth() - L.pad_x)
 	local cw = right - mx
 	if o.time ~= false then
 		local tw = time:GetWidth()
@@ -68,9 +77,14 @@ function style(item, time, caption, msg, icon, o)
 	else
 		time:Show(false)
 	end
+	if has_method(caption, "SetEllipsis") then caption:SetEllipsis(true) end
 	move(caption, mx, cy)
-	resize(caption, math.max(cw, 10), caption:GetHeight())
+	resize(caption, math.max(cw, 10), line)
 	caption:SetTextColor(argb(accent))
+
+	-- the text one font line under the sender
+	local my = cy + line + 1
+	move(msg, mx, my)
 	msg:SetTextColor(argb(bpc_style.TEXT))
 
 	-- icon
@@ -86,9 +100,9 @@ function style(item, time, caption, msg, icon, o)
 	local h = bottom + L.pad
 	resize(item, item:GetWidth(), h)
 
-	-- panel and accent bar
+	-- panel and accent bar, only where the engine's windows can be put on top of them
 	local tex = bpc_style.panel_texture(o.panel)
-	if tex then
+	if tex and has_method(item, "AttachChildKeepOwner") then
 		local x = xml()
 		local w = math.min(item:GetWidth(), right + L.pad_x)
 		local panel = x:InitStatic("bpc_panel", item)
@@ -100,11 +114,7 @@ function style(item, time, caption, msg, icon, o)
 		bar:SetTextureColor(argb(accent))
 		move(bar, 0, 0)
 		resize(bar, L.bar_w, h)
-		if not to_back(item, { icon, time, caption, msg }) then
-			-- no way to put them under the text: take them away again
-			panel:Show(false)
-			bar:Show(false)
-		end
+		to_back(item, { icon, time, caption, msg })
 	end
 	return h
 end

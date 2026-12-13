@@ -5,7 +5,9 @@ The engine (xray-monolith GameFont.cpp) reads `[symbol_coords] height` and, for 
 Windows-1251 characters, `NNN = x1, y1, x2, y2`; a character is drawn from (x1, y1) with the
 width x2 - x1 and the font height, and the pen moves on by exactly that width (no kerning, no
 extra spacing). So every cell is the character's advance width, with the glyph drawn at its
-left side bearing and on a common baseline.
+left side bearing and on a common baseline. Where ink reaches past the advance (the hook of
+j, the arm of K) the cell grows to hold it, so nothing is cut off; that glyph then moves on a
+pixel further.
 
 Usage: python3 tools/fontgen/make_font.py [out_dir]
 Writes <out_dir>/bpc_font_h<screen height>.dds/.ini for every screen height in RUNGS.
@@ -64,16 +66,21 @@ def build(height):
         if ch == "\xa0":
             ch = " "  # no-break space: a space
         if ch is None or (not ch.isprintable() and ch != " "):
-            cells.append((code, ch, 0))
+            cells.append((code, ch, 0, 0))
             continue
         adv = int(round(font.getlength(ch)))
         if adv < 1:
             adv = 1
-        cells.append((code, ch, adv))
+        left = 0
+        if ch != " ":
+            l, _, r, _ = font.getbbox(ch, anchor="ls")
+            left = min(0, int(l))       # ink left of the pen
+            adv = max(adv, int(r)) - left  # ink right of the advance
+        cells.append((code, ch, adv, left))
     # lay the cells out in rows
     x, y = PAD, PAD
     place = {}
-    for code, ch, adv in cells:
+    for code, ch, adv, _ in cells:
         if adv == 0:
             continue
         if x + adv + PAD > ATLAS_W:
@@ -87,16 +94,16 @@ def build(height):
         atlas_h *= 2
     img = Image.new("L", (ATLAS_W, atlas_h), 0)
     draw = ImageDraw.Draw(img)
-    for code, ch, adv in cells:
+    for code, ch, adv, left in cells:
         if adv == 0 or ch == " ":
             continue
         cx, cy = place[code]
-        draw.text((cx, cy + ascent), ch, font=font, fill=255, anchor="ls")
+        draw.text((cx - left, cy + ascent), ch, font=font, fill=255, anchor="ls")
     if GAMMA != 1.0:
         lut = [min(255, int(round(255 * (v / 255.0) ** GAMMA))) for v in range(256)]
         img = img.point(lut)
     coords = {}
-    for code, ch, adv in cells:
+    for code, ch, adv, _ in cells:
         if adv == 0:
             coords[code] = (0, 0, 0, 0)
         else:

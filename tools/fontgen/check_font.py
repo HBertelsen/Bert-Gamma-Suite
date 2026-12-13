@@ -62,10 +62,21 @@ def check(base):
             errors.append("code %d outside the atlas" % code)
         elif y2 - y1 != height:
             errors.append("code %d cell height %d != %d" % (code, y2 - y1, height))
-    for code in range(33, 127):
+    # every visible character has ink: ASCII and the Cyrillic letters
+    for code in list(range(33, 127)) + list(range(192, 256)):
         x1, y1, x2, y2 = coords.get(code, (0, 0, 0, 0))
         if x2 <= x1 or img.crop((x1, y1, x2, y2)).getbbox() is None:
-            errors.append("printable %r has no ink" % chr(code))
+            errors.append("visible code %d has no ink" % code)
+    # no ink outside the cells: the engine never draws it, so a glyph would be cut off
+    mask = Image.new("L", img.size, 0)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(mask)
+    for x1, y1, x2, y2 in coords.values():
+        if x2 > x1:
+            d.rectangle((x1, y1, x2 - 1, y2 - 1), fill=255)
+    outside = Image.composite(Image.new("L", img.size, 0), img, mask)
+    if outside.getbbox() is not None:
+        errors.append("ink outside the cells near %s" % (outside.getbbox(),))
     for code in (32, 160):
         x1, y1, x2, y2 = coords.get(code, (0, 0, 0, 0))
         if x2 - x1 < 1:

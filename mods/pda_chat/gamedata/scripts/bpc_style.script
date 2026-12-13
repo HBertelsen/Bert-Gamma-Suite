@@ -68,7 +68,7 @@ function layout(opts, sx)
 	local text_w = round(WIDTHS[width] * sx)
 	local L = {
 		sx = sx,
-		icon = { x = left, y = PAD, w = math.max(iw, 1), h = math.max(ih, 1), shown = ih > 0 },
+		icon = { x = left, y = PAD, w = iw, h = ih, shown = ih > 0 },
 		time = { x = text_x, y = PAD, w = round(TIME_W * sx), h = line },
 		caption = { x = text_x, y = PAD, w = text_w, h = line },
 		msg = { x = text_x, y = PAD + line + 1, w = text_w, h = line },
@@ -98,7 +98,7 @@ function log_layout(orig, opts, sx)
 	local tx = iw > 0 and (img.x + iw + round(GAP * sx)) or img.x
 	local dx = text.x - tx
 	return {
-		image = { x = img.x, y = img.y, w = math.max(iw, 1), h = math.max(ih, 1), shown = ih > 0 },
+		image = { x = img.x, y = img.y, w = iw, h = ih, shown = ih > 0 },
 		date = { x = tx, y = (orig.date and orig.date.y) or 1 },
 		caption_dx = -dx,
 		text = { x = tx, y = ((orig.date and orig.date.y) or 1) + line + 1, w = text.w + dx },

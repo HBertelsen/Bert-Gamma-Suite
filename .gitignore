@@ -1,2 +1,4 @@
 dist/
 tools/modpages/.fonts/
+__pycache__/
+*.pyc

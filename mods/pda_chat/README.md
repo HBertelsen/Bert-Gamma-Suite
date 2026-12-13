@@ -33,9 +33,10 @@ changes are applied to whatever version of the files they install). Works on an 
 
 ## What else changes
 
-The game has a fixed set of fonts, so the modern font takes the place of **Arial 14**, which
-the game uses in only a few spots: item counts in the inventory, some hints and a few option
-labels. They get the modern font at the same height. To keep the old Arial 14, hide
+The game has a fixed set of fonts, so the modern font takes the place of **Arial 14**. In
+G.A.M.M.A. a few other small texts use Arial 14 too: item counts in the inventory, magazine
+counts (Mags Redux), quick-slot counters and hint lines of the Minimalist HUD, and a few option
+labels. They get the modern font at about the same height. To keep the old Arial 14, hide
 `gamedata/configs/mod_system_bpc_font.ltx` in MO2 and switch **Modern font** off in MCM.
 
 ## MCM options
@@ -52,7 +53,7 @@ labels. They get the modern font at the same height. To keep the old Arial 14, h
 | Same look in the PDA's message log | on |
 
 Changes show on the next message. The column width takes effect after a level change or
-loading a save.
+loading a save, and the PDA log options the next time the PDA is built (also after a load).
 
 ## Uninstall
 
@@ -65,7 +66,17 @@ Remove the addon. Nothing is stored in your save.
   against window stand-ins. **Not yet tested in a running game.** Errors are logged once per
   message with `!BPC` and the game carries on.
 - One font weight, no kerning (the game's font format has neither).
-- HUD hint messages, dialogs and the rest of the PDA keep their look.
+- Dialogs and the rest of the PDA keep their look; the layout of HUD hints is not changed
+  (some use Arial 14 and so get the new font, see above).
+- The game drops a message that is taller than its whole list. The narrower column makes that
+  happen a little sooner: around a thousand characters on the compact width. Game messages are
+  far shorter.
+- The font files are named for an English (or other Latin) setup. A localization that sets a
+  `font_prefix` (some Russian or Central European packs) would look for other file names and
+  stop at startup; hide `mod_system_bpc_font.ltx` there.
+- Modded exes from before August 2026 pick the font by the classic screen-height bands: 1080p
+  gets its own atlas, but 1200 and 1440 lines get the 1080p one (a little small) and 4K the 4K
+  one.
 
 ## Credits
 
