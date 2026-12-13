@@ -699,6 +699,37 @@ function bpfBanner() {
 	});
 }
 
+// ---------------------------------------------------------------------------
+// Task List: the lines where btl_core puts them above Wide Minimap
+// (tools/modpages/btl_sample.lua > btl_sample.json). The font is a stand-in.
+// ---------------------------------------------------------------------------
+
+const BTL = JSON.parse(fs.readFileSync(path.join(__dirname, 'btl_sample.json'), 'utf8'));
+
+function btlLines(scale = 1) {
+	const fs_ = Math.round(BTL.line_h * 0.82);
+	return BTL.lines.map(l => `<div class="narrow" style="position:absolute;left:${BTL.x * scale}px;top:${l.y * scale}px;width:${BTL.w}px;height:${BTL.line_h}px;transform:scale(${scale});transform-origin:0 0;font-size:${fs_}px;line-height:${BTL.line_h}px;white-space:nowrap;overflow:hidden;color:rgba(235,235,235,${(l.alpha / 255).toFixed(2)});text-shadow:1px 1px 0 rgba(0,0,0,${(l.alpha * 0.6 / 255).toFixed(2)})">${esc(l.text)}</div>`).join('');
+}
+
+function btlMock() {
+	const [W, Hs] = BTL.screen;
+	return `<div id="shot" style="position:relative;width:${W}px">${llpScene(W, Hs,
+		`${bwmMinimap()}${btlLines()}
+		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.72)">Default on a 1280 x 720 screen: up to 4 tasks, the active one first, right above Wide Minimap</div>`, { tree: 0.18, towers: 0.46 })}
+		<div class="mocknote" style="right:auto;left:14px">The place and the lines are the addon's real output. The map picture, the scene and the font are stand-ins.</div></div>`;
+}
+
+function btlBanner() {
+	return bannerShell({
+		bg: '#1f2420',
+		ink: '#eef0ea',
+		title: 'Task List',
+		sub: 'Your PDA tasks, right above the minimap.',
+		object: `<div style="position:absolute;left:640px;top:56px;width:580px;height:328px;overflow:hidden;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${llpScene(580, 328,
+			`<div style="position:absolute;left:-${(BWM.map.x - 270) * 0.9}px;top:-${(BWM.map.y - 160) * 0.9}px">${bwmMinimap(0.9)}${btlLines(0.9)}</div>`, { tree: 0.12, towers: 0.3 })}</div>`,
+	});
+}
+
 const JOBS = {
 	zone_memory: [
 		['banner.png', zmBanner], ['mock_timer.png', zmTimerMock], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
@@ -735,6 +766,9 @@ const JOBS = {
 	wide_minimap: [
 		['banner.png', bwmBanner], ['mock_minimap.png', bwmMock],
 		['shot_minimap.png', () => placeholder('img/shot_minimap.png', 'The wide minimap in game, bottom right, with its compass and clock.')],
+	],
+	task_list: [
+		['banner.png', btlBanner], ['mock_task_list.png', btlMock],
 	],
 	persistent_favorites: [
 		['banner.png', bpfBanner], ['mock_favorites.png', bpfMock],

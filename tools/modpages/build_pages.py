@@ -242,6 +242,15 @@ MODS = {
         "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional.",
         "image": ("mock_minimap.png", "The wide minimap at its default size, bottom right"),
     },
+    "task_list": {
+        "title": "Task List",
+        "short": "Your PDA tasks, right above the minimap.",
+        "points": [("Minimal", "One line per task, no box."),
+                   ("Active first", "The task you follow, bright on top."),
+                   ("Fits the map", "Follows Wide Minimap's size and place.")],
+        "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). Wide Minimap and MCM optional.",
+        "image": ("mock_task_list.png", "The task list above the wide minimap, bottom right"),
+    },
     "persistent_favorites": {
         "title": "Persistent Favorites",
         "short": "Your inventory favorites and junk marks, kept for every run.",

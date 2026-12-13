@@ -30,6 +30,7 @@ How they work together:
 | **Lightweight Loot Popups** 1.3.0 | See what you looted: each item with its icon and count as a short popup, or as one PDA chat message per loot that looks like the game's own *Item received:* messages. Disassembled and field-stripped items show with their parts. | [mod page](modpages/loot_popups/README.md), [details](mods/loot_popups/README.md) |
 | **Wide Minimap** 0.1.0 | A bigger, rectangular minimap along the bottom edge, shaped like the PDA. Width, height, opacity, position and north up in MCM. | [mod page](modpages/wide_minimap/README.md), [details](mods/wide_minimap/README.md) |
 | **Persistent Favorites** 0.1.0 | Your inventory favorites and junk marks in one list shared by every run, so a new character has them from the start. | [mod page](modpages/persistent_favorites/README.md), [details](mods/persistent_favorites/README.md) |
+| **Task List** 0.1.0 | Your PDA tasks as a very small list right above the minimap: the active task first and bright, the others dimmer. Follows Wide Minimap's size and place. | [mod page](modpages/task_list/README.md), [details](mods/task_list/README.md) |
 
 ## Development
 
