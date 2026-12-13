@@ -36,8 +36,15 @@ function path()
 	return getFS():update_path("$app_data_root$", FILE)
 end
 
+-- A file that cannot be written loses the shared copy, never the game: logged, not thrown.
 local function save()
-	if S then bpf_store.write(path(), S) end
+	if not S then return end
+	local ok, res = pcall(function() return bpf_store.write(path(), S) end)
+	if not ok then
+		printf("!BPF could not save the list: %s", tostring(res))
+	elseif res == false then
+		printf("!BPF could not write %s", tostring(FILE))
+	end
 end
 
 local SWITCH = { fav = "favorites", junk = "junk" }
@@ -144,7 +151,13 @@ local function on_option_change()
 	end
 end
 
+-- Runs while a save loads: an error here is logged, never thrown into the game.
+local function apply_safely()
+	local ok, err = pcall(apply)
+	if not ok then printf("!BPF apply: %s", tostring(err)) end
+end
+
 function on_game_start()
-	RegisterScriptCallback("actor_on_first_update", apply)
+	RegisterScriptCallback("actor_on_first_update", apply_safely)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 – 2026-12-13 – archive files
+
+The game's scripts cannot rename or delete files, and 0.3.1 counted on that:
+- The archive now keeps a `.bak` of every file again, and no longer leaves a `.tmp` next to
+  each file. Old `*.bzm.tmp` files in the appdata folder can be deleted.
+- A deleted run now stays deleted (its files are emptied), also when the list is rebuilt.
+- The run timer's level-change mark is used once, not on every later load.
+
 ## 0.3.1 – 2026-12-12 – crash fix
 
 - Fixed a crash to desktop while a game loads (access violation in `get_pda_menu`, from

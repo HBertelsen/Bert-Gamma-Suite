@@ -36,6 +36,8 @@ local function script_path(name)
 	return nil
 end
 
+local ENGINE_LUA = dofile(H.REPO .. "/tests/lib/engine_lua.lua")
+
 function H.load_script(name, force)
 	if loaded[name] and not force then return loaded[name] end
 	local path = script_path(name)
@@ -45,7 +47,8 @@ function H.load_script(name, force)
 	f:close()
 	local chunk, err = loadstring(src, "@" .. name .. ".script")
 	assert(chunk, err)
-	local env = setmetatable({}, { __index = _G })
+	-- the game's os and io, as the modded exes give them (tests/lib/engine_lua.lua)
+	local env = setmetatable({ os = ENGINE_LUA.os, io = ENGINE_LUA.io }, { __index = _G })
 	env._M = env
 	setfenv(chunk, env)
 	loaded[name] = env

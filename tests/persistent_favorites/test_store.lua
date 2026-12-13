@@ -19,7 +19,7 @@ end
 function T.round_trip()
 	local l = lists({ "medkit", "bandage" }, { "vodka" })
 	local text = bpf_store.serialize(l)
-	H.eq(text, "fav bandage\nfav medkit\njunk vodka\n", "sorted, one per line")
+	H.eq(text, "# Persistent Favorites\nfav bandage\nfav medkit\njunk vodka\n", "a header, then sorted, one per line")
 	same(bpf_store.parse(text), l)
 end
 
@@ -57,6 +57,29 @@ function T.bak_used_when_main_missing()
 	bpf_store.write(p, lists({ "bandage" }))
 	os.remove(p)
 	same(bpf_store.read(p), lists({ "medkit" }))
+end
+
+-- the game's Lua has no os.rename / os.remove (tests/lib/engine_lua.lua)
+function T.write_leaves_no_tmp_file()
+	local d = H.fresh_dir("bpf_store")
+	H.ok(bpf_store.write(d .. "f.txt", { fav = { medkit = true }, junk = {} }))
+	H.ok(bpf_store.write(d .. "f.txt", { fav = { bandage = true }, junk = {} }))
+	H.eq(io.open(d .. "f.txt.tmp", "rb"), nil, "no .tmp")
+	H.ok(bpf_store.read(d .. "f.txt").fav.bandage, "the new list")
+	H.ok(bpf_store.read(d .. "f.txt.bak").fav.medkit, "the previous list in .bak")
+end
+
+function T.write_to_a_place_that_cannot_be_written_returns_false()
+	H.eq(bpf_store.write("/nonexistent_dir_bpf/f.txt", { fav = {}, junk = {} }), false)
+end
+
+function T.an_empty_list_reads_back_empty_and_an_empty_file_uses_the_backup()
+	local d = H.fresh_dir("bpf_store")
+	bpf_store.write(d .. "f.txt", { fav = { medkit = true }, junk = {} })
+	bpf_store.write(d .. "f.txt", { fav = {}, junk = {} })
+	H.eq(next(bpf_store.read(d .. "f.txt").fav), nil, "the empty list, not the backup")
+	local f = io.open(d .. "f.txt", "wb"); f:close() -- a write that did not finish
+	H.ok(bpf_store.read(d .. "f.txt").fav.medkit, "the backup")
 end
 
 return T

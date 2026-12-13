@@ -78,6 +78,9 @@ local function log(fmt, ...)
 	end
 end
 
+-- The game's Lua has no os.remove or os.rename (the modded exes remove them), so files are
+-- only ever written with io: no .tmp files, and a removed file is emptied. An empty file
+-- reads as missing.
 function read_file(path)
 	local f = io.open(path, "rb")
 	if not f then
@@ -85,52 +88,45 @@ function read_file(path)
 	end
 	local s = f:read("*a")
 	f:close()
+	if s == nil or s == "" then
+		return nil
+	end
 	return s
+end
+
+local function put(path, content)
+	local f = io.open(path, "wb")
+	if not f then
+		return false
+	end
+	local ok = f:write(content)
+	f:close()
+	return ok and true or false
 end
 
 -- keep_backup: the version being replaced is kept as <path>.bak (run files and the index)
 function write_file(path, content, keep_backup)
-	if keep_backup and os and os.rename then
-		local old = io.open(path, "rb")
-		if old then
-			old:close()
-			if os.remove then os.remove(path .. ".bak") end
-			os.rename(path, path .. ".bak")
+	if keep_backup then
+		local old = read_file(path)
+		if old and not put(path .. ".bak", old) then
+			log("cannot write %s.bak", tostring(path))
 		end
 	end
-	local tmp = path .. ".tmp"
-	local f = io.open(tmp, "wb")
-	if f then
-		f:write(content)
-		f:close()
-		if os and os.rename then
-			if os.remove then
-				os.remove(path)
-			end
-			local ok = os.rename(tmp, path)
-			if ok then
-				return true
-			end
-		end
-	end
-	-- fallback: direct write
-	local g = io.open(path, "wb")
-	if not g then
+	if not put(path, content) then
 		log("cannot write %s", tostring(path))
 		return false
-	end
-	g:write(content)
-	g:close()
-	if os and os.remove then
-		os.remove(tmp)
 	end
 	return true
 end
 
+-- empties the file (the game cannot delete files from Lua); missing files stay missing
 local function remove_file(path)
-	if os and os.remove then
-		os.remove(path)
+	local f = io.open(path, "rb")
+	if not f then
+		return
 	end
+	f:close()
+	put(path, "")
 end
 
 -------------------------------------------------------------------------------
@@ -274,10 +270,6 @@ function load_index(force)
 		return index_cache
 	end
 	local s = read_file(index_file())
-	if not s then
-		-- a crash between writing the new index and renaming it leaves only the .tmp
-		s = read_file(index_file() .. ".tmp")
-	end
 	local idx
 	if s then
 		local t, err = bzm_util.deserialize(s)
@@ -370,9 +362,6 @@ end
 function load_run(id)
 	local t, err = load_run_file(run_file(id), id)
 	if t then return t end
-	-- a crash between "old file -> .bak" and ".tmp -> file" leaves a complete .tmp
-	local tmp = load_run_file(run_file(id) .. ".tmp", id)
-	if tmp then return tmp end
 	local b = load_run_file(run_file(id) .. ".bak", id)
 	if b then
 		log("run %s unreadable (%s), using the backup", tostring(id), tostring(err))

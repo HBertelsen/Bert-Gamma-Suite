@@ -203,4 +203,17 @@ function T.no_sortingplus_logs_once()
 	H.eq(n, 1)
 end
 
+-- a file that cannot be written must never stop a save from loading
+function T.a_file_error_does_not_stop_the_load()
+	engine(nil, true)
+	E.dir = "/nonexistent_dir_bpf/"
+	H.install_base()
+	load_save({ "medkit" }, {})
+	H.ok(sp().is_favorite("medkit"), "the run keeps its marks")
+	H.ok(H.log_contains("!BPF"), "the error is logged")
+	sp().set_favorite("bandage", true)
+	H.ok(sp().is_favorite("bandage"), "marking still works")
+	bpf_favorites.clear()
+end
+
 return T

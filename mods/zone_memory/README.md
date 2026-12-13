@@ -1,6 +1,6 @@
 # The Zone Remembers – Journal, Past Runs & Invictus
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.1 (formerly Zone
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.2 (formerly Zone
 Memory).*
 
 An Invictus attempt is one life of a hundred hours or more, and when it ends, everything is
@@ -105,6 +105,8 @@ In the game's `appdata` folder (with MO2: usually the *overwrite* folder):
 - `zone_memory_run_<id>.bzm` – one file per run (plain Lua table, readable)
 - `zone_memory_<name>_<id>.txt` – text exports, and `..._card.txt` – the short card
 - `*.bak` – the previous version of each archive file (used if a file is damaged)
+- A deleted run's files are emptied, not removed (the game's scripts cannot delete files);
+  empty files are ignored. `*.bzm.tmp` files left by 0.3.1 and older can be deleted.
 - `zone_memory_transition.bzm` – a short-lived mark between a level change and the next
   load, so the run timer knows it is the same session
 
@@ -142,7 +144,7 @@ All optional; each addon switches its part on only when the other one is install
 - **Dreams & Nightmares** – dreams are written into the journal as "(dream)", and you may
   dream of your own fallen characters from Past Runs.
 
-## Known limits (0.3.1)
+## Known limits (0.3.2)
 
 - Built and unit-tested outside the game (mock engine + the real DXML parser against
   G.A.M.M.A.'s main menu). **Not yet tested in a running game** – please report errors

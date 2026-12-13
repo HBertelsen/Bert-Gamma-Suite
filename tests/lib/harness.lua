@@ -51,6 +51,10 @@ local function script_path(name)
 	return nil
 end
 
+-- game scripts get the game's os and io (see engine_lua.lua)
+local engine_lua = dofile(this_dir .. "/engine_lua.lua")
+H.GAME_OS, H.GAME_IO = engine_lua.os, engine_lua.io
+
 function H.load_script(name, force)
 	if loaded[name] and not force then return loaded[name] end
 	local path = script_path(name)
@@ -60,7 +64,7 @@ function H.load_script(name, force)
 	f:close()
 	local chunk, err = loadstring(src, "@" .. name .. ".script")
 	assert(chunk, err)
-	local env = setmetatable({}, { __index = _G })
+	local env = setmetatable({ os = H.GAME_OS, io = H.GAME_IO }, { __index = _G })
 	env._M = env
 	setfenv(chunk, env)
 	loaded[name] = env

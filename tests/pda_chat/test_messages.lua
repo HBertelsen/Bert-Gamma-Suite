@@ -31,6 +31,8 @@ function Wnd:DetachChild(c)
 	error("not a child")
 end
 function Wnd:AttachChildKeepOwner(c) table.insert(self.kids, c) end
+-- the engine's message windows are members of CUIPdaMsgListItem: not auto-deleted
+function Wnd:IsAutoDelete() return self.autodelete or false end
 function Wnd:SetEllipsis(b) self.ellipsis = b end
 FONT_LINE = 12.8 -- one line of the font, in UI units (18 px at 1080p)
 function Wnd:AdjustHeightToText() self.h = FONT_LINE end
@@ -161,6 +163,24 @@ function T.a_tall_icon_sets_the_height()
 	local h = bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
 	H.eq(h, L.icon.y + 30 + L.pad)
 	H.ok(msg.y + msg.h < h)
+end
+
+-- DetachChild frees an auto-deleted window: such a window is never moved (and then there is
+-- no panel, which would cover it)
+function T.windows_the_engine_would_free_are_never_detached()
+	boot()
+	local item, time, caption, msg, icon = message()
+	caption.autodelete = true
+	bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
+	H.eq(#created, 0, "no panel")
+	H.eq(order(item), "icon,time,caption,msg", "engine windows not moved")
+	-- an exe without IsAutoDelete: we cannot tell, so nothing is moved either
+	boot()
+	item, time, caption, msg, icon = message()
+	msg.IsAutoDelete = false
+	bpc_messages.style(item, time, caption, msg, icon, bpc_mcm.opts())
+	H.eq(#created, 0)
+	H.eq(order(item), "icon,time,caption,msg")
 end
 
 function T.older_exes_without_keep_owner_get_no_panel()

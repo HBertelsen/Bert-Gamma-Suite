@@ -83,19 +83,19 @@ h1 i{font-style:italic}
 <div class="cols c3" aria-hidden="true"></div>
 <header class="nav">
 <a class="logo" href="../index.html">Berts Gamma Suite</a>
-<div class="cap stack"><a href="../index.html">All mods</a><a href="#history">Version 0.1.0</a><a href="https://github.com/HBertelsen/Bert-Gamma-Suite/blob/main/mods/persistent_favorites/README.md">Details</a></div>
-<a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.0/Bert_Persistent_Favorites_0.1.0.zip">+ Download</a>
+<div class="cap stack"><a href="../index.html">All mods</a><a href="#history">Version 0.1.1</a><a href="https://github.com/HBertelsen/Bert-Gamma-Suite/blob/main/mods/persistent_favorites/README.md">Details</a></div>
+<a class="cap" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.1/Bert_Persistent_Favorites_0.1.1.zip">+ Download</a>
 </header>
 <main>
 <section class="hero">
 <h1><i>P</i>ersistent Favorites</h1>
 <p class="short">Your inventory favorites and junk marks, kept for every run.</p>
-<a class="btn" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.0/Bert_Persistent_Favorites_0.1.0.zip"><span class="cap">Download</span><span class="mono">0.1.0, zip</span></a>
+<a class="btn" href="https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/persistent_favorites-v0.1.1/Bert_Persistent_Favorites_0.1.1.zip"><span class="cap">Download</span><span class="mono">0.1.1, zip</span></a>
 <p class="mono needs">Needs SortingPlus (G.A.M.M.A. has it). MCM optional. Install with Mod Organizer 2.</p>
 </section>
 <figure class="shot"><img src="img/mock_favorites.png" alt="Favorites and junk marks carried into a new run"></figure>
 <section class="points"><div><h2 class="cap">One list</h2><p class="mono">Shared by every run and every save.</p></div><div><h2 class="cap">Saved at once</h2><p class="mono">A crash or a death loses nothing.</p></div><div><h2 class="cap">Nothing lost</h2><p class="mono">Your current marks fill the list first.</p></div></section>
-<section class="hist"><details id="history"><summary class="cap">Version history</summary><div class="vh" data-vh><details class="vh-v" id="v0.1.0" open><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-13</span><span class="vh-cur">current</span></summary><div class="vh-body"><p>First build: one shared list of inventory favorites and junk marks for every run, saved at once, filled from your save the first time, with MCM switches and a clear button.</p></div></details></div></details></section>
+<section class="hist"><details id="history"><summary class="cap">Version history</summary><div class="vh" data-vh><div class="vh-nav" hidden><button type="button" class="vh-btn" data-step="1">&#8249; Older</button><label class="vh-pick">Version <select aria-label="Version"><option value="0">0.1.1 (current)</option><option value="1">0.1.0</option></select></label><span class="vh-pos" aria-live="polite"></span><button type="button" class="vh-btn" data-step="-1">Newer &#8250;</button></div><details class="vh-v" id="v0.1.1" open><summary><span class="vh-ver">0.1.1</span><span class="vh-date">2026-12-13</span><span class="vh-title">crash fix</span><span class="vh-cur">current</span></summary><div class="vh-body"><ul><li>Fixed a crash on every save load (<code>bpf_store.script:63: attempt to call field 'remove'</code>). The game's scripts cannot rename or delete files; the list is now written without that. If you crashed with 0.1.0, update and load again: your marks are still in the save and the list fills from them.</li><li>A list file that cannot be read or written is now logged (<code>!BPF</code>) and never stops a load.</li><li>0.1.0 may have left <code>bpf_favorites.txt.tmp</code> in the appdata folder; you can delete it.</li></ul></div></details><details class="vh-v" id="v0.1.0"><summary><span class="vh-ver">0.1.0</span><span class="vh-date">2026-12-13</span></summary><div class="vh-body"><p>First build: one shared list of inventory favorites and junk marks for every run, saved at once, filled from your save the first time, with MCM switches and a clear button.</p></div></details></div></details></section>
 </main>
 <footer class="foot cap"><span>&#169; 2026 Bert</span><span>S.T.A.L.K.E.R. G.A.M.M.A.</span><a href="../index.html">All mods</a></footer>
 <script>

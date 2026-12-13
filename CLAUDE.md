@@ -44,6 +44,36 @@ This is a standing rule from the owner. It applies to every addon, new or change
 `modpages/index.html` lists every addon and is rebuilt with the pages. See
 `tools/modpages/README.md` for how pages and images are built.
 
+## Game Lua – standing rules (from the load crash on 2026-12-13)
+
+The game's Lua is not stock Lua, and our tests ran in stock LuaJIT: Persistent Favorites 0.1.0
+crashed on every load (`os.remove` is nil in the game), and The Zone Remembers silently lost
+its backups the same way. Follow these every time:
+
+- **Only what the game has.** The modded exes remove `os.execute`, `os.rename`, `os.remove`,
+  `os.exit` and `io.popen` (xray-monolith `src/xrServerEntities/script_storage.cpp`,
+  `disable_os_funcs`). Never use them: `tools/check_engine_lua.py` (in `check_all.sh`) fails
+  if you do. Any other library function or engine method: find it in the exe's bindings
+  (xray-monolith source, `lua_help.script`) before using it; if an exe may lack it, check it
+  exists and fall back.
+- **Files with `io.open` only.** Keep the previous version by reading the old file and writing
+  `<file>.bak`, then write the file itself. No `.tmp` files (nothing can remove them). To
+  "delete" a file, empty it; readers treat an empty file as missing, so valid data is never an
+  empty file (write a header line).
+- **Loading never throws.** Code that runs while a save loads (`on_game_start`,
+  `actor_on_first_update`, `on_game_load`, `load_state`, `on_xml_read`) and every file read or
+  write runs in `pcall`, logs `!<PREFIX> ...` and carries on without the feature.
+- **Tests see the game's Lua.** Both test harnesses load game scripts with
+  `tests/lib/engine_lua.lua`. When you find another way the game differs from stock Lua, add
+  it there first and watch a test fail, then fix the code.
+- **Engine-owned windows.** Never `DetachChild`, destroy or keep a window the engine owns unless
+  the exe says it keeps owning it (`IsAutoDelete()` is false); otherwise skip the feature.
+- **Global side effects are documented.** A change other UI also sees (a font slot, a texture,
+  an ltx value) is named in the addon's README with how to undo it.
+- **A crash report** gets: the cause fixed, a test that reproduces it under the game's
+  conditions, a rule here when the cause is a kind of mistake, and a release with a
+  `– crash fix` changelog entry.
+
 ## Other conventions
 
 - Scripts and XML text are ASCII; XML is `windows-1251` encoded like the game's.

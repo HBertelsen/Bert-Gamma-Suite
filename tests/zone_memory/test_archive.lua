@@ -90,7 +90,8 @@ function T.delete_removes_file_and_entry()
 	bzm_archive.save_run(make_run("d1", "Del", 2))
 	bzm_archive.save_run(make_run("d2", "Keep", 2))
 	bzm_archive.delete_run("d1")
-	H.ok(not exists(dir .. "zone_memory_run_d1.bzm"), "file gone")
+	-- the game cannot delete files from Lua: the file is emptied, and reads as missing
+	H.eq(bzm_archive.read_file(dir .. "zone_memory_run_d1.bzm"), nil, "file emptied")
 	local idx = bzm_archive.load_index()
 	H.eq(#idx.runs, 1)
 	H.eq(idx.runs[1].id, "d2")
@@ -129,13 +130,6 @@ function T.missing_index_is_rebuilt_from_run_files()
 		return { "zone_memory_run_m1.bzm", "zone_memory_run_m2.bzm" }
 	end)
 	H.eq(#bzm_archive.load_index(true).runs, 2)
-end
-
-function T.index_tmp_is_recovered()
-	bzm_archive.save_run(make_run("t1", "T1", 2))
-	os.rename(dir .. "zone_memory_index.bzm", dir .. "zone_memory_index.bzm.tmp")
-	bzm_archive.set_lister(function() return {} end)
-	H.eq(#bzm_archive.load_index(true).runs, 1, "recovered from .tmp")
 end
 
 function T.three_hundred_day_run_stays_small_and_list_reads_only_the_index()
@@ -213,7 +207,38 @@ function T.delete_removes_the_backup_too()
 	bzm_archive.save_run(run)
 	bzm_archive.save_run(run)
 	bzm_archive.delete_run("r7")
-	H.eq(exists(dir .. "zone_memory_run_r7.bzm.bak"), false)
+	H.eq(bzm_archive.read_file(dir .. "zone_memory_run_r7.bzm.bak"), nil, "backup emptied")
+end
+
+-- In the game os.rename and os.remove do not exist (tests/lib/engine_lua.lua): writing must
+-- still keep the previous version, leave no .tmp behind, and a "removed" file must stay gone.
+function T.writing_leaves_no_tmp_file()
+	local run = make_run("w1", "Krot", 5)
+	bzm_archive.save_run(run)
+	bzm_archive.save_run(run)
+	H.eq(exists(dir .. "zone_memory_run_w1.bzm.tmp"), false, "run .tmp")
+	H.eq(exists(dir .. "zone_memory_index.bzm.tmp"), false, "index .tmp")
+end
+
+function T.the_level_change_token_is_taken_once()
+	bzm_archive.put_token("tok42")
+	H.eq(bzm_archive.take_token(), "tok42")
+	H.eq(bzm_archive.take_token(), nil, "gone after it was taken")
+end
+
+function T.a_deleted_run_stays_deleted_when_the_index_is_rebuilt()
+	bzm_archive.save_run(make_run("d1", "Krot", 5))
+	bzm_archive.save_run(make_run("d1", "Krot", 6))
+	bzm_archive.save_run(make_run("d2", "Petro", 3))
+	bzm_archive.delete_run("d1")
+	H.eq(bzm_archive.load_run("d1"), nil, "the run cannot be loaded")
+	bzm_archive.set_lister(function() return { "zone_memory_run_d1.bzm", "zone_memory_run_d2.bzm" } end)
+	local f = io.open(dir .. "zone_memory_index.bzm", "wb")
+	f:write("garbage{{{")
+	f:close()
+	local idx = bzm_archive.load_index(true)
+	H.eq(#idx.runs, 1, "only the run that was kept")
+	H.eq(idx.runs[1].id, "d2")
 end
 
 function T.card_export_is_short_markdown()
@@ -244,21 +269,11 @@ function T.old_index_entries_are_upgraded_from_the_run_files()
 	H.eq(idx.runs[1].story_done, nil, "no story record: not 0")
 end
 
-function T.a_complete_tmp_beats_an_older_backup()
-	local run = make_run("t1", "Krot", 5)
-	bzm_archive.save_run(run)
-	run.day = 6
-	bzm_archive.save_run(run)
-	-- a crash after the old file became .bak and the new one was fully written as .tmp
-	os.rename(dir .. "zone_memory_run_t1.bzm", dir .. "zone_memory_run_t1.bzm.tmp")
-	H.eq(bzm_archive.load_run("t1").day, 6)
-end
-
 function T.deleting_a_run_does_not_leave_it_in_the_index_backup()
 	bzm_archive.save_run(make_run("d1", "A", 2))
 	bzm_archive.save_run(make_run("d2", "B", 3))
 	bzm_archive.delete_run("d1")
-	H.eq(exists(dir .. "zone_memory_index.bzm.bak"), false)
+	H.eq(bzm_archive.read_file(dir .. "zone_memory_index.bzm.bak"), nil, "index backup emptied")
 end
 
 return T

@@ -1,6 +1,6 @@
 # Persistent Favorites – favorites that survive a new run
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
 
 The favorites and junk marks you set in the inventory are kept in one list, shared by every
 run and every save. Start a new character and they are already there.
@@ -46,5 +46,5 @@ remembers this in its own data.
 ## Uninstall
 
 Remove the addon. Your saves keep the marks they had. To remove the list too, delete
-`bpf_favorites.txt`, `bpf_favorites.txt.bak` and `bpf_favorites.txt.tmp` from the appdata folder
-(the `.bak` alone would bring the list back).
+`bpf_favorites.txt` and `bpf_favorites.txt.bak` from the appdata folder (the `.bak` alone would
+bring the list back), and `bpf_favorites.txt.tmp` if 0.1.0 left one.

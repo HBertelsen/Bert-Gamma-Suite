@@ -10,6 +10,9 @@ for m in $MODS; do
 	done
 done
 echo "ok"
+echo "== only functions the game's Lua has (no os.remove, os.rename, os.execute, os.exit, io.popen)"
+python3 tools/check_engine_lua.py $MODS
+echo "ok"
 echo "== XML well-formed + ASCII, LTX ASCII"
 python3 - $MODS <<'PY'
 import glob, sys, xml.etree.ElementTree as E

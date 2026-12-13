@@ -4,7 +4,7 @@
 
 A run timer and diary for Invictus runs. Every run is kept.
 
-**[Download 0.3.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.1/Bert_The_Zone_Remembers_0.3.1.zip)** (zip for Mod Organizer 2)
+**[Download 0.3.2](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/zone_memory-v0.3.2/Bert_The_Zone_Remembers_0.3.2.zip)** (zip for Mod Organizer 2)
 
 - **Run timer.** Play time on the HUD, with splits.
 - **Invictus watch.** A live check of every condition.
@@ -15,9 +15,17 @@ Needs Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional. Instal
 ![The run timer on the HUD, and the run time with splits](img/mock_timer.png)
 
 <details>
-<summary>Version history (0.3.1 – 2026-12-12 – crash fix)</summary>
+<summary>Version history (0.3.2 – 2026-12-13 – archive files)</summary>
 
-**0.3.1 – 2026-12-12 – crash fix** (current)
+**0.3.2 – 2026-12-13 – archive files** (current)
+
+The game's scripts cannot rename or delete files, and 0.3.1 counted on that:
+- The archive now keeps a `.bak` of every file again, and no longer leaves a `.tmp` next to
+  each file. Old `*.bzm.tmp` files in the appdata folder can be deleted.
+- A deleted run now stays deleted (its files are emptied), also when the list is rebuilt.
+- The run timer's level-change mark is used once, not on every later load.
+
+**0.3.1 – 2026-12-12 – crash fix**
 
 - Fixed a crash to desktop while a game loads (access violation in `get_pda_menu`, from
   `pda_dynamic_tabs` via `ui_bzm_journal.on_game_start`). The Journal tab in the PDA is now

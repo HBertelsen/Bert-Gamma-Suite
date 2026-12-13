@@ -1,6 +1,6 @@
 # Modern PDA Chat – a cleaner message feed
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
 
 Everything that pops up in the PDA message feed – news, stalker chatter, task updates, messages
 from traders and from other addons – gets a modern font, takes less room and is easier to read.
@@ -21,7 +21,8 @@ The PDA's own message log gets the same look.
 
 - G.A.M.M.A., or Anomaly 1.5.3 with **modded exes** (xray-monolith): DXML and DLTX are used.
   The panel and the sender/time layout need modded exes' `on_news_received` callback; on exes
-  without it, the font, sizes and colours still change.
+  without it, the font, sizes and colours still change. The panel is only drawn where the
+  exe can tell the message's windows are its own to keep (`IsAutoDelete`).
 - **MCM** for options (works with defaults without it).
 
 ## Install
