@@ -603,6 +603,102 @@ function llpPdaMock() {
 		<div class="mocknote">The bottom message is the addon's real output. Font, pictures and the scene are stand-ins.</div></div>`;
 }
 
+// ---------------------------------------------------------------------------
+// Wide Minimap: the map where bwm_geom puts it (tools/modpages/bwm_sample.lua >
+// bwm_sample.json). The map picture, the scene and the font are stand-ins.
+// ---------------------------------------------------------------------------
+
+const BWM = JSON.parse(fs.readFileSync(path.join(__dirname, 'bwm_sample.json'), 'utf8'));
+
+// A stand-in level map: terrain, roads, a river, buildings and a few map spots.
+function bwmMapSvg(w, h) {
+	return `<svg width="${w}" height="${h}" viewBox="0 0 280 172" preserveAspectRatio="none" style="display:block">
+		<rect width="280" height="172" fill="#4d5a44"/>
+		<path d="M0 120 C60 100 90 140 150 118 S240 80 280 96 V172 H0Z" fill="#45523d"/>
+		<path d="M-5 40 C50 55 80 20 140 34 S230 70 285 52" stroke="#5f7d86" stroke-width="7" fill="none"/>
+		<path d="M20 172 L95 86 L180 70 L280 20" stroke="#b9ac8a" stroke-width="3" fill="none"/>
+		<path d="M95 86 L120 172" stroke="#b9ac8a" stroke-width="2" fill="none"/>
+		<g fill="#2f342b"><rect x="160" y="88" width="22" height="14"/><rect x="186" y="92" width="12" height="20"/><rect x="60" y="62" width="16" height="12"/><rect x="214" y="120" width="26" height="12"/></g>
+		<circle cx="196" cy="128" r="4" fill="#f1c04f"/><circle cx="70" cy="70" r="4" fill="#7ed07a"/>
+		<circle cx="236" cy="44" r="3.5" fill="#e05b4f"/><circle cx="248" cy="52" r="3.5" fill="#e05b4f"/>
+	</svg>`;
+}
+
+function bwmMinimap(scale = 1) {
+	const m = BWM.map;
+	const c = BWM.compass;
+	const player = `<svg width="18" height="18" viewBox="0 0 18 18" style="position:absolute;left:${m.w / 2 - 9}px;top:${m.h / 2 - 9}px"><path d="M9 1 L16 16 L9 12 L2 16Z" fill="#fff" stroke="#000" stroke-width="1"/></svg>`;
+	return `<div style="position:absolute;left:${m.x * scale}px;top:${m.y * scale}px;width:${m.w}px;height:${m.h}px;transform:scale(${scale});transform-origin:0 0">
+		<div style="position:absolute;inset:0;opacity:${(BWM.alpha / 255).toFixed(2)}">${bwmMapSvg(m.w, m.h)}</div>
+		${player}
+		<div style="position:absolute;left:${c.x - m.x - c.s / 2}px;top:${c.y - m.y - c.s / 2}px;width:${c.s}px;height:${c.s}px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;font:700 10px 'PT Sans Narrow',sans-serif;color:#fff;background:rgba(0,0,0,.25)">N</div>
+		<div class="narrow" style="position:absolute;left:${BWM.clock.x - m.x - 22}px;top:${BWM.clock.y - m.y - 8}px;width:44px;text-align:center;font-size:14px;color:#dfdfdf">14:32</div>
+	</div>`;
+}
+
+function bwmMock() {
+	const [W, Hs] = BWM.screen;
+	return `<div id="shot" style="position:relative;width:${W}px">${llpScene(W, Hs,
+		`${bwmMinimap()}
+		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.72)">Default size and place on a 1280 x 720 screen: 22 % wide, 24 % high, bottom right, 80 % opacity</div>`, { tree: 0.18, towers: 0.46 })}
+		<div class="mocknote" style="right:auto;left:14px">The size and place are the addon's real output. The map picture and the scene are stand-ins.</div></div>`;
+}
+
+function bwmBanner() {
+	return bannerShell({
+		bg: '#1f2420',
+		ink: '#eef0ea',
+		title: 'Wide Minimap',
+		sub: 'A bigger, rectangular minimap along the bottom edge, shaped like the PDA.',
+		object: `<div style="position:absolute;left:640px;top:56px;width:580px;height:328px;overflow:hidden;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${llpScene(580, 328,
+			`<div style="position:absolute;left:-${(BWM.map.x - 270) * 0.9}px;top:-${(BWM.map.y - 130) * 0.9}px">${bwmMinimap(0.9)}</div>`, { tree: 0.12, towers: 0.3 })}</div>`,
+	});
+}
+
+// ---------------------------------------------------------------------------
+// Persistent Favorites: the same marks in two runs. Icons are stand-ins.
+// ---------------------------------------------------------------------------
+
+const BPF_ITEMS = [
+	['medkit', 'fav'], ['bandage', 'fav'], ['ammo_545', 'fav'], ['vodka', 'junk'],
+	['prt_i_resistors', ''], ['walkie', ''], ['bandage', 'fav'], ['prt_i_resistors', ''],
+];
+
+function bpfGrid(title, sub, items) {
+	const cells = items.map(([sec, mark]) => {
+		const tint = mark === 'fav' ? 'background:rgba(176,238,26,.22)' : mark === 'junk' ? 'background:rgba(204,0,0,.22)' : 'background:rgba(255,255,255,.04)';
+		const badge = mark === 'fav' ? '<div style="position:absolute;left:4px;top:3px;color:#c8f05a;font-size:15px">&#9733;</div>'
+			: mark === 'junk' ? '<div style="position:absolute;left:5px;top:3px;color:#ff7b6b;font:700 13px sans-serif">&#215;</div>' : '';
+		return `<div style="position:relative;height:76px;display:grid;place-items:center;border:1px solid #4a473e;${tint}">${badge}${llpIcon(sec, 40)}</div>`;
+	}).join('');
+	return `<div class="win" style="width:430px;padding:16px 16px 18px">
+		<h1 style="font-size:22px">${esc(title)}</h1>
+		<div class="narrow" style="font-size:15px;color:#a9a597;margin:2px 0 12px">${esc(sub)}</div>
+		<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${cells}</div></div>`;
+}
+
+function bpfMock() {
+	return `<div id="shot" style="position:relative;width:${W}px;background:#22231f;padding:44px 56px 40px">
+		<div style="display:flex;align-items:center;gap:40px">
+			${bpfGrid('Inventory', 'Run 1, day 41', BPF_ITEMS)}
+			<div class="narrow" style="text-align:center;color:#e9ebe4;font-size:18px;line-height:1.3;width:150px"><div style="font-size:44px;line-height:1">&#8594;</div>carried to a new run</div>
+			${bpfGrid('Inventory', 'Run 2, day 1 (new game)', BPF_ITEMS.slice(0, 6))}
+		</div>
+		<div class="mocknote">Mockup. Item icons are stand-ins; the green tint and star are SortingPlus's favorite marks, red is junk.</div></div>`;
+}
+
+function bpfBanner() {
+	return bannerShell({
+		bg: '#2b2a24',
+		ink: '#efe9dd',
+		title: 'Persistent Favorites',
+		titleSize: 80,
+		titleW: 560,
+		sub: 'Your inventory favorites and junk marks, kept for every run.',
+		object: `<div style="position:absolute;left:700px;top:60px;transform:rotate(-3deg);box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bpfGrid('Inventory', 'New game, day 1', BPF_ITEMS.slice(0, 8))}</div>`,
+	});
+}
+
 const JOBS = {
 	zone_memory: [
 		['banner.png', zmBanner], ['mock_timer.png', zmTimerMock], ['mock_progress.png', zmProgressMock], ['mock_last_minute.png', zmLastMinuteMock],
@@ -635,6 +731,14 @@ const JOBS = {
 		['banner.png', llpBanner], ['mock_popup.png', llpPopupMock], ['mock_pda.png', llpPdaMock],
 		['shot_popup.png', () => placeholder('img/shot_popup.png', 'The popup after looting a body, with a disassembly group and a few items.')],
 		['shot_pda.png', () => placeholder('img/shot_pda.png', 'The PDA chat mode: the loot message in the feed after closing the loot window.')],
+	],
+	wide_minimap: [
+		['banner.png', bwmBanner], ['mock_minimap.png', bwmMock],
+		['shot_minimap.png', () => placeholder('img/shot_minimap.png', 'The wide minimap in game, bottom right, with its compass and clock.')],
+	],
+	persistent_favorites: [
+		['banner.png', bpfBanner], ['mock_favorites.png', bpfMock],
+		['shot_favorites.png', () => placeholder('img/shot_favorites.png', 'A new run with the favorite marks already in the inventory.')],
 	],
 	dreams: [
 		['banner.png', bdrBanner], ['mock_dream.png', bdrDreamMock], ['how_it_works.png', DIAGRAMS.dreams],
