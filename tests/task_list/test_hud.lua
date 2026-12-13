@@ -20,8 +20,10 @@ function T.shows_the_active_task_first()
 end
 
 function T.completed_and_failed_tasks_are_not_shown()
-	E.add_task("done", { title = "Done", status = "completed" })
-	E.add_task("failed", { title = "Failed", status = "fail" })
+	E.add_task("done", { title = "Done", status = "completed", state = "completed" })
+	E.add_task("failed", { title = "Failed", status = "fail", state = "fail" })
+	-- task_manager marks a task before the engine does: its own status counts too
+	E.add_task("marked", { title = "Marked", status = "completed" })
 	E.add_task("gone", { title = "Gone", gone = true })
 	E.add_task("open", { title = "Open" })
 	E.load()
@@ -74,6 +76,35 @@ function T.switched_off_shows_nothing()
 	E.load()
 	E.advance(1000)
 	H.eq(#E.shown(), 0)
+end
+
+-- the HUD keeps a pointer to the window; a load frees the old Lua state, so the window must be
+-- taken off the HUD when the actor goes (quickload on the same level)
+function T.a_load_leaves_one_list_on_the_hud()
+	E.add_task("a", { title = "A" })
+	E.load()
+	H.eq(E.windows_on_hud(), 1)
+	E.load()
+	H.eq(E.windows_on_hud(), 1, "the old list was taken off the HUD")
+	E.callbacks.actor_on_net_destroy()
+	H.eq(E.windows_on_hud(), 0, "none after the actor is gone")
+end
+
+-- an error while the list is built or read is logged and the game carries on
+function T.errors_are_logged_not_thrown()
+	E.add_task("a", { title = "A" })
+	local real = _G.task_manager
+	_G.task_manager = { get_task_manager = function() error("boom") end }
+	E.load()
+	E.advance(1000)
+	H.ok(H.log_contains("!BTL"), "logged")
+	_G.task_manager = real
+	E.advance(1000)
+	H.eq(#E.shown(), 1, "works again once the error is gone")
+	_G.CScriptXmlInit = function() error("no xml") end
+	E.load()
+	H.ok(H.log_contains("!BTL"), "a failed build is logged")
+	E.callbacks.on_option_change()
 end
 
 return T

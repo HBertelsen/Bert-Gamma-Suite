@@ -1,6 +1,6 @@
 # Task List – your tasks above the minimap
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.1.*
 
 A very small list of your PDA tasks on the HUD, right above the minimap: one title per line,
 the active task first and bright, the others dimmer. No frame, no background.

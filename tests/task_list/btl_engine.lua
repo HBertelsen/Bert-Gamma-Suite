@@ -61,16 +61,31 @@ function E.install()
 	end
 	_G.task_manager = { get_task_manager = function() return { task_info = E.task_info } end }
 	_G.db = { actor = {
-		get_task = function(_, id, only_in_process) return E.game_tasks[id] end,
+		-- only_in_process: the engine gives no task that is completed or failed
+		get_task = function(_, id, only_in_process)
+			local t = E.game_tasks[id]
+			if t and only_in_process and t._state ~= "in_process" then return nil end
+			return t
+		end,
 		is_active_task = function(_, t) return t._active or false end,
 	} }
+	_G.actor_menu = nil
 end
 
--- t: { title, priority, active, status ("normal" by default), gone (no engine task) }
+-- task_manager's entries are luabind class instances (userdata), not tables
+local function task_object(fields)
+	local u = newproxy(true)
+	getmetatable(u).__index = fields
+	return u
+end
+
+-- t: { title, priority, active, status ("normal" by default), gone (no engine task),
+--      state: the engine's ("in_process" by default; "completed" / "fail" after) }
 function E.add_task(id, t)
-	E.task_info[id] = { status = t.status or "normal" }
+	E.task_info[id] = task_object({ status = t.status or "normal" })
 	if not t.gone then
 		E.game_tasks[id] = {
+			_state = t.state or "in_process",
 			_active = t.active,
 			get_title = function() return t.title end,
 			get_priority = function() return t.priority or 0 end,
@@ -93,11 +108,21 @@ function E.advance(ms)
 	E.frame()
 end
 
--- A save loads: the scripts start, the actor's first update builds the list.
+-- A save loads: the actor is destroyed (when one exists), the scripts restart with a fresh Lua
+-- state (the HUD keeps whatever windows were not removed), then the first update builds the list.
 function E.load()
+	if E.callbacks.actor_on_net_destroy then E.callbacks.actor_on_net_destroy() end
+	E.callbacks = {}
+	H.unload_all()
 	btl_task_list.on_game_start()
 	E.callbacks.actor_on_first_update()
 	E.frame()
+end
+
+function E.windows_on_hud()
+	local n = 0
+	for _ in pairs(E.rendered) do n = n + 1 end
+	return n
 end
 
 -- The lines currently shown, top to bottom.

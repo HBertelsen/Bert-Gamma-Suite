@@ -3,6 +3,8 @@
 	per line, just above the minimap (Wide Minimap's place when it is installed).
 	The place is taken when a save loads, like the minimap itself; the tasks are read about
 	once a second, and the lines are only rebuilt when their text changes.
+	The HUD keeps a pointer to the window: it is taken off the HUD when the actor goes, before
+	a load frees the Lua state. Every callback logs its errors (!BTL) instead of throwing.
 --]]
 
 local POOL = 8          -- most lines (btl_core.RANGE.lines[2])
@@ -18,6 +20,10 @@ local FONTS = {
 
 local opt = btl_core.DEFAULTS
 HUD = nil
+
+local function log_error(where, err)
+	printf("!BTL %s: %s", where, tostring(err))
+end
 
 -- Wide Minimap's scripts, when it is installed.
 local function wide_minimap()
@@ -38,7 +44,8 @@ function tasks()
 	local actor = db.actor
 	if not (tm and tm.task_info and actor) then return out end
 	for id, info in pairs(tm.task_info) do
-		local status = type(info) == "table" and info.status
+		-- task_manager's entries are luabind class instances: fields read like a table's
+		local status = info and info.status
 		if status ~= "completed" and status ~= "fail" then
 			local t = actor:get_task(id, true)
 			if t then
@@ -149,7 +156,12 @@ function BtlHud:Update()
 	local now = time_global()
 	if now >= self.next_refresh then
 		self.next_refresh = now + REFRESH_MS
-		self:Refresh()
+		local ok, err = pcall(self.Refresh, self)
+		if not ok then
+			-- shown again once reading works
+			self.sig = nil
+			log_error("refresh", err)
+		end
 	end
 	self:SetShowing(main_hud_shown() and true or false)
 end
@@ -158,35 +170,57 @@ end
 -- callbacks
 ------------------------------------------------------------------------
 local function screen()
-	local d = device and device()
+	local okd, d = pcall(function() return device and device() end)
+	if not okd then d = nil end
 	local W = d and tonumber(d.width) or 0
 	local H = d and tonumber(d.height) or 0
 	if W <= 0 or H <= 0 then W, H = 1920, 1080 end
 	return W, H
 end
 
-local function actor_on_first_update()
-	opt = btl_mcm.opts()
+local function remove_hud()
 	if HUD then
-		get_hud():RemoveDialogToRender(HUD)
+		local hud = HUD
 		HUD = nil
+		get_hud():RemoveDialogToRender(hud)
 	end
+end
+
+local function build()
+	opt = btl_mcm.opts()
+	remove_hud()
 	local W, H = screen()
 	local geom, mcm = wide_minimap()
 	local rect = btl_core.map_rect(W, H, geom, mcm and mcm.opts())
-	HUD = BtlHud(rect, W, H)
-	get_hud():AddDialogToRender(HUD)
+	local hud = BtlHud(rect, W, H)
+	get_hud():AddDialogToRender(hud)
+	HUD = hud
+end
+
+local function actor_on_first_update()
+	local ok, err = pcall(build)
+	if not ok then log_error("build", err) end
+end
+
+-- before a load (or quitting) frees this Lua state
+local function actor_on_net_destroy()
+	local ok, err = pcall(remove_hud)
+	if not ok then log_error("remove", err) end
 end
 
 local function on_option_change()
-	opt = btl_mcm.opts()
-	if HUD then
-		HUD:ApplyStyle()
-		HUD:Refresh()
-	end
+	local ok, err = pcall(function()
+		opt = btl_mcm.opts()
+		if HUD then
+			HUD:ApplyStyle()
+			HUD:Refresh()
+		end
+	end)
+	if not ok then log_error("options", err) end
 end
 
 function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end
