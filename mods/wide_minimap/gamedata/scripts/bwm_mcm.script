@@ -1,0 +1,36 @@
+--[[
+	Wide Minimap - MCM. Paths: wide_minimap/<id>. Defaults and ranges come from bwm_geom.
+	The minimap is built when a save loads, so changes apply after loading a save.
+--]]
+
+function opts()
+	local o = {}
+	for k, v in pairs(bwm_geom.DEFAULTS) do
+		local x = ui_mcm and ui_mcm.get("wide_minimap/" .. k)
+		if x == nil then x = v end
+		o[k] = x
+	end
+	return o
+end
+
+function on_mcm_load()
+	local D, R = bwm_geom.DEFAULTS, bwm_geom.RANGE
+	local function check(id) return { id = id, type = "check", val = 1, def = D[id] } end
+	local function track(id, step) return { id = id, type = "track", val = 2, def = D[id], min = R[id][1], max = R[id][2], step = step } end
+	return {
+		id = "wide_minimap", sh = true, gr = {
+			{ id = "title", type = "desc", text = "ui_mcm_wide_minimap_title", clr = { 255, 231, 219, 195 } },
+			{ id = "note", type = "desc", text = "ui_mcm_wide_minimap_note" },
+			check("enabled"),
+			{ id = "line1", type = "line" },
+			track("width", 1),
+			track("height", 1),
+			track("opacity", 5),
+			{ id = "position", type = "list", val = 0, def = D.position,
+				content = { { "left", "bwm_left" }, { "center", "bwm_center" }, { "right", "bwm_right" } } },
+			{ id = "line2", type = "line" },
+			check("north_up"),
+			check("compass"),
+		},
+	}
+end
