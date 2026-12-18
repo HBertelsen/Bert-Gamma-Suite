@@ -9,6 +9,7 @@ local E = {}
 local NAMES = {
 	bandage = "Bandage", medkit = "Medkit", vodka = "Vodka", walkie = "Walkie-talkie",
 	prt_i_resistors = "Resistors", prt_i_transistors = "Transistors", af_medusa = "Jellyfish",
+	compass = "Compass",
 }
 
 function E.install()
@@ -23,6 +24,7 @@ function E.install()
 	E.ui_open = false
 	E.objects = {}
 	E.next_id = 1
+	E.items = {} -- [sec] = { cost, kind, class }: what the rarity scan reads
 
 	U.install_ui()
 	for _, f in ipairs({ "GetFontGraffiti19Russian", "GetFontGraffiti22Russian", "GetFontGraffiti32Russian",
@@ -53,7 +55,27 @@ function E.install()
 	_G.ui_item = { get_sec_name = function(sec) return NAMES[sec] or sec end }
 	_G.ini_sys = {
 		section_exist = function(_, sec) return NAMES[sec] ~= nil end,
-		r_string_ex = function(_, sec, key) return key == "inv_name" and NAMES[sec] or nil end,
+		r_string_ex = function(_, sec, key)
+			local it = E.items[sec]
+			if key == "inv_name" then return NAMES[sec] or (it and sec) or nil end
+			if it and key == "class" then return it.class end
+			if it and key == "kind" then return it.kind end
+			return nil
+		end,
+		r_float_ex = function(_, sec, key)
+			local it = E.items[sec]
+			return it and key == "cost" and it.cost or nil
+		end,
+		section_for_each = function(_, fn)
+			local keys = {}
+			for k in pairs(E.items) do keys[#keys + 1] = k end
+			table.sort(keys)
+			for _, k in ipairs(keys) do
+				local r = fn(k)
+				if type(r) ~= "boolean" then error("section_for_each callback must return a boolean, got " .. type(r)) end
+				if r == true then return end
+			end
+		end,
 	}
 	_G.utils_xml = {
 		get_icons_texture = function() return "ui_icon_equipment" end,
@@ -118,6 +140,15 @@ function E.advance(ms, step)
 		E.now = math.min(E.now + step, stop)
 		E.process()
 	end
+end
+
+-- Fills `kind_1 .. kind_n` costing 1..n (class II_ATTCH), the price ladder a rank is measured on.
+function E.ladder(kind, n)
+	for i = 1, n do E.items[kind .. "_" .. i] = { cost = i, kind = kind, class = "II_ATTCH" } end
+end
+
+function E.price(sec, cost, kind)
+	E.items[sec] = { cost = cost, kind = kind, class = "II_ATTCH" }
 end
 
 function E.item(sec)

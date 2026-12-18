@@ -1,0 +1,122 @@
+--[[
+	Lightweight Loot Popups - rarity ranking
+	Engine-free: the ini is passed in by the caller, so this can be unit-tested
+	outside the game (see tests/).
+
+	An item's rarity is its price within its own kind: a medkit is rare among
+	medicine, not among everything, so each kind gets its own five tiers
+	(1 common .. 5 legendary). Price is the only input: it is what the game
+	already uses to say how valuable an item is, and it needs no tuning list.
+--]]
+
+-- Share of items of the same kind that are strictly cheaper: below each cut is the next tier down.
+CUTS = { 0.50, 0.75, 0.90, 0.97 }
+
+local function trim(s)
+	return (tostring(s):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function starts(s, prefix)
+	return s:sub(1, #prefix) == prefix
+end
+
+------------------------------------------------------------------------
+-- Tiers and kinds
+------------------------------------------------------------------------
+function tier_of_share(share)
+	for i = 1, #CUTS do
+		if share < CUTS[i] then return i end
+	end
+	return #CUTS + 1
+end
+
+-- The kind an item is ranked in: its ini `kind` when set, else derived from its class.
+function group_of(kind, class)
+	kind = kind and trim(kind) or ""
+	if kind ~= "" then return kind:lower() end
+	class = class and trim(class) or ""
+	if class == "" then return "misc" end
+	local c = class:upper()
+	if starts(c, "WP_") then return "weapon" end
+	if starts(c, "G_") then return "grenade" end
+	if c == "E_HLMET" then return "helmet" end
+	if starts(c, "E_") then return "outfit" end
+	if c == "ARTEFACT" or c == "SCRPTART" or starts(c, "ART") then return "artefact" end
+	if c == "AMMO" or starts(c, "AMMO") or c == "S_VOG25" or c == "S_OG7B" or c == "S_M209" then return "ammo" end
+	return class:lower()
+end
+
+------------------------------------------------------------------------
+-- Ranking
+------------------------------------------------------------------------
+-- items: { {sec, group, cost}, ... } -> { [sec] = tier }. Equal prices share the
+-- share of the first of them, so ties never rank above their cheaper twin.
+function rank(items)
+	local by_group = {}
+	for _, it in ipairs(items) do
+		local list = by_group[it.group]
+		if not list then list = {}; by_group[it.group] = list end
+		list[#list + 1] = it
+	end
+	local ranks = {}
+	for _, list in pairs(by_group) do
+		table.sort(list, function(a, b)
+			if a.cost ~= b.cost then return a.cost < b.cost end
+			return a.sec < b.sec
+		end)
+		local n = #list
+		local first = 0 -- index (0-based) of the first item at the current price
+		local cur
+		for i = 1, n do
+			if list[i].cost ~= cur then cur = list[i].cost; first = i - 1 end
+			ranks[list[i].sec] = tier_of_share(first / n)
+		end
+	end
+	return ranks
+end
+
+-- Reads every item section of `ini` once. Returns ranks and { [sec] = group }.
+function scan(ini)
+	local items, groups = {}, {}
+	-- The callback always returns a boolean: a luabind bool functor fails on
+	-- nil, and false means "go on with the next section" (a void one ignores it).
+	ini:section_for_each(function(sec)
+		local name = ini:r_string_ex(sec, "inv_name")
+		if not name or name == "" then return false end
+		local class = ini:r_string_ex(sec, "class")
+		local cost = ini:r_float_ex(sec, "cost")
+		if class and class ~= "" and cost and cost > 0 then
+			local g = group_of(ini:r_string_ex(sec, "kind"), class)
+			items[#items + 1] = { sec = sec, group = g, cost = cost }
+			groups[sec] = g
+		end
+		return false
+	end)
+	return rank(items), groups
+end
+
+-- One example section per tier 2..5, for the MCM colour preview: from kind
+-- `prefer` when it has that tier, else from any kind; the alphabetically smallest.
+function samples(ranks, groups, prefer)
+	local out = {}
+	for tier = 2, #CUTS + 1 do
+		local best, best_pref
+		for sec, t in pairs(ranks) do
+			if t == tier then
+				if groups[sec] == prefer then
+					if not best_pref or sec < best_pref then best_pref = sec end
+				elseif not best or sec < best then
+					best = sec
+				end
+			end
+		end
+		out[tier] = best_pref or best
+	end
+	return out
+end
+
+-- PDA colour code around a whole entry; no colour leaves the text alone.
+function tint(text, rgb)
+	if not rgb then return text end
+	return "%c[255," .. rgb[1] .. "," .. rgb[2] .. "," .. rgb[3] .. "]" .. text .. "%c[default]"
+end

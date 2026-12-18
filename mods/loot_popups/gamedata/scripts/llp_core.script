@@ -261,8 +261,9 @@ end
 
 ------------------------------------------------------------------------
 -- Display model (queue)
--- A view block is {key, lines = {{text, part, sec, icon_tex, t_show}},
--- t_end, batch}. Lines wait in the view (t_show == nil) until a slot is
+-- A view block is {key, lines = {{text, part, sec, tier, icon_tex, t_show}},
+-- t_end, batch}. tier (1..5 or nil) is the rarity of the line's item, looked
+-- up once at push through cfg.tier_of; nil means "draw in the plain colour". Lines wait in the view (t_show == nil) until a slot is
 -- free; tick() reveals them one by one in FIFO order. A block's display
 -- time counts from the reveal of its last line, so a group leaves together.
 -- Row blocks also keep sec and n so repeated pickups merge into one row.
@@ -280,9 +281,9 @@ local function next_key(S, prefix)
 end
 
 -- Lines for a group block, truncated to at most `maxl` lines.
-local function group_lines(b, cfg, maxl)
+local function group_lines(b, cfg, maxl, tier_of)
 	local suffix = (b.gkind == "dis") and cfg.str.dis or cfg.str.strip
-	local lines = { { text = b.name .. " - " .. suffix, part = false, sec = b.sec } }
+	local lines = { { text = b.name .. " - " .. suffix, part = false, sec = b.sec, tier = tier_of(b.sec) } }
 	local parts = b.parts
 	local shown = #parts
 	if 1 + #parts > maxl then
@@ -290,7 +291,7 @@ local function group_lines(b, cfg, maxl)
 	end
 	for i = 1, shown do
 		local p = parts[i]
-		lines[#lines + 1] = { text = "- " .. fmt_row(cfg.name_of(p[1]), p[2]), part = true, sec = p[1] }
+		lines[#lines + 1] = { text = "- " .. fmt_row(cfg.name_of(p[1]), p[2]), part = true, sec = p[1], tier = tier_of(p[1]) }
 	end
 	if shown < #parts and maxl >= 2 then
 		lines[#lines + 1] = { text = "- " .. string.format(cfg.str.more, #parts - shown), part = true }
@@ -308,7 +309,8 @@ local function text_lines(b)
 	local out = {}
 	for j = 1, #b.lines do
 		local l = b.lines[j]
-		out[j] = { text = l.text, part = l.part and true or false, sec = l.sec, icon_tex = l.icon_tex }
+		out[j] = { text = l.text, part = l.part and true or false, sec = l.sec, tier = l.tier,
+			icon_tex = l.icon_tex }
 	end
 	return out
 end
@@ -347,6 +349,11 @@ function push(S, blocks, now, cfg)
 	S.stagger_ms = cfg.stagger_ms or 0
 	S.duration_ms = cfg.duration_ms
 	local batch = next_batch(S)
+	-- Without a ranking every tier is nil (1.3.0 look); a nil section (money,
+	-- group header without an icon) has no tier either.
+	local tier_of = function(sec)
+		if sec and cfg.tier_of then return cfg.tier_of(sec) end
+	end
 
 	for i = 1, #blocks do
 		local b = blocks[i]
@@ -373,11 +380,11 @@ function push(S, blocks, now, cfg)
 				S.view[#S.view + 1] = {
 					key = key, sec = b.sec, n = b.n, t_end = HUGE, batch = batch,
 					lines = { { text = row_text(b, b.n, cfg), part = b.dim and true or false,
-						sec = b.sec, icon_tex = b.icon_tex } },
+						sec = b.sec, tier = (not b.dim) and tier_of(b.sec) or nil, icon_tex = b.icon_tex } },
 				}
 			end
 		elseif b.kind == "group" or b.kind == "text" then
-			local ls = (b.kind == "group") and group_lines(b, cfg, maxl) or text_lines(b)
+			local ls = (b.kind == "group") and group_lines(b, cfg, maxl, tier_of) or text_lines(b)
 			if #ls > 0 then
 				S.view[#S.view + 1] = { key = next_key(S, "blk:"), lines = ls, t_end = HUGE, batch = batch }
 			end
@@ -505,7 +512,7 @@ function lines(S, grow_up, now)
 		for j = 1, #b.lines do
 			local l = b.lines[j]
 			if not now or (l.t_show and l.t_show <= now) then
-				out[#out + 1] = { text = l.text, part = l.part, sec = l.sec, icon_tex = l.icon_tex,
+				out[#out + 1] = { text = l.text, part = l.part, sec = l.sec, tier = l.tier, icon_tex = l.icon_tex,
 					t_show = l.t_show, block = b }
 			end
 		end
@@ -542,6 +549,9 @@ end
 -- blocks (the preview) keep their lines. Lines keep first-seen order; the
 -- item line sits where the first item was. At most cfg.max_items names
 -- per line, the rest as "+ N more". Returns nil when there is nothing.
+-- cfg.tint(text, sec) (optional) wraps one item entry in a colour code
+-- ("Bandage x3" as a whole); money, handed-in items, "+ N more", the
+-- " - disassembled: " words and text lines stay plain.
 ------------------------------------------------------------------------
 PDA_MAX_ITEMS = 12
 PDA_NL  = "\\n" -- line break in game UI text (the engine reads backslash + n)
@@ -559,6 +569,7 @@ end
 
 function pda_text(blocks, cfg)
 	local maxn = max(cfg.max_items or PDA_MAX_ITEMS, 1)
+	local tint = cfg.tint or function(text) return text end
 	local lines = {}
 	local rows, order, row_at = {}, {}, nil
 	for i = 1, #blocks do
@@ -582,11 +593,11 @@ function pda_text(blocks, cfg)
 			local names = {}
 			for j = 1, #b.parts do
 				local p = b.parts[j]
-				names[j] = fmt_row(cfg.name_of(p[1]), p[2])
+				names[j] = tint(fmt_row(cfg.name_of(p[1]), p[2]), p[1])
 			end
 			if #names > 0 then
 				local suffix = (b.gkind == "dis") and cfg.str.dis or cfg.str.strip
-				lines[#lines + 1] = b.name .. " - " .. suffix .. ": " .. join_capped(names, maxn, cfg.str.more)
+				lines[#lines + 1] = tint(b.name, b.sec) .. " - " .. suffix .. ": " .. join_capped(names, maxn, cfg.str.more)
 			end
 		elseif b.kind == "text" then
 			for j = 1, #b.lines do
@@ -599,7 +610,8 @@ function pda_text(blocks, cfg)
 		local names = {}
 		for k = 1, #order do
 			local r = rows[order[k]]
-			names[k] = row_text(r.b, r.n, cfg)
+			local text = row_text(r.b, r.n, cfg)
+			names[k] = (r.b.label or r.b.dim) and text or tint(text, r.b.sec)
 		end
 		lines[row_at] = join_capped(names, maxn, cfg.str.more)
 	end

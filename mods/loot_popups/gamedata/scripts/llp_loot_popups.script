@@ -47,6 +47,8 @@ local DEF = {
 	anim       = "slide",
 	anim_ms    = 150,
 	quest_items = true,
+	rarity      = true,
+	rarity_from = "uncommon", -- lowest tier that gets a colour: uncommon, rare or epic
 	debug_log   = false,
 }
 
@@ -55,6 +57,10 @@ local COLORS = {
 	white = { 255, 255, 255 },
 	pickup = { 255, 232, 208 }, -- the game's bottom pickup popup (showcase_notification)
 }
+
+-- Tier colours (2 uncommon .. 5 legendary); tier 1 keeps the text colour.
+local RARITY_RGB = { [2] = { 126, 196, 98 }, [3] = { 98, 160, 232 }, [4] = { 178, 120, 226 }, [5] = { 238, 150, 54 } }
+local FROM_TIER = { uncommon = 2, rare = 3, epic = 4 }
 
 -- Game fonts with line heights in 1024x768 UI units. graffiti22 is the font
 -- of Anomaly's location popup (gameplay_notification).
@@ -100,6 +106,8 @@ local icon_info = {} -- [sec] = {tex, x1, y1, x2, y2} or false (no icon)
 local pelt_cache = {} -- [sec] = true/false
 local pending_pelts = {} -- { {id, sec}, ... } taken, condition read at flush
 local pda_queue = {} -- PDA mode: blocks waiting for the next message
+local ranks, groups = {}, {} -- rarity ranking: [sec] = tier, [sec] = kind
+local rarity_built = false
 local show -- forward declaration: used by hooks above its definition
 
 local function get_option(k)
@@ -169,8 +177,43 @@ local function menus_open()
 	return (actor_menu.last_mode ~= 0) or (pda.dialog_closed ~= true) or Check_UI()
 end
 
+-- Ranks every item once per script load, the first time colours are wanted.
+-- A failing scan leaves every item common (plain) and is logged once.
+function build_rarity()
+	if rarity_built or not opt.rarity then return end
+	rarity_built = true
+	local t0 = time_global()
+	local ok, r, g = pcall(llp_rarity.scan, ini_sys)
+	if ok and type(r) == "table" then
+		ranks, groups = r, g or {}
+		if opt.debug_log then
+			local items, kinds, seen = 0, 0, {}
+			for _, grp in pairs(groups) do
+				items = items + 1
+				if not seen[grp] then seen[grp] = true; kinds = kinds + 1 end
+			end
+			printf("[llp] rarity scan: %d items, %d kinds, %d ms", items, kinds, time_global() - t0)
+		end
+	else
+		ranks, groups = {}, {}
+		printf("! [llp_loot_popups] rarity scan failed, item names stay plain: %s", tostring(r))
+	end
+end
+
+function tier_of(sec)
+	return sec and ranks[sec] or nil
+end
+
+-- Colour of a tier, or nil for the text's own colour (rarity off, tier 1 or below "Color from").
+function rgb_for(tier)
+	if not (opt.rarity and tier) then return nil end
+	if tier < (FROM_TIER[opt.rarity_from] or 2) then return nil end
+	return RARITY_RGB[tier]
+end
+
 local function push_cfg()
 	return {
+		tier_of = tier_of,
 		duration_ms = opt.duration * 1000,
 		max_lines = opt.max_lines,
 		stagger_ms = opt.stagger and opt.stagger_ms or 0,
@@ -527,7 +570,6 @@ function LlpHud:Update()
 
 	-- Scope zoom or hud_draw off: hide, but let the timers run.
 	local hidden = pause or not main_hud_shown()
-	local col = self.color
 	local anim = opt.anim
 	local dir = (opt.align == "right") and 1 or -1
 	for i = 1, self.used do
@@ -551,6 +593,7 @@ function LlpHud:Update()
 				self.ocache[i] = off
 			end
 			if a ~= self.acache[i] then
+				local col = rgb_for(l.tier) or self.color
 				t:SetTextColor(GetARGB(math.floor(255 * a), col[1], col[2], col[3]))
 				if opt.shadow then
 					sh:SetTextColor(GetARGB(math.floor(SHADOW_ALPHA * a), 0, 0, 0))
@@ -589,7 +632,10 @@ local pda_reporter = nil
 -- Sends everything queued as one message, made like the game's own
 -- "Item received:" message (news_manager.relocate_item).
 local function send_pda()
-	local text = C.pda_text(pda_queue, { name_of = name_of, str = str, max_items = C.PDA_MAX_ITEMS })
+	local text = C.pda_text(pda_queue, {
+		name_of = name_of, str = str, max_items = C.PDA_MAX_ITEMS,
+		tint = function(text, sec) return llp_rarity.tint(text, rgb_for(tier_of(sec))) end,
+	})
 	pda_queue = {}
 	if not (text and db.actor) then return end
 	local ok, err = pcall(function()
@@ -674,11 +720,22 @@ end
 function preview()
 	if not (HUD and db.actor and opt.enabled) then return end
 	local tr = game.translate_string
-	show({
+	local blocks = {
 		{ kind = "text", lines = { { text = tr("st_llp_preview_1") } } },
 		{ kind = "row", sec = "bandage", n = 3 },
 		{ kind = "row", sec = "medkit", n = 1 },
-	}, time_global())
+	}
+	-- One example item for every tier that gets a colour.
+	if opt.rarity then
+		local sample = llp_rarity.samples(ranks, groups, groups.medkit)
+		for tier = FROM_TIER[opt.rarity_from] or 2, 5 do
+			if sample[tier] then
+				-- own key: a sample (say a medkit) never merges with the fixed rows
+				blocks[#blocks + 1] = { kind = "row", sec = sample[tier], n = 1, key = "preview:" .. sample[tier] }
+			end
+		end
+	end
+	show(blocks, time_global())
 end
 
 ------------------------------------------------------------------------
@@ -741,6 +798,7 @@ local function actor_on_first_update()
 		HUD = LlpHud()
 	end
 	HUD.detach_pending = false
+	build_rarity()
 end
 
 local function actor_on_item_before_pickup(item)
@@ -782,6 +840,7 @@ end
 local function on_option_change()
 	local before = options_signature()
 	load_options()
+	build_rarity()
 	if options_signature() ~= before then
 		preview()
 	end

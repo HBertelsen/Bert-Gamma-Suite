@@ -4,20 +4,27 @@
 
 See what you looted, as a popup or a PDA message.
 
-**[Download 1.3.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.3.0/Lightweight_Loot_Popups_1.3.0.zip)** (zip for Mod Organizer 2)
+**[Download 1.4.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/loot_popups-v1.4.0/Lightweight_Loot_Popups_1.4.0.zip)** (zip for Mod Organizer 2)
 
 - **Every loot.** Bodies, stashes, mutants and Autolooter.
 - **Two styles.** A short popup with icons, or one PDA message.
-- **Parts grouped.** Disassembled items show with their parts.
+- **Rarity colours.** Rare loot shows green, blue, purple or orange.
 
 Needs G.A.M.M.A. or Anomaly 1.5.3. MCM optional. Install with Mod Organizer 2.
 
 ![The popup after looting a body](img/mock_popup.png)
 
 <details>
-<summary>Version history (1.3.0 – 2026-12-13 – PDA chat mode)</summary>
+<summary>Version history (1.4.0 – 2026-12-18 – rarity colours)</summary>
 
-**1.3.0 – 2026-12-13 – PDA chat mode** (current)
+**1.4.0 – 2026-12-18 – rarity colours** (current)
+
+- Looted items are coloured by rarity: green, blue, purple, orange.
+- Rarity is the price against items of the same kind, so it works for every item and mod.
+- Works in the popup and in the PDA chat message.
+- New options: Rarity colors (on) and Color from (uncommon).
+
+**1.3.0 – 2026-12-13 – PDA chat mode**
 
 - New: show loot as one PDA message instead of a popup (MCM: *Show loot as*).
 - Loot taken in a loot window arrives as one message when you close it.
