@@ -78,6 +78,19 @@
 		<text>Custom color: blue</text>
 	</string>
 
+	<string id="ui_mcm_llp_loot_popups_rarity">
+		<text>Rarity colors</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_rarity_desc">
+		<text>Colors the names of looted items by how expensive they are compared with items of the same kind: green uncommon, blue rare, purple epic, orange legendary. Common items keep the text color. In the popup and in the PDA chat.</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_rarity_from">
+		<text>Color from</text>
+	</string>
+	<string id="ui_mcm_llp_loot_popups_rarity_from_desc">
+		<text>The lowest rarity that gets a color. Items below it keep the text color.</text>
+	</string>
+
 	<string id="ui_mcm_llp_loot_popups_icons">
 		<text>Show item icons</text>
 	</string>
@@ -162,6 +175,15 @@
 	</string>
 	<string id="ui_mcm_lst_llp_custom">
 		<text>Custom</text>
+	</string>
+	<string id="ui_mcm_lst_llp_uncommon">
+		<text>Uncommon (green)</text>
+	</string>
+	<string id="ui_mcm_lst_llp_rare">
+		<text>Rare (blue)</text>
+	</string>
+	<string id="ui_mcm_lst_llp_epic">
+		<text>Epic (purple)</text>
 	</string>
 	<string id="ui_mcm_lst_llp_graffiti19">
 		<text>Graffiti 19</text>
