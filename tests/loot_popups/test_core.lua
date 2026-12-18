@@ -101,4 +101,39 @@ function T.nothing_to_say_is_nil()
 	H.eq(llp_core.pda_text({ { kind = "group", gkind = "dis", name = "X", parts = {} } }, cfg()), nil)
 end
 
+local function mark(secs) -- tint that brackets the entries of the given sections
+	return function(text, sec) return (sec and secs[sec]) and ("[" .. text .. "]") or text end
+end
+
+function T.pda_text_tints_entries()
+	local c = cfg(2)
+	c.tint = mark({ medkit = true, walkie = true, prt_i_resistors = true, hide_boar = true })
+	H.eq(llp_core.pda_text({ row("medkit", 2), row("bandage", 3), row("hide_boar", 1, { variant = "73%" }) }, c),
+		"[Medkit x2], Bandage x3 + 1 more")
+	H.eq(llp_core.pda_text({ row("hide_boar", 1, { variant = "73%" }) }, c), "[Boar hide 73%]")
+	local g = { kind = "group", gkind = "dis", name = "Walkie-talkie", sec = "walkie",
+		parts = { { "prt_i_resistors", 1 }, { "prt_i_transistors", 2 }, { "prt_i_fasteners", 1 } } }
+	H.eq(llp_core.pda_text({ g }, c), "[Walkie-talkie] - disassembled: [Resistors], Transistors x2 + 1 more")
+	H.eq(llp_core.pda_text({ row(nil, 1, { label = "+500 RU" }), row("medkit", 1, { dim = true, prefix = "- " }) }, c),
+		"+500 RU, - Medkit", "money and handed-in items stay plain")
+end
+
+function T.push_sets_tiers_on_lines()
+	local S = llp_core.new_state()
+	local c = cfg()
+	c.duration_ms, c.max_lines = 2000, 8
+	local T3 = { medkit = 3, walkie = 2, prt_i_resistors = 4 }
+	c.tier_of = function(sec) return sec and T3[sec] or nil end
+	llp_core.push(S, {
+		row("medkit"), row("medkit", 1, { dim = true, prefix = "- ", key = "q:out:medkit" }),
+		row("unknown_sec"), row(nil, 1, { label = "+500 RU" }),
+		{ kind = "group", gkind = "dis", name = "Walkie-talkie", sec = "walkie", parts = { { "prt_i_resistors", 1 } } },
+		{ kind = "text", lines = { { text = "x", tier = 5 } } },
+	}, 0, c)
+	local ls = llp_core.lines(S, true)
+	H.eq(ls[1].tier, 3); H.eq(ls[2].tier, nil, "handed-in"); H.eq(ls[3].tier, nil, "unknown section")
+	H.eq(ls[4].tier, nil, "money"); H.eq(ls[5].tier, 2, "group header"); H.eq(ls[6].tier, 4, "part")
+	H.eq(ls[7].tier, 5, "text line keeps its own")
+end
+
 return T
