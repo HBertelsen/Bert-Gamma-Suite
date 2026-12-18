@@ -42,7 +42,7 @@ function group_of(kind, class)
 	if c == "E_HLMET" then return "helmet" end
 	if starts(c, "E_") then return "outfit" end
 	if c == "ARTEFACT" or c == "SCRPTART" or starts(c, "ART") then return "artefact" end
-	if c == "AMMO" or starts(c, "AMMO") or starts(c, "S_") then return "ammo" end
+	if c == "AMMO" or starts(c, "AMMO") or c == "S_VOG25" or c == "S_OG7B" or c == "S_M209" then return "ammo" end
 	return class:lower()
 end
 
@@ -78,16 +78,19 @@ end
 -- Reads every item section of `ini` once. Returns ranks and { [sec] = group }.
 function scan(ini)
 	local items, groups = {}, {}
+	-- The callback always returns a boolean: a luabind bool functor fails on
+	-- nil, and false means "go on with the next section" (a void one ignores it).
 	ini:section_for_each(function(sec)
 		local name = ini:r_string_ex(sec, "inv_name")
+		if not name or name == "" then return false end
 		local class = ini:r_string_ex(sec, "class")
 		local cost = ini:r_float_ex(sec, "cost")
-		if name and name ~= "" and class and class ~= "" and cost and cost > 0 then
+		if class and class ~= "" and cost and cost > 0 then
 			local g = group_of(ini:r_string_ex(sec, "kind"), class)
 			items[#items + 1] = { sec = sec, group = g, cost = cost }
 			groups[sec] = g
 		end
-		-- no return value: in the engine a true return stops the walk
+		return false
 	end)
 	return rank(items), groups
 end

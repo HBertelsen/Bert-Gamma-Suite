@@ -33,10 +33,10 @@ Walkie-talkie - disassembled: Resistors, Transistors x2
 
 ## Rarity colours
 
-New in 1.4.0: looted items are coloured by rarity – green (uncommon), blue (rare), purple
+Looted items are coloured by rarity – green (uncommon), blue (rare), purple
 (epic) and orange (legendary). Common items keep the popup's own colour. Rarity is the item's
-price compared with the other items of the same kind (ammo against ammo, medkits against
-medkits), so it works for every item, including those from other addons. It is the same in the
+price compared with the other items of the same kind (ammo against ammo, medicine against
+medicine), so it works for every item, including those from other addons. It is the same in the
 popup and in the PDA chat message; there it uses the game's text colour codes, around the whole
 entry (*Bandage x3*). Money and handed-in quest items are never coloured. You can switch it off,
 or start the colours higher up, in MCM.

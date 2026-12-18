@@ -54,7 +54,6 @@ local function loot_body()
 	local ammo = E.item("ammo_545x39_ap")
 	ammo.ammo_get_count = function() return 60 end
 	E.callbacks.actor_on_item_take(ammo)
-	E.take("vodka")
 	E.take("af_compass")
 	E.advance(400)
 	E.close_loot_window()
@@ -72,7 +71,7 @@ out.pda = E.news[1]
 
 -- Popup mode: every line the popup shows for the same body, top to bottom
 setup()
-E.start({ mode = "popup", max_lines = 9 })
+E.start({ mode = "popup" })
 local shown = {}
 local C = llp_core
 local orig_lines = C.lines

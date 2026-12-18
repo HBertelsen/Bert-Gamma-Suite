@@ -182,9 +182,18 @@ end
 function build_rarity()
 	if rarity_built or not opt.rarity then return end
 	rarity_built = true
+	local t0 = time_global()
 	local ok, r, g = pcall(llp_rarity.scan, ini_sys)
 	if ok and type(r) == "table" then
 		ranks, groups = r, g or {}
+		if opt.debug_log then
+			local items, kinds, seen = 0, 0, {}
+			for _, grp in pairs(groups) do
+				items = items + 1
+				if not seen[grp] then seen[grp] = true; kinds = kinds + 1 end
+			end
+			printf("[llp] rarity scan: %d items, %d kinds, %d ms", items, kinds, time_global() - t0)
+		end
 	else
 		ranks, groups = {}, {}
 		printf("! [llp_loot_popups] rarity scan failed, item names stay plain: %s", tostring(r))
@@ -720,7 +729,10 @@ function preview()
 	if opt.rarity then
 		local sample = llp_rarity.samples(ranks, groups, groups.medkit)
 		for tier = FROM_TIER[opt.rarity_from] or 2, 5 do
-			if sample[tier] then blocks[#blocks + 1] = { kind = "row", sec = sample[tier], n = 1 } end
+			if sample[tier] then
+				-- own key: a sample (say a medkit) never merges with the fixed rows
+				blocks[#blocks + 1] = { kind = "row", sec = sample[tier], n = 1, key = "preview:" .. sample[tier] }
+			end
 		end
 	end
 	show(blocks, time_global())

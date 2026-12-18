@@ -163,4 +163,41 @@ function T.preview_shows_one_item_per_coloured_tier()
 	end
 end
 
+function T.preview_sample_never_merges_with_the_fixed_medkit_row()
+	E.items = {}
+	E.price("bandage", 1, "med")
+	E.price("medkit", 2, "med") -- the only uncommon item, so it is its tier's sample
+	E.start({})
+	E.mcm["llp_loot_popups/mode"] = "pda"
+	E.callbacks.on_option_change()
+	E.advance(2000)
+	local t = E.news[1].text
+	local _, n = t:gsub("Medkit", "")
+	H.eq(n, 2, "fixed Medkit row plus its own sample entry: " .. t)
+	H.ok(not t:find("Medkit x2", 1, true), "never merged: " .. t)
+end
+
+function T.debug_log_reports_the_scan()
+	E.start({ debug_log = true })
+	E.pickup("medkit")
+	E.advance(DEB)
+	local hit
+	for _, l in ipairs(H.log) do
+		if l:find("rarity scan:", 1, true) then hit = l end
+	end
+	H.ok(hit, "scan stats logged")
+	H.ok(hit:find("103 items", 1, true), "item count in: " .. tostring(hit))
+end
+
+function T.no_scan_stats_without_debug_log()
+	E.start({})
+	E.pickup("medkit")
+	E.advance(DEB)
+	local seen = false
+	for _, l in ipairs(H.log) do
+		if l:find("rarity scan:", 1, true) then seen = true end
+	end
+	H.ok(not seen, "nothing logged")
+end
+
 return T

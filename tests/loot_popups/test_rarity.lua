@@ -11,7 +11,11 @@ local function fake_ini(t)
 			local keys = {}
 			for k in pairs(t) do keys[#keys + 1] = k end
 			table.sort(keys)
-			for _, k in ipairs(keys) do if fn(k) == true then return end end
+			for _, k in ipairs(keys) do
+				local r = fn(k)
+				if type(r) ~= "boolean" then error("callback must return a boolean, got " .. type(r)) end
+				if r == true then return end
+			end
 		end,
 		r_string_ex = function(_, sec, key) return t[sec] and t[sec][key] end,
 		r_float_ex = function(_, sec, key) return t[sec] and t[sec][key] end,
@@ -53,6 +57,8 @@ function T.group_from_kind_or_class()
 	H.eq(R().group_of(nil, "E_HLMET"), "helmet"); H.eq(R().group_of(nil, "E_STLK"), "outfit")
 	H.eq(R().group_of(nil, "SCRPTART"), "artefact"); H.eq(R().group_of(nil, "ARTEFACT"), "artefact")
 	H.eq(R().group_of(nil, "AMMO_S"), "ammo"); H.eq(R().group_of(nil, "S_VOG25"), "ammo")
+	H.eq(R().group_of(nil, "S_OG7B"), "ammo"); H.eq(R().group_of(nil, "S_M209"), "ammo")
+	H.eq(R().group_of(nil, "S_ACTOR"), "s_actor")
 	H.eq(R().group_of(nil, "II_FOOD"), "ii_food"); H.eq(R().group_of(nil, nil), "misc")
 end
 

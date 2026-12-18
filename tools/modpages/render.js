@@ -524,8 +524,9 @@ function llpIcon(sec, h) {
 	if (!sec) return '';
 	if (sec.startsWith('prt_i_')) return box('<rect x="12" y="8" width="30" height="24" rx="2" fill="#2f5d3a" stroke="#9fc79f" stroke-width="1.5"/><circle cx="20" cy="15" r="2.4" fill="#d9c27a"/><circle cx="34" cy="15" r="2.4" fill="#d9c27a"/><circle cx="27" cy="25" r="2.4" fill="#d9c27a"/><path d="M6 14h6M6 26h6M42 14h6M42 26h6" stroke="#c9c9c0" stroke-width="2"/>');
 	if (sec === 'bandage') return box('<rect x="10" y="10" width="34" height="20" rx="9" fill="#e9e2d0"/><path d="M18 10v20M26 10v20M34 10v20" stroke="#c9bfa5" stroke-width="2"/>');
-	if (sec === 'medkit') return box('<rect x="11" y="8" width="32" height="24" rx="3" fill="#e8e8e2"/><path d="M27 12v16M19 20h16" stroke="#b8322c" stroke-width="5"/>');
+	if (sec.startsWith('medkit')) return box('<rect x="11" y="8" width="32" height="24" rx="3" fill="#e8e8e2"/><path d="M27 12v16M19 20h16" stroke="#b8322c" stroke-width="5"/>');
 	if (sec.startsWith('ammo_')) return box('<g fill="#c99a45" stroke="#7d5a22" stroke-width="1"><path d="M12 30V16q3-7 6 0v14z"/><path d="M24 30V16q3-7 6 0v14z"/><path d="M36 30V16q3-7 6 0v14z"/></g>');
+	if (sec.startsWith('af_')) return box('<path d="M27 5l11 9-4 16H20l-4-16z" fill="#5b8f9c" stroke="#bfe3ea" stroke-width="1.5"/><path d="M16 16l22 0M20 30l7-25 7 25" stroke="#bfe3ea" stroke-width="1" fill="none"/>');
 	if (sec === 'vodka') return box('<path d="M23 4h8v8q5 3 5 9v15H18V21q0-6 5-9z" fill="#cfe0e6" stroke="#7d9aa3" stroke-width="1.5"/><rect x="19" y="21" width="16" height="9" fill="#b8322c"/>');
 	if (sec === 'walkie') return box('<rect x="17" y="10" width="20" height="26" rx="3" fill="#3a3d3a" stroke="#8a8f88" stroke-width="1.5"/><rect x="20" y="2" width="4" height="10" fill="#3a3d3a"/><rect x="21" y="14" width="12" height="7" fill="#6f8a5e"/><circle cx="27" cy="28" r="4" fill="#20221f"/>');
 	return box('<rect x="12" y="8" width="30" height="24" rx="3" fill="#6c6a62"/>');
@@ -576,7 +577,7 @@ function llpPdaMessage(time, caption, text, icon) {
 }
 
 function llpBanner() {
-	const lines = LLP.popup.slice(0, 6);
+	const lines = LLP.popup.slice(2, 8);
 	return bannerShell({
 		bg: '#26241f',
 		ink: '#efe9dd',

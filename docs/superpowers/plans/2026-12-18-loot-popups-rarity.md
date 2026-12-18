@@ -44,7 +44,7 @@
 - Produces (all globals of the script, engine-free like `llp_core`):
   - `CUTS = { 0.50, 0.75, 0.90, 0.97 }`
   - `tier_of_share(share: number) -> integer 1..5`
-  - `group_of(kind: string|nil, class: string|nil) -> string` — `kind` trimmed and lowercased when non-empty; otherwise from class: prefix `WP_` → `"weapon"`, prefix `G_` → `"grenade"`, `E_HLMET` → `"helmet"`, other prefix `E_` → `"outfit"`, `ARTEFACT`/`SCRPTART` or prefix `ART` → `"artefact"`, `AMMO`, prefix `AMMO` or prefix `S_` → `"ammo"`, else the class lowercased; both empty → `"misc"`.
+  - `group_of(kind: string|nil, class: string|nil) -> string` — `kind` trimmed and lowercased when non-empty; otherwise from class: prefix `WP_` → `"weapon"`, prefix `G_` → `"grenade"`, `E_HLMET` → `"helmet"`, other prefix `E_` → `"outfit"`, `ARTEFACT`/`SCRPTART` or prefix `ART` → `"artefact"`, `AMMO`, prefix `AMMO`, `S_VOG25`, `S_OG7B` or `S_M209` → `"ammo"`, else the class lowercased; both empty → `"misc"`.
   - `rank(items: { {sec, group, cost}, ... }) -> ranks: { [sec] = tier }`
   - `scan(ini) -> ranks, groups` — `ini` offers `section_for_each(ini, fn)`, `r_string_ex(ini, sec, key)`, `r_float_ex(ini, sec, key)`; `groups = { [sec] = group }`. The callback passed to `section_for_each` returns nothing (in the engine a true return stops the walk).
   - `samples(ranks, groups, prefer: string|nil) -> { [tier] = sec }` for tiers 2..5: from group `prefer` when it has that tier, else from any group; among candidates the alphabetically smallest section; a tier nobody has is absent.

@@ -70,7 +70,11 @@ function E.install()
 			local keys = {}
 			for k in pairs(E.items) do keys[#keys + 1] = k end
 			table.sort(keys)
-			for _, k in ipairs(keys) do if fn(k) == true then return end end
+			for _, k in ipairs(keys) do
+				local r = fn(k)
+				if type(r) ~= "boolean" then error("section_for_each callback must return a boolean, got " .. type(r)) end
+				if r == true then return end
+			end
 		end,
 	}
 	_G.utils_xml = {
