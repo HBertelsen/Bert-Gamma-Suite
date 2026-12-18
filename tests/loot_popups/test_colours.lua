@@ -20,14 +20,14 @@ function T.setup()
 end
 
 -- Text colour of every shown row, by its text.
-local function probe()
+local function probe(keep_cache)
 	local HUD = llp_loot_popups.HUD
 	local seen = {}
 	for i = 1, #HUD.rows do
 		local row = HUD.rows[i]
 		rawset(row, "SetTextColor", function(_, c) seen[row:GetText()] = c end)
 	end
-	HUD.acache = {}
+	if not keep_cache then HUD.acache = {} end
 	HUD:Update()
 	return seen
 end
@@ -69,7 +69,8 @@ function T.colour_from_epic_leaves_rare_plain()
 	H.eq(probe()["Medkit"], "98,160,232", "rare is blue from uncommon")
 	E.mcm["llp_loot_popups/rarity_from"] = "epic"
 	llp_loot_popups.load_options()
-	H.eq(probe()["Medkit"], BEIGE, "rare is plain once the lowest colour is epic")
+	-- acache is not reset: only load_options -> Relayout may force the redraw
+	H.eq(probe(true)["Medkit"], BEIGE, "rare is plain once the lowest colour is epic")
 end
 
 function T.rarity_off_changes_nothing()
@@ -120,6 +121,27 @@ function T.switching_rarity_on_later_builds_the_ranking()
 	E.pickup("medkit")
 	E.advance(DEB)
 	H.eq(E.news[1].text, "%c[255,98,160,232]Medkit%c[default]")
+end
+
+function T.the_ranking_is_scanned_once_and_only_while_rarity_is_on()
+	local scans = 0
+	local orig = ini_sys.section_for_each
+	ini_sys.section_for_each = function(...) scans = scans + 1; return orig(...) end
+	E.start({ mode = "pda", rarity = false })
+	E.pickup("medkit")
+	E.advance(DEB)
+	H.eq(scans, 0, "no scan while rarity is off")
+	E.mcm["llp_loot_popups/rarity"] = true
+	E.callbacks.on_option_change()
+	H.eq(scans, 1, "one scan when rarity is switched on")
+	E.advance(2000)
+	E.pickup("medkit")
+	E.advance(DEB)
+	E.mcm["llp_loot_popups/rarity_from"] = "rare"
+	E.callbacks.on_option_change()
+	E.pickup("vodka")
+	E.advance(DEB)
+	H.eq(scans, 1, "still one scan after more loot and option changes")
 end
 
 function T.preview_shows_one_item_per_coloured_tier()
