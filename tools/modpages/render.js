@@ -538,7 +538,7 @@ function llpPopupLines(lines, size) {
 	return lines.map((l) => `<div style="position:relative;height:${lh}px;display:flex;justify-content:center;align-items:center">
 		<div style="position:relative;opacity:${l.part ? 0.75 : 1}">
 			<div style="position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:5px">${llpIcon(l.sec, Math.round(lh * 0.92))}</div>
-			<div class="narrow" style="font-weight:700;font-size:${size}px;line-height:${lh}px;color:${LLP_BEIGE};text-shadow:1px 1px 0 rgba(0,0,0,.8);white-space:nowrap">${esc(l.text)}</div>
+			<div class="narrow" style="font-weight:700;font-size:${size}px;line-height:${lh}px;color:${l.rgb ? `rgb(${l.rgb})` : LLP_BEIGE};text-shadow:1px 1px 0 rgba(0,0,0,.8);white-space:nowrap">${esc(l.text)}</div>
 		</div></div>`).join('');
 }
 
@@ -561,7 +561,12 @@ function llpPdaMessage(time, caption, text, icon) {
 	const pic = icon === 'item'
 		? `<svg width="83" height="47" viewBox="0 0 83 47" style="display:block;background:#1d1e1a;border:1px solid #57564c"><path d="M26 18l15-7 15 7v16l-15 7-15-7z" fill="#6b5a3c" stroke="#d6b77a" stroke-width="1.5"/><path d="M26 18l15 7 15-7M41 25v16" stroke="#d6b77a" stroke-width="1.5" fill="none"/><path d="M60 8v12m-5-5 5 5 5-5" stroke="#9fd08a" stroke-width="2.4" fill="none"/></svg>`
 		: `<svg width="83" height="47" viewBox="0 0 83 47" style="display:block;background:#1d1e1a;border:1px solid #57564c"><circle cx="41" cy="18" r="9" fill="#6f7469"/><path d="M24 44q2-16 17-16t17 16z" fill="#6f7469"/></svg>`;
-	const lines = esc(text).split('\\n').join('<br>');
+	// %c[255,r,g,b]...%c[default] becomes a coloured span; the text pieces are escaped, the spans are not
+	const tinted = String(text).split(/(%c\[255,\d+,\d+,\d+\][\s\S]*?%c\[default\])/).map((p) => {
+		const m = p.match(/^%c\[255,(\d+),(\d+),(\d+)\]([\s\S]*)%c\[default\]$/);
+		return m ? `<span style="color:rgb(${m[1]},${m[2]},${m[3]})">${esc(m[4])}</span>` : esc(p);
+	}).join('');
+	const lines = tinted.split('\\n').join('<br>');
 	return `<div style="display:flex;gap:10px;align-items:flex-start;margin:0 0 14px">
 		${pic}
 		<div style="width:520px">
@@ -589,7 +594,7 @@ function llpPopupMock() {
 	return `<div id="shot" style="position:relative;width:${W}px">${llpScene(W, 600,
 		`<div style="position:absolute;left:0;right:0;bottom:150px">${llpPopupLines(LLP.popup, 25)}</div>
 		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.7)">Popup mode: centred at 75 % of the screen height, new lines grow upwards</div>`)}
-		<div class="mocknote">Mockup from the addon's real output. Font, item icons and the scene are stand-ins.</div></div>`;
+		<div class="mocknote">Mockup from the addon's real output. Font, item icons, prices and the scene are stand-ins.</div></div>`;
 }
 
 function llpPdaMock() {
@@ -600,7 +605,7 @@ function llpPdaMock() {
 			${llpPdaMessage('14:32', m.caption, m.text, 'item')}
 		</div>
 		<div class="narrow" style="position:absolute;left:24px;top:20px;font-size:17px;color:rgba(255,255,255,.7)">PDA chat mode: a quest reward from the game (top) and a looted body from the addon (bottom)</div>`, { tree: 0.62, towers: 0.82 })}
-		<div class="mocknote">The bottom message is the addon's real output. Font, pictures and the scene are stand-ins.</div></div>`;
+		<div class="mocknote">The bottom message is the addon's real output. Font, pictures, prices and the scene are stand-ins.</div></div>`;
 }
 
 // ---------------------------------------------------------------------------

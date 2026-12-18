@@ -1,6 +1,6 @@
 # Lightweight Loot Popups – see what you looted
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 1.3.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 1.4.0.*
 
 Whatever you take from a body, a stash or a mutant shows up briefly with its icon and count:
 picked up with the use key, taken in the loot window, grabbed by Autolooter, skinned from a
@@ -31,6 +31,16 @@ Walkie-talkie - disassembled: Resistors, Transistors x2
   hidden under the window. The same goes for the inventory, trade and dialogs.
 - Quest rewards, handed-in items and money keep the game's own PDA message in this mode.
 
+## Rarity colours
+
+New in 1.4.0: looted items are coloured by rarity – green (uncommon), blue (rare), purple
+(epic) and orange (legendary). Common items keep the popup's own colour. Rarity is the item's
+price compared with the other items of the same kind (ammo against ammo, medkits against
+medkits), so it works for every item, including those from other addons. It is the same in the
+popup and in the PDA chat message; there it uses the game's text colour codes, around the whole
+entry (*Bandage x3*). Money and handed-in quest items are never coloured. You can switch it off,
+or start the colours higher up, in MCM.
+
 ## MCM options
 
 | Option | Default |
@@ -44,6 +54,7 @@ Walkie-talkie - disassembled: Resistors, Transistors x2
 | Item icons, icon size | on, 100 % |
 | One line at a time, delay, entry animation, animation time | on, 120 ms, slide, 150 ms |
 | Display time, max lines on screen | 2 s, 8 |
+| Rarity colours, colour from | on, uncommon |
 | Disassembly and field strip as groups | on |
 | Quest items and money in popup | on |
 | Log game HUD messages (diagnostic) | off |
