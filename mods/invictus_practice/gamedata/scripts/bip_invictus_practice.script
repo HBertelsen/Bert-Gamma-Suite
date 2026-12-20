@@ -196,6 +196,72 @@ function on_first_update()
 end
 
 -------------------------------------------------------------------------------
+-- the numbers in the inventory's player panel
+-------------------------------------------------------------------------------
+
+ROW_H = 14 -- one row of letterica16
+GAP = 2    -- below the lowest of name, faction and rank
+
+local LABELS = { "st_bip_deaths", "st_bip_quickloads" }
+local TEXTS_UNDER = { "player_name", "player_community", "player_rank" }
+
+-- rows per inventory window; the panel owns the windows, this only finds them again
+local made = setmetatable({}, { __mode = "k" })
+
+function rows_for(gui)
+	return made[gui]
+end
+
+local function make_rows(panel)
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bip_invictus_practice.xml")
+	local rows = {}
+	for i, id in ipairs(LABELS) do
+		local label = xml:InitTextWnd("label", panel)
+		label:SetText(game.translate_string(id))
+		rows[i] = { label = label, value = xml:InitTextWnd("value", panel) }
+	end
+	return rows
+end
+
+-- under the lowest shown text of name, faction and rank (G.A.M.M.A. has a rank line, plain
+-- Anomaly has not), lined up with the name
+local function place(rows, gui)
+	local x = gui.player_name:GetWndPos().x
+	local low = 0
+	for _, key in ipairs(TEXTS_UNDER) do
+		local w = gui[key]
+		if w and w:IsShown() then
+			low = math.max(low, w:GetWndPos().y + w:GetHeight())
+		end
+	end
+	for i, r in ipairs(rows) do
+		local y = low + GAP + (i - 1) * ROW_H
+		r.label:SetWndPos(vector2():set(x, y))
+		r.value:SetWndPos(vector2():set(x + r.label:GetWidth(), y))
+	end
+end
+
+function on_gui_show(name)
+	if name ~= "UIInventory" then
+		return
+	end
+	local gui = ui_inventory and ui_inventory.GUI
+	if not (gui and gui.player_dialog and gui.player_name) then
+		return -- another inventory: nothing to add to
+	end
+	local rows = made[gui]
+	if not rows then
+		rows = make_rows(gui.player_dialog)
+		made[gui] = rows
+	end
+	place(rows, gui)
+	local deaths, quickloads = counts()
+	rows[1].value:SetText(tostring(deaths))
+	rows[2].value:SetText(tostring(quickloads))
+end
+
+-------------------------------------------------------------------------------
 -- callbacks
 -------------------------------------------------------------------------------
 
@@ -217,4 +283,5 @@ function on_game_start()
 	RegisterScriptCallback("save_state", guard("save", save_state))
 	RegisterScriptCallback("load_state", guard("load", load_state))
 	RegisterScriptCallback("actor_on_first_update", guard("first update", on_first_update))
+	RegisterScriptCallback("GUI_on_show", guard("inventory", on_gui_show))
 end
