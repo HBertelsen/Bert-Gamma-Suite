@@ -176,90 +176,7 @@ document.querySelectorAll('[data-vh]').forEach(function (box) {
 # ---------------------------------------------------------------------------
 REPO = "https://github.com/HBertelsen/Bert-Gamma-Suite"
 
-FAMILY = ["zone_memory", "last_words", "acquaintances", "dreams"]  # the Living Zone addons
-
 MODS = {
-    "zone_memory": {
-        "title": "The Zone Remembers",
-        "short": "A run timer and diary for Invictus runs. Every run is kept.",
-        "points": [("Run timer", "Play time on the HUD, with splits."),
-                   ("Invictus watch", "A live check of every condition."),
-                   ("Past runs", "Every character: how far, and how it ended.")],
-        "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional.",
-        "image": ("mock_timer.png", "The run timer on the HUD, and the run time with splits"),
-    },
-    "last_words": {
-        "title": "Last Words",
-        "short": "Some dead stalkers carry a note about how they died.",
-        "points": [("Real notes", "Written from their squad, the place and the killer."),
-                   ("Stashes", "One note in four marks a real stash."),
-                   ("Notes to you", "People you knew write to you by name.")],
-        "needs": "G.A.M.M.A. or Anomaly 1.5.3. MCM optional.",
-        "image": ("mock_note.png", "A note found on a dead stalker"),
-    },
-    "acquaintances": {
-        "title": "Acquaintances",
-        "short": "Stalkers you meet remember you. You hear when they die.",
-        "points": [("Greetings", "Old contacts greet you by name."),
-                   ("Death notices", "A PDA message when one of them dies."),
-                   ("Contacts", "Everyone you know, in a window and a PDA tab.")],
-        "needs": "G.A.M.M.A. or Anomaly 1.5.3. MCM optional.",
-        "image": ("mock_greetings.png", "Greetings and a death notice in the PDA feed"),
-    },
-    "dreams": {
-        "title": "Dreams & Nightmares",
-        "short": "Wake up remembering a dream made from your last three days.",
-        "points": [("Your own days", "Kills, close calls and places become the dream."),
-                   ("Nightmares", "After a near death. They cost a little psy."),
-                   ("Kept", "Dreams go into The Zone Remembers' journal.")],
-        "needs": "G.A.M.M.A. or Anomaly 1.5.3. MCM optional.",
-        "image": ("mock_dream.png", "A dream on screen after waking"),
-    },
-    "gamma60": {
-        "title": "GAMMA 60%",
-        "short": "Play G.A.M.M.A. on a 60% keyboard.",
-        "points": [("Wheel on mouse 3", "The Quick Action Wheel on the middle button."),
-                   ("No numpad needed", "Companion and HUD keys move to keys you have."),
-                   ("Safe", "Never takes a key you use. Undo in MCM.")],
-        "needs": "G.A.M.M.A. and MCM.",
-        "image": ("layout.png", "Where the moved keys go"),
-    },
-    "pda_chat": {
-        "title": "Modern PDA Chat",
-        "short": "A cleaner PDA message feed that is easier to read.",
-        "points": [("Modern font", "Roboto Condensed, sharp from 720p to 4K."),
-                   ("Less clutter", "Smaller pictures, tighter lines, a narrower column."),
-                   ("Replaces nothing", "Works next to other UI addons.")],
-        "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional.",
-        "image": ("preview.png", "Messages in the new look"),
-    },
-    "wide_minimap": {
-        "title": "Wide Minimap",
-        "short": "A bigger, rectangular minimap along the bottom edge.",
-        "points": [("Rectangle", "Shaped like the PDA, not a circle."),
-                   ("Your size", "Width, height and opacity in MCM."),
-                   ("Your place", "Left, centre or right; north up if you like.")],
-        "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). MCM optional.",
-        "image": ("mock_minimap.png", "The wide minimap at its default size, bottom right"),
-    },
-    "task_list": {
-        "title": "Task List",
-        "short": "Your PDA tasks, right above the minimap.",
-        "points": [("Minimal", "One line per task, no box."),
-                   ("Active first", "The task you follow, bright on top."),
-                   ("Fits the map", "Follows Wide Minimap's size and place.")],
-        "needs": "Anomaly 1.5.3 with modded exes (G.A.M.M.A. has them). Wide Minimap and MCM optional.",
-        "image": ("mock_task_list.png", "The task list above the wide minimap, bottom right"),
-    },
-    "persistent_favorites": {
-        "title": "Persistent Favorites",
-        "short": "Your inventory favorites and junk marks, kept for every run.",
-        "points": [("One list", "Shared by every run and every save."),
-                   ("Saved at once", "A crash or a death loses nothing."),
-                   ("Nothing lost", "Your current marks fill the list first.")],
-        "needs": "SortingPlus (G.A.M.M.A. has it). MCM optional.",
-        "image": ("mock_favorites.png", "Favorites and junk marks carried into a new run"),
-    },
     "loot_popups": {
         "title": "Lightweight Loot Popups",
         "short": "See what you looted, as a popup or a PDA message.",
@@ -476,7 +393,6 @@ def hub():
                 f'<span class="ver">Version {e(c["version"])}</span></div><p>{e(c["short"])}</p>'
                 f'<div class="acts"><a class="dl" href="{e(c["download"])}">Download</a>'
                 f'<a class="more" href="{mod}/index.html">More</a></div></article>')
-    tools = [m for m in MODS if m not in FAMILY]
     search = (f"{SITE}: mods for S.T.A.L.K.E.R. G.A.M.M.A. A full-screen night picture of a stalker by a campfire "
               "with the name in heavy white letters, then a list of the addons, each with one line and a Download "
               "button. Like a ModDB author page or a game mod portfolio.")
@@ -489,12 +405,9 @@ def hub():
 <a class="down" href="#mods" aria-label="Scroll down to the mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
 </header>
 <main class="list" id="mods">
-<h2>The Living Zone</h2>
-<div>{"".join(row(m) for m in FAMILY)}</div>
-<h2>Tools</h2>
-<div>{"".join(row(m) for m in tools)}</div>
+<div>{"".join(row(m) for m in MODS)}</div>
 </main>
-<footer class="foot"><span>&#169; 2026 Bert</span><span>{len(MODS)} addons for Anomaly 1.5.3</span><a href="{REPO}">GitHub</a></footer>
+<footer class="foot"><span>&#169; 2026 Bert</span><span>{len(MODS)} addon{"" if len(MODS) == 1 else "s"} for Anomaly 1.5.3</span><a href="{REPO}">GitHub</a></footer>
 </body></html>
 """
 

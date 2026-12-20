@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<w>
-	<!-- One line of the task list. Created 8 times (plus shadows) and reused.
-	     Font, size, colour and position are set from script. -->
-	<btl_line x="0" y="0" width="300" height="20">
-		<text font="letterica18" r="235" g="235" b="235" a="255" align="l" vert_align="c"/>
-	</btl_line>
-</w>

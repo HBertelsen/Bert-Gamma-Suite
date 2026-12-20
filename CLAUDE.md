@@ -13,7 +13,7 @@ This is a standing rule from the owner. It applies to every addon, new or change
   from the addon's real output), and a row with a `[mod page](modpages/<mod>/README.md)`
   link in the root `README.md`. Also add it to `MODS` in `tools/check_all.sh` and to
   `tools/package_all.sh` (that name is the download's name; every download starts with
-  `Bert_`, e.g. `Bert_Wide_Minimap`).
+  `Bert_`, e.g. `Bert_Lightweight_Loot_Popups`).
 - **Any release of an addon:** bump `Version X.Y.Z` in `mods/<mod>/README.md`, add a
   `## X.Y.Z – YYYY-MM-DD[ – title]` entry at the top of `mods/<mod>/CHANGELOG.md`, update
   the page content (features, options, limits, images) when behaviour changed, then run
@@ -66,15 +66,14 @@ its backups the same way. Follow these every time:
 - **Loading never throws.** Code that runs while a save loads (`on_game_start`,
   `actor_on_first_update`, `on_game_load`, `load_state`, `on_xml_read`) and every file read or
   write runs in `pcall`, logs `!<PREFIX> ...` and carries on without the feature.
-- **Tests see the game's Lua.** Both test harnesses load game scripts with
-  `tests/lib/engine_lua.lua`. When you find another way the game differs from stock Lua, add
+- **Tests see the game's Lua.** The test harness (`tests/lib/harness.lua`) loads game scripts
+  with `tests/lib/engine_lua.lua`. When you find another way the game differs from stock Lua, add
   it there first and watch a test fail, then fix the code.
 - **Engine-owned windows.** Never `DetachChild`, destroy or keep a window the engine owns unless
   the exe says it keeps owning it (`IsAutoDelete()` is false); otherwise skip the feature.
 - **Textures the game tints are 32-bit with white colour** (font atlases, UI pieces), never
   alpha-only (A8): another mod may draw them with a shader that uses the texture's colour
   (G.A.M.M.A.'s Tactical Fonts does for the Arial 14 slot), and A8 then draws black.
-  `tools/fontgen/check_font.py` (in `check_all.sh`) enforces it for font atlases.
 - **Global side effects are documented.** A change other UI also sees (a font slot, a texture,
   an ltx value) is named in the addon's README with how to undo it.
 - **A crash report** gets: the cause fixed, a test that reproduces it under the game's
@@ -85,6 +84,7 @@ its backups the same way. Follow these every time:
 
 - Scripts and XML text are ASCII; XML is `windows-1251` encoded like the game's.
 - Tests run with LuaJIT and the mock engine in `tests/lib/`:
-  `luajit tests/<mod>/run_tests.lua`. Some tests need a local xray-monolith checkout
-  (`MONOLITH_SCRIPTS`, default `/home/user/themrdemonized/xray-monolith/gamedata/scripts`).
+  `luajit tests/<mod>/run_tests.lua`. DXML tests (`tests/lib/dxml_env.lua`) need a local
+  xray-monolith checkout (`MONOLITH_SCRIPTS`, default
+  `/home/user/themrdemonized/xray-monolith/gamedata/scripts`).
 - `tools/package_all.sh` builds the MO2 zips in `dist/` (not committed).

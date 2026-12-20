@@ -1,4 +1,4 @@
--- Zone Memory test harness: X-Ray style script loader + small mock engine.
+-- Test harness: X-Ray style script loader + small mock engine.
 -- Scripts are loaded like X-Ray does it: one environment per .script file, exposed as a
 -- global named after the file, loaded lazily on first access.
 
@@ -6,7 +6,7 @@ local H = {}
 
 local this_dir = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
 H.REPO = this_dir .. "/../.."
-H.ROOT = H.REPO .. "/mods/zone_memory/gamedata"
+H.ROOT = H.REPO .. "/mods/loot_popups/gamedata"
 H.ROOTS = { H.ROOT }
 
 -- point the harness at a mod (and optionally more mods for integration tests)

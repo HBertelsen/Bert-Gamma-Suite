@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Static checks + tests for every Living Zone addon. Usage: tools/check_all.sh
+# Static checks + tests for every addon. Usage: tools/check_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODS="zone_memory last_words acquaintances dreams gamma60 pda_chat loot_popups wide_minimap persistent_favorites task_list"
+MODS="loot_popups"
 echo "== Lua syntax (luajit -bl)"
 for m in $MODS; do
 	for f in mods/$m/gamedata/scripts/*.script; do
@@ -33,9 +33,6 @@ for m in sys.argv[1:]:
 sys.exit(1 if bad else 0)
 PY
 echo "ok"
-echo "== font atlases (Modern PDA Chat)"
-python3 tools/fontgen/check_font.py > /dev/null || { python3 tools/fontgen/check_font.py; exit 1; }
-echo "ok"
 echo "== no file is shipped by two addons"
 python3 - $MODS <<'PY'
 import os, sys
@@ -55,7 +52,7 @@ echo "== every addon has an up-to-date mod page with its version history"
 python3 tools/modpages/build_pages.py --check || { echo "rebuild: python3 tools/modpages/build_pages.py"; exit 1; }
 echo "ok"
 echo "== tests"
-for t in $MODS integration; do
+for t in $MODS; do
 	printf "%-14s" "$t"
 	luajit tests/$t/run_tests.lua | tail -1
 done

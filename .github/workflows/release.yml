@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mods:
-        description: "Addons to publish, separated by spaces (e.g. task_list loot_popups). Empty: every addon."
+        description: "Addons to publish, separated by spaces (e.g. loot_popups). Empty: every addon."
         required: false
         default: ""
       dry_run:
@@ -51,7 +51,7 @@ jobs:
         run: |
           for m in $MODS; do
             if ! [[ "$m" =~ ^[a-z0-9_]+$ ]] || [ ! -d "mods/$m" ]; then
-              echo "::error::Unknown addon: $m (use the folder name under mods/, e.g. task_list)"
+              echo "::error::Unknown addon: $m (use the folder name under mods/, e.g. loot_popups)"
               exit 1
             fi
           done
