@@ -1,0 +1,220 @@
+--[[
+	Invictus Practice - counts deaths and quickloads for each playthrough.
+
+	The counts live on disk, not in the save, so loading an older save never takes them back:
+		$app_data_root$/invictus_practice_<run id>.txt
+	The save only carries the run id (and, in a level change save, a one-shot token).
+
+	Deaths:     every real death (one no other mod cancelled).
+	Quickloads: every load of a save of this run that does not follow a death. The load
+	            after a death is the death's reload; a level change is not a load.
+
+	Files are written with io.open only (the game's Lua cannot delete or rename files): the
+	previous version is kept as <file>.bak. Every callback runs in pcall and logs !BIP.
+--]]
+
+HEADER = "invictus_practice 1"
+FILE_PREFIX = "invictus_practice_"
+
+local RUN_ID = nil -- the run being played
+local CUR = nil    -- its counts: { deaths, quickloads, died, transit }
+local LOADED = nil -- what load_state found in the save
+
+local function log(fmt, ...)
+	if printf then
+		printf("!BIP " .. fmt, ...)
+	end
+end
+
+local function zeros()
+	return { deaths = 0, quickloads = 0, died = false }
+end
+
+-------------------------------------------------------------------------------
+-- the counter file
+-------------------------------------------------------------------------------
+
+-- the game's appdata folder, or nil when it cannot be found
+function base_path()
+	local ok, p = pcall(function()
+		return getFS():update_path("$app_data_root$", "")
+	end)
+	if ok and type(p) == "string" and p ~= "" then
+		return p
+	end
+	return nil
+end
+
+function run_file(id)
+	local base = base_path()
+	if not base then
+		return nil
+	end
+	return base .. FILE_PREFIX .. (tostring(id):gsub("[^%w_%-]", "_")) .. ".txt"
+end
+
+-- an empty file reads as missing
+local function read_file(path)
+	local ok, s = pcall(function()
+		local f = io.open(path, "rb")
+		if not f then
+			return nil
+		end
+		local s = f:read("*a")
+		f:close()
+		return s
+	end)
+	if ok and type(s) == "string" and s ~= "" then
+		return s
+	end
+	return nil
+end
+
+local function put(path, s)
+	local f = io.open(path, "wb")
+	if not f then
+		return false
+	end
+	local ok = f:write(s)
+	f:close()
+	return ok and true or false
+end
+
+function read_run(id)
+	local t = zeros()
+	local path = run_file(id)
+	local s = path and read_file(path)
+	if not s or s:sub(1, #HEADER) ~= HEADER then
+		return t
+	end
+	for k, v in s:gmatch("([%w_]+)=([^\r\n]*)") do
+		if k == "deaths" or k == "quickloads" then
+			t[k] = math.max(0, math.floor(tonumber(v) or 0))
+		elseif k == "died" then
+			t.died = v == "1"
+		elseif k == "transit" and v ~= "" then
+			t.transit = v
+		end
+	end
+	return t
+end
+
+local function serialize(t)
+	local L = { HEADER, "deaths=" .. t.deaths, "quickloads=" .. t.quickloads, "died=" .. (t.died and 1 or 0) }
+	if t.transit then
+		L[#L + 1] = "transit=" .. t.transit
+	end
+	return table.concat(L, "\n") .. "\n"
+end
+
+function write_run(id, t)
+	local path = run_file(id)
+	if not path then
+		log("no folder for the counter file")
+		return false
+	end
+	local ok, res = pcall(function()
+		local old = read_file(path)
+		if old and not put(path .. ".bak", old) then
+			log("cannot write %s.bak", path)
+		end
+		return put(path, serialize(t))
+	end)
+	if not (ok and res) then
+		log("cannot write %s: %s", path, tostring(res))
+		return false
+	end
+	return true
+end
+
+-------------------------------------------------------------------------------
+-- counting
+-------------------------------------------------------------------------------
+
+function counts()
+	if not CUR then
+		return 0, 0
+	end
+	return CUR.deaths, CUR.quickloads
+end
+
+local function new_id()
+	return string.format("%d_%04d", os.time(), math.random(0, 9999))
+end
+
+function on_before_death(who_id, flags)
+	if type(flags) == "table" and flags.ret_value == false then
+		return -- another mod kept the actor alive
+	end
+	if not CUR then
+		return
+	end
+	CUR.deaths = CUR.deaths + 1
+	CUR.died = true
+	write_run(RUN_ID, CUR)
+end
+
+function save_state(m_data)
+	if not RUN_ID then
+		return
+	end
+	m_data.bip_run = RUN_ID
+	local ok, changing = pcall(level_changing)
+	if ok and changing == true then
+		local token = string.format("%d_%06d", os.time(), math.random(0, 999999))
+		CUR.transit = token
+		write_run(RUN_ID, CUR)
+		m_data.bip_transit = token
+	end
+end
+
+function load_state(m_data)
+	LOADED = { run = m_data.bip_run, transit = m_data.bip_transit }
+end
+
+-- after every load and at the start of a new game
+function on_first_update()
+	local loaded = LOADED
+	LOADED = nil
+	if not (loaded and loaded.run) then
+		-- a new game, or the first load after installing: a new run
+		RUN_ID = new_id()
+		CUR = zeros()
+		return
+	end
+	RUN_ID = loaded.run
+	CUR = read_run(RUN_ID)
+	if loaded.transit and CUR.transit == loaded.transit then
+		-- the level change's own load
+	elseif CUR.died then
+		CUR.died = false
+	else
+		CUR.quickloads = CUR.quickloads + 1
+	end
+	CUR.transit = nil
+	write_run(RUN_ID, CUR)
+end
+
+-------------------------------------------------------------------------------
+-- callbacks
+-------------------------------------------------------------------------------
+
+local function guard(name, fn)
+	return function(...)
+		local ok, err = pcall(fn, ...)
+		if not ok then
+			log("%s: %s", name, tostring(err))
+		end
+	end
+end
+
+function on_game_start()
+	-- the modded exes' Post tier runs after every other mod, so a death another mod cancels
+	-- is not counted; older exes have only the normal tier
+	local post = rawget(_G, "RegisterScriptCallbackPost")
+	local reg_death = type(post) == "function" and post or RegisterScriptCallback
+	reg_death("actor_on_before_death", guard("death", on_before_death))
+	RegisterScriptCallback("save_state", guard("save", save_state))
+	RegisterScriptCallback("load_state", guard("load", load_state))
+	RegisterScriptCallback("actor_on_first_update", guard("first update", on_first_update))
+end
