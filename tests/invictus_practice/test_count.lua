@@ -191,4 +191,65 @@ function T.test_bak_kept()
 	H.contains(E.read(path), "died=0\n")
 end
 
+function T.test_death_kept_only_when_engine_kills()
+	E.new_game()
+	-- the engine kills only when ret_value is still true
+	RegisterScriptCallback("actor_on_before_death", function(_, flags) flags.ret_value = nil end)
+	E.die()
+	counts_are(0, 0)
+end
+
+function T.test_older_save_keeps_its_count()
+	-- a save from before the install has no run id; reloading it must not start over
+	local older = { some_other_mod = 1 }
+	E.load(older)
+	counts_are(0, 0, "first load after the install")
+	E.die()
+	counts_are(1, 0)
+	E.load(older)
+	counts_are(1, 0, "the death's reload")
+	E.load(older)
+	counts_are(1, 1, "a quickload")
+	E.load({ another_older_save = true })
+	counts_are(1, 2, "another older save of the same character")
+	local m = E.save()
+	E.load(m)
+	counts_are(1, 3, "the next save carries the run")
+end
+
+function T.test_older_saves_of_other_characters_are_apart()
+	E.load({})
+	E.die()
+	E.name = "Someone Else"
+	E.load({})
+	counts_are(0, 0)
+end
+
+function T.test_new_game_ignores_older_saves()
+	E.load({})
+	E.die()
+	E.new_game()
+	counts_are(0, 0, "a new game is a new run, even with the same name")
+	E.load({})
+	counts_are(1, 0, "older saves still have theirs")
+end
+
+function T.test_garbled_file_falls_back_to_bak()
+	E.new_game()
+	local m = E.save()
+	E.die()
+	E.load(m)
+	E.die()
+	-- the game crashed while writing: half a file
+	local path = B().run_file(m.bip_run)
+	E.write(path, "invictus_pra")
+	local t = B().read_run(m.bip_run)
+	H.eq(t.deaths, 1, "the previous version")
+	-- the death in the half-written file is lost, so this load is a quickload
+	E.load(m)
+	counts_are(1, 1)
+	H.contains(E.read(path .. ".bak"), "invictus_practice 1\n", "a bad file never replaces the backup")
+	H.contains(E.read(path), "\nend\n", "a whole file again")
+end
+
 return T

@@ -3,18 +3,24 @@
 
 	The counts live on disk, not in the save, so loading an older save never takes them back:
 		$app_data_root$/invictus_practice_<run id>.txt
-	The save only carries the run id (and, in a level change save, a one-shot token).
+	The save only carries the run id (and, in a level change save, a one-shot token). Saves
+	made before the install have no run id: a character's older saves share one run, found by
+	the character's name in $app_data_root$/invictus_practice_older_saves.txt.
 
 	Deaths:     every real death (one no other mod cancelled).
 	Quickloads: every load of a save of this run that does not follow a death. The load
 	            after a death is the death's reload; a level change is not a load.
 
 	Files are written with io.open only (the game's Lua cannot delete or rename files): the
-	previous version is kept as <file>.bak. Every callback runs in pcall and logs !BIP.
+	previous whole version is kept as <file>.bak and read when a crash left the file half
+	written (a whole file starts with its header and ends with "end"). A missing or empty file
+	is no file. Every callback runs in pcall and logs !BIP.
 --]]
 
 HEADER = "invictus_practice 1"
 FILE_PREFIX = "invictus_practice_"
+OLDER_HEADER = "invictus_practice_older_saves 1"
+OLDER_FILE = "invictus_practice_older_saves.txt"
 
 local RUN_ID = nil -- the run being played
 local CUR = nil    -- its counts: { deaths, quickloads, died, transit }
@@ -53,6 +59,11 @@ function run_file(id)
 	return base .. FILE_PREFIX .. (tostring(id):gsub("[^%w_%-]", "_")) .. ".txt"
 end
 
+function older_saves_file()
+	local base = base_path()
+	return base and (base .. OLDER_FILE)
+end
+
 -- an empty file reads as missing
 local function read_file(path)
 	local ok, s = pcall(function()
@@ -80,11 +91,47 @@ local function put(path, s)
 	return ok and true or false
 end
 
+local function whole(s, header)
+	return s ~= nil and s:sub(1, #header) == header and s:find("\nend%s*$") ~= nil
+end
+
+-- the file, or its previous version when the file is half written
+local function read_checked(path, header)
+	local s = path and read_file(path)
+	if not s then
+		return nil
+	end
+	if whole(s, header) then
+		return s
+	end
+	local b = read_file(path .. ".bak")
+	return whole(b, header) and b or nil
+end
+
+-- writes the file, keeping its previous version as <path>.bak when that one is whole
+local function write_checked(path, s, header)
+	if not path then
+		log("no folder for %s", header)
+		return false
+	end
+	local ok, res = pcall(function()
+		local old = read_file(path)
+		if whole(old, header) and not put(path .. ".bak", old) then
+			log("cannot write %s.bak", path)
+		end
+		return put(path, s)
+	end)
+	if not (ok and res) then
+		log("cannot write %s: %s", path, tostring(res))
+		return false
+	end
+	return true
+end
+
 function read_run(id)
 	local t = zeros()
-	local path = run_file(id)
-	local s = path and read_file(path)
-	if not s or s:sub(1, #HEADER) ~= HEADER then
+	local s = read_checked(run_file(id), HEADER)
+	if not s then
 		return t
 	end
 	for k, v in s:gmatch("([%w_]+)=([^\r\n]*)") do
@@ -104,27 +151,57 @@ local function serialize(t)
 	if t.transit then
 		L[#L + 1] = "transit=" .. t.transit
 	end
+	L[#L + 1] = "end"
 	return table.concat(L, "\n") .. "\n"
 end
 
 function write_run(id, t)
-	local path = run_file(id)
-	if not path then
-		log("no folder for the counter file")
-		return false
-	end
-	local ok, res = pcall(function()
-		local old = read_file(path)
-		if old and not put(path .. ".bak", old) then
-			log("cannot write %s.bak", path)
-		end
-		return put(path, serialize(t))
+	return write_checked(run_file(id), serialize(t), HEADER)
+end
+
+-------------------------------------------------------------------------------
+-- saves from before the install: one run per character
+-------------------------------------------------------------------------------
+
+local function actor_name()
+	local ok, n = pcall(function()
+		return db.actor:character_name()
 	end)
-	if not (ok and res) then
-		log("cannot write %s: %s", path, tostring(res))
-		return false
+	if ok and type(n) == "string" and n ~= "" then
+		return n
 	end
-	return true
+	return nil
+end
+
+-- { [name] = run id }
+local function read_older_saves()
+	local t = {}
+	local s = read_checked(older_saves_file(), OLDER_HEADER)
+	for line in (s or ""):gmatch("[^\r\n]+") do
+		local id, name = line:match("^([%w_%-]+)\t(.+)$")
+		if id then
+			t[name] = id
+		end
+	end
+	return t
+end
+
+local function older_save_run(name)
+	return name and read_older_saves()[name]
+end
+
+local function remember_older_save(name, id)
+	if not name then
+		return
+	end
+	local t = read_older_saves()
+	t[name] = id
+	local L = { OLDER_HEADER }
+	for n, i in pairs(t) do
+		L[#L + 1] = i .. "\t" .. n:gsub("[\r\n\t]", " ")
+	end
+	L[#L + 1] = "end"
+	write_checked(older_saves_file(), table.concat(L, "\n") .. "\n", OLDER_HEADER)
 end
 
 -------------------------------------------------------------------------------
@@ -143,8 +220,8 @@ local function new_id()
 end
 
 function on_before_death(who_id, flags)
-	if type(flags) == "table" and flags.ret_value == false then
-		return -- another mod kept the actor alive
+	if type(flags) ~= "table" or flags.ret_value ~= true then
+		return -- the engine kills only when ret_value is still true: another mod kept the actor alive
 	end
 	if not CUR then
 		return
@@ -176,13 +253,18 @@ end
 function on_first_update()
 	local loaded = LOADED
 	LOADED = nil
-	if not (loaded and loaded.run) then
-		-- a new game, or the first load after installing: a new run
+	-- a save from before the install has no run id: its character's older saves share one
+	local id = loaded and (loaded.run or older_save_run(actor_name()))
+	if not id then
+		-- a new game, or the first load of a save from before the install: a new run
 		RUN_ID = new_id()
 		CUR = zeros()
+		if loaded then
+			remember_older_save(actor_name(), RUN_ID)
+		end
 		return
 	end
-	RUN_ID = loaded.run
+	RUN_ID = id
 	CUR = read_run(RUN_ID)
 	if loaded.transit and CUR.transit == loaded.transit then
 		-- the level change's own load
@@ -224,7 +306,7 @@ local function make_rows(panel)
 	return rows
 end
 
--- under the lowest shown text of name, faction and rank (G.A.M.M.A. has a rank line, plain
+-- under the lowest shown text of name, faction and rank (G.A.M.M.A. has an empty rank text, plain
 -- Anomaly has not), lined up with the name
 local function place(rows, gui)
 	local x = gui.player_name:GetWndPos().x

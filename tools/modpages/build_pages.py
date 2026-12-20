@@ -180,7 +180,7 @@ MODS = {
     "invictus_practice": {
         "title": "Invictus Practice",
         "short": "Practise Invictus on a normal save: your deaths and quickloads, counted.",
-        "points": [("In the inventory", "Deaths and quickloads under your name and rank."),
+        "points": [("In the inventory", "Deaths and quickloads under your name and faction."),
                    ("Honest count", "Loading an older save never takes it back."),
                    ("Lightweight", "One script. Nothing runs every frame.")],
         "needs": "G.A.M.M.A. or Anomaly 1.5.3.",

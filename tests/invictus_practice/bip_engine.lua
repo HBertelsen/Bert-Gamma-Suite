@@ -33,7 +33,8 @@ function E.install(opts)
 	_G.getFS = function()
 		return { update_path = function(_, root, f) assert(root == "$app_data_root$") return E.dir .. f end }
 	end
-	_G.db = { actor = {} }
+	E.name = "Mitya Korol"
+	_G.db = { actor = { character_name = function() return E.name end } }
 	E.new_session()
 end
 

@@ -184,22 +184,20 @@ function bipPanel(k, rowsOnly = false) {
 	const at = (b, extra = '') => `position:absolute;left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px;${extra}`;
 	const txt = (b, s, size, color, align = 'left', weight = 400) =>
 		`<div class="narrow" style="${at(b)}font-size:${size * k}px;line-height:${b.h * k}px;color:${color};text-align:${align};font-weight:${weight};white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.7)">${esc(s)}</div>`;
-	const rows = BIP.rows.map((r) => txt(r.lbox, r.label, 11.5, BIP_GREY) + txt(r.vbox, r.value, 11.5, '#d9d6c8', 'right', 700)).join('');
+	// both columns in the game's ui_3 grey, as the addon's XML draws them
+	const rows = BIP.rows.map((r) => txt(r.lbox, r.label, 11.5, BIP_GREY) + txt(r.vbox, r.value, 11.5, BIP_GREY, 'right')).join('');
 	if (rowsOnly) return rows;
 	const cells = [];
 	for (let y = 119; y + 38 <= 330; y += 41) for (let x = 14; x + 38 <= 360; x += 41)
 		cells.push(`<div style="position:absolute;left:${x * k}px;top:${y * k}px;width:${38 * k}px;height:${38 * k}px;background:rgba(0,0,0,.28);border:1px solid #3a3933"></div>`);
-	const r0 = BIP.rows[0].lbox, r1 = BIP.rows[BIP.rows.length - 1].lbox;
 	return `<div style="position:absolute;inset:0;background:linear-gradient(180deg,#2c2b26 0,#24231f ${110 * k}px,#1d1c19 100%);border-left:2px solid #4b483f"></div>
 		<div style="position:absolute;left:${8 * k}px;right:${8 * k}px;top:${108 * k}px;height:2px;background:#4b483f"></div>
 		${cells.join('')}
 		${txt(P.player_name, 'Mitya Korol', 13, '#f1eee4', 'left', 700)}
 		${txt(P.player_community, 'Loner', 11.5, BIP_GREY)}
-		${txt(P.player_rank, 'Experienced', 11.5, BIP_GREY)}
 		<svg style="${at({ x: 182, y: 24, w: 37, h: 47 })}" viewBox="0 0 37 47"><path d="M5 9l13.5 8 13.5-8v7l-13.5 8-13.5-8zM5 21l13.5 8 13.5-8v7l-13.5 8-13.5-8z" fill="#8f8a74"/></svg>
 		<svg style="${at({ x: 269, y: 15, w: 99, h: 86 })}" viewBox="0 0 99 86"><rect x="1" y="1" width="97" height="84" fill="#1b1b18" stroke="#4b483f"/><circle cx="49" cy="34" r="16" fill="#55574f"/><path d="M18 86q4-30 31-30t31 30z" fill="#55574f"/></svg>
 		${txt(P.player_money, '152400', 17, '#e6dcc2', 'right', 700)}
-		<div style="position:absolute;left:${(r0.x - 9) * k}px;top:${(r0.y + 1) * k}px;width:3px;height:${(r1.y + r1.h - r0.y - 2) * k}px;background:${BIP_FIRE}"></div>
 		${rows}`;
 }
 
@@ -223,9 +221,9 @@ function bipInventoryMock() {
 	const w = P.w * k, h = 560;
 	return `<div id="shot" style="position:relative;width:${W}px;height:${h}px;overflow:hidden;background:#151512">
 		<div style="position:absolute;left:0;top:0;width:${W - w}px;height:${h}px;background:radial-gradient(ellipse at 60% 40%,#2d2c27,#151512 70%)"></div>
-		<div class="narrow" style="position:absolute;left:28px;top:24px;width:${W - w - 70}px;font-size:21px;line-height:1.4;color:rgba(255,255,255,.78)">The player panel of G.A.M.M.A.'s inventory. The two lines under your rank are the addon's: deaths and quickloads in this playthrough.</div>
+		<div class="narrow" style="position:absolute;left:28px;top:24px;width:${W - w - 70}px;font-size:21px;line-height:1.4;color:rgba(255,255,255,.78)">The player panel of G.A.M.M.A.'s inventory. The two lines under your faction are the addon's: deaths and quickloads in this playthrough.</div>
 		<div style="position:absolute;left:${W - w}px;top:0;width:${w}px;height:${h}px;overflow:hidden">${bipPanel(k)}</div>
-		<div class="narrow" style="position:absolute;left:28px;bottom:22px;width:${W - w - 70}px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.45)">Mockup: the lines' text and places are the addon's real output in G.A.M.M.A.'s layout. Font, portrait and name are stand-ins.</div></div>`;
+		<div class="narrow" style="position:absolute;left:28px;bottom:22px;width:${W - w - 70}px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.45)">Mockup: the lines' text and places are the addon's real output in G.A.M.M.A.'s layout (G.A.M.M.A. shows the rank as the icon only). Font, portrait, name and the grid are stand-ins.</div></div>`;
 }
 
 const JOBS = {

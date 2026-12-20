@@ -4,7 +4,7 @@
 
 Practise for an Invictus run on a normal save, so a death does not mean starting over. The
 addon keeps score: how many times the run would have ended, and how often you reloaded. Both
-numbers are in the inventory, under your name, faction and rank:
+numbers are in the inventory, under your name and faction:
 
 ```
 Deaths         3
@@ -29,9 +29,14 @@ the screen, and there are no settings.
 ## Where the counts are kept
 
 Not in your save: loading an older save would take them back. Each playthrough has a small
-file in the game's `appdata` folder (in the Anomaly folder): `invictus_practice_<id>.txt`,
-with the previous version as `.txt.bak`. To start a playthrough's count again, delete its
-file; counting starts again from the next load.
+file in the game's `appdata` folder (the one that holds `savedgames`):
+`invictus_practice_<id>.txt`, with its previous version as `.txt.bak` in case the game
+crashes while writing it. `invictus_practice_older_saves.txt` remembers which count your saves
+from before the install belong to.
+
+To start a playthrough's count again, close the game (or go to the main menu), then delete its
+`invictus_practice_<id>.txt` (the newest one is usually the run you play). The next load starts
+the new count with 1 quickload.
 
 ## Lightweight
 
@@ -41,16 +46,19 @@ frame.
 ## Install
 
 Mod Organizer 2: install the zip and enable it, anywhere in the load order. It overwrites no
-game files. Safe to add mid-run (the count starts at 0 there) and to remove (the count files
-stay in `appdata` until you delete them).
+game files. Safe to add mid-run: your saves from before the install share one count per
+character, starting at 0. Safe to remove: the count files stay in `appdata` until you delete
+them.
 
 ## Limits
 
-- Laid out for G.A.M.M.A.'s inventory. On plain Anomaly the lines sit under your faction and
-  can come close to your money when you carry a lot of it.
-- Saves made before you installed the addon start their own count at 0.
-- Deaths are counted after every other mod has had its say (the modded exes' late callback
-  tier). On older exes without that tier, a death another mod prevents may still count.
+- Laid out for G.A.M.M.A.'s inventory. On plain Anomaly in 4:3 the Quickloads number can
+  overlap your money; in 16:9 it fits.
+- Saves from before the install are matched by your character's name, so two playthroughs
+  from before the install with the same name share a count.
+- Deaths are counted in the modded exes' late callback tier, after the mods in the normal tier.
+  A mod that prevents deaths in that same late tier and runs after this addon can make a
+  prevented death count; on exes without that tier, any mod that prevents deaths can.
 - Inventory mods that replace the player panel: the counting still runs, but nothing shows.
 
 ## Changes other UI sees
