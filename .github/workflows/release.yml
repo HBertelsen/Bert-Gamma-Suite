@@ -1,0 +1,62 @@
+# Publishes the downloads the mod pages point to (GitHub releases <mod>-v<version>) with
+# tools/release.py. Started by hand: Actions -> Publish downloads -> Run workflow (on main).
+# Addons whose release already exists are skipped, so running it for every addon is safe.
+name: Publish downloads
+
+on:
+  workflow_dispatch:
+    inputs:
+      mods:
+        description: "Addons to publish, separated by spaces (e.g. task_list loot_popups). Empty: every addon."
+        required: false
+        default: ""
+      dry_run:
+        description: "Only show what would be published"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-downloads
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only from main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this from main: the mod pages point to downloads built from main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - name: Tools for the checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq luajit zip python3-pil
+
+      - name: Checks and tests
+        run: bash tools/check_all.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODS: ${{ inputs.mods }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          for m in $MODS; do
+            if ! [[ "$m" =~ ^[a-z0-9_]+$ ]] || [ ! -d "mods/$m" ]; then
+              echo "::error::Unknown addon: $m (use the folder name under mods/, e.g. task_list)"
+              exit 1
+            fi
+          done
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 tools/release.py $MODS
+          else
+            python3 tools/release.py --publish $MODS
+          fi

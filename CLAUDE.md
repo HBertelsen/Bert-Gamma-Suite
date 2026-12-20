@@ -21,6 +21,9 @@ This is a standing rule from the owner. It applies to every addon, new or change
   After pushing, and with the owner's go-ahead, publish the download:
   `python3 tools/release.py --publish <mod>` (GitHub release `<mod>-v<version>`, which the
   page's Download button points to). Without `--publish` it only shows what it would do.
+  Cloud sessions may not create releases (GitHub answers 403): there the owner publishes with
+  the **Publish downloads** workflow (Actions → Run workflow on `main`,
+  `.github/workflows/release.yml`), which runs `check_all.sh` first.
 - **Version history:** comes from `CHANGELOG.md`, so write the changelog for players.
   On the page it is a browsable module that shows one version at a time; never put the full
   history open on the page (the owner finds that cluttered).
