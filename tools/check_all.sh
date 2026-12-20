@@ -2,7 +2,7 @@
 # Static checks + tests for every addon. Usage: tools/check_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODS="loot_popups"
+MODS="invictus_practice loot_popups"
 echo "== Lua syntax (luajit -bl)"
 for m in $MODS; do
 	for f in mods/$m/gamedata/scripts/*.script; do
@@ -53,6 +53,6 @@ python3 tools/modpages/build_pages.py --check || { echo "rebuild: python3 tools/
 echo "ok"
 echo "== tests"
 for t in $MODS; do
-	printf "%-14s" "$t"
+	printf "%-20s" "$t"
 	luajit tests/$t/run_tests.lua | tail -1
 done

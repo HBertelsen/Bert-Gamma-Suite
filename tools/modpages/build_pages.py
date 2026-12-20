@@ -177,6 +177,15 @@ document.querySelectorAll('[data-vh]').forEach(function (box) {
 REPO = "https://github.com/HBertelsen/Bert-Gamma-Suite"
 
 MODS = {
+    "invictus_practice": {
+        "title": "Invictus Practice",
+        "short": "Practise Invictus on a normal save: your deaths and quickloads, counted.",
+        "points": [("In the inventory", "Deaths and quickloads under your name and rank."),
+                   ("Honest count", "Loading an older save never takes it back."),
+                   ("Lightweight", "One script. Nothing runs every frame.")],
+        "needs": "G.A.M.M.A. or Anomaly 1.5.3.",
+        "image": ("mock_inventory.png", "Deaths and quickloads in the inventory's player panel"),
+    },
     "loot_popups": {
         "title": "Lightweight Loot Popups",
         "short": "See what you looted, as a popup or a PDA message.",
