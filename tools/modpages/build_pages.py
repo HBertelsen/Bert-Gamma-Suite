@@ -265,7 +265,7 @@ MODS = {
         "short": "See what you looted, as a popup or a PDA message.",
         "points": [("Every loot", "Bodies, stashes, mutants and Autolooter."),
                    ("Two styles", "A short popup with icons, or one PDA message."),
-                   ("Parts grouped", "Disassembled items show with their parts.")],
+                   ("Rarity colours", "Rare loot shows green, blue, purple or orange.")],
         "needs": "G.A.M.M.A. or Anomaly 1.5.3. MCM optional.",
         "image": ("mock_popup.png", "The popup after looting a body"),
     },

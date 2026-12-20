@@ -10,8 +10,9 @@ H.install_base()
 local E = require("llp_engine")
 
 local NAMES = {
-	bandage = "Bandage", medkit = "Medkit", vodka = "Vodka",
-	ammo_545x39_fmj = "5.45x39 PS", walkie = "Walkie-talkie",
+	bandage = "Bandage", vodka = "Vodka",
+	medkit_scientic = "Scientific medkit", ammo_545x39_ap = "5.45x39 BP", af_compass = "Compass",
+	walkie = "Walkie-talkie",
 	prt_i_resistors = "Resistors", prt_i_transistors = "Transistors", prt_i_fasteners = "Fasteners",
 }
 
@@ -22,6 +23,18 @@ local function setup()
 	ui_item.get_sec_name = function(sec) return NAMES[sec] or sec end
 	ini_sys.section_exist = function(_, sec) return NAMES[sec] ~= nil end
 	IsAmmo = function(o) return o:section():find("^ammo_") ~= nil end
+	-- Stand-in prices: 1000 fillers per kind, so the few real items barely move the shares.
+	-- The ranking is built at the first update, so this comes before E.start.
+	for _, kind in ipairs({ "parts", "ammo", "meds", "drink", "artefacts", "misc" }) do E.ladder(kind, 1000) end
+	E.price("walkie", 0.5, "misc")
+	E.price("prt_i_resistors", 0.5, "parts")
+	E.price("prt_i_transistors", 600.5, "parts") -- uncommon
+	E.price("prt_i_fasteners", 0.5, "parts")
+	E.price("bandage", 0.5, "meds") -- common
+	E.price("medkit_scientic", 930.5, "meds") -- epic
+	E.price("ammo_545x39_ap", 800.5, "ammo") -- rare
+	E.price("vodka", 0.5, "drink")
+	E.price("af_compass", 990.5, "artefacts") -- legendary
 end
 
 -- One body, looted in the loot window: a walkie-talkie Autolooter takes apart,
@@ -37,11 +50,11 @@ local function loot_body()
 	E.advance(400)
 	E.take("bandage")
 	E.take("bandage")
-	E.take("medkit")
-	local ammo = E.item("ammo_545x39_fmj")
+	E.take("medkit_scientic")
+	local ammo = E.item("ammo_545x39_ap")
 	ammo.ammo_get_count = function() return 60 end
 	E.callbacks.actor_on_item_take(ammo)
-	E.take("vodka")
+	E.take("af_compass")
 	E.advance(400)
 	E.close_loot_window()
 	E.advance(400)
@@ -66,7 +79,9 @@ C.lines = function(S, up, now)
 	local ls = orig_lines(S, up, now)
 	if #ls >= #shown then
 		shown = {}
-		for i, l in ipairs(ls) do shown[i] = { text = l.text, part = l.part and true or false, sec = l.sec } end
+		for i, l in ipairs(ls) do local c = llp_loot_popups.rgb_for(l.tier)
+			shown[i] = { text = l.text, part = l.part and true or false, sec = l.sec,
+				rgb = c and (c[1] .. "," .. c[2] .. "," .. c[3]) or nil } end
 	end
 	return ls
 end

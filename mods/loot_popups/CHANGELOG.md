@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 – 2026-12-18 – rarity colours
+
+- Looted items are coloured by rarity: green, blue, purple, orange.
+- Rarity is the price against items of the same kind, so it works for every item and mod.
+- Works in the popup and in the PDA chat message.
+- New options: Rarity colors (on) and Color from (uncommon).
+
 ## 1.3.0 – 2026-12-13 – PDA chat mode
 
 - New: show loot as one PDA message instead of a popup (MCM: *Show loot as*).
