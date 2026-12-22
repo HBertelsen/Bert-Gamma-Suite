@@ -10,7 +10,7 @@
 		<text>Practice</text>
 	</string>
 	<string id="st_bip_page_title">
-		<text>INVICTUS PRACTICE</text>
+		<text>Invictus Practice</text>
 	</string>
 	<string id="st_bip_run_time">
 		<text>Run time</text>
@@ -20,6 +20,21 @@
 	</string>
 	<string id="st_bip_replayed">
 		<text>Replayed</text>
+	</string>
+	<string id="st_bip_run_time_hint">
+		<text>Goes back when you load a save</text>
+	</string>
+	<string id="st_bip_real_time_hint">
+		<text>Never goes back</text>
+	</string>
+	<string id="st_bip_replayed_hint">
+		<text>Time you played over again</text>
+	</string>
+	<string id="st_bip_deaths_hint">
+		<text>Each would have ended the run</text>
+	</string>
+	<string id="st_bip_quickloads_hint">
+		<text>Loads without a death</text>
 	</string>
 	<string id="ui_mcm_menu_invictus_practice">
 		<text>Invictus Practice</text>

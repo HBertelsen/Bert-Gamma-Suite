@@ -14,14 +14,14 @@ hides its own HUD (inventory, PDA, talking, scopes).
 **In the PDA**, under the tab **Practice**:
 
 ```
-INVICTUS PRACTICE
-
-Run time             5:50:12
-Real play time       9:14:37
-Replayed             3:24:25
-
-Deaths                     3
-Quickloads                14
+                   Invictus Practice
++-----------------+-----------------+-----------------+
+|    Run time     | Real play time  |    Replayed     |
+|     5:50:12     |     9:14:37     |     3:24:25     |
++-----------------+--------+--------+-----------------+
+|          Deaths          |        Quickloads        |
+|             3            |            14            |
++--------------------------+--------------------------+
 ```
 
 **In the inventory:** deaths and quickloads under your name and faction, also when you loot or
@@ -92,7 +92,7 @@ save from before the update starts the run time at 0 again.
 
 ## Limits
 
-- Not yet tested in a running game: the timer's and the page's look is checked outside it.
+- The PDA page's look is checked outside the game, against the layout of the PDA's own pages.
 - The PDA page needs modded exes with dynamic PDA tabs, as in current G.A.M.M.A. Without them
   there is no page; the timer and the counts work.
 - The page has one layout for 4:3 and 16:9.

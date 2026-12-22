@@ -38,8 +38,21 @@ local panel = {}
 for _, k in ipairs({ "player_dialog", "player_name", "player_community", "player_rank", "player_money" }) do
 	panel[#panel + 1] = q(k) .. ":" .. box(gui[k])
 end
+local function cells_of(list)
+	local cells = {}
+	for _, r in ipairs(list) do
+		cells[#cells + 1] = string.format('{"box":%s,"label":%s,"value":%s,"hint":%s,"lbox":%s,"vbox":%s,"hbox":%s}',
+			box(r.cell), q(r.label:GetText()), q(r.value:GetText()), q(r.hint:GetText()), box(r.label), box(r.value), box(r.hint))
+	end
+	return table.concat(cells, ",")
+end
+local function lines_of(path)
+	local lines = {}
+	for _, l in ipairs(E.lines(path)) do lines[#lines + 1] = box(l) end
+	return table.concat(lines, ",")
+end
 local clock = ui_bip_timer.HUD.clock
-local page, node, title = E.open_tab(), E.node("page"), E.node("page:title")
-print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"box":%s,"title":%s,"tbox":%s,"rows":[%s]}}',
+local page = E.open_tab()
+print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"lines":[%s],"cells":[%s]}}',
 	rows_of(bip_invictus_practice.rows_for(gui)), table.concat(panel, ","), q(clock:GetText()), box(clock),
-	box(node), q(H.tr("st_bip_page_title")), box(title), rows_of(page.rows)))
+	q(H.tr("st_bip_page_title")), box(E.node("page:title")), lines_of("page:grid"), cells_of(page.rows)))

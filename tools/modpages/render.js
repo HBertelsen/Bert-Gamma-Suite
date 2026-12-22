@@ -201,17 +201,29 @@ function bipPanel(k) {
 		${rows}`;
 }
 
-// the page in the PDA: the addon's rows at their places, from (0, 0) of the page
-function bipPage(k) {
-	const P = BIP.page;
-	const txt = (b, s, size, color, align = 'left', weight = 400) =>
-		`<div class="narrow" style="position:absolute;left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px;font-size:${size * k}px;line-height:${b.h * k}px;color:${color};text-align:${align};font-weight:${weight};white-space:nowrap">${esc(s)}</div>`;
-	return txt(P.tbox, P.title, 21, '#e6c88c', 'left', 700)
-		+ P.rows.map((r) => txt(r.lbox, r.label, 17, '#969696') + txt(r.vbox, r.value, 17, '#e1e1da', 'right')).join('');
+// The page in the PDA: the addon's title, lines, cells and texts at their places, in PDA units
+// (1024 x 768 over a 16:9 screen, so a unit is wider than it is high). The PDA's own caption, tabs
+// and clock around it are drawn after a screenshot of G.A.M.M.A.'s PDA.
+const PDA = { x: 28, y: 46, w: 764, h: 436, bg: '#0d0f1b', line: '#4a4c57' };
+function bipPda(kx) {
+	const P = BIP.page, ky = kx * 0.75;
+	const at = (b, o = { x: 0, y: 0 }) => `left:${(b.x + o.x - PDA.x) * kx}px;top:${(b.y + o.y - PDA.y) * ky}px;width:${b.w * kx}px;height:${b.h * ky}px`;
+	const txt = (b, s, size, color, o, align = 'center') =>
+		`<div style="position:absolute;${at(b, o)};font:400 ${size * kx}px/${b.h * ky}px 'Chakra Petch',sans-serif;color:${color};text-align:${align};white-space:nowrap">${esc(s)}</div>`;
+	const line = (l) => `<div style="position:absolute;${at(l)};${l.h > 1 ? 'width' : 'height'}:1px;background:${PDA.line}"></div>`;
+	const tabs = ['Statistics', 'Relations', 'Contacts', 'Guide', 'Radio', 'Messages', 'Practice'].map((s, i, a) => {
+		const b = { x: 208 + i * 69, y: 57, w: 64, h: 27 }, on = i === a.length - 1;
+		return `<div style="position:absolute;${at(b)};transform:skewX(-28deg);border:1px solid ${on ? '#b9bbc4' : '#5d5f69'};background:${on ? 'rgba(255,255,255,.1)' : 'none'}"></div>` + txt(b, s, 10.4, on ? '#fff' : '#c8c8c8');
+	}).join('');
+	return `<div style="position:relative;width:${PDA.w * kx}px;height:${PDA.h * ky}px;background:${PDA.bg};overflow:hidden">
+		${txt({ x: 39, y: 57, w: 100, h: 27 }, 'Practice', 10.4, '#aaa', undefined, 'left')}${tabs}${txt({ x: 740, y: 57, w: 36, h: 27 }, '08:26', 11.8, '#dcdcdc', undefined, 'right')}
+		${txt(P.tbox, P.title, 11.8, '#aaa')}${P.lines.map(line).join('')}
+		${P.cells.map((c) => txt(c.lbox, c.label, 11.8, '#dcdcdc', c.box) + txt(c.vbox, c.value, 20.5, '#fff', c.box) + txt(c.hbox, c.hint, 10.4, '#969696', c.box)).join('')}</div>`;
 }
 
 function bipBanner() {
-	const k = 1.12, w = 424, h = 246;
+	const w = 430, row = 46, cells = BIP.page.cells;
+	const line = (c, i) => `<div style="display:flex;justify-content:space-between;align-items:center;height:${row}px;padding:0 22px;${i ? `border-top:1px solid ${PDA.line};` : ''}font:400 20px 'Chakra Petch',sans-serif;color:#c8c8c8"><span>${esc(c.label)}</span><span style="font-size:24px;color:#fff">${esc(c.value)}</span></div>`;
 	return bannerShell({
 		bg: '#211f1b',
 		ink: '#efe9dd',
@@ -220,20 +232,19 @@ function bipBanner() {
 		titleW: 560,
 		titleTop: 110,
 		sub: 'Practise Invictus on a normal save, with a run timer and your deaths and quickloads counted.',
-		object: `<div style="position:absolute;left:720px;top:${(440 - h * k) / 2}px;width:${w * k}px;height:${h * k}px;background:#24231f;border:1px solid #4b483f;border-left:4px solid ${BIP_FIRE};box-shadow:-16px 20px 0 rgba(0,0,0,.28);overflow:hidden">${bipPage(k)}</div>`,
+		object: `<div style="position:absolute;left:720px;top:${(440 - row * cells.length) / 2}px;width:${w}px;background:${PDA.bg};border:1px solid #4b483f;border-left:4px solid ${BIP_FIRE};box-shadow:-16px 20px 0 rgba(0,0,0,.28);overflow:hidden">${cells.map(line).join('')}</div>`,
 	});
 }
 
 // The clock in the top right corner of the HUD, and the page in the PDA.
 function bipTimerMock() {
-	const w = 592, h = 340, k = 2, C = BIP.clock.box;
-	const clock = `<div class="narrow" style="position:absolute;right:${(1024 - C.x - C.w) * k}px;top:${C.y * k}px;font-size:${16 * k}px;line-height:${C.h * k}px;color:rgba(205,205,200,.9)">${esc(BIP.clock.text)}</div>`;
+	const kx = 1.08, pw = PDA.w * kx, h = PDA.h * kx * 0.75, w = W - 64 - 24 - pw, k = 1.7, C = BIP.clock.box;
+	const clock = `<div style="position:absolute;right:${(1024 - C.x - C.w) * k}px;top:${C.y * k}px;font:400 ${14 * k}px/${C.h * k}px 'Chakra Petch',sans-serif;color:rgba(205,205,200,.9)">${esc(BIP.clock.text)}</div>`;
 	const head = (s) => `<div class="narrow" style="font-weight:700;font-size:21px;color:#e6c88c;margin-bottom:12px">${s}</div>`;
-	return `<div id="shot" style="position:relative;width:${W}px;height:480px;background:#151512">
+	return `<div id="shot" style="position:relative;width:${W}px;height:${2 * Math.round((h + 110) / 2)}px;background:#151512">
 		<div style="position:absolute;left:32px;top:28px">${head('On the HUD')}${llpScene(w, h, clock, { tree: 0.12, towers: 0.42 })}</div>
-		<div style="position:absolute;left:${W - 32 - w}px;top:28px">${head('In the PDA, under Practice')}
-			<div style="position:relative;width:${w}px;height:${h}px;background:linear-gradient(180deg,#2c2b26,#1d1c19);border:1px solid #4b483f;overflow:hidden">${bipPage(1.36)}</div></div>
-		<div class="mocknote">Mockup from the addon's real output. Fonts, the scene and the PDA's look are stand-ins.</div></div>`;
+		<div style="position:absolute;left:${32 + w + 24}px;top:28px">${head('In the PDA, under Practice')}${bipPda(kx)}</div>
+		<div class="mocknote">Mockup from the addon's real output. Font, scene and the PDA around the page are stand-ins.</div></div>`;
 }
 
 function bipInventoryMock() {

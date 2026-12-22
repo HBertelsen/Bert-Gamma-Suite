@@ -9,8 +9,8 @@ their images.
    `luajit tools/modpages/bip_sample.lua > tools/modpages/bip_sample.json` runs Invictus
    Practice through some hours with 14 quickloads and 3 deaths and records the clock, the PDA
    page and the two inventory lines (text and place).
-2. `tools/modpages/fetch_fonts.sh` – downloads the fonts (PT Sans Narrow, PT Serif, Marck
-   Script, Neucha; all SIL Open Font License) into `tools/modpages/.fonts/`.
+2. `tools/modpages/fetch_fonts.sh` – downloads the fonts (PT Sans Narrow, PT Serif, Chakra
+   Petch, Marck Script, Neucha; all SIL Open Font License) into `tools/modpages/.fonts/`.
 3. `node tools/modpages/render.js` – renders banners, UI mockups and screenshot placeholders
    with Playwright into `modpages/<mod>/img/`.
 4. `python3 tools/modpages/build_pages.py` – writes `modpages/<mod>/README.md` (GitHub) and

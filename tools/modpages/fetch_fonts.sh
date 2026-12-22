@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p .fonts && cd .fonts
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-curl -s -A "$UA" "https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Marck+Script&family=Neucha&display=block" -o fonts.css
+curl -s -A "$UA" "https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@400;500&family=Marck+Script&family=Neucha&display=block" -o fonts.css
 python3 - <<'PY'
 import re, subprocess
 css = open('fonts.css').read()

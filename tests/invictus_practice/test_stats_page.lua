@@ -148,22 +148,74 @@ function T.test_xml_nodes_exist()
 	H.eq(#missing, 0, "missing nodes: " .. table.concat(missing, ", "))
 end
 
-function T.test_rows_do_not_overlap()
+-- the PDA draws its own caption and tabs down to y = 84 (pda_16.xml: tab y 57, height 27)
+function T.test_nothing_is_drawn_over_the_tabs()
 	E.new_game()
 	local page = E.open_tab()
-	local frame = E.node("page")
-	local title = E.node("page:title")
-	local last = title.y + title.h
+	local at = E.node("page")
+	H.ok(at.y + E.node("page:title").y >= 84, "the title")
+	for i, r in ipairs(page.rows) do H.ok(at.y + r.cell.y >= 84, "cell " .. i) end
+	for _, l in ipairs(E.lines("page:grid")) do H.ok(at.y + l.y >= 84, "the lines") end
+end
+
+-- the PDA's background texture exists only as corners, edges and a middle: InitStatic shows nothing
+function T.test_the_backgrounds_are_frames()
+	E.new_game()
+	E.open_tab()
+	local kind = {}
+	for _, r in ipairs(U.requested) do kind[r.path] = r.kind end
+	for _, n in ipairs({ "page:head", "page:body", "page:grid" }) do H.eq(kind[n], "InitFrame", n) end
+end
+
+function T.test_every_number_has_a_cell_with_its_explanation()
+	E.new_game()
+	local page = E.open_tab()
 	for i, r in ipairs(page.rows) do
-		H.ok(r.label.y >= last, "row " .. i .. " is under the one before")
-		H.eq(r.value.y, r.label.y, "on one line")
-		H.ok(r.value.x >= r.label.x + r.label.w, "the number is right of the label")
-		last = r.label.y + r.label.h
+		local last = 0
+		for _, k in ipairs({ "label", "value", "hint" }) do
+			local w = r[k]
+			H.eq(w.parent, r.cell, k .. " " .. i)
+			H.eq(w.x, 0)
+			H.eq(w.w, r.cell.w, "as wide as the cell, so it is centred")
+			H.ok(w.y >= last, k .. " is under the one before")
+			last = w.y + w.h
+		end
+		H.ok(last <= r.cell.h, "inside the cell")
+		H.ok(#(r.hint:GetText() or "") > 0 and not r.hint:GetText():find("^st_"), "hint " .. i .. " has a text")
 	end
-	H.ok(last <= frame.h, "inside the page")
-	H.ok(page.rows[4].label.y - page.rows[3].label.y > page.rows[3].label.y - page.rows[2].label.y,
-		"a gap between the times and the counts")
-	H.ok(frame.x + frame.w <= 819 and frame.y + frame.h <= 768, "inside the PDA's screen")
+end
+
+function T.test_the_lines_fit_the_cells()
+	E.new_game()
+	local page = E.open_tab()
+	local lines = E.lines("page:grid")
+	local function covered(x, y, w, h)
+		for _, l in ipairs(lines) do
+			if w > 1 and l.w > 1 and l.y == y and l.x <= x and l.x + l.w >= x + w then return true end
+			if h > 1 and l.h > 1 and l.x == x and l.y <= y + 1 and l.y + l.h >= y + h then return true end
+		end
+	end
+	for i, r in ipairs(page.rows) do
+		local c = r.cell
+		H.ok(covered(c.x, c.y, c.w, 1), "top " .. i)
+		H.ok(covered(c.x, c.y + c.h, c.w, 1), "bottom " .. i)
+		H.ok(covered(c.x, c.y, 1, c.h), "left " .. i)
+		H.ok(covered(c.x + c.w, c.y, 1, c.h), "right " .. i)
+	end
+end
+
+function T.test_the_page_fits_the_screen()
+	E.new_game()
+	E.open_tab()
+	local at, body = E.node("page"), E.node("page:body")
+	for _, n in ipairs({ "page:head", "page:body", "page:title", "page:grid" }) do
+		local b = E.node(n)
+		H.ok(at.x + b.x >= 28 and at.x + b.x + b.w <= 792 and at.y + b.y + b.h <= 708, n)
+	end
+	for i, r in ipairs(E.pda.active.rows) do
+		local c = r.cell
+		H.ok(c.x >= body.x and c.y >= body.y and c.x + c.w <= body.x + body.w and c.y + c.h <= body.y + body.h, "cell " .. i)
+	end
 end
 
 return T

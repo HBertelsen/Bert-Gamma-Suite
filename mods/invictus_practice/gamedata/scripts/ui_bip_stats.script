@@ -5,15 +5,12 @@
 	is no page.
 --]]
 
-FIRST_ROW = 76 -- under the title
-ROW_H = 26
-GAP = 14       -- between the times and the counts
-REFRESH = 200  -- ms between two looks at the numbers
+REFRESH = 200 -- ms between two looks at the numbers
 
-local LABELS = { "st_bip_run_time", "st_bip_real_time", "st_bip_replayed", "st_bip_deaths", "st_bip_quickloads" }
-local COUNTS_FROM = 4 -- the first row under the gap
+-- one cell each: its node in the XML, and its texts st_bip_<name> and st_bip_<name>_hint
+local CELLS = { "run_time", "real_time", "replayed", "deaths", "quickloads" }
 
--- the text of every row, in the order of LABELS
+-- the number in every cell, in the order of CELLS
 local function values()
 	local core = bip_invictus_practice
 	local run, played = core.times()
@@ -32,15 +29,21 @@ function UIBipStats:__init() super()
 	local xml = CScriptXmlInit()
 	xml:ParseFile("ui_bip_invictus_practice.xml")
 	local page = xml:InitStatic("page", self)
-	xml:InitStatic("page:frame", page)
+	xml:InitFrame("page:head", page)
+	xml:InitFrame("page:body", page)
+	xml:InitFrame("page:grid", page)
 	xml:InitTextWnd("page:title", page)
-	for i, id in ipairs(LABELS) do
-		local y = FIRST_ROW + (i - 1) * ROW_H + (i >= COUNTS_FROM and GAP or 0)
-		local label, value = xml:InitTextWnd("page:label", page), xml:InitTextWnd("page:value", page)
-		label:SetWndPos(vector2():set(label:GetWndPos().x, y))
-		value:SetWndPos(vector2():set(value:GetWndPos().x, y))
-		label:SetText(game.translate_string(id))
-		self.rows[i] = { label = label, value = value }
+	for i, name in ipairs(CELLS) do
+		local cell = xml:InitStatic("page:" .. name, page)
+		local function text(node)
+			local w = xml:InitTextWnd("page:" .. node, cell)
+			w:SetWndSize(vector2():set(cell:GetWidth(), w:GetHeight()))
+			return w
+		end
+		local r = { cell = cell, label = text("label"), value = text("value"), hint = text("hint") }
+		r.label:SetText(game.translate_string("st_bip_" .. name))
+		r.hint:SetText(game.translate_string("st_bip_" .. name .. "_hint"))
+		self.rows[i] = r
 	end
 end
 

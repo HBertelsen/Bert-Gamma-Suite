@@ -181,6 +181,17 @@ function E.node(path)
 	return { x = n("x"), y = n("y"), w = n("width"), h = n("height") }
 end
 
+-- the thin lines a node draws (its <auto_frameline> children), where its parent sees them
+function E.lines(path)
+	local n, lines = E.node(path), {}
+	local body = E.read(E.XML):match("<" .. path:match("[^:]+$") .. "%s[^>]*>(.-)</" .. path:match("[^:]+$") .. ">")
+	for a in body:gmatch("<auto_frameline([^>]*)>") do
+		local function v(k) return tonumber(a:match("%s" .. k .. '="(-?%d+)"')) or 0 end
+		table.insert(lines, { x = n.x + v("x"), y = n.y + v("y"), w = v("width"), h = v("height") })
+	end
+	return lines
+end
+
 function E.node_size(path)
 	local n = E.node(path)
 	return n and n.w or 0, n and n.h or 0
@@ -205,7 +216,7 @@ function E.install_ui()
 		end
 	end
 	_G.CScriptXmlInit = function()
-		local x = { InitTextWnd = init("InitTextWnd"), InitStatic = init("InitStatic") }
+		local x = { InitTextWnd = init("InitTextWnd"), InitStatic = init("InitStatic"), InitFrame = init("InitFrame") }
 		function x:ParseFile(f) self.file = f end
 		return x
 	end
