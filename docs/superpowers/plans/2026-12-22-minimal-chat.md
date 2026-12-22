@@ -2,7 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposal. Nothing is built before the owner has approved it and picked look A or B.
+**Status:** the owner picked look B (sender on its own line) and asked for a small clock, 2026-12-22.
+The clock's place is proposed below. Nothing is built before the owner has approved it.
 
 **Goal:** The game's messages as plain grey text in the lower left corner, in the run timer's font.
 
@@ -18,10 +19,19 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 
 ### What the player sees
 
-- Look A (recommended): `Wolf, Rookie Village: Bandits by the old mill.` Sender first, text right after,
-  wrapped under it. Look B: the sender on its own line, the text under it.
+- The sender with a small clock after it, and the text on the next line, wrapped at the width:
+
+  ```
+  Wolf, Rookie Village  14:31
+  Bandits by the old mill. Stay off the road if you are heading
+  north, they have a sniper on the roof.
+  ```
+
+- The clock is the game time the message came, one font size smaller (Letterica 16) and a darker grey
+  (140, 140, 136). Other places considered: before the sender (reads as a log, the sender comes
+  second) and at the right edge (stands alone without a panel).
 - Font Letterica 18 and grey 205, 205, 200, as the run timer's defaults. The sender is the same grey, a
-  little lighter (238, 238, 232). No picture, time, panel or other colour.
+  little lighter (238, 238, 232). No picture, panel or other colour.
 - The newest message is at the bottom, just above G.A.M.M.A.'s fire mode and ammo (y 725 of 768).
 - Unchanged: how long a message stays, its sound, dialogs, hints and the PDA's message log, which
   still has the picture, time and full text.
@@ -31,6 +41,7 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 | Option | Default |
 |---|---|
 | Minimal chat | on |
+| Show the time | on |
 | Text size | medium (small, medium, large: the run timer's three fonts) |
 | Width | 270 (200-450) |
 | Move sideways / up and down | 0 / 0 |
@@ -54,8 +65,10 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
   bottom edge. Moving the list is enough. It is made anew on every level load.
 - `CUIGameLog::Update` removes a message that does not fit inside the list. A very long message would
   never show, so the list must grow for it.
-- The fade sets the alpha of `msg`; text inside `%c[...]` takes the same alpha, so the sender fades too.
-  It also replaces our own alpha, so the text may look slightly stronger than the timer's 215.
+- Sender (`caption`), clock (`time`) and text (`msg`) are three windows of the message and fade together.
+  The fade replaces our own alpha, so the text may look slightly stronger than the timer's 215.
+- Do not use `SetEllipsis` for a long sender: `GetElipsisText` (`UILines.cpp`) writes into a buffer of
+  the text's own length, and cutting one wide letter for `..` needs one byte more. We shorten it in Lua.
 - `SetText`, `SetFont` and `SetTextColor` mark the text for a new layout; `AdjustHeightToText` does it.
 - G.A.M.M.A.'s HUD has a thin psi bar at x 17-88, y 642-647. A tall stack of messages can cross it.
 
@@ -64,7 +77,7 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 - Folder `mods/minimal_chat/`, prefix `bmc_`, MCM path `minimal_chat/<key>`, log lines `!BMC `, version
   `0.1.0`, download `Bert_Minimal_Chat`.
 - On engine windows only `Show`, `SetText`, `SetFont`, `SetTextColor`, `SetWndPos`, `SetWndSize`,
-  `AdjustHeightToText` and getters. Never attach, detach, create or destroy one.
+  `AdjustWidthToText`, `AdjustHeightToText` and getters. Never `SetEllipsis`. Never attach, detach, create or destroy one.
 - Every callback in `pcall`; an error is logged and the message still shows.
 - Scripts and XML ASCII; no `os.remove`, `os.rename`, `os.execute`, `os.exit`, `io.popen`.
 - Works without MCM (defaults) and does nothing on an exe without `on_news_received`.
@@ -72,7 +85,8 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 ## Review Focus
 
 1. A message longer than the list: it shows in full (Task 2 `test_long_message_grows_the_list`).
-2. No sender, or no text ("stash found" has only a caption): no stray colon (Task 1).
+2. No sender, or no text ("stash found" has only a caption): no empty line and no stray gap (Task 2
+   `test_no_sender`, `test_no_text`).
 3. Colour codes from other addons, also named ones like `%c[ui_gray_2]`: none left as text (Task 1).
 4. Switched off in MCM during play: the next message is the game's own, at its old place (Task 2
    `test_switched_off_puts_the_list_back`).
@@ -85,17 +99,16 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 **Files:** create `mods/minimal_chat/gamedata/scripts/bmc_text.script`; test
 `tests/minimal_chat/run_tests.lua`, `tests/minimal_chat/test_text.lua`
 
-**Interfaces:** produces `line(sender, text, keep_colors) -> string`. Pure Lua.
+**Interfaces:** produces `sender(s) -> string`, `body(s, keep_colors) -> string`,
+`shorten(s, fits) -> string` (`fits(s) -> boolean`). Pure Lua.
 
 - [ ] Write the tests:
-  - `line("Wolf", "Hi", false)` -> `%c[255,238,238,232]Wolf:%c[default] Hi`
-  - `"Item received:"` gives one colon, not two; a sender ending in `.`, `!` or `?` gets none
-  - empty sender -> the text only; empty text -> the sender only, no colon; both empty -> `""`
-  - `keep_colors == false` removes every `%c[...]`; `true` keeps those in the text
+  - `sender("Item received:")` -> `Item received`; colour codes and spaces at the ends removed; nil -> `""`
+  - `body("%c[default]Hi", false)` -> `Hi`; named codes like `%c[ui_gray_2]` removed too
+  - `body(s, true)` keeps the codes
   - line breaks (`\n` as the game writes them) at the start of the text go, those inside stay
+  - `shorten` returns the text itself when it fits, else the longest start that fits with `..` after it
 - [ ] Run `luajit tests/minimal_chat/run_tests.lua` -> FAIL. Implement -> PASS. Commit.
-
-(Look B: the colon and space become a line break; the tests change accordingly.)
 
 ### Task 2: The message and its place
 
@@ -104,11 +117,14 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
 `origin/claude/gifted-tesla-fnw906:tests/pda_chat/test_messages.lua`, with a list that measures and
 drops items as `CUIGameLog::Update` does)
 
-**Interfaces:** consumes `bmc_text.line`, `bmc_mcm.opts()`. Produces `X = 15`, `BOTTOM = 718`,
-`HEIGHT = 270`, `SIZES`, `GREY`, `place(list, need_h, o)`, `style(item, time, caption, msg, icon, list, o)`,
+**Interfaces:** consumes `bmc_text`, `bmc_mcm.opts()`. Produces `X = 15`, `BOTTOM = 718`,
+`HEIGHT = 270`, `GAP = 5`, `SIZES`, `GREY`, `SENDER`, `CLOCK`, `place(list, need_h, o)`, `style(item, time, caption, msg, icon, list, o)`,
 `on_game_start()`.
 
-- [ ] Write the tests: `test_only_the_text_shows` (icon, time and caption hidden),
+- [ ] Write the tests: `test_picture_is_hidden`, `test_text_starts_under_the_sender`,
+  `test_clock_right_after_the_sender` (small font, darker grey, both on the same foot line),
+  `test_clock_off`, `test_long_sender_is_shortened_before_the_clock`, `test_no_sender` (the clock
+  stands first), `test_no_text`,
   `test_font_and_grey_of_the_run_timer` (equal to `ui_bip_timer.SIZES.medium` and `COLORS.grey` rgb),
   `test_text_wraps_at_the_width`, `test_item_is_as_high_as_its_text`,
   `test_list_ends_above_the_ammo`, `test_moved_by_the_options_but_kept_on_screen`,
@@ -123,8 +139,8 @@ drops items as `CUIGameLog::Update` does)
 **Files:** create `mods/minimal_chat/gamedata/scripts/bmc_mcm.script`,
 `mods/minimal_chat/gamedata/configs/text/eng/ui_st_bmc.xml`; test `tests/minimal_chat/test_mcm.lua`
 
-**Interfaces:** produces `DEFAULTS`, `get(key)`, `opts()`, `on_mcm_load()`; keys `enabled`, `size`,
-`width`, `x`, `y`, `colors`.
+**Interfaces:** produces `DEFAULTS`, `get(key)`, `opts()`, `on_mcm_load()`; keys `enabled`, `time`,
+`size`, `width`, `x`, `y`, `colors`.
 
 - [ ] Tests: defaults without MCM; every option has a title in the text file; an unknown value falls
   back to the default. Run -> FAIL. Implement -> PASS. Commit.
@@ -143,7 +159,8 @@ drops items as `CUIGameLog::Update` does)
 ### Task 5: Test in the game (the owner)
 
 - [ ] A short and a long message, an item received, a new task: grey, lower left, clear of the ammo.
-- [ ] The psi bar: does a stack of messages cross it? If so, raise `BOTTOM` or lower the number of lines.
+- [ ] The clock: clearly smaller than the sender, and on the same foot line?
+- [ ] The psi bar: does a stack of messages cross it? If so, raise `BOTTOM` or move the chat in MCM.
 - [ ] The grey next to the run timer's: same shade? If the text looks stronger, darken `GREY`.
 - [ ] Bright sky and snow: still readable without a panel?
 - [ ] Options change on the next message; switched off, the game's own look is back.
