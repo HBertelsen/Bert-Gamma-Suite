@@ -56,6 +56,8 @@ Changes show on the next message.
 - There is no panel behind the text, so it is harder to read on snow or a bright sky.
 - G.A.M.M.A. has a thin psi bar a little higher up on the left. Many messages at once can cross it;
   move the chat in MCM if that bothers you.
+- With colours in the text on, a coloured name at the end of a line can break in the middle of a
+  word. That is how the game wraps coloured text.
 - Dialogs, hints and subtitles are not changed.
 - Errors are logged with `!BMC` and the message is shown anyway.
 

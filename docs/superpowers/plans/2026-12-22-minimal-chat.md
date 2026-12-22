@@ -92,6 +92,13 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
    `test_switched_off_puts_the_list_back`).
 5. An engine window lacks a method: logged, no crash, the next message still handled (Task 2).
 
+**Changed after the review (0.1.0):** the list always reaches from the top of the screen down to
+the newest message (no `HEIGHT`, no growing), because room for only the newest message made the
+game remove the ones above it. The colours are opaque: text 190, 190, 185 (what the timer's
+see-through 205, 205, 200 looks like on the screen), sender 238, 238, 232, clock 160, 160, 155.
+Tests: `long_message_stays_when_the_next_one_comes`, `many_messages_at_once_all_stay`,
+`raised_chat_goes_back_after_a_long_message`, `colours_are_opaque`.
+
 ---
 
 ### Task 1: The text of a message

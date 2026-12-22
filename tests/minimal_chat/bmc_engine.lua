@@ -151,7 +151,7 @@ function E.boot(o)
 	E.callbacks = {}
 	_G.ui_mcm = { get = function(path) return E.mcm[path:match("^minimal_chat/(.+)$")] end }
 	_G.vector2 = function() return { set = function(self, x, y) self.x, self.y = x, y return self end } end
-	_G.GetARGB = function(a, r, g, b) return string.format("%d,%d,%d", r, g, b) end
+	_G.GetARGB = function(a, r, g, b) return string.format("%d,%d,%d,%d", a, r, g, b) end
 	_G.GetFontLetterica16Russian = function() return "letterica16" end
 	_G.GetFontLetterica18Russian = function() return "letterica18" end
 	_G.GetFontLetterica25 = function() return "letterica25" end

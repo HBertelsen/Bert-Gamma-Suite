@@ -13,7 +13,6 @@
 -- HUD units (1024 x 768)
 X = 15
 BOTTOM = 718   -- G.A.M.M.A.'s fire mode and ammo start at 725
-HEIGHT = 270   -- of the list, as in the game's messages_window.xml
 TOP = 3        -- air over each message, on top of the list's own 3
 GAP = 5        -- between the sender and the clock
 FOOT = 0.8     -- where the letters stand in a line: this part of its height
@@ -25,10 +24,12 @@ SIZES = {
 	large = { text = "GetFontLetterica25", clock = "GetFontLetterica18Russian" },
 }
 
--- a, r, g, b; the alpha is the game's fade as soon as the message is drawn
-GREY = { 215, 205, 205, 200 }   -- the run timer's
-SENDER = { 215, 238, 238, 232 }
-CLOCK = { 215, 160, 160, 155 }
+-- r, g, b. Always opaque: the game's fade sets the alpha after some seconds, and another alpha
+-- until then would be seen as a jump. GREY is the run timer's see-through grey as it looks on the
+-- screen.
+GREY = { 190, 190, 185 }
+SENDER = { 238, 238, 232 }
+CLOCK = { 160, 160, 155 }
 
 local function move(w, x, y)
 	w:SetWndPos(vector2():set(x, y))
@@ -40,7 +41,7 @@ end
 
 local function look(w, font, c)
 	w:SetFont(_G[font]())
-	w:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+	w:SetTextColor(GetARGB(255, c[1], c[2], c[3]))
 end
 
 -- sets the text and gives its width
@@ -107,7 +108,7 @@ end
 -- the list
 -------------------------------------------------------------------------------
 
--- where the game had the list, and where and how big we made it. A list that is not where we
+-- where the game had the list, and where we put it. A list that is not where we
 -- left it is a new one: the game makes it anew on every level.
 local HOME = nil
 
@@ -116,19 +117,19 @@ local function ours(list)
 	return HOME and math.abs(p.x - HOME.now_x) < 0.5 and math.abs(p.y - HOME.now_y) < 0.5
 end
 
--- puts the list in the corner with room for a message of height need: the game removes a
--- message that does not fit. It never gets smaller while the level lasts, for the same reason.
+-- puts the list in the corner, from the top of the screen down to where the newest message ends:
+-- the game removes a message that does not fit inside its list. need is the height of the new
+-- message; one that is higher than the room over a raised chat gets it below.
 function place(list, need, o)
 	if not ours(list) then
 		local p = list:GetWndPos()
-		HOME = { x = p.x, y = p.y, w = list:GetWidth(), h = list:GetHeight(), high = HEIGHT }
+		HOME = { x = p.x, y = p.y, w = list:GetWidth(), h = list:GetHeight() }
 	end
-	HOME.high = math.min(768, math.max(HOME.high, need + 10))
-	local bottom = math.max(HOME.high, math.min(768, BOTTOM + o.y))
+	local bottom = math.min(768, math.max(BOTTOM + o.y, need + 10))
 	HOME.now_x = math.max(0, math.min(1024 - o.width, X + o.x))
-	HOME.now_y = bottom - HOME.high
+	HOME.now_y = 0
 	move(list, HOME.now_x, HOME.now_y)
-	resize(list, math.max(HOME.w, o.width), HOME.high)
+	resize(list, math.max(HOME.w, o.width), bottom)
 end
 
 -- switched off: the list goes back to where the game had it

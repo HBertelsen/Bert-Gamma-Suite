@@ -34,13 +34,20 @@ function T.font_and_grey_of_the_run_timer()
 	local src = f:read("*a")
 	f:close()
 	local font = src:match('medium = { font = "([%w_]+)"')
-	local r, g, b = src:match("grey = { %d+, (%d+), (%d+), (%d+) }")
+	local a, r, g, b = src:match("grey = { (%d+), (%d+), (%d+), (%d+) }")
 	H.eq(bip_mcm.DEFAULTS.timer_size, "medium")
 	H.eq(bip_mcm.DEFAULTS.timer_color, "grey")
 	H.eq(m.msg.font, _G[font]())
-	H.eq(m.msg.color, r .. "," .. g .. "," .. b)
+	-- the timer is see-through: the chat's grey is what that looks like on dark to middle ground
+	local i, timer = 0, { r, g, b }
+	for c in m.msg.color:gsub("^%d+,", ""):gmatch("%d+") do
+		i = i + 1
+		local on_black = timer[i] * a / 255
+		H.ok(tonumber(c) >= on_black and tonumber(c) <= on_black + 128 * (1 - a / 255), "grey " .. c)
+	end
+	H.eq(i, 3)
 	H.eq(m.caption.font, m.msg.font)
-	H.eq(m.caption.color, "238,238,232", "the sender is a little lighter")
+	H.eq(m.caption.color, "255,238,238,232", "the sender is a little lighter")
 end
 
 function T.clock_right_after_the_sender()
@@ -48,7 +55,7 @@ function T.clock_right_after_the_sender()
 	local m = E.receive("Wolf", "Hi", "14:32")
 	H.eq(m.time.text, "14:32")
 	H.eq(m.time.font, "letterica16", "one size smaller")
-	H.eq(m.time.color, "160,160,155", "and darker")
+	H.eq(m.time.color, "255,160,160,155", "and darker")
 	H.eq(m.time.pos.x, 4 * L18.w + bmc_chat.GAP)
 	H.ok(math.abs((m.time.pos.y + 0.8 * L16.h) - (m.caption.pos.y + 0.8 * L18.h)) < 0.01, "on the same foot line")
 end
@@ -149,25 +156,39 @@ function T.moved_by_the_options_but_kept_on_screen()
 	H.ok(E.on_screen(m))
 end
 
-function T.long_message_grows_the_list()
-	E.boot()
-	local m = E.receive("Wolf", string.rep(LONG, 4))
-	H.ok(m.item.h > 270, "higher than the game's list: " .. m.item.h)
-	H.ok(E.on_screen(m), "the game would have removed it")
-	H.eq(m.bottom, 718)
-	H.ok(E.list.pos.y >= 0)
-end
-
-function T.list_does_not_shrink_under_a_visible_message()
+-- the game removes a message that does not fit inside its list, and this text is higher than the
+-- game's own: the list needs room for all of it, not only for the newest
+function T.long_message_stays_when_the_next_one_comes()
 	E.boot()
 	local long = E.receive("Wolf", string.rep(LONG, 4))
-	local h = E.list.h
-	E.mcm.width = 200
-	E.receive("Wolf", "Hi")
-	H.eq(E.list.h, h)
-	H.ok(E.list.w >= 270)
-	H.eq(E.list.pos.y + E.list.h, 718)
-	H.ok(long.item.w <= E.list.w)
+	H.ok(long.item.h > 270, "higher than the game's list: " .. long.item.h)
+	H.eq(long.bottom, 718)
+	local hi = E.receive("Wolf", "Hi")
+	H.ok(E.on_screen(long), "the long one is still there")
+	H.ok(E.on_screen(hi))
+end
+
+function T.many_messages_at_once_all_stay()
+	E.boot()
+	local all = {}
+	for i = 1, 5 do all[i] = E.receive("Wolf", LONG) end
+	H.ok(all[5].bottom - all[1].top > 270, "higher than the game's list")
+	for i = 1, 5 do H.ok(E.on_screen(all[i]), "message " .. i) end
+end
+
+function T.raised_chat_goes_back_after_a_long_message()
+	E.boot({ mcm = { y = -400 } })
+	local long = E.receive("Wolf", string.rep(LONG, 4))
+	H.ok(E.on_screen(long), "it had no room over the raised place")
+	H.eq(E.receive("Wolf", "Hi").bottom, 318, "where the player put the chat")
+end
+
+-- the game's fade sets the alpha itself, but only after some seconds: any other alpha before that
+-- would be seen as a jump
+function T.colours_are_opaque()
+	E.boot()
+	local m = E.receive("Wolf", "Hi")
+	for _, w in ipairs({ m.caption, m.time, m.msg }) do H.eq(w.color:match("^%d+"), "255") end
 end
 
 function T.switched_off_puts_the_list_back()
@@ -197,7 +218,6 @@ function T.new_level_starts_over()
 	E.receive("Wolf", string.rep(LONG, 4))
 	E.new_level()
 	E.receive("Wolf", "Hi")
-	H.eq(E.list.h, 270, "the new list is as high as usual")
 	E.mcm.enabled = false
 	E.receive("Wolf", "Hi")
 	H.eq(E.list.pos.y, 365)

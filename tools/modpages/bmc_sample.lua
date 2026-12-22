@@ -18,11 +18,12 @@ E.receive("New task", "Bring back the lost tools.", "14:32")
 assert(#E.items == 4 and #H.log == 0, table.concat(H.log, "\n"))
 
 local function q(s) return '"' .. tostring(s):gsub('[%c"\\]', "") .. '"' end
+local function rgb(w) return q((w.color:gsub("^%d+,", ""))) end
 local out = {}
 for _, it in ipairs(E.items) do
 	out[#out + 1] = string.format('{"sender":%s,"clock":%s,"text":%s,"top":%.1f,"lines":%d,"colors":[%s,%s,%s]}',
 		q(it.caption.text), q(it.time.text), q(it.msg.text), it.top + it.caption.pos.y, #it.msg:Lines(),
-		q(it.caption.color), q(it.time.color), q(it.msg.color))
+		rgb(it.caption), rgb(it.time), rgb(it.msg))
 end
 print(string.format('{"x":%d,"width":%d,"line":%.1f,"gap":%d,"messages":[\n%s\n]}',
 	E.list.pos.x, E.items[1].item.w, E.FONTS.letterica18.h, bmc_chat.GAP, table.concat(out, ",\n")))
