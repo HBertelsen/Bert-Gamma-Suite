@@ -43,22 +43,22 @@ local function psi(known)
 end
 
 -- everything as a share of full. For a part: solid, and temp for the health from medicine that
--- wears off; both as they would be with the medicine under the cursor in the inventory. healed is
--- how it is now.
+-- wears off; both as they would be with the medicine under the cursor in the inventory. hurt (a
+-- part is) and healed (nothing is) are how it is now.
 function values(psi_known)
 	local p = zzz_player_injuries
 	local v = { health = share(db.actor.health), stamina = share(db.actor.power),
 		radiation = share(db.actor.radiation), psi = psi(psi_known) }
-	v.healed = v.health >= FULL and v.psi >= FULL and v.radiation < 1 - FULL
 	for _, k in ipairs(PARTS) do
 		local max = p.maxhp[k]
 		if p.health[k] < max or p.timedhp[k] > 0 then
-			v.healed = false
+			v.hurt = true
 		end
 		local all = share((p.preview.health[k] or p.health[k]) / max)
 		local temp = math.min(all, share((p.preview.bonus[k] or p.timedhp[k]) / max))
 		v[k] = { solid = all - temp, temp = temp }
 	end
+	v.healed = not v.hurt and v.health >= FULL and v.psi >= FULL and v.radiation < 1 - FULL
 	return v
 end
 

@@ -1,6 +1,6 @@
 # Minimal Chat – messages, health and reputation as quiet grey text
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.1.*
 
 Every message the game shows on the left side (stalker chatter, tasks, items received, messages
 from other addons) becomes small grey text in the lower left corner:
@@ -31,9 +31,9 @@ chat:
 ```
 
 - To the left your health, with your stamina as a thin line under it.
-- To the right a small bar for each part of the body, always in this order: head, torso, left arm,
-  right arm, left leg, right leg. A part shows its name when it is hurt. L and R are your own left
-  and right.
+- To the right a small bar for each part of the body, when at least one of them is hurt. Always in
+  this order: head, torso, left arm, right arm, left leg, right leg. A part shows its name when it is
+  hurt. L and R are your own left and right.
 - Grey above 70 %, amber above 30 %, red below.
 - The green part of a bar is health from medicine that wears off again. Hover a medicine in the
   inventory to see what it would heal, as in G.A.M.M.A.'s panel.
@@ -97,7 +97,7 @@ Changes to the messages show on the next message, changes to the bars at once.
 | Move up (-) or down (+) | 0 (moves the health line too; with it on, 15 is the lowest) |
 | Keep colours in the text | off (on: for example the rarity colours of Lightweight Loot Popups) |
 | Health line under the chat | on (off: G.A.M.M.A.'s panel and ammo counter are back) |
-| Hide it when fully healed | on |
+| Hide what is healed | on (off: the line and all parts are always there) |
 | Reputation bars in the chat | on |
 
 ## Good to know

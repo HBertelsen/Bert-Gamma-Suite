@@ -4,7 +4,7 @@
 
 Messages, health and reputation, quietly in the lower left corner.
 
-**[Download 0.3.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.3.0/Bert_Minimal_Chat_0.3.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.3.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.3.1/Bert_Minimal_Chat_0.3.1.zip)** (zip for Mod Organizer 2)
 
 - **Quiet messages.** Sender, time and text. No pictures, no colours.
 - **Quiet health.** Small bars under the chat. Gone when fully healed.
@@ -15,9 +15,15 @@ Needs G.A.M.M.A., or Anomaly 1.5.3 with modded exes. MCM optional. Install with 
 ![Messages, two reputation bars and the health bars in the lower left corner of the screen](img/mock_chat.png)
 
 <details>
-<summary>Version history (0.3.0 – 2026-12-22 – reputation bars)</summary>
+<summary>Version history (0.3.1 – 2026-12-22 – only the parts that matter)</summary>
 
-**0.3.0 – 2026-12-22 – reputation bars** (current)
+**0.3.1 – 2026-12-22 – only the parts that matter** (current)
+
+- The bars for the parts of the body stay hidden while all parts are whole, also when your health is
+  not full. Hurt one, and they are there.
+- The status icons and psi stand next to the health bar while the parts are hidden.
+
+**0.3.0 – 2026-12-22 – reputation bars**
 
 - When your reputation or a faction's goodwill changes, a bar at the bottom of the chat shows how far
   it is to the next step: green for what you won, red for what you lost. It goes away after five

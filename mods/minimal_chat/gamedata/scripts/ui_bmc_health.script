@@ -2,7 +2,7 @@
 	Minimal Chat - the health line under the chat: a bar for general health with a thin one for
 	stamina under it, then a small bar for each part of the body, with its name when it is hurt.
 	Psi after them when there is any, then the game's own status icons (radiation is one of them).
-	Hidden when there is nothing to heal; the icons keep their place.
+	The parts are hidden while they are all whole, and the line when there is nothing to heal.
 --]]
 
 REFRESH = 100     -- ms between two looks at the values
@@ -86,10 +86,11 @@ function UIBmcHealth:__init() super()
 
 	self.line = xml:InitStatic("health", self)
 	self.health = new_bar(xml, self.line)
+	self.parts = xml:InitStatic("health", self.line)
 	self.cells = {}
 	for _, key in ipairs(bmc_health.PARTS) do
-		self.cells[key] = new_bar(xml, self.line)
-		self.cells[key].label = xml:InitTextWnd("health:label", self.line)
+		self.cells[key] = new_bar(xml, self.parts)
+		self.cells[key].label = xml:InitTextWnd("health:label", self.parts)
 	end
 	self.psi = xml:InitTextWnd("health:label", self.line)
 
@@ -138,13 +139,14 @@ function UIBmcHealth:Options()
 	place_bar(self.health, x, y, health_w, HEALTH_H)
 	place_bar(self.stamina, x, y + HEALTH_H + STAMINA_GAP, health_w, STAMINA_H)
 	x = x + health_w + SPLIT
+	self.after_health = x
 	for _, key in ipairs(bmc_health.PARTS) do
 		local c = self.cells[key]
 		place_bar(c, x, y, part_w, PART_H)
 		c.label:SetWndPos(vector2():set(x, y + PART_H + NAME_GAP))
 		x = x + part_w + GAP
 	end
-	self.after = x - GAP + SPLIT
+	self.after_parts = x - GAP + SPLIT
 	self.after_y = y + (HEALTH_H - self.cells.head.label:GetHeight()) / 2
 	self.middle = y + (HEALTH_H + STAMINA_GAP + STAMINA_H) / 2
 end
@@ -157,16 +159,16 @@ function UIBmcHealth:Off()
 	bmc_health.give_back(self.names)
 end
 
--- psi, when there is any; gives where the icons start
-function UIBmcHealth:Psi(v)
+-- psi at x, when there is any; gives where the icons start
+function UIBmcHealth:Psi(x, v)
 	local on = v < bmc_health.FULL
 	self.psi:Show(on)
 	if not on then
-		return self.after
+		return x
 	end
-	self.psi:SetWndPos(vector2():set(self.after, self.after_y))
+	self.psi:SetWndPos(vector2():set(x, self.after_y))
 	self.psi:SetTextColor(color(tone(v)))
-	return self.after + SPLIT
+	return x + SPLIT
 		+ write(self.psi, string.format("%s %d%%", game.translate_string("st_bmc_psi"), v * 100 + 0.5))
 end
 
@@ -181,7 +183,8 @@ function UIBmcHealth:Refresh()
 
 	self.stamina_box:Show(show or hud and v.stamina < bmc_health.STAMINA_FULL)
 	part_of(self.stamina, self.stamina.fill, 0, v.stamina)
-	bmc_health.place_icons(self:Psi(v.psi), self.middle)
+	local parts = v.hurt or not self.hide
+	bmc_health.place_icons(self:Psi(parts and self.after_parts or self.after_health, v.psi), self.middle)
 
 	self.line:Show(show)
 	if not show then
@@ -189,6 +192,10 @@ function UIBmcHealth:Refresh()
 	end
 	part_of(self.health, self.health.fill, 0, v.health)
 	self.health.fill:SetTextureColor(color(tone(v.health)))
+	self.parts:Show(parts)
+	if not parts then
+		return
+	end
 	for _, key in ipairs(bmc_health.PARTS) do
 		local c, solid, all = self.cells[key], v[key].solid, v[key].solid + v[key].temp
 		local col = color(tone(all))

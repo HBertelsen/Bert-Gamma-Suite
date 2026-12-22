@@ -49,10 +49,10 @@
 		<text>In place of G.A.M.M.A.'s health panel and ammo counter. Off: they are back.</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_health_hide">
-		<text>Hide it when fully healed</text>
+		<text>Hide what is healed</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_health_hide_desc">
-		<text>Health that wears off does not count as healed.</text>
+		<text>The parts of the body are hidden while they are all whole, and the line when your health is full too. Health that wears off does not count as healed.</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_rep">
 		<text>Reputation bars in the chat</text>

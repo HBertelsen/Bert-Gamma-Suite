@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 – 2026-12-22 – only the parts that matter
+
+- The bars for the parts of the body stay hidden while all parts are whole, also when your health is
+  not full. Hurt one, and they are there.
+- The status icons and psi stand next to the health bar while the parts are hidden.
+
 ## 0.3.0 – 2026-12-22 – reputation bars
 
 - When your reputation or a faction's goodwill changes, a bar at the bottom of the chat shows how far

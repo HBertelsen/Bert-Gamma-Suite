@@ -9,7 +9,8 @@ local GREY, AMBER, RED = "255,190,190,185", "255,222,170,84", "255,214,84,66"
 
 local function hud() return ui_bmc_health.HUD end
 local function cell(key) return hud().cells[key] end
-local function line_shown() return E.visible(cell("head").back) end
+local function line_shown() return E.visible(hud().health.back) end
+local function parts_shown() return E.visible(cell("head").back) end
 local function ammo_y() return G.states.m_ui_weapon_cur_ammo.pos.y end
 local function right(w) return w.pos.x + w.w end
 local function hurt(part, to)
@@ -150,6 +151,38 @@ function T.hidden_when_fully_healed()
 	H.eq(line_shown(), false)
 end
 
+-- asked for by the player: a little health missing is no reason to list the whole body
+function T.parts_only_when_one_of_them_is_hurt()
+	G.boot()
+	db.actor.health = 0.9
+	G.play(200)
+	H.eq(line_shown(), true)
+	H.eq(E.visible(hud().stamina.back), true)
+	for _, key in ipairs(bmc_health.PARTS) do
+		local c = cell(key)
+		for _, w in ipairs({ c.back, c.fill, c.temp, c.label }) do H.eq(E.visible(w), false, key) end
+	end
+	hurt("leftleg", 4)
+	for _, key in ipairs(bmc_health.PARTS) do H.eq(E.visible(cell(key).back), true, key) end
+	H.eq(E.visible(cell("leftleg").label), true)
+	hurt("leftleg", 5)
+	H.eq(parts_shown(), false, "healed")
+	H.eq(line_shown(), true, "the health bar stays")
+	G.body.timedhp.torso = 2
+	G.play(200)
+	H.eq(parts_shown(), true, "full, but not for long")
+end
+
+function T.parts_always_when_nothing_is_to_be_hidden()
+	G.boot({ mcm = { health_hide = false } })
+	G.play(4000)
+	H.eq(parts_shown(), true)
+	db.actor.health = 0.9
+	G.play(200)
+	H.eq(parts_shown(), true)
+	H.ok(G.first_icon() > right(cell("rightleg").back))
+end
+
 function T.health_that_wears_off_is_not_healed()
 	G.boot()
 	G.body.timedhp.torso = 2
@@ -223,13 +256,24 @@ function T.radiation_is_told_by_its_icon_alone()
 	for _, w in pairs({ hud().rad, hud().psi }) do H.eq(E.visible(w), false) end
 end
 
-function T.status_icons_do_not_jump_when_the_line_hides()
+-- next to the health bar while the parts are hidden, and there too when the whole line is
+function T.status_icons_close_the_gap_of_the_hidden_parts()
 	G.boot()
 	G.play(4000)
 	local x, y = G.first_icon()
 	H.eq(line_shown(), false)
+	local health = right(hud().health.back)
+	H.ok(x > health and x < health + 15, "next to it: " .. x)
+	db.actor.health, db.actor.radiation = 0.9, 0.03
+	G.play(200)
+	near(G.first_icon(), x, "no jump when the line comes")
+	H.eq(select(2, G.first_icon()), y)
+	G.psy = 0.2
+	G.play(200)
+	H.ok(hud().psi.pos.x > health and hud().psi.pos.x < health + 15, "psi too")
+	H.ok(G.first_icon() > right(hud().psi))
 	hurt()
-	near(G.first_icon(), x)
+	H.ok(hud().psi.pos.x > right(cell("rightleg").back), "room for the parts")
 	H.eq(select(2, G.first_icon()), y)
 end
 
