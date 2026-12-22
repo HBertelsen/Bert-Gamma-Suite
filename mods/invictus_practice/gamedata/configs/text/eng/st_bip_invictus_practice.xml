@@ -6,4 +6,79 @@
 	<string id="st_bip_quickloads">
 		<text>Quickloads</text>
 	</string>
+	<string id="ui_mcm_menu_invictus_practice">
+		<text>Invictus Practice</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_title">
+		<text>The run timer on the HUD. It goes back when you load a save. The time you really played is in the PDA, under Practice.</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer">
+		<text>Show the run timer</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_desc">
+		<text>Your play time in this run. It counts only while you play: not menus, pause or loading. The hours go on past 24. Hidden whenever the HUD is.</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_key">
+		<text>Hide or show the timer</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_key_desc">
+		<text>Hotkey that flips the option above.</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_pos">
+		<text>Corner</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_x">
+		<text>Nudge sideways</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_x_desc">
+		<text>In HUD units: the screen is 1024 wide and 768 high.</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_y">
+		<text>Nudge up or down</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_size">
+		<text>Size</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_seconds">
+		<text>Show seconds</text>
+	</string>
+	<string id="ui_mcm_invictus_practice_timer_color">
+		<text>Colour</text>
+	</string>
+	<string id="ui_mcm_lst_bip_top_right">
+		<text>Top right</text>
+	</string>
+	<string id="ui_mcm_lst_bip_top_left">
+		<text>Top left</text>
+	</string>
+	<string id="ui_mcm_lst_bip_bottom_right">
+		<text>Bottom right</text>
+	</string>
+	<string id="ui_mcm_lst_bip_bottom_left">
+		<text>Bottom left</text>
+	</string>
+	<string id="ui_mcm_lst_bip_top_center">
+		<text>Top centre</text>
+	</string>
+	<string id="ui_mcm_lst_bip_small">
+		<text>Small</text>
+	</string>
+	<string id="ui_mcm_lst_bip_medium">
+		<text>Medium</text>
+	</string>
+	<string id="ui_mcm_lst_bip_large">
+		<text>Large</text>
+	</string>
+	<string id="ui_mcm_lst_bip_grey">
+		<text>Grey</text>
+	</string>
+	<string id="ui_mcm_lst_bip_white">
+		<text>White</text>
+	</string>
+	<string id="ui_mcm_lst_bip_amber">
+		<text>Amber</text>
+	</string>
+	<string id="ui_mcm_lst_bip_green">
+		<text>Green</text>
+	</string>
 </string_table>

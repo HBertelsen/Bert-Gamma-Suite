@@ -37,6 +37,7 @@ function E.install(opts)
 	_G.getFS = function()
 		return { update_path = function(_, root, f) assert(root == "$app_data_root$") return E.dir .. f end }
 	end
+	E.install_ui()
 	E.name = "Mitya Korol"
 	_G.db = { actor = {
 		character_name = function() return E.name end,
@@ -49,7 +50,9 @@ end
 function E.new_session()
 	H.unload_all()
 	E.normal, E.post = {}, {}
+	E.hud = {}
 	bip_invictus_practice.on_game_start()
+	ui_bip_timer.on_game_start()
 end
 
 function E.fire(name, ...) SendScriptCallback(name, ...) end
@@ -76,11 +79,14 @@ function E.new_game()
 	enter()
 end
 
--- time passes in the game, in frames of 100 ms
-function E.play(ms)
-	for _ = 1, ms / 100 do
-		E.time_ms = E.time_ms + 100
-		E.fire("actor_on_update", {}, 100)
+-- time passes in the game, in frames of 100 ms (or `frame` ms); the engine then updates
+-- every window it draws
+function E.play(ms, frame)
+	frame = frame or 100
+	for _ = 1, ms / frame do
+		E.time_ms = E.time_ms + frame
+		E.fire("actor_on_update", {}, frame)
+		for w in pairs(E.hud) do w:Update() end
 	end
 end
 
@@ -121,12 +127,12 @@ function E.write(path, s)
 end
 
 ---------------------------------------------------------------------------
--- the inventory: windows, the XML loader and the player panel of each layout
+-- windows, the XML loader, the HUD and the inventory's player panel of each layout
 ---------------------------------------------------------------------------
 
 E.XML = H.REPO .. "/mods/invictus_practice/gamedata/configs/ui/ui_bip_invictus_practice.xml"
 
--- a window that remembers its place, size, visibility and text
+-- a window that remembers what it is given; only methods the exe gives a CUITextWnd
 function E.wnd(x, y, w, h, shown)
 	local o = { x = x, y = y, w = w, h = h, shown = shown ~= false }
 	function o:GetWndPos() return { x = self.x, y = self.y } end
@@ -135,39 +141,83 @@ function E.wnd(x, y, w, h, shown)
 	function o:GetHeight() return self.h end
 	function o:IsShown() return self.shown end
 	function o:Show(v) self.shown = v end
-	function o:SetText(s) self.text = s end
+	function o:SetWndSize(v) self.w, self.h = v.x, v.y end
+	function o:SetText(s) self.text = s self.sets = (self.sets or 0) + 1 end
+	function o:SetFont(f) self.font = f end
+	function o:SetTextColor(c) self.color = c end
+	function o:SetTextAlignment(a) self.align = a end
 	function o:GetText() return self.text end
 	return o
 end
 
--- a node's size in the addon's own XML, as the game reads it
-function E.node_size(path)
+-- a node's place and size in the addon's own XML, as the game reads it: "timer:clock" is
+-- <clock> inside <timer>
+function E.node(path)
 	local s = E.read(E.XML)
-	local w, h = s:match("<" .. path .. '%s[^>]-width="(%d+)"[^>]-height="(%d+)"')
-	return tonumber(w) or 0, tonumber(h) or 0
+	local attrs
+	for name in path:gmatch("[^:]+") do
+		local at, rest = s:match("<" .. name .. "(%s[^>]*)>(.*)$")
+		if not at then return nil end
+		attrs, s = at, rest:match("^(.-)</" .. name .. ">") or ""
+	end
+	local function n(k) return tonumber(attrs:match("%s" .. k .. '="(-?%d+)"')) or 0 end
+	return { x = n("x"), y = n("y"), w = n("width"), h = n("height") }
 end
 
--- CScriptXmlInit and vector2; every window the addon makes is in E.made, every node it asks
--- for in ui_mock's requested list
+function E.node_size(path)
+	local n = E.node(path)
+	return n and n.w or 0, n and n.h or 0
+end
+
+-- the UI: the shared class mocks, and an XML loader whose windows remember what they are
+-- given. Every window is in E.made, every node asked for in ui_mock's requested list.
 function E.install_ui()
 	local U = require("ui_mock")
+	U.install_ui()
 	E.made = {}
-	_G.CScriptXmlInit = function()
-		local x = {}
-		function x:ParseFile(f) self.file = f end
-		function x:InitTextWnd(path, parent)
-			local w, h = E.node_size(path)
-			local o = E.wnd(0, 0, w, h)
-			o.parent = parent
+	E.hud = {}
+	E.hud_shown = true
+	local function init(kind)
+		return function(x, path, parent)
+			local n = E.node(path) or { x = 0, y = 0, w = 0, h = 0 }
+			local o = E.wnd(n.x, n.y, n.w, n.h)
+			o.parent, o.path = parent, path
 			table.insert(E.made, o)
-			table.insert(U.requested, { file = self.file, path = path, kind = "InitTextWnd" })
+			table.insert(U.requested, { file = x.file, path = path, kind = kind })
 			return o
 		end
+	end
+	_G.CScriptXmlInit = function()
+		local x = { InitTextWnd = init("InitTextWnd"), InitStatic = init("InitStatic") }
+		function x:ParseFile(f) self.file = f end
 		return x
 	end
 	_G.vector2 = function()
 		return { set = function(v, x, y) v.x, v.y = x, y return v end }
 	end
+	_G.GetARGB = function(a, r, g, b) return table.concat({ a, r, g, b }, ",") end
+	for _, f in ipairs({ "GetFontLetterica16Russian", "GetFontLetterica18Russian", "GetFontLetterica25" }) do
+		_G[f] = function() return f end
+	end
+	_G.get_hud = function()
+		return {
+			AddDialogToRender = function(_, w) E.hud[w] = true end,
+			RemoveDialogToRender = function(_, w) E.hud[w] = nil end,
+		}
+	end
+	_G.main_hud_shown = function() return E.hud_shown end
+	E.mcm = nil
+	rawset(_G, "ui_mcm", nil)
+end
+
+-- MCM with these values under invictus_practice/ (a missing one reads as nil)
+function E.install_mcm(values)
+	E.mcm = values
+	local function key(path) return (path:gsub("^invictus_practice/", "")) end
+	rawset(_G, "ui_mcm", {
+		get = function(path) return E.mcm[key(path)] end,
+		set = function(path, v) E.mcm[key(path)] = v end,
+	})
 end
 
 -- the player panel as G.A.M.M.A. lays it out (16:9, G.A.M.M.A. UI) and as plain Anomaly does

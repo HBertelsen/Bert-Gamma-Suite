@@ -8,4 +8,10 @@
 	<value x="0" y="0" width="30" height="14">
 		<text align="r" font="letterica16" color="ui_3"/>
 	</value>
+	<!-- the run timer on the HUD (ui_bip_timer.script); the script sets its place, size and look -->
+	<timer x="0" y="0" width="1024" height="768">
+		<clock x="0" y="0" width="320" height="22">
+			<text font="letterica18" r="205" g="205" b="200" a="215" align="r" vert_align="t"/>
+		</clock>
+	</timer>
 </w>

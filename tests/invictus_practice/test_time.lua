@@ -167,7 +167,7 @@ function T.test_an_error_every_frame_is_logged_once()
 	_G.time_global = function() error("no clock") end
 	E.play(1000)
 	local n = 0
-	for _, l in ipairs(H.log) do if l:find("no clock", 1, true) then n = n + 1 end end
+	for _, l in ipairs(H.log) do if l:find("!BIP update:", 1, true) then n = n + 1 end end
 	H.eq(n, 1)
 end
 

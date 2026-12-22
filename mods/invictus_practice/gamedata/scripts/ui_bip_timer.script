@@ -1,0 +1,176 @@
+--[[
+	Invictus Practice - the run timer on the HUD: the run time, which rolls back with the save.
+	Hidden whenever the game hides its own HUD indicators. The counting itself is in
+	bip_invictus_practice.script and goes on while the clock is hidden.
+--]]
+
+MARGIN = 14
+WIDTH = 320
+REFRESH = 200 -- ms between two looks at the time
+
+SIZES = {
+	small = { font = "GetFontLetterica16Russian", h = 18 },
+	medium = { font = "GetFontLetterica18Russian", h = 22 },
+	large = { font = "GetFontLetterica25", h = 30 },
+}
+
+-- a, r, g, b
+COLORS = {
+	grey = { 215, 205, 205, 200 },
+	white = { 235, 255, 255, 255 },
+	amber = { 225, 235, 190, 110 },
+	green = { 215, 160, 215, 150 },
+}
+
+-- CGameFont alignment, as the game's own scripts pass it
+local ALIGN = { l = 0, r = 1, c = 2 }
+
+HUD = nil
+
+local function hud_shown()
+	local ok, v = pcall(function() return main_hud_shown() end)
+	return not ok or (v and true or false)
+end
+
+local function clamp(v, lo, hi)
+	return math.max(lo, math.min(hi, v))
+end
+
+-- where the clock goes in the 1024x768 HUD space: x, y and the text alignment
+function layout(pos, w, h, dx, dy)
+	local x, y, align = 1024 - MARGIN - w, MARGIN, "r"
+	if pos == "top_left" or pos == "bottom_left" then
+		x, align = MARGIN, "l"
+	elseif pos == "top_center" then
+		x, align = math.floor((1024 - w) / 2), "c"
+	end
+	if pos == "bottom_left" or pos == "bottom_right" then
+		y = 768 - MARGIN - h
+	end
+	return clamp(x + (tonumber(dx) or 0), 0, 1024 - w), clamp(y + (tonumber(dy) or 0), 0, 768 - h), align
+end
+
+-------------------------------------------------------------------------------
+-- the HUD window
+-------------------------------------------------------------------------------
+
+class "UIBipTimer" (CUIScriptWnd)
+
+function UIBipTimer:__init() super()
+	self.next = 0
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bip_invictus_practice.xml")
+	self.dialog = xml:InitStatic("timer", self)
+	self.clock = xml:InitTextWnd("timer:clock", self.dialog)
+	self.dialog:Show(false)
+	self:Options()
+end
+
+function UIBipTimer:__finalize()
+end
+
+-- reads the MCM options; called at start and when they change
+function UIBipTimer:Options()
+	local get = bip_mcm.get
+	self.on = get("timer") ~= false
+	self.seconds = get("timer_seconds") ~= false
+	local size = SIZES[get("timer_size")] or SIZES.medium
+	local c = COLORS[get("timer_color")] or COLORS.grey
+	local x, y, align = layout(get("timer_pos"), WIDTH, size.h, get("timer_x"), get("timer_y"))
+	self.clock:SetFont(_G[size.font]())
+	self.clock:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+	self.clock:SetWndPos(vector2():set(x, y))
+	self.clock:SetWndSize(vector2():set(WIDTH, size.h))
+	self.clock:SetTextAlignment(ALIGN[align])
+end
+
+function UIBipTimer:Refresh()
+	local show = self.on and hud_shown()
+	self.dialog:Show(show)
+	if not show then
+		return
+	end
+	local txt = bip_invictus_practice.clock(bip_invictus_practice.times(), self.seconds)
+	if txt ~= self.last then
+		self.clock:SetText(txt)
+		self.last = txt
+	end
+end
+
+local update = bip_invictus_practice.guard("timer", function(w, force)
+	local t = time_global()
+	if t < w.next and not force then
+		return
+	end
+	w.next = t + REFRESH
+	w:Refresh()
+end)
+
+-- the engine calls this every frame
+function UIBipTimer:Update(force)
+	CUIScriptWnd.Update(self)
+	update(self, force)
+end
+
+-------------------------------------------------------------------------------
+-- lifecycle
+-------------------------------------------------------------------------------
+
+function activate()
+	if HUD then
+		return
+	end
+	HUD = UIBipTimer()
+	get_hud():AddDialogToRender(HUD)
+end
+
+function deactivate()
+	local w = HUD
+	HUD = nil
+	if w then
+		get_hud():RemoveDialogToRender(w)
+	end
+end
+
+local function update_now()
+	if HUD then
+		HUD:Update(true)
+	end
+end
+
+local function options_changed()
+	if HUD then
+		HUD:Options()
+		HUD:Update(true)
+	end
+end
+
+-- the hotkey flips the "Show the run timer" option, so the choice lasts
+function toggle()
+	if not HUD then
+		return
+	end
+	local on = not HUD.on
+	if ui_mcm and ui_mcm.set then
+		pcall(ui_mcm.set, "invictus_practice/timer", on)
+	end
+	HUD.on = on
+	HUD:Update(true)
+end
+
+local function on_key_press(key)
+	local want = tonumber(bip_mcm.get("timer_key")) or -1
+	if want >= 0 and key == want then
+		toggle()
+	end
+end
+
+function on_game_start()
+	local g = bip_invictus_practice.guard
+	RegisterScriptCallback("actor_on_first_update", g("timer start", activate))
+	RegisterScriptCallback("actor_on_net_destroy", g("timer stop", deactivate))
+	RegisterScriptCallback("on_option_change", g("timer options", options_changed))
+	RegisterScriptCallback("on_key_press", g("timer key", on_key_press))
+	RegisterScriptCallback("GUI_on_show", g("timer show", update_now))
+	RegisterScriptCallback("GUI_on_hide", g("timer hide", update_now))
+end

@@ -7,6 +7,15 @@ local T = {}
 local function B() return bip_invictus_practice end
 local XML, wnd, node_size, gamma_gui, vanilla_gui = E.XML, E.wnd, E.node_size, E.gamma_gui, E.vanilla_gui
 
+-- the windows of the rows (the clock on the HUD makes its own)
+local function row_windows()
+	local n = 0
+	for _, w in ipairs(E.made) do
+		if w.path == "label" or w.path == "value" then n = n + 1 end
+	end
+	return n
+end
+
 local function show(name)
 	E.fire("GUI_on_show", name or "UIInventory", "ui_inventory")
 end
@@ -23,7 +32,6 @@ end
 
 function T.setup()
 	E.install()
-	E.install_ui()
 	U.reset_requests()
 	rawset(_G, "ui_inventory", { GUI = gamma_gui() })
 end
@@ -70,10 +78,10 @@ end
 function T.test_rows_made_once()
 	E.new_game()
 	for _ = 1, 5 do show() end
-	H.eq(#E.made, 4, "two rows of label and value")
+	H.eq(row_windows(), 4, "two rows of label and value")
 	E.die()
 	show()
-	H.eq(#E.made, 4)
+	H.eq(row_windows(), 4)
 	H.eq(B().rows_for(ui_inventory.GUI)[1].value:GetText(), "1", "numbers updated")
 end
 
@@ -85,14 +93,14 @@ function T.test_new_window_gets_rows()
 	show()
 	H.ok(B().rows_for(ui_inventory.GUI), "rows for the new window")
 	H.ok(B().rows_for(ui_inventory.GUI) ~= B().rows_for(old))
-	H.eq(#E.made, 8)
+	H.eq(row_windows(), 8)
 end
 
 function T.test_other_windows_ignored()
 	E.new_game()
 	show("UIPda")
 	H.eq(B().rows_for(ui_inventory.GUI), nil)
-	H.eq(#E.made, 0)
+	H.eq(row_windows(), 0)
 end
 
 function T.test_missing_fields()
@@ -104,7 +112,7 @@ function T.test_missing_fields()
 	end
 	rawset(_G, "ui_inventory", nil)
 	show()
-	H.eq(#E.made, 0, "no rows")
+	H.eq(row_windows(), 0, "no rows")
 	H.ok(not H.log_contains("!BIP "), "nothing went wrong")
 end
 

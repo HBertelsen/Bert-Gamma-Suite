@@ -3,5 +3,5 @@ package.path = this_dir .. "/?.lua;" .. this_dir .. "/../lib/?.lua;" .. package.
 local H = require("harness")
 H.set_root("invictus_practice")
 local R = require("runner")
-local ok = R.run(this_dir, { "test_count", "test_time", "test_inventory" }, arg and arg[1], function() H.set_root("invictus_practice") end)
+local ok = R.run(this_dir, { "test_count", "test_time", "test_timer", "test_inventory" }, arg and arg[1], function() H.set_root("invictus_practice") end)
 os.exit(ok and 0 or 1)

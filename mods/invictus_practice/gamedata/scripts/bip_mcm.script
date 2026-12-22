@@ -1,0 +1,47 @@
+--[[
+	Invictus Practice - MCM options for the run timer. Works without MCM on the defaults.
+--]]
+
+DEFAULTS = {
+	timer = true,            -- show the run timer on the HUD
+	timer_key = -1,          -- hotkey that hides or shows it (-1 = none)
+	timer_pos = "top_right", -- top_right | top_left | bottom_right | bottom_left | top_center
+	timer_x = 0,             -- nudge, HUD units (1024 x 768)
+	timer_y = 0,
+	timer_size = "medium",   -- small | medium | large
+	timer_seconds = true,
+	timer_color = "grey",    -- grey | white | amber | green
+}
+
+function get(key)
+	if ui_mcm and ui_mcm.get then
+		local ok, v = pcall(ui_mcm.get, "invictus_practice/" .. key)
+		if ok and v ~= nil then
+			return v
+		end
+	end
+	return DEFAULTS[key]
+end
+
+function on_mcm_load()
+	local D = DEFAULTS
+	return {
+		id = "invictus_practice", sh = true, gr = {
+			{ id = "title", type = "desc", text = "ui_mcm_invictus_practice_title", clr = { 255, 215, 185, 120 } },
+			{ id = "timer", type = "check", val = 1, def = D.timer },
+			{ id = "timer_key", type = "key_bind", val = 2, def = D.timer_key },
+			{ id = "timer_pos", type = "list", val = 0, def = D.timer_pos, content = {
+				{ "top_right", "bip_top_right" }, { "top_left", "bip_top_left" },
+				{ "bottom_right", "bip_bottom_right" }, { "bottom_left", "bip_bottom_left" },
+				{ "top_center", "bip_top_center" } } },
+			{ id = "timer_x", type = "track", val = 2, min = -400, max = 400, step = 2, def = D.timer_x },
+			{ id = "timer_y", type = "track", val = 2, min = -300, max = 300, step = 2, def = D.timer_y },
+			{ id = "timer_size", type = "list", val = 0, def = D.timer_size, content = {
+				{ "small", "bip_small" }, { "medium", "bip_medium" }, { "large", "bip_large" } } },
+			{ id = "timer_seconds", type = "check", val = 1, def = D.timer_seconds },
+			{ id = "timer_color", type = "list", val = 0, def = D.timer_color, content = {
+				{ "grey", "bip_grey" }, { "white", "bip_white" }, { "amber", "bip_amber" },
+				{ "green", "bip_green" } } },
+		},
+	}
+end
