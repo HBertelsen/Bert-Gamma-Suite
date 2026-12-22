@@ -14,4 +14,19 @@
 			<text font="letterica18" r="205" g="205" b="200" a="215" align="r" vert_align="t"/>
 		</clock>
 	</timer>
+	<!-- the page in the PDA (ui_bip_stats.script): the script puts one label and value per row -->
+	<page x="28" y="41" width="764" height="667">
+		<frame x="0" y="0" width="764" height="667" stretch="1">
+			<texture>ui_inGame2_pda_buttons_background</texture>
+		</frame>
+		<title x="32" y="24" width="560" height="32">
+			<text font="graffiti22" r="230" g="200" b="140" align="l" vert_align="c">st_bip_page_title</text>
+		</title>
+		<label x="32" y="0" width="240" height="26">
+			<text font="letterica18" r="150" g="150" b="150" align="l" vert_align="c"/>
+		</label>
+		<value x="272" y="0" width="120" height="26">
+			<text font="letterica18" r="225" g="225" b="218" align="r" vert_align="c"/>
+		</value>
+	</page>
 </w>

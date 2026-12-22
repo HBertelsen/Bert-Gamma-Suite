@@ -51,7 +51,9 @@ function E.new_session()
 	H.unload_all()
 	E.normal, E.post = {}, {}
 	E.hud = {}
+	E.tabs, E.page = {}, nil
 	bip_invictus_practice.on_game_start()
+	ui_bip_stats.on_game_start()
 	ui_bip_timer.on_game_start()
 end
 
@@ -87,6 +89,7 @@ function E.play(ms, frame)
 		E.time_ms = E.time_ms + frame
 		E.fire("actor_on_update", {}, frame)
 		for w in pairs(E.hud) do w:Update() end
+		if E.page then E.page:Update() end
 	end
 end
 
@@ -206,9 +209,25 @@ function E.install_ui()
 		}
 	end
 	_G.main_hud_shown = function() return E.hud_shown end
+	-- the engine has a PDA only once the level is entered; asking for it earlier crashes the game
+	rawset(_G, "pda_dynamic_tabs", {
+		register = function(caption, get_ui)
+			if not E.in_game then error("the PDA was asked for before it exists (a crash in the game)") end
+			table.insert(E.tabs, { caption = caption, get_ui = get_ui })
+			return "ept_dynamic_" .. #E.tabs
+		end,
+	})
 	E.mcm = nil
 	rawset(_G, "ui_mcm", nil)
 end
+
+-- the player opens the addon's tab in the PDA; E.close_pda closes it
+function E.open_tab()
+	E.page = E.tabs[1].get_ui()
+	return E.page
+end
+
+function E.close_pda() E.page = nil end
 
 -- MCM with these values under invictus_practice/ (a missing one reads as nil)
 function E.install_mcm(values)

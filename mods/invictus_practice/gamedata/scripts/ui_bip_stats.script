@@ -1,0 +1,106 @@
+--[[
+	Invictus Practice - the page in the PDA (tab "Practice"): the run time, the real play time,
+	the difference, deaths and quickloads. It only reads bip_invictus_practice.script and works
+	only while the engine shows it. Needs modded exes with dynamic PDA tabs; without them there
+	is no page.
+--]]
+
+FIRST_ROW = 76 -- under the title
+ROW_H = 26
+GAP = 14       -- between the times and the counts
+REFRESH = 200  -- ms between two looks at the numbers
+
+local LABELS = { "st_bip_run_time", "st_bip_real_time", "st_bip_replayed", "st_bip_deaths", "st_bip_quickloads" }
+local COUNTS_FROM = 4 -- the first row under the gap
+
+-- the text of every row, in the order of LABELS
+local function values()
+	local core = bip_invictus_practice
+	local run, played = core.times()
+	local deaths, quickloads = core.counts()
+	-- in whole seconds, so the three times add up as shown
+	local replayed = (math.floor(played / 1000) - math.floor(run / 1000)) * 1000
+	return { core.clock(run), core.clock(played), core.clock(replayed), tostring(deaths), tostring(quickloads) }
+end
+
+class "UIBipStats" (CUIScriptWnd)
+
+function UIBipStats:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self.next = 0
+	self.rows = {}
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bip_invictus_practice.xml")
+	local page = xml:InitStatic("page", self)
+	xml:InitStatic("page:frame", page)
+	xml:InitTextWnd("page:title", page)
+	for i, id in ipairs(LABELS) do
+		local y = FIRST_ROW + (i - 1) * ROW_H + (i >= COUNTS_FROM and GAP or 0)
+		local label, value = xml:InitTextWnd("page:label", page), xml:InitTextWnd("page:value", page)
+		label:SetWndPos(vector2():set(label:GetWndPos().x, y))
+		value:SetWndPos(vector2():set(value:GetWndPos().x, y))
+		label:SetText(game.translate_string(id))
+		self.rows[i] = { label = label, value = value }
+	end
+end
+
+function UIBipStats:__finalize()
+end
+
+function UIBipStats:Refresh()
+	for i, v in ipairs(values()) do
+		local r = self.rows[i]
+		if v ~= r.text then
+			r.value:SetText(v)
+			r.text = v
+		end
+	end
+end
+
+local update = bip_invictus_practice.guard("page", function(w)
+	local t = time_global()
+	if t >= w.next then
+		w.next = t + REFRESH
+		w:Refresh()
+	end
+end)
+
+-- the engine calls this every frame while the page is shown
+function UIBipStats:Update()
+	CUIScriptWnd.Update(self)
+	update(self)
+end
+
+-------------------------------------------------------------------------------
+-- the tab
+-------------------------------------------------------------------------------
+
+local PAGE = nil
+local TAB = nil
+
+local open = bip_invictus_practice.guard("page", function()
+	PAGE = PAGE or UIBipStats()
+	PAGE:Refresh()
+end)
+
+-- called by the PDA when the tab is chosen; nil leaves the PDA as it was
+function get_ui()
+	open()
+	return PAGE
+end
+
+-- register() asks the engine for the PDA at once; before the level is entered there is none and
+-- the game crashes, which no pcall catches. So this runs in actor_on_first_update.
+local function add_tab()
+	if TAB or not (pda_dynamic_tabs and pda_dynamic_tabs.register) then
+		return
+	end
+	if not (CUITabControl and CUITabControl.AddTab) then
+		return
+	end
+	TAB = pda_dynamic_tabs.register("st_bip_pda_tab", get_ui)
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", bip_invictus_practice.guard("PDA tab", add_tab))
+end

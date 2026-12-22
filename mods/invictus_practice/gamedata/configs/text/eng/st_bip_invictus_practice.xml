@@ -6,6 +6,21 @@
 	<string id="st_bip_quickloads">
 		<text>Quickloads</text>
 	</string>
+	<string id="st_bip_pda_tab">
+		<text>Practice</text>
+	</string>
+	<string id="st_bip_page_title">
+		<text>INVICTUS PRACTICE</text>
+	</string>
+	<string id="st_bip_run_time">
+		<text>Run time</text>
+	</string>
+	<string id="st_bip_real_time">
+		<text>Real play time</text>
+	</string>
+	<string id="st_bip_replayed">
+		<text>Replayed</text>
+	</string>
 	<string id="ui_mcm_menu_invictus_practice">
 		<text>Invictus Practice</text>
 	</string>
