@@ -54,5 +54,5 @@ end
 local clock = ui_bip_timer.HUD.clock
 local page = E.open_tab()
 print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"lines":[%s],"cells":[%s]}}',
-	rows_of(bip_invictus_practice.rows_for(gui)), table.concat(panel, ","), q(clock:GetText()), box(clock),
+	rows_of(ui_bip_inventory.rows_for(gui)), table.concat(panel, ","), q(clock:GetText()), box(clock),
 	q(H.tr("st_bip_page_title")), box(E.node("page:title")), lines_of("page:grid"), cells_of(page.rows)))

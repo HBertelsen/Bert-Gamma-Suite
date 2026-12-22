@@ -26,7 +26,12 @@ function E.install(opts)
 	E.precache = 0
 	E.crashed = nil
 	E.pda = E.new_pda()
-	_G.device = function() return { precache_frame = E.precache } end
+	-- the engine's one device: every call makes a new wrapper, and a wrapper reads live values
+	E.device_calls = 0
+	_G.device = function()
+		E.device_calls = E.device_calls + 1
+		return setmetatable({}, { __index = function(_, k) return k == "precache_frame" and E.precache or nil end })
+	end
 	_G.time_global = function() return E.time_ms end
 	_G.RegisterScriptCallback = function(name, fn) reg(name, fn, false) end
 	_G.RegisterScriptCallbackPost = (not E.opts.no_post) and function(name, fn) reg(name, fn, true) end or nil
@@ -50,6 +55,12 @@ function E.install(opts)
 	E.new_session()
 end
 
+-- the game runs on_game_start of every script file there is
+local SCRIPTS = {}
+for path in io.popen("ls '" .. H.REPO .. "/mods/invictus_practice/gamedata/scripts'"):lines() do
+	table.insert(SCRIPTS, (path:gsub("%.script$", "")))
+end
+
 -- a fresh Lua state: the game's scripts are loaded again and on_game_start runs
 function E.new_session()
 	H.unload_all()
@@ -57,9 +68,10 @@ function E.new_session()
 	E.hud = {}
 	E.tabs = {}
 	E.pda.lua_closed()
-	bip_invictus_practice.on_game_start()
-	ui_bip_stats.on_game_start()
-	ui_bip_timer.on_game_start()
+	for _, name in ipairs(SCRIPTS) do
+		local start = rawget(H.load_script(name), "on_game_start")
+		if start then start() end
+	end
 end
 
 function E.fire(name, ...) SendScriptCallback(name, ...) end

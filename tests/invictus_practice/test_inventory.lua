@@ -4,7 +4,6 @@ local E = require("bip_engine")
 local U = require("ui_mock")
 local T = {}
 
-local function B() return bip_invictus_practice end
 local XML, wnd, node_size, gamma_gui, vanilla_gui = E.XML, E.wnd, E.node_size, E.gamma_gui, E.vanilla_gui
 
 -- the windows of the rows (the clock on the HUD makes its own)
@@ -39,7 +38,7 @@ end
 function T.test_rows_show_counts()
 	play()
 	show()
-	local rows = B().rows_for(ui_inventory.GUI)
+	local rows = ui_bip_inventory.rows_for(ui_inventory.GUI)
 	H.ok(rows, "rows made")
 	local lw = node_size("label")
 	H.eq(rows[1].label:GetText(), "Deaths")
@@ -58,7 +57,7 @@ function T.test_vanilla_layout()
 	ui_inventory.GUI = vanilla_gui()
 	E.new_game()
 	show()
-	local rows = B().rows_for(ui_inventory.GUI)
+	local rows = ui_bip_inventory.rows_for(ui_inventory.GUI)
 	H.eq(rows[1].label.x, 21) H.eq(rows[1].label.y, 62)
 	H.eq(rows[2].label.y, 76)
 	H.eq(rows[1].value:GetText(), "0")
@@ -68,7 +67,7 @@ function T.test_hidden_rank_ignored()
 	ui_inventory.GUI.player_rank.shown = false
 	E.new_game()
 	show()
-	local rows = B().rows_for(ui_inventory.GUI)
+	local rows = ui_bip_inventory.rows_for(ui_inventory.GUI)
 	H.eq(rows[1].label.y, 62, "under the faction")
 	ui_inventory.GUI.player_rank.shown = true
 	show()
@@ -82,7 +81,7 @@ function T.test_rows_made_once()
 	E.die()
 	show()
 	H.eq(row_windows(), 4)
-	H.eq(B().rows_for(ui_inventory.GUI)[1].value:GetText(), "1", "numbers updated")
+	H.eq(ui_bip_inventory.rows_for(ui_inventory.GUI)[1].value:GetText(), "1", "numbers updated")
 end
 
 function T.test_new_window_gets_rows()
@@ -91,15 +90,15 @@ function T.test_new_window_gets_rows()
 	local old = ui_inventory.GUI
 	ui_inventory.GUI = gamma_gui()
 	show()
-	H.ok(B().rows_for(ui_inventory.GUI), "rows for the new window")
-	H.ok(B().rows_for(ui_inventory.GUI) ~= B().rows_for(old))
+	H.ok(ui_bip_inventory.rows_for(ui_inventory.GUI), "rows for the new window")
+	H.ok(ui_bip_inventory.rows_for(ui_inventory.GUI) ~= ui_bip_inventory.rows_for(old))
 	H.eq(row_windows(), 8)
 end
 
 function T.test_other_windows_ignored()
 	E.new_game()
 	show("UIPda")
-	H.eq(B().rows_for(ui_inventory.GUI), nil)
+	H.eq(ui_bip_inventory.rows_for(ui_inventory.GUI), nil)
 	H.eq(row_windows(), 0)
 end
 
@@ -119,7 +118,7 @@ end
 function T.test_before_first_update()
 	-- the inventory opens before the run is known: zeros
 	show()
-	H.eq(B().rows_for(ui_inventory.GUI)[2].value:GetText(), "0")
+	H.eq(ui_bip_inventory.rows_for(ui_inventory.GUI)[2].value:GetText(), "0")
 end
 
 function T.test_xml_nodes_exist()

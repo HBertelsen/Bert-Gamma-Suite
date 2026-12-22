@@ -13,7 +13,9 @@
 	Run time:   play time that rolls back with the save, as it lives there (bip_time_ms).
 	Real time:  all play time in this run, on disk (played_ms). Never less than the run time.
 
-	ui_bip_timer.script shows the run time on the HUD, ui_bip_stats.script the rest in the PDA.
+	This script only counts. The numbers are shown by ui_bip_timer.script (the run time on the
+	HUD), ui_bip_stats.script (all of them in the PDA) and ui_bip_inventory.script (deaths and
+	quickloads in the inventory).
 
 	Files are written with io.open only (the game's Lua cannot delete or rename files): the
 	previous whole version is kept as <file>.bak and read when a crash left the file half
@@ -33,6 +35,7 @@ local CUR = nil    -- its counts: { deaths, quickloads, played_ms, died, transit
 local RUN_MS = 0   -- the run time
 local LAST_T = nil -- the game's clock at the last frame
 local LOADED = nil -- what load_state found in the save
+local DEVICE = nil -- the engine's device; device() makes a new object on every call
 
 local function log(fmt, ...)
 	if printf then
@@ -291,7 +294,8 @@ function on_update()
 	local t = time_global()
 	local dt = t - (LAST_T or t)
 	LAST_T = t
-	if dt <= 0 or dt > MAX_FRAME or device().precache_frame > 0 then
+	DEVICE = DEVICE or device()
+	if dt <= 0 or dt > MAX_FRAME or DEVICE.precache_frame > 0 then
 		return
 	end
 	if CUR.died and not (db.actor and db.actor:alive()) then
@@ -340,72 +344,6 @@ function on_first_update()
 end
 
 -------------------------------------------------------------------------------
--- the numbers in the inventory's player panel
--------------------------------------------------------------------------------
-
-ROW_H = 14 -- one row of letterica16
-GAP = 2    -- below the lowest of name, faction and rank
-
-local LABELS = { "st_bip_deaths", "st_bip_quickloads" }
-local TEXTS_UNDER = { "player_name", "player_community", "player_rank" }
-
--- rows per inventory window; the panel owns the windows, this only finds them again
-local made = setmetatable({}, { __mode = "k" })
-
-function rows_for(gui)
-	return made[gui]
-end
-
-local function make_rows(panel)
-	local xml = CScriptXmlInit()
-	xml:ParseFile("ui_bip_invictus_practice.xml")
-	local rows = {}
-	for i, id in ipairs(LABELS) do
-		local label = xml:InitTextWnd("label", panel)
-		label:SetText(game.translate_string(id))
-		rows[i] = { label = label, value = xml:InitTextWnd("value", panel) }
-	end
-	return rows
-end
-
--- under the lowest shown text of name, faction and rank (G.A.M.M.A. has an empty rank text, plain
--- Anomaly has not), lined up with the name
-local function place(rows, gui)
-	local x = gui.player_name:GetWndPos().x
-	local low = 0
-	for _, key in ipairs(TEXTS_UNDER) do
-		local w = gui[key]
-		if w and w:IsShown() then
-			low = math.max(low, w:GetWndPos().y + w:GetHeight())
-		end
-	end
-	for i, r in ipairs(rows) do
-		local y = low + GAP + (i - 1) * ROW_H
-		r.label:SetWndPos(vector2():set(x, y))
-		r.value:SetWndPos(vector2():set(x + r.label:GetWidth(), y))
-	end
-end
-
-function on_gui_show(name)
-	if name ~= "UIInventory" then
-		return
-	end
-	local gui = ui_inventory and ui_inventory.GUI
-	if not (gui and gui.player_dialog and gui.player_name) then
-		return -- another inventory: nothing to add to
-	end
-	local rows = made[gui]
-	if not rows then
-		rows = make_rows(gui.player_dialog)
-		made[gui] = rows
-	end
-	place(rows, gui)
-	local deaths, quickloads = counts()
-	rows[1].value:SetText(tostring(deaths))
-	rows[2].value:SetText(tostring(quickloads))
-end
-
--------------------------------------------------------------------------------
 -- callbacks
 -------------------------------------------------------------------------------
 
@@ -432,5 +370,4 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", guard("first update", on_first_update))
 	RegisterScriptCallback("actor_on_update", guard("update", on_update))
 	RegisterScriptCallback("actor_on_net_destroy", guard("leave", on_net_destroy))
-	RegisterScriptCallback("GUI_on_show", guard("inventory", on_gui_show))
 end

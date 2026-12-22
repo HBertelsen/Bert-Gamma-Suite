@@ -86,6 +86,22 @@ function T.test_hotkey_lasts()
 	H.eq(E.mcm.timer, true)
 end
 
+function T.test_keys_do_not_ask_mcm()
+	E.install_mcm({ timer_key = 20 })
+	E.new_game()
+	local get, asked = ui_mcm.get, 0
+	ui_mcm.get = function(...) asked = asked + 1 return get(...) end
+	for _ = 1, 50 do E.fire("on_key_press", 30) end
+	H.eq(asked, 0, "MCM lookups")
+	-- a new hotkey works at once
+	E.mcm.timer_key = 30
+	E.fire("on_option_change")
+	E.fire("on_key_press", 20)
+	H.eq(shown(), true, "the old key")
+	E.fire("on_key_press", 30)
+	H.eq(shown(), false, "the new key")
+end
+
 function T.test_no_hotkey_by_default()
 	E.install_mcm({})
 	E.new_game()

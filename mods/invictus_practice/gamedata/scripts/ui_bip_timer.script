@@ -28,7 +28,7 @@ local ALIGN = { l = 0, r = 1, c = 2 }
 HUD = nil
 
 local function hud_shown()
-	local ok, v = pcall(function() return main_hud_shown() end)
+	local ok, v = pcall(main_hud_shown)
 	return not ok or (v and true or false)
 end
 
@@ -74,6 +74,7 @@ function UIBipTimer:Options()
 	local get = bip_mcm.get
 	self.on = get("timer") ~= false
 	self.seconds = get("timer_seconds") ~= false
+	self.key = tonumber(get("timer_key")) or -1
 	local size = SIZES[get("timer_size")] or SIZES.medium
 	local c = COLORS[get("timer_color")] or COLORS.grey
 	local x, y, align = layout(get("timer_pos"), WIDTH, size.h, get("timer_x"), get("timer_y"))
@@ -159,8 +160,7 @@ function toggle()
 end
 
 local function on_key_press(key)
-	local want = tonumber(bip_mcm.get("timer_key")) or -1
-	if want >= 0 and key == want then
+	if HUD and HUD.key >= 0 and key == HUD.key then
 		toggle()
 	end
 end

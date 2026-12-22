@@ -88,6 +88,12 @@ function T.test_the_loading_screen_does_not_count()
 	times_are(1000, 1000, "and then it counts")
 end
 
+function T.test_the_device_is_fetched_once()
+	E.new_game()
+	E.play(5000, 10)
+	H.ok(E.device_calls <= 1, E.device_calls .. " wrappers made")
+end
+
 function T.test_level_change_loses_nothing()
 	E.new_game()
 	E.play(12000)
