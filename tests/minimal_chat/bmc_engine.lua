@@ -119,6 +119,7 @@ end
 E.INTERVAL = 3
 
 function E.new_level()
+	E.messages = wnd(WND, 0, 0, 0, 0) -- CUIMessagesWindow, which the list is in
 	E.list = wnd(WND, 15, 365, 800, 270)
 	E.items = {}
 end

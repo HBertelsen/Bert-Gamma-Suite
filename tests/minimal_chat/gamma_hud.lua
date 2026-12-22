@@ -24,6 +24,34 @@ end
 -- the H key takes them all away; they are made anew after it
 function G.press_h() G.statics = {} end
 
+-- the row of status icons (radiation, hunger, bleeding, medicines) of actor_status.script, as
+-- alticons.script lays it out: icons of 22 x 30 in a row that starts at 100, 728. Each has the
+-- seconds that are left, or the mSv, over it.
+function G.status_icons()
+	local hud = E.static(0, 0, 0, 0)
+	hud.dialog = E.static(100, 718, 480, 40)
+	hud.slot = {}
+	for i = 1, 15 do
+		hud.slot[i] = { icon_s = E.static((i - 1) * 23, 10, 22, 30) }
+	end
+	rawset(_G, "actor_status", { HUD = hud })
+end
+
+-- where the first icon is on the screen: x, y, height
+function G.first_icon()
+	local h = actor_status.HUD
+	local a, b, c = h.pos, h.dialog.pos, h.slot[1].icon_s
+	return a.x + b.x + c.pos.x, a.y + b.y + c.pos.y, c.h
+end
+
+-- ui_sidhud_mcm puts that row back where it wants it, when it has been moved sideways
+local function sidhud_update()
+	local s, pos = ui_sidhud_mcm, actor_status and actor_status.HUD and actor_status.HUD:GetWndPos()
+	if pos and pos.x ~= s.status_hud_x then
+		pos.x, pos.y = s.status_hud_x, s.status_hud_y
+	end
+end
+
 function G.engine_hud()
 	G.states = {
 		m_ui_weapon_cur_ammo = E.text(64, 725, 24, 37, "letterica16"),
@@ -37,7 +65,9 @@ function G.new_level()
 	G.statics, G.rendered = {}, {}
 	G.engine_hud()
 	local rad = E.static(13, 38, 80, 9)
-	rawset(_G, "ui_sidhud_mcm", { HUD = { radhealthwindow = rad, Refresh = function() rad:Show(true) end } })
+	rawset(_G, "ui_sidhud_mcm", { status_hud_x = 0, status_hud_y = 0,
+		HUD = { radhealthwindow = rad, Refresh = function() rad:Show(true) end } })
+	G.status_icons()
 	G.rad = rad
 	G.psy = 0 / 0 -- the engine does not set it
 end
@@ -55,12 +85,53 @@ function G.play(ms)
 		G.now = G.now + 16
 		if G.gamma then panel_update() end
 		if G.now - G.started > 1000 and G.psy ~= G.psy then G.psy = G.psy_health end
+		if G.gamma then sidhud_update() end
 		for w in pairs(G.rendered) do w:Update() end
 		for n, s in pairs(G.statics) do
 			if s.shown then G.seen[n] = true end
 		end
 	end
 end
+
+-- the game's own words and steps for the player's reputation and the factions' goodwill
+local WORDS = {
+	ui_st_reputation = "Reputation", st_faction_stalker = "Loner", st_faction_bandit = "Bandit",
+	st_faction_csky = "Clear Sky", st_faction_dolg = "Duty", st_faction_freedom = "Freedom",
+	st_faction_killer = "Mercenary", st_faction_army = "Military", st_faction_ecolog = "Ecologist",
+	st_reputation_terrible = "Terrible", st_reputation_really_bad = "Dreary", st_reputation_very_bad = "Awful",
+	st_reputation_bad = "Bad", st_reputation_neutral = "Neutral", st_reputation_good = "Good",
+	st_reputation_very_good = "Great", st_reputation_really_good = "Brilliant", st_reputation_excellent = "Excellent",
+	st_goodwill_indifferent = "Neutral", st_ui_goodwill_1 = "Minimal", st_ui_goodwill_2 = "Minor",
+	st_ui_goodwill_3 = "Moderate", st_ui_goodwill_4 = "Major", st_ui_goodwill_5 = "Maximal",
+}
+
+local function reputation_world(o)
+	G.rep, G.goodwill, G.dialog, G.alive = o.rep or 0, o.goodwill or {}, false, true
+	_G.AC_ID = 0
+	_G.game.translate_string = function(id) return WORDS[id] or H.tr(id) end
+	_G.ini_sys = { r_string_ex = function(_, section, key)
+		assert(section == "game_relations" and key == "reputation_names")
+		return "st_reputation_terrible, -1999, st_reputation_really_bad, -1499, st_reputation_very_bad, -999,"
+			.. " st_reputation_bad, -499, st_reputation_neutral, 499, st_reputation_good, 999,"
+			.. " st_reputation_very_good, 1499, st_reputation_really_good, 1999, st_reputation_excellent"
+	end }
+	rawset(_G, "game_relations", { factions_table = { "stalker", "bandit", "csky", "dolg", "freedom", "killer", "army", "ecolog" } })
+	rawset(_G, "relation_registry", { community_goodwill = function(faction, id)
+		assert(id == 0 and WORDS["st_faction_" .. faction], "the engine stops the game for an unknown faction")
+		return G.goodwill[faction] or 0
+	end })
+	-- a dialog (talk, inventory, PDA) has the keys and the mouse: the exe tells it, and Anomaly's _g
+	_G.level = { top_input_receiver = not o.old_exe and function() return G.dialog end or nil }
+	rawset(_G, "Check_UI", function() return G.dialog end)
+	db.actor.character_reputation = function() return G.rep end
+	db.actor.alive = function() return G.alive end
+	if not o.no_messages then
+		ActorMenu.get_messages_menu = function() return E.messages end
+	end
+end
+
+-- a message or a window in the message window, as it is on the screen
+function G.on_screen_y(y) return y + E.messages.pos.y end
 
 function G.leave_level()
 	for _, fn in ipairs(E.callbacks.actor_on_net_destroy or {}) do fn() end
@@ -84,6 +155,8 @@ function G.ammo_check(hide)
 	if hide == (p.x > 0) then w:SetWndPos(vector2():set(-p.x, p.y)) end
 end
 
+-- o.rep, o.goodwill: the values at the start; o.no_messages: an exe without script
+-- access to the message window; o.old_exe: one that does not tell whether a dialog is open;
 -- o.mcm: the options; o.no_gamma: Anomaly alone; o.text_mode: the panel as text; o.w, o.h: screen
 function G.boot(o)
 	o = o or {}
@@ -122,9 +195,11 @@ function G.boot(o)
 		return k == "TEXT_BASED_PATCH" and (G.text_mode or false)
 	end } or false)
 	G.new_level()
+	reputation_world(o)
 	H.unload_all() -- the game loads the scripts anew with each save
 	E.boot({ mcm = o.mcm })
 	ui_bmc_health.on_game_start()
+	ui_bmc_rep.on_game_start()
 	G.enter_level()
 end
 

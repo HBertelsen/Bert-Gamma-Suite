@@ -1,0 +1,67 @@
+--[[
+	Minimal Chat - bmc_rep
+	What the reputation bars show: your own reputation and the goodwill of each faction, and
+	between which two of the game's steps a value is. Only reads.
+--]]
+
+REPUTATION_END = 4000 -- game_statistics stops it there, up and down
+GOODWILL_END = 3000   -- community_goodwill_limits in game_relations.ltx
+
+-- a step: the lowest value in it, and its name. The words of the PDA's relations page; under 0 the
+-- goodwill is on its way back to neutral.
+local goodwill_steps = {
+	{ from = -GOODWILL_END },
+	{ from = 0, name = "st_goodwill_indifferent" },
+	{ from = 500, name = "st_ui_goodwill_2" },
+	{ from = 1000, name = "st_ui_goodwill_3" },
+	{ from = 1500, name = "st_ui_goodwill_4" },
+	{ from = 2000, name = "st_ui_goodwill_5" },
+	last = GOODWILL_END,
+}
+
+-- the game's list is name, highest value, name, highest value, ... name
+local function reputation_steps()
+	local steps, from = { last = REPUTATION_END }, -REPUTATION_END
+	for word in ini_sys:r_string_ex("game_relations", "reputation_names"):gmatch("[^,%s]+") do
+		if tonumber(word) then
+			from = tonumber(word) + 1
+		else
+			steps[#steps + 1] = { from = from, name = word }
+		end
+	end
+	return steps
+end
+
+-- where the step of v starts and ends, and the name of what is at the end: the next step, or this
+-- one when it is the last
+function step(steps, v)
+	local i = #steps
+	while i > 1 and v < steps[i].from do
+		i = i - 1
+	end
+	local next = steps[i + 1]
+	return steps[i].from, next and next.from or steps.last, (next or steps[i]).name
+end
+
+-- can the values be read, and can the chat make room for the bars?
+function present()
+	return relation_registry and game_relations and game_relations.factions_table
+		and ActorMenu and ActorMenu.get_messages_menu and true or false
+end
+
+-- everything that is watched, in the order it is shown
+function watched()
+	local list = { {
+		name = game.translate_string("ui_st_reputation"),
+		steps = reputation_steps(),
+		read = function() return db.actor:character_reputation() end,
+	} }
+	for _, faction in ipairs(game_relations.factions_table) do
+		list[#list + 1] = {
+			name = game.translate_string("st_faction_" .. faction),
+			steps = goodwill_steps,
+			read = function() return relation_registry.community_goodwill(faction, AC_ID) end,
+		}
+	end
+	return list
+end

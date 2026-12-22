@@ -197,12 +197,12 @@ MODS = {
     },
     "minimal_chat": {
         "title": "Minimal Chat",
-        "short": "Messages and health as quiet grey text in the lower left corner.",
+        "short": "Messages, health and reputation, quietly in the lower left corner.",
         "points": [("Quiet messages", "Sender, time and text. No pictures, no colours."),
                    ("Quiet health", "Small bars under the chat. Gone when fully healed."),
-                   ("Your choice", "Text size, place and each part in MCM.")],
+                   ("Reputation bars", "See how far it is to the next step.")],
         "needs": "G.A.M.M.A., or Anomaly 1.5.3 with modded exes. MCM optional.",
-        "image": ("mock_chat.png", "Four messages and the health bars in the lower left corner of the screen"),
+        "image": ("mock_chat.png", "Messages, two reputation bars and the health bars in the lower left corner of the screen"),
     },
 }
 

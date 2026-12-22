@@ -2,22 +2,33 @@
 
 # Minimal Chat
 
-Messages and health as quiet grey text in the lower left corner.
+Messages, health and reputation, quietly in the lower left corner.
 
-**[Download 0.2.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.2.0/Bert_Minimal_Chat_0.2.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.3.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.3.0/Bert_Minimal_Chat_0.3.0.zip)** (zip for Mod Organizer 2)
 
 - **Quiet messages.** Sender, time and text. No pictures, no colours.
 - **Quiet health.** Small bars under the chat. Gone when fully healed.
-- **Your choice.** Text size, place and each part in MCM.
+- **Reputation bars.** See how far it is to the next step.
 
 Needs G.A.M.M.A., or Anomaly 1.5.3 with modded exes. MCM optional. Install with Mod Organizer 2.
 
-![Four messages and the health bars in the lower left corner of the screen](img/mock_chat.png)
+![Messages, two reputation bars and the health bars in the lower left corner of the screen](img/mock_chat.png)
 
 <details>
-<summary>Version history (0.2.0 – 2026-12-22 – the health line)</summary>
+<summary>Version history (0.3.0 – 2026-12-22 – reputation bars)</summary>
 
-**0.2.0 – 2026-12-22 – the health line** (current)
+**0.3.0 – 2026-12-22 – reputation bars** (current)
+
+- When your reputation or a faction's goodwill changes, a bar at the bottom of the chat shows how far
+  it is to the next step: green for what you won, red for what you lost. It goes away after five
+  seconds.
+- Changes in a row are added up. What you win in a talk is shown when the talk is over.
+- Fixed: the radiation icon and the other status icons lay on top of the bars for arms and legs. They
+  now stand after the line.
+- "Rad 3%" is gone: the radiation icon already tells it.
+- MCM: the reputation bars on or off.
+
+**0.2.0 – 2026-12-22 – the health line**
 
 - G.A.M.M.A.'s health panel no longer lies on the chat. In its place there is one line of small bars
   under the chat: health, stamina, and one for each part of the body.

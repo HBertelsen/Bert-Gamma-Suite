@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 – 2026-12-22 – reputation bars
+
+- When your reputation or a faction's goodwill changes, a bar at the bottom of the chat shows how far
+  it is to the next step: green for what you won, red for what you lost. It goes away after five
+  seconds.
+- Changes in a row are added up. What you win in a talk is shown when the talk is over.
+- Fixed: the radiation icon and the other status icons lay on top of the bars for arms and legs. They
+  now stand after the line.
+- "Rad 3%" is gone: the radiation icon already tells it.
+- MCM: the reputation bars on or off.
+
 ## 0.2.0 – 2026-12-22 – the health line
 
 - G.A.M.M.A.'s health panel no longer lies on the chat. In its place there is one line of small bars

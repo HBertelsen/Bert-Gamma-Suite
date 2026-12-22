@@ -1,7 +1,8 @@
 --[[
 	Minimal Chat - the health line under the chat: a bar for general health with a thin one for
 	stamina under it, then a small bar for each part of the body, with its name when it is hurt.
-	Radiation and psi after them when there is any. Hidden when there is nothing to heal.
+	Psi after them when there is any, then the game's own status icons (radiation is one of them).
+	Hidden when there is nothing to heal; the icons keep their place.
 --]]
 
 REFRESH = 100     -- ms between two looks at the values
@@ -13,7 +14,7 @@ HEALTH_H, STAMINA_GAP, STAMINA_H = 5, 3, 2
 PART_H, NAME_GAP = 3, 1
 SPLIT, GAP = 7, 4   -- before the parts, and between them
 HEALTH_MIN = 60     -- in a narrow chat the line is wider than the chat
-EXTRAS = 110        -- room for radiation and psi after the last part
+EXTRAS = 110        -- room for psi and the first icons after the last part
 
 -- r, g, b
 GREY, AMBER, RED = { 190, 190, 185 }, { 222, 170, 84 }, { 214, 84, 66 }
@@ -39,8 +40,9 @@ local function write(w, s)
 	return w:GetWidth()
 end
 
--- a bar is three windows: the dark back, what is left, and the part of it that wears off
-local function new_bar(xml, parent)
+-- a bar is three windows: the dark back, what is left, and the part of it that wears off. The
+-- reputation bars (ui_bmc_rep) are made of the same.
+function new_bar(xml, parent)
 	local b = {}
 	for _, k in ipairs({ "back", "fill", "temp" }) do
 		b[k] = xml:InitStatic("health:bar", parent)
@@ -56,13 +58,13 @@ local function place(w, x, y, width, h)
 	w:SetWndSize(vector2():set(width, h))
 end
 
-local function place_bar(b, x, y, width, h)
+function place_bar(b, x, y, width, h)
 	b.x, b.y, b.w, b.h = x, y, width, h
 	place(b.back, x, y, width, h)
 end
 
 -- shows the share of the bar between from and to in the window w
-local function part_of(b, w, from, to)
+function part_of(b, w, from, to)
 	w:Show(to > from)
 	if to > from then
 		place(w, b.x + b.w * from, b.y, b.w * (to - from), b.h)
@@ -89,7 +91,6 @@ function UIBmcHealth:__init() super()
 		self.cells[key] = new_bar(xml, self.line)
 		self.cells[key].label = xml:InitTextWnd("health:label", self.line)
 	end
-	self.rad = xml:InitTextWnd("health:label", self.line)
 	self.psi = xml:InitTextWnd("health:label", self.line)
 
 	-- on its own: it is also seen when the rest is hidden
@@ -145,6 +146,7 @@ function UIBmcHealth:Options()
 	end
 	self.after = x - GAP + SPLIT
 	self.after_y = y + (HEALTH_H - self.cells.head.label:GetHeight()) / 2
+	self.middle = y + (HEALTH_H + STAMINA_GAP + STAMINA_H) / 2
 end
 
 -- the line away, and G.A.M.M.A.'s panel back
@@ -155,15 +157,17 @@ function UIBmcHealth:Off()
 	bmc_health.give_back(self.names)
 end
 
--- radiation or psi at x, when there is any; gives where the next one starts
-function UIBmcHealth:Extra(w, x, on, text, percent, good)
-	w:Show(on)
+-- psi, when there is any; gives where the icons start
+function UIBmcHealth:Psi(v)
+	local on = v < bmc_health.FULL
+	self.psi:Show(on)
 	if not on then
-		return x
+		return self.after
 	end
-	w:SetWndPos(vector2():set(x, self.after_y))
-	w:SetTextColor(color(tone(good)))
-	return x + write(w, string.format("%s %d%%", game.translate_string(text), percent * 100 + 0.5)) + SPLIT
+	self.psi:SetWndPos(vector2():set(self.after, self.after_y))
+	self.psi:SetTextColor(color(tone(v)))
+	return self.after + SPLIT
+		+ write(self.psi, string.format("%s %d%%", game.translate_string("st_bmc_psi"), v * 100 + 0.5))
 end
 
 function UIBmcHealth:Refresh()
@@ -177,6 +181,7 @@ function UIBmcHealth:Refresh()
 
 	self.stamina_box:Show(show or hud and v.stamina < bmc_health.STAMINA_FULL)
 	part_of(self.stamina, self.stamina.fill, 0, v.stamina)
+	bmc_health.place_icons(self:Psi(v.psi), self.middle)
 
 	self.line:Show(show)
 	if not show then
@@ -193,10 +198,6 @@ function UIBmcHealth:Refresh()
 		c.label:SetTextColor(col)
 		c.label:Show(solid < bmc_health.FULL)
 	end
-	local none = 1 - bmc_health.FULL
-	local x = self:Extra(self.rad, self.after, v.radiation >= none, "st_bmc_rad", v.radiation,
-		1 - v.radiation / bmc_health.RADIATION_MAX)
-	self:Extra(self.psi, x, v.psi < bmc_health.FULL, "st_bmc_psi", v.psi, v.psi)
 end
 
 -- G.A.M.M.A. makes the parts of its panel one by one after a load, and all anew with its key: they

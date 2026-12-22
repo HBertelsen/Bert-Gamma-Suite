@@ -12,6 +12,7 @@ DEFAULTS = {
 	colors = false,   -- keep the colour codes in the text
 	health = true,    -- the health line in place of G.A.M.M.A.'s panel
 	health_hide = true, -- only when there is something to heal
+	rep = true,       -- the bars when reputation or goodwill changes
 }
 
 WIDTH_MIN, WIDTH_MAX = 200, 450
@@ -33,7 +34,7 @@ function opts()
 	for key in pairs(DEFAULTS) do
 		o[key] = get(key)
 	end
-	for _, key in ipairs({ "enabled", "time", "colors", "health", "health_hide" }) do
+	for _, key in ipairs({ "enabled", "time", "colors", "health", "health_hide", "rep" }) do
 		o[key] = o[key] and true or false
 	end
 	if not SIZES[o.size] then
@@ -61,6 +62,7 @@ function on_mcm_load()
 			{ id = "colors", type = "check", val = 1, def = D.colors },
 			{ id = "health", type = "check", val = 1, def = D.health },
 			{ id = "health_hide", type = "check", val = 1, def = D.health_hide },
+			{ id = "rep", type = "check", val = 1, def = D.rep },
 		},
 	}
 end

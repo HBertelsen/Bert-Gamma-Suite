@@ -1,6 +1,6 @@
-# Minimal Chat – messages and health as quiet grey text
+# Minimal Chat – messages, health and reputation as quiet grey text
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.2.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.0.*
 
 Every message the game shows on the left side (stalker chatter, tasks, items received, messages
 from other addons) becomes small grey text in the lower left corner:
@@ -26,7 +26,7 @@ G.A.M.M.A.'s health panel stands where the chat is, so it is replaced by one lin
 chat:
 
 ```
-====================      ====  ===-  ====  ====  =---  ====   Rad 12%
+====================      ====  ===-  ====  ====  =---  ====   (icons)
 ------------                    Torso             L leg
 ```
 
@@ -37,14 +37,38 @@ chat:
 - Grey above 70 %, amber above 30 %, red below.
 - The green part of a bar is health from medicine that wears off again. Hover a medicine in the
   inventory to see what it would heal, as in G.A.M.M.A.'s panel.
-- Radiation and psi are shown when there is any. Radiation is coloured by G.A.M.M.A.'s own scale,
-  which ends at 35 %.
+- Psi damage is shown after them when there is any.
+- The game's own status icons (radiation, hunger, bleeding, medicines at work) stand after the line.
+  G.A.M.M.A. has them beside its panel, which is on top of the bars. The radiation icon tells how
+  bad it is with its colour, and the dose is over it when you carry a charged Geiger counter.
 - **Hidden when you are fully healed:** every part full with nothing that wears off, health full, no
   radiation or psi damage. Only the stamina line shows then, while you use stamina.
 - The ammo counter and the fire mode, which stood in the same corner, are hidden too.
 
 It needs G.A.M.M.A.'s health panel (Medications Balance). Without it, or with that panel set to text
 (its MCM option), the addon leaves everything there as it is.
+
+## The reputation bars
+
+When your reputation or the goodwill of a faction changes, a bar shows it at the bottom of the chat:
+
+```
+Reputation +25                      Great
+=========##------------------------------
+Duty +50                         Moderate
+===========================####----------
+```
+
+- The bar goes from the start of the step you are on to the next one, whose name is to the right.
+  Grey is what you had, green what you won, red what you lost.
+- It stays for five seconds. The chat moves up for it and down again.
+- More of the same within that time is added up, so a firefight gives one bar and not ten.
+- At most four at a time; the others come after them.
+- What you win in a talk or a menu is shown when you close it.
+- The names and the steps are the game's. Goodwill has those of the PDA's relations page (500, 1000,
+  1500 and 2000), and under 0 the bar shows the way back to neutral.
+
+These bars work without G.A.M.M.A.'s health panel too.
 
 ## Requirements
 
@@ -61,7 +85,7 @@ existing save.
 
 ## MCM options
 
-Changes to the messages show on the next message, changes to the health line at once.
+Changes to the messages show on the next message, changes to the bars at once.
 
 | Option | Default |
 |---|---|
@@ -74,6 +98,7 @@ Changes to the messages show on the next message, changes to the health line at 
 | Keep colours in the text | off (on: for example the rarity colours of Lightweight Loot Popups) |
 | Health line under the chat | on (off: G.A.M.M.A.'s panel and ammo counter are back) |
 | Hide it when fully healed | on |
+| Reputation bars in the chat | on |
 
 ## Good to know
 
@@ -82,8 +107,13 @@ Changes to the messages show on the next message, changes to the health line at 
 - A very long sender name is cut with `..` so the clock has room.
 - There is no panel behind the text, so it is harder to read on snow or a bright sky.
 - While the health line is on it hides G.A.M.M.A.'s health panel, radiation bar and psi bar, the ammo
-  counter with its frame, and the fire mode. No game file is changed: switch the line off
-  in MCM or remove the addon, and all of it is as before.
+  counter with its frame, and the fire mode, and it moves the row of status icons. No game file is
+  changed: switch the line off in MCM or remove the addon, and all of it is as before.
+- While a reputation bar is there, the window with the game's messages is moved up. It is put back
+  when the bar goes. On an exe that gives scripts no access to that window
+  (`ActorMenu.get_messages_menu`) there are no reputation bars.
+- A fight with stalkers changes your reputation and the goodwill of their faction all the time, so
+  expect to see the bars then.
 - The key that changes G.A.M.M.A.'s panel (H) does nothing you can see while the line is on.
 - After a load it takes three seconds before psi damage can show.
 - With colours in the text on, a coloured name at the end of a line can break in the middle of a
@@ -99,4 +129,6 @@ Remove the addon. Nothing is stored in your save.
 
 `bmc_chat.script` restyles each message in `on_news_received` and moves the game's own list
 (`CUIGameLog`). `bmc_health.script` reads the health from `zzz_player_injuries` and hides that
-script's statics; `ui_bmc_health.script` draws the line. Tests: `luajit tests/minimal_chat/run_tests.lua`.
+script's statics; `ui_bmc_health.script` draws the line. `bmc_rep.script` reads reputation and
+goodwill and knows their steps; `ui_bmc_rep.script` compares them ten times a second and draws the
+bars. Tests: `luajit tests/minimal_chat/run_tests.lua`.

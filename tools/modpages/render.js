@@ -271,14 +271,20 @@ const BMC = JSON.parse(fs.readFileSync(path.join(__dirname, 'bmc_sample.json'), 
 function bmcCorner(w, h, k, o) {
 	const kx = k * 1.875, ky = k * 1.40625, y = (u) => h - (768 - u) * ky, size = 18 * k;
 	const text = (left, top, width, inner, extra = '') => `<div style="position:absolute;left:${left * kx}px;top:${y(top)}px;width:${width * kx}px;font:400 ${size}px/${BMC.line * ky}px 'Chakra Petch',sans-serif;${extra}">${inner}</div>`;
-	const chat = BMC.messages.map((m) => text(BMC.x, m.top, BMC.width,
+	const chat = BMC.messages.slice(o.skip || 0).map((m) => text(BMC.x, m.top, BMC.width,
 		`<div style="color:rgb(${m.colors[0]})">${esc(m.sender)}<span style="font-size:${size * 0.83}px;margin-left:${BMC.gap * kx}px;color:rgb(${m.colors[1]})">${esc(m.clock)}</span></div><div style="color:rgb(${m.colors[2]})">${esc(m.text)}</div>`)).join('');
-	const small = (p, inner, color, extra = '') => text(p.x, p.y, 200, inner, `font-size:${16 * k}px;color:${color};white-space:nowrap;${extra}`);
+	const line = (p, px) => text(p.x, p.y, 200, esc(p.text), `font-size:${px * k}px;color:rgb(${p.color});white-space:nowrap`);
 	const rect = (left, top, width, height, color) => `<div style="position:absolute;left:${left * kx}px;top:${y(top)}px;width:${width * kx}px;height:${height * ky}px;background:${color}"></div>`;
 	const bar = (b) => rect(b.x, b.y, b.w, b.h, 'rgba(0,0,0,.45)') + rect(b.x, b.y, b.fill, b.h, `rgb(${b.color})`);
+	// a stand-in for G.A.M.M.A.'s radiation icon, in the place it gets
+	const I = BMC.icon, r = 0.42 * Math.min(I.w * kx, I.h * ky);
+	const blade = (a) => `<path transform="rotate(${a})" d="M0 0 L${-0.42 * r} ${-0.73 * r} A${0.84 * r} ${0.84 * r} 0 0 1 ${0.42 * r} ${-0.73 * r}Z"/>`;
+	const icon = `<svg style="position:absolute;overflow:visible;left:${(I.x + I.w / 2) * kx}px;top:${y(I.y + I.h / 2)}px" width="1" height="1"><circle r="${r}" fill="#55554f"/><g fill="#d6d6d0">${[60, 180, 300].map(blade).join('')}</g><circle r="${0.2 * r}" fill="#55554f"/></svg>`;
 	const hud = bar(BMC.health) + bar(BMC.stamina)
-		+ BMC.parts.map((p) => bar(p.bar) + (p.name.shown ? small(p.name, esc(p.name.text), `rgb(${p.name.color})`) : '')).join('')
-		+ (o.rad === false ? '' : small(BMC.rad, esc(BMC.rad.text), `rgb(${BMC.rad.color})`));
+		+ BMC.parts.map((p) => bar(p.bar) + (p.name.shown ? line(p.name, 16) : '')).join('')
+		+ BMC.rows.map((p) => line(p.name, 18) + line(p.delta, 18) + line(p.goal, 15) + bar(p.bar)
+			+ rect(p.change.x, p.change.y, p.change.w, p.change.h, `rgb(${p.change.color})`)).join('')
+		+ (o.icon === false ? '' : icon);
 	// this corner of the screen looks at the ground: the scene is moved up until the horizon is near the top
 	const up = 0.8 * h;
 	return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><div style="position:absolute;left:0;top:${-up}px">${llpScene(w, h + up, '', o)}</div>${chat}${hud}</div>`;
@@ -292,8 +298,8 @@ function bmcBanner() {
 		titleSize: 92,
 		titleW: 480,
 		titleTop: 118,
-		sub: "Messages and health as quiet grey text in the lower left corner.",
-		object: `<div style="position:absolute;left:620px;top:52px;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bmcCorner(600, 336, 1.0, { tree: 0.9, towers: 0.7, rad: false })}</div>`,
+		sub: "Messages, health and reputation, quietly in the lower left corner.",
+		object: `<div style="position:absolute;left:620px;top:52px;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bmcCorner(600, 336, 1.0, { tree: 0.9, towers: 0.7, icon: false, skip: 1 })}</div>`,
 	});
 }
 

@@ -54,6 +54,12 @@
 	<string id="ui_mcm_minimal_chat_health_hide_desc">
 		<text>Health that wears off does not count as healed.</text>
 	</string>
+	<string id="ui_mcm_minimal_chat_rep">
+		<text>Reputation bars in the chat</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_rep_desc">
+		<text>A bar for some seconds when your reputation or the goodwill of a faction changes, with how far it is to the next step.</text>
+	</string>
 	<string id="st_bmc_head">
 		<text>Head</text>
 	</string>
@@ -71,9 +77,6 @@
 	</string>
 	<string id="st_bmc_rightleg">
 		<text>R leg</text>
-	</string>
-	<string id="st_bmc_rad">
-		<text>Rad</text>
 	</string>
 	<string id="st_bmc_psi">
 		<text>Psi</text>

@@ -6,14 +6,14 @@
 	The panel is G.A.M.M.A.'s body health script (zzz_player_injuries). It keeps the health of each
 	part in tables that other scripts can read, and draws with the HUD's named statics. It makes a
 	static that is missing and never shows a hidden one, so hiding them is enough. Radiation is a
-	bar of ui_sidhud_mcm; psi, fire mode and ammo are the engine's.
+	bar of ui_sidhud_mcm; psi, fire mode and ammo are the engine's. The status icons that stood
+	beside the panel get their place after the line.
 --]]
 
 PARTS = { "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }
 
 FULL = 0.995        -- shown as 100 %
 STAMINA_FULL = 0.98 -- it is never quite full while you walk
-RADIATION_MAX = 0.35 -- where G.A.M.M.A.'s radiation bar is full
 
 -------------------------------------------------------------------------------
 -- the values
@@ -132,6 +132,30 @@ local function bring_back(key, w)
 	end
 end
 
+-- The row of status icons (radiation, hunger, bleeding, medicines) of actor_status starts next to
+-- G.A.M.M.A.'s panel, which is on top of the line. ui_sidhud_mcm puts the row back when it is moved,
+-- to a place it reads from two globals: they get the new place too.
+local icons_home
+
+local function move_icons(hud, x, y)
+	local s = ui_sidhud_mcm
+	if s and s.status_hud_x then
+		icons_home = icons_home or { x = s.status_hud_x, y = s.status_hud_y }
+		s.status_hud_x, s.status_hud_y = x, y
+	end
+	hud:SetWndPos(vector2():set(x, y))
+end
+
+-- the first icon at x, with its middle at the height of y
+function place_icons(x, y)
+	local hud = actor_status and actor_status.HUD
+	local slot = hud and hud.dialog and hud.slot and hud.slot[1]
+	if slot then
+		local row, icon = hud.dialog:GetWndPos(), slot.icon_s:GetWndPos()
+		move_icons(hud, x - row.x - icon.x, y - row.y - icon.y - slot.icon_s:GetHeight() / 2)
+	end
+end
+
 -- the parts that are not statics
 function take_over()
 	local e = engine_part()
@@ -159,5 +183,10 @@ function give_back(names)
 	local r = radiation_bar()
 	if r then
 		r:Refresh() -- as the player has it in its options
+	end
+	local icons = actor_status and actor_status.HUD
+	if icons then
+		local h = icons_home or { x = 0, y = 0 }
+		move_icons(icons, h.x, h.y)
 	end
 end

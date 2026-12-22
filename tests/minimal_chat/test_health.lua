@@ -183,24 +183,89 @@ function T.hiding_can_be_switched_off()
 	H.eq(line_shown(), true)
 end
 
-function T.radiation_and_psi_only_when_there_is_any()
+function T.psi_only_when_there_is_any()
 	G.boot()
 	G.play(4000)
 	hurt()
-	H.eq(E.visible(hud().rad), false)
 	H.eq(E.visible(hud().psi), false)
-	db.actor.radiation, G.psy = 0.12, 0.2
+	G.psy = 0.2
 	G.play(200)
-	H.eq(hud().rad.text, "Rad 12%")
-	H.eq(hud().rad.color, AMBER, "a third of G.A.M.M.A.'s scale")
 	H.eq(hud().psi.text, "Psi 20%")
 	H.eq(hud().psi.color, RED)
-	H.ok(hud().rad.pos.x > right(cell("rightleg").back))
-	H.ok(hud().psi.pos.x > hud().rad.pos.x + hud().rad.w)
-	db.actor.radiation = 0
+	H.ok(hud().psi.pos.x > right(cell("rightleg").back))
+end
+
+-- the player's screenshot: the radiation icon lay on the bars of the body
+function T.status_icons_stand_after_the_line()
+	G.boot()
+	hurt()
+	db.actor.radiation = 0.03
+	G.play(1000)
+	local x, y, h = G.first_icon()
+	H.ok(x > right(cell("rightleg").back) and x < right(cell("rightleg").back) + 15, "next to it: " .. x)
+	local top, bottom = hud().health.back.pos.y, hud().stamina.back.pos.y + hud().stamina.back.h
+	near(y + h / 2, (top + bottom) / 2, "level with it")
+	H.ok(y + h <= 768)
+	H.eq(ui_sidhud_mcm.status_hud_y, actor_status.HUD.pos.y, "G.A.M.M.A. puts them there too")
+	G.psy = 0.2
+	G.play(3000)
+	H.ok(G.first_icon() > right(hud().psi), "after psi")
+	G.psy = 1
 	G.play(200)
-	H.eq(E.visible(hud().rad), false)
-	H.eq(hud().psi.pos.x, hud().rad.pos.x, "psi takes its place")
+	near(G.first_icon(), x)
+end
+
+function T.radiation_is_told_by_its_icon_alone()
+	G.boot()
+	hurt()
+	db.actor.radiation = 0.12
+	G.play(200)
+	for _, w in pairs({ hud().rad, hud().psi }) do H.eq(E.visible(w), false) end
+end
+
+function T.status_icons_do_not_jump_when_the_line_hides()
+	G.boot()
+	G.play(4000)
+	local x, y = G.first_icon()
+	H.eq(line_shown(), false)
+	hurt()
+	near(G.first_icon(), x)
+	H.eq(select(2, G.first_icon()), y)
+end
+
+function T.status_icons_follow_the_line()
+	G.boot({ mcm = { x = 40, y = -100, width = 300 } })
+	hurt()
+	H.ok(G.first_icon() > right(cell("rightleg").back))
+	local y = select(2, G.first_icon())
+	G.options({ y = -50 })
+	G.play(200)
+	near(select(2, G.first_icon()), y + 50, "up and down too")
+end
+
+function T.status_icons_go_back_with_the_panel()
+	G.boot()
+	hurt()
+	G.options({ health = false })
+	G.play(1000)
+	H.eq(G.first_icon(), 100)
+	H.eq(select(2, G.first_icon()), 728)
+	H.eq(ui_sidhud_mcm.status_hud_x, 0)
+	H.eq(ui_sidhud_mcm.status_hud_y, 0)
+end
+
+function T.no_status_icons_yet_or_at_all()
+	G.boot()
+	actor_status.HUD = nil
+	hurt()
+	H.eq(line_shown(), true)
+	G.status_icons()
+	G.play(200)
+	H.ok(G.first_icon() > right(cell("rightleg").back), "made later")
+	rawset(_G, "actor_status", nil)
+	G.play(200)
+	G.options({ health = false })
+	H.eq(#H.log, 0)
 end
 
 function T.no_psi_before_the_game_has_set_it()

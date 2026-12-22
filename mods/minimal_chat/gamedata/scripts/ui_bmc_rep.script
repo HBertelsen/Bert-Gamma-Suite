@@ -1,0 +1,312 @@
+--[[
+	Minimal Chat - the reputation bars at the bottom of the chat: when your reputation or a
+	faction's goodwill changes, a bar shows how far it is to the next step, with what was won in
+	green or lost in red. The chat moves up while they are there.
+
+	The game has no callback for these changes (the engine makes some of them itself), so the values
+	are read and compared. While a dialog is open nothing is read or shown: what was won in a talk
+	comes when it ends.
+--]]
+
+REFRESH = 100  -- ms between two looks at the values
+SHOW = 5000    -- ms a bar stays after the last change
+FADE = 250     -- ms to come and to go
+GROW = 600     -- ms for the change to grow out of the bar
+ROWS = 4       -- at a time; the others come after them
+
+-- HUD units (1024 x 768)
+AIR = 7        -- over each row
+BAR_GAP, BAR_H = 2, 3
+WORD_GAP = 5
+
+GAIN = { 128, 176, 108 } -- r, g, b; the other colours are the chat's and the health line's
+
+HUD = nil
+
+local function color(c, a)
+	return GetARGB(math.floor(a), c[1], c[2], c[3])
+end
+
+local function place(w, x, y)
+	w:SetWndPos(vector2():set(x, y))
+end
+
+-- the window the game's list of messages is in; nothing else is
+local function raise_chat(by)
+	local w = ActorMenu.get_messages_menu()
+	if w then
+		place(w, 0, -by)
+	end
+end
+
+-- talk, inventory, PDA: a window that has the mouse. Older exes do not tell; Anomaly keeps a list.
+local function dialog_open()
+	if level.top_input_receiver then
+		return level.top_input_receiver()
+	end
+	return Check_UI()
+end
+
+class "UIBmcRep" (CUIScriptWnd)
+
+function UIBmcRep:__init() super()
+	self.last, self.next = time_global(), 0
+	self.rows, self.free = {}, {} -- in use, the oldest first; and not
+	self.watched = bmc_rep.watched()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bmc_health.xml")
+	self.box = xml:InitStatic("health", self)
+	for i = 1, ROWS do
+		local box = xml:InitStatic("health", self.box)
+		local r = ui_bmc_health.new_bar(xml, box) -- temp is the change
+		r.box = box
+		for _, k in ipairs({ "name", "delta", "goal" }) do
+			r[k] = xml:InitTextWnd("health:label", box)
+		end
+		box:Show(false)
+		self.free[i] = r
+	end
+	self:Options()
+end
+
+function UIBmcRep:__finalize()
+end
+
+-- reads the options; called at start, when they change and when the resolution does (the text gets
+-- another width)
+function UIBmcRep:Options()
+	self.screen_w, self.screen_h = device().width, device().height
+	local o = bmc_mcm.opts()
+	if not (o.rep and self.on) then
+		self:Clear()
+	end
+	self.on = o.rep
+	self.x, self.bottom = bmc_chat.corner(o)
+	self.width = o.width
+
+	local size = bmc_chat.SIZES[o.size]
+	for _, rows in ipairs({ self.rows, self.free }) do
+		for _, r in ipairs(rows) do
+			r.name:SetFont(_G[size.text]())
+			r.delta:SetFont(_G[size.text]())
+			r.goal:SetFont(_G[size.clock]())
+			r.name:AdjustHeightToText()
+			r.goal:AdjustHeightToText()
+			self.line, self.small = r.name:GetHeight(), r.goal:GetHeight()
+			if r.item then
+				self:Words(r)
+			end
+		end
+	end
+	self.row_h = AIR + self.line + BAR_GAP + BAR_H
+	self:Layout()
+end
+
+-- no bars, and what has changed until now is old
+function UIBmcRep:Clear()
+	for i = #self.rows, 1, -1 do
+		self:Stop(i)
+	end
+	for _, item in ipairs(self.watched) do
+		item.value = item.read()
+		item.from = item.value
+	end
+	raise_chat(0)
+end
+
+-------------------------------------------------------------------------------
+-- a row
+-------------------------------------------------------------------------------
+
+function UIBmcRep:Start(item)
+	local r = table.remove(self.free)
+	r.item, r.a, r.at = item, 0, item.from
+	item.row = r
+	table.insert(self.rows, r)
+	r.box:Show(true)
+	self:Change(r)
+end
+
+function UIBmcRep:Stop(i)
+	local r = table.remove(self.rows, i)
+	r.item.from, r.item.row = r.item.value, nil
+	r.item = nil
+	r.box:Show(false)
+	table.insert(self.free, r)
+end
+
+-- a new value: the bar grows to it from where it is, and its time starts again
+function UIBmcRep:Change(r)
+	r.start, r.grow = r.at, 0
+	r.left = r.item.value ~= r.item.from and SHOW or 0
+	if r.left > 0 then
+		self:Words(r)
+	end
+end
+
+local function write(w, s)
+	w:SetText(s)
+	w:AdjustWidthToText()
+	return w:GetWidth()
+end
+
+function UIBmcRep:Words(r)
+	local item = r.item
+	local goal
+	r.lo, r.hi, goal = bmc_rep.step(item.steps, item.value)
+	r.delta_x = write(r.name, item.name) + WORD_GAP
+	local used = r.delta_x + write(r.delta, string.format("%+d", item.value - item.from)) + WORD_GAP
+	r.goal_x = self.width - write(r.goal, game.translate_string(goal))
+	r.goal:Show(r.goal_x >= used)
+end
+
+-- the row stands on y; it is seen when the chat is halfway out of its way
+function UIBmcRep:DrawRow(r, y)
+	local alpha = 255 * math.max(0, 2 * r.a - 1)
+	local function share(v)
+		return math.max(0, math.min(1, (v - r.lo) / (r.hi - r.lo)))
+	end
+	local change = r.item.value >= r.item.from and GAIN or ui_bmc_health.RED
+	ui_bmc_health.place_bar(r, self.x, y - BAR_H, self.width, BAR_H)
+	ui_bmc_health.part_of(r, r.fill, 0, share(math.min(r.item.from, r.at)))
+	ui_bmc_health.part_of(r, r.temp, share(math.min(r.item.from, r.at)), share(math.max(r.item.from, r.at)))
+	r.back:SetTextureColor(color({ 0, 0, 0 }, alpha * 0.45))
+	r.fill:SetTextureColor(color(ui_bmc_health.GREY, alpha))
+	r.temp:SetTextureColor(color(change, alpha))
+
+	local top = y - BAR_H - BAR_GAP - self.line
+	place(r.name, self.x, top)
+	place(r.delta, self.x + r.delta_x, top)
+	place(r.goal, self.x + r.goal_x, top + (self.line - self.small) * bmc_chat.FOOT)
+	r.name:SetTextColor(color(bmc_chat.SENDER, alpha))
+	r.delta:SetTextColor(color(change, alpha))
+	r.goal:SetTextColor(color(bmc_chat.CLOCK, alpha))
+end
+
+-------------------------------------------------------------------------------
+-- all of them
+-------------------------------------------------------------------------------
+
+-- the newest at the bottom, like the messages
+function UIBmcRep:Layout()
+	local up = 0
+	for i = #self.rows, 1, -1 do
+		local r = self.rows[i]
+		self:DrawRow(r, self.bottom - up)
+		up = up + self.row_h * r.a
+	end
+	raise_chat(self.seen and up or 0)
+end
+
+function UIBmcRep:Look()
+	if device().width ~= self.screen_w or device().height ~= self.screen_h then
+		self:Options()
+	end
+	local seen = db.actor:alive() and get_console_cmd(1, "hud_draw") and not dialog_open() and true or false
+	if seen ~= self.seen then
+		self.seen = seen
+		self.box:Show(seen)
+		self:Layout()
+	end
+	if not seen then
+		return
+	end
+	for _, item in ipairs(self.watched) do
+		local v = item.read()
+		if v ~= item.value then
+			item.value = v
+			if item.row then
+				self:Change(item.row)
+			end
+		end
+		if item.value ~= item.from and not item.row and #self.free > 0 then
+			self:Start(item)
+		end
+	end
+end
+
+function UIBmcRep:Step(ms)
+	local moved = false
+	for i = #self.rows, 1, -1 do
+		local r = self.rows[i]
+		r.left = r.left - ms
+		local a = r.left > 0 and math.min(1, r.a + ms / FADE) or math.max(0, r.a - ms / FADE)
+		local grow = math.min(1, r.grow + ms / GROW)
+		if a ~= r.a or grow ~= r.grow then
+			moved = true
+			r.a, r.grow = a, grow
+			r.at = r.start + (r.item.value - r.start) * grow
+			if a == 0 then
+				self:Stop(i)
+			end
+		end
+	end
+	if moved then
+		self:Layout()
+	end
+end
+
+local function frame(w)
+	local t = time_global()
+	local ms = math.min(t - w.last, REFRESH) -- a long frame is not a jump
+	w.last = t
+	if t >= w.next then
+		w.next = t + REFRESH
+		w:Look()
+	end
+	if w.seen and #w.rows > 0 then
+		w:Step(ms)
+	end
+end
+
+local update = bmc_chat.guard("reputation bars", function(w)
+	if not w.on then
+		return
+	end
+	local ok, err = pcall(frame, w)
+	if not ok then
+		w.on = false
+		w.box:Show(false)
+		raise_chat(0)
+		error(err, 0)
+	end
+end)
+
+-- the engine calls this every frame
+function UIBmcRep:Update()
+	CUIScriptWnd.Update(self)
+	update(self)
+end
+
+-------------------------------------------------------------------------------
+-- lifecycle
+-------------------------------------------------------------------------------
+
+function activate()
+	if not HUD and bmc_rep.present() then
+		HUD = UIBmcRep()
+		get_hud():AddDialogToRender(HUD)
+	end
+end
+
+function deactivate()
+	local w = HUD
+	HUD = nil
+	if w then
+		get_hud():RemoveDialogToRender(w)
+		raise_chat(0)
+	end
+end
+
+local function options_changed()
+	if HUD then
+		HUD:Options()
+	end
+end
+
+function on_game_start()
+	local g = bmc_chat.guard
+	RegisterScriptCallback("actor_on_first_update", g("reputation bars start", activate))
+	RegisterScriptCallback("actor_on_net_destroy", g("reputation bars stop", deactivate))
+	RegisterScriptCallback("on_option_change", g("reputation bars options", options_changed))
+end
