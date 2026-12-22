@@ -2,8 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** the owner picked look B (sender on its own line) and asked for a small clock, 2026-12-22.
-The clock's place is proposed below. Nothing is built before the owner has approved it.
+**Status:** approved by the owner 2026-12-22: the sender on its own line, the clock right after it, the
+text under them.
 
 **Goal:** The game's messages as plain grey text in the lower left corner, in the run timer's font.
 
@@ -28,7 +28,7 @@ as it arrives and moves the list to the corner. No XML, font or texture is chang
   ```
 
 - The clock is the game time the message came, one font size smaller (Letterica 16) and a darker grey
-  (140, 140, 136). Other places considered: before the sender (reads as a log, the sender comes
+  (160, 160, 155; the 140 of the draft vanished on a bright ground). Other places considered: before the sender (reads as a log, the sender comes
   second) and at the right edge (stands alone without a panel).
 - Font Letterica 18 and grey 205, 205, 200, as the run timer's defaults. The sender is the same grey, a
   little lighter (238, 238, 232). No picture, panel or other colour.

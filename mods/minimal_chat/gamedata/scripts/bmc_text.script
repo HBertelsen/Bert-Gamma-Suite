@@ -1,0 +1,67 @@
+--[[
+	Minimal Chat - bmc_text
+	The sender's name and the text of a message without the game's codes. Pure Lua.
+	The game writes a colour as %c[255,r,g,b], %c[name] or %c[default], and a line break as \n
+	(a backslash and an n).
+--]]
+
+local CODE = "%%c%[[^%]]*%]"
+
+local function strip(s)
+	return (s:gsub(CODE, ""))
+end
+
+local function trim(s)
+	return s:match("^%s*(.-)%s*$")
+end
+
+-- one line, no codes, no colon at the end ("Item received:")
+function sender(s)
+	s = trim((strip(tostring(s or "")):gsub("\\n", " ")))
+	return trim((s:gsub(":$", "")))
+end
+
+-- the text without empty lines at the ends; "" when there is nothing to see
+function body(s, keep_colors)
+	s = tostring(s or "")
+	if not keep_colors then
+		s = strip(s)
+	end
+	if trim((strip(s):gsub("\\n", " "))) == "" then
+		return ""
+	end
+	-- the codes at the start stay in front, the breaks and spaces between them go
+	local codes = ""
+	while true do
+		local code = s:match("^" .. CODE)
+		if code then
+			codes = codes .. code
+			s = s:sub(#code + 1)
+		elseif s:find("^\\n") then
+			s = s:sub(3)
+		elseif s:find("^%s") then
+			s = s:sub(2)
+		else
+			break
+		end
+	end
+	s = trim(s)
+	while s:sub(-2) == "\\n" do
+		s = trim(s:sub(1, -3))
+	end
+	return codes .. s
+end
+
+-- s itself, or the longest start of it that fits with ".." after it
+function shorten(s, fits)
+	if fits(s) then
+		return s
+	end
+	for n = #s - 1, 1, -1 do
+		local t = trim(s:sub(1, n)) .. ".."
+		if fits(t) then
+			return t
+		end
+	end
+	return ".."
+end

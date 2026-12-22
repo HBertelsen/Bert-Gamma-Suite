@@ -2,7 +2,7 @@
 # Static checks + tests for every addon. Usage: tools/check_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODS="invictus_practice loot_popups"
+MODS="invictus_practice loot_popups minimal_chat"
 echo "== Lua syntax (luajit -bl)"
 for m in $MODS; do
 	for f in mods/$m/gamedata/scripts/*.script; do

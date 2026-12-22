@@ -1,0 +1,176 @@
+--[[
+	Minimal Chat - bmc_chat
+	The game's messages as grey text in the lower left corner: the sender, a small clock after it
+	and the text under them.
+
+	The game keeps its own list (CUIGameLog): it stacks from the bottom, fades each message and
+	writes it to the PDA's log. Modded exes send on_news_received after a message is laid out and
+	before the list measures it, so here each message gets its look and the list its place.
+	The windows are the engine's: they are only moved, sized, hidden and given text. No
+	SetEllipsis: the engine's code for it (GetElipsisText) can write past its buffer.
+--]]
+
+-- HUD units (1024 x 768)
+X = 15
+BOTTOM = 718   -- G.A.M.M.A.'s fire mode and ammo start at 725
+HEIGHT = 270   -- of the list, as in the game's messages_window.xml
+TOP = 3        -- air over each message, on top of the list's own 3
+GAP = 5        -- between the sender and the clock
+FOOT = 0.8     -- where the letters stand in a line: this part of its height
+
+-- the run timer's fonts (Invictus Practice); the clock is one size smaller
+SIZES = {
+	small = { text = "GetFontLetterica16Russian", clock = "GetFontLetterica16Russian" },
+	medium = { text = "GetFontLetterica18Russian", clock = "GetFontLetterica16Russian" },
+	large = { text = "GetFontLetterica25", clock = "GetFontLetterica18Russian" },
+}
+
+-- a, r, g, b; the alpha is the game's fade as soon as the message is drawn
+GREY = { 215, 205, 205, 200 }   -- the run timer's
+SENDER = { 215, 238, 238, 232 }
+CLOCK = { 215, 160, 160, 155 }
+
+local function move(w, x, y)
+	w:SetWndPos(vector2():set(x, y))
+end
+
+local function resize(w, width, height)
+	w:SetWndSize(vector2():set(width, height))
+end
+
+local function look(w, font, c)
+	w:SetFont(_G[font]())
+	w:SetTextColor(GetARGB(c[1], c[2], c[3], c[4]))
+end
+
+-- sets the text and gives its width
+local function write(w, s)
+	w:SetText(s)
+	w:AdjustWidthToText()
+	return w:GetWidth()
+end
+
+-------------------------------------------------------------------------------
+-- one message
+-------------------------------------------------------------------------------
+
+-- gives the message its look; returns its height
+function style(item, time, caption, msg, icon, o)
+	local size = SIZES[o.size]
+	local sender = bmc_text.sender(caption:GetText())
+	local text = bmc_text.body(msg:GetText(), o.colors)
+	icon:Show(false)
+
+	look(caption, size.text, SENDER)
+	caption:AdjustHeightToText()
+	local line = caption:GetHeight()
+
+	local clock_w, clock_h = 0, 0
+	if o.time then
+		look(time, size.clock, CLOCK)
+		time:AdjustHeightToText()
+		time:AdjustWidthToText()
+		clock_w, clock_h = time:GetWidth(), time:GetHeight()
+	end
+	time:Show(o.time)
+
+	local x = 0
+	if sender ~= "" then
+		local room = o.width - (o.time and clock_w + GAP or 0)
+		sender = bmc_text.shorten(sender, function(s) return write(caption, s) <= room end)
+		x = write(caption, sender) + GAP
+		move(caption, 0, TOP)
+	end
+	caption:Show(sender ~= "")
+	if o.time then
+		move(time, x, TOP + (line - clock_h) * FOOT)
+	end
+
+	local h = TOP
+	if sender ~= "" or o.time then
+		h = h + line
+	end
+	msg:Show(text ~= "")
+	if text ~= "" then
+		look(msg, size.text, GREY)
+		msg:SetText(text)
+		move(msg, 0, h)
+		resize(msg, o.width, line)
+		msg:AdjustHeightToText()
+		h = h + msg:GetHeight()
+	end
+	resize(item, o.width, h)
+	return h
+end
+
+-------------------------------------------------------------------------------
+-- the list
+-------------------------------------------------------------------------------
+
+-- where the game had the list, and where and how big we made it. A list that is not where we
+-- left it is a new one: the game makes it anew on every level.
+local HOME = nil
+
+local function ours(list)
+	local p = list:GetWndPos()
+	return HOME and math.abs(p.x - HOME.now_x) < 0.5 and math.abs(p.y - HOME.now_y) < 0.5
+end
+
+-- puts the list in the corner with room for a message of height need: the game removes a
+-- message that does not fit. It never gets smaller while the level lasts, for the same reason.
+function place(list, need, o)
+	if not ours(list) then
+		local p = list:GetWndPos()
+		HOME = { x = p.x, y = p.y, w = list:GetWidth(), h = list:GetHeight(), high = HEIGHT }
+	end
+	HOME.high = math.min(768, math.max(HOME.high, need + 10))
+	local bottom = math.max(HOME.high, math.min(768, BOTTOM + o.y))
+	HOME.now_x = math.max(0, math.min(1024 - o.width, X + o.x))
+	HOME.now_y = bottom - HOME.high
+	move(list, HOME.now_x, HOME.now_y)
+	resize(list, math.max(HOME.w, o.width), HOME.high)
+end
+
+-- switched off: the list goes back to where the game had it
+function put_back(list)
+	if ours(list) then
+		move(list, HOME.x, HOME.y)
+		resize(list, HOME.w, HOME.h)
+	end
+	HOME = nil
+end
+
+-------------------------------------------------------------------------------
+-- lifecycle
+-------------------------------------------------------------------------------
+
+local function on_news(item, time, caption, msg, icon, list)
+	local o = bmc_mcm.opts()
+	if not o.enabled then
+		put_back(list)
+		return
+	end
+	place(list, style(item, time, caption, msg, icon, o), o)
+end
+
+-- an error is logged once, and the game carries on with the message as it is
+local last_error
+local function guarded(...)
+	local ok, err = pcall(on_news, ...)
+	if not ok and err ~= last_error then
+		last_error = err
+		printf("!BMC message: %s", tostring(err))
+	end
+end
+
+-- registering a callback the exe does not have is an error in the game's log
+local function has_callback()
+	pcall(function() return callbacks_gameobject end) -- loads it, which makes the engine's hook
+	return rawget(_G, "CUIMessagesWindow__AddIconedPdaMessage") ~= nil
+end
+
+function on_game_start()
+	if has_callback() then
+		RegisterScriptCallback("on_news_received", guarded)
+	end
+end

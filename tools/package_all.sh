@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist
-for pair in "invictus_practice:Bert_Invictus_Practice" "loot_popups:Bert_Lightweight_Loot_Popups"; do
+for pair in "invictus_practice:Bert_Invictus_Practice" "loot_popups:Bert_Lightweight_Loot_Popups" "minimal_chat:Bert_Minimal_Chat"; do
 	m=${pair%%:*}; name=${pair##*:}
 	v=$(grep -m1 -oE 'Version [0-9]+\.[0-9]+\.[0-9]+' mods/$m/README.md | cut -d' ' -f2)
 	out="dist/${name}_${v}.zip"

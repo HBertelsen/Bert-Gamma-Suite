@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_minimal_chat">
+		<text>Minimal Chat</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_title">
+		<text>Minimal Chat: the game's messages as grey text in the lower left corner. Changes show on the next message.</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_enabled">
+		<text>Minimal chat</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_enabled_desc">
+		<text>Off: the messages look as the game made them.</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_time">
+		<text>Show the time</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_size">
+		<text>Text size</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_width">
+		<text>Width</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_x">
+		<text>Move sideways</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_y">
+		<text>Move up (-) or down (+)</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_colors">
+		<text>Keep colours in the text</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_colors_desc">
+		<text>For example the rarity colours of Lightweight Loot Popups.</text>
+	</string>
+	<string id="ui_mcm_lst_bmc_small">
+		<text>Small</text>
+	</string>
+	<string id="ui_mcm_lst_bmc_medium">
+		<text>Medium</text>
+	</string>
+	<string id="ui_mcm_lst_bmc_large">
+		<text>Large</text>
+	</string>
+</string_table>

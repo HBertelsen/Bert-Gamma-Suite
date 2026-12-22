@@ -1,0 +1,62 @@
+--[[
+	Minimal Chat - MCM options. Works without MCM on the defaults.
+--]]
+
+DEFAULTS = {
+	enabled = true,
+	time = true,      -- the clock after the sender
+	size = "medium",  -- small | medium | large
+	width = 270,      -- HUD units (1024 x 768)
+	x = 0,            -- nudge from the lower left corner
+	y = 0,
+	colors = false,   -- keep the colour codes in the text
+}
+
+WIDTH_MIN, WIDTH_MAX = 200, 450
+local SIZES = { small = true, medium = true, large = true }
+
+local function get(key)
+	if ui_mcm and ui_mcm.get then
+		local ok, v = pcall(ui_mcm.get, "minimal_chat/" .. key)
+		if ok and v ~= nil then
+			return v
+		end
+	end
+	return DEFAULTS[key]
+end
+
+-- every option, always with a value that can be used
+function opts()
+	local o = {}
+	for key in pairs(DEFAULTS) do
+		o[key] = get(key)
+	end
+	for _, key in ipairs({ "enabled", "time", "colors" }) do
+		o[key] = o[key] and true or false
+	end
+	if not SIZES[o.size] then
+		o.size = DEFAULTS.size
+	end
+	for _, key in ipairs({ "width", "x", "y" }) do
+		o[key] = tonumber(o[key]) or DEFAULTS[key]
+	end
+	o.width = math.max(WIDTH_MIN, math.min(WIDTH_MAX, o.width))
+	return o
+end
+
+function on_mcm_load()
+	local D = DEFAULTS
+	return {
+		id = "minimal_chat", sh = true, gr = {
+			{ id = "title", type = "desc", text = "ui_mcm_minimal_chat_title", clr = { 255, 215, 185, 120 } },
+			{ id = "enabled", type = "check", val = 1, def = D.enabled },
+			{ id = "time", type = "check", val = 1, def = D.time },
+			{ id = "size", type = "list", val = 0, def = D.size, content = {
+				{ "small", "bmc_small" }, { "medium", "bmc_medium" }, { "large", "bmc_large" } } },
+			{ id = "width", type = "track", val = 2, min = WIDTH_MIN, max = WIDTH_MAX, step = 10, def = D.width },
+			{ id = "x", type = "track", val = 2, min = -14, max = 750, step = 2, def = D.x },
+			{ id = "y", type = "track", val = 2, min = -450, max = 50, step = 2, def = D.y },
+			{ id = "colors", type = "check", val = 1, def = D.colors },
+		},
+	}
+end
