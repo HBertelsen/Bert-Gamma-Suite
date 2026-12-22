@@ -1,6 +1,6 @@
-# Minimal Chat – messages, health and reputation as quiet grey text
+# Minimal Chat – messages, health, tasks and reputation as quiet grey text
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.3.1.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.4.0.*
 
 Every message the game shows on the left side (stalker chatter, tasks, items received, messages
 from other addons) becomes small grey text in the lower left corner:
@@ -18,7 +18,8 @@ The sender, a small clock, and the text under them, in the same font and grey as
 Invictus Practice. No picture, no panel, no other colours. The newest message is at the bottom.
 
 How long a message stays, its sound and its fade are the game's own. So is the message log in the
-PDA: there you still find every message with its picture.
+PDA: there you still find every message with its picture, except the one a finished task's bar takes
+the place of.
 
 ## The health line
 
@@ -70,6 +71,26 @@ Duty +50                         Moderate
 
 These bars work without G.A.M.M.A.'s health panel too.
 
+## Finished tasks
+
+When all objectives of a task are done (the last item found, the last enemy dead), it gets a bar in
+the same place:
+
+```
+Clear the bandit camp  v     Return to Wolf
+###########################################
+```
+
+- The bar fills, turns green and gets a tick, with a short sound. It stays for five seconds.
+- To the right is who to return to: the one who gave you the task. When there is no room for it all,
+  only the name.
+- A task that completes itself, with nobody to return to, gets its bar when the game completes it.
+- Once for each task: dropping an item and picking it up again does not repeat it. (After loading a
+  save you made while the item was dropped, it does.)
+- Not for a task you accept with everything already in your bag, and not when you hand one in: the
+  game tells that itself.
+- In a talk or a menu it waits until you close it.
+
 ## Requirements
 
 - G.A.M.M.A., or Anomaly 1.5.3 with modded exes (xray-monolith). On an exe that does not tell
@@ -99,6 +120,8 @@ Changes to the messages show on the next message, changes to the bars at once.
 | Health line under the chat | on (off: G.A.M.M.A.'s panel and ammo counter are back) |
 | Hide what is healed | on (off: the line and all parts are always there) |
 | Reputation bars in the chat | on |
+| Finished tasks in the chat | on |
+| Sound for finished tasks | on |
 
 ## Good to know
 
@@ -109,9 +132,14 @@ Changes to the messages show on the next message, changes to the bars at once.
 - While the health line is on it hides G.A.M.M.A.'s health panel, radiation bar and psi bar, the ammo
   counter with its frame, and the fire mode, and it moves the row of status icons. No game file is
   changed: switch the line off in MCM or remove the addon, and all of it is as before.
-- While a reputation bar is there, the window with the game's messages is moved up. It is put back
-  when the bar goes. On an exe that gives scripts no access to that window
-  (`ActorMenu.get_messages_menu`) there are no reputation bars.
+- While a bar for reputation or a task is there, the window with the game's messages is moved up. It is
+  put back when the bar goes. On an exe that gives scripts no access to that window
+  (`ActorMenu.get_messages_menu`) there are no such bars.
+- The bar of a finished task takes the place of the game's "Task updated" or "Task complete" message
+  about the same thing, which would come with a beep in the middle of the sound. That one message is
+  then not in the PDA's message log either; the task itself is in the PDA as always. For this the
+  addon wraps `news_manager.send_task`; every other task message goes through it unchanged. Switch
+  "Finished tasks in the chat" off to have them all back.
 - A fight with stalkers changes your reputation and the goodwill of their faction all the time, so
   expect to see the bars then.
 - The key that changes G.A.M.M.A.'s panel (H) does nothing you can see while the line is on.
@@ -130,5 +158,5 @@ Remove the addon. Nothing is stored in your save.
 `bmc_chat.script` restyles each message in `on_news_received` and moves the game's own list
 (`CUIGameLog`). `bmc_health.script` reads the health from `zzz_player_injuries` and hides that
 script's statics; `ui_bmc_health.script` draws the line. `bmc_rep.script` reads reputation and
-goodwill and knows their steps; `ui_bmc_rep.script` compares them ten times a second and draws the
-bars. Tests: `luajit tests/minimal_chat/run_tests.lua`.
+goodwill and knows their steps, `bmc_task.script` which tasks are done; `ui_bmc_rep.script` asks them
+ten times a second and draws the bars. `tools/make_bmc_assets.py` makes the tick and the sound. Tests: `luajit tests/minimal_chat/run_tests.lua`.

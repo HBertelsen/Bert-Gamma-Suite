@@ -13,6 +13,8 @@ DEFAULTS = {
 	health = true,    -- the health line in place of G.A.M.M.A.'s panel
 	health_hide = true, -- only when there is something to heal
 	rep = true,       -- the bars when reputation or goodwill changes
+	task = true,      -- the bar when a task's objectives are done
+	task_sound = true,
 }
 
 WIDTH_MIN, WIDTH_MAX = 200, 450
@@ -34,7 +36,7 @@ function opts()
 	for key in pairs(DEFAULTS) do
 		o[key] = get(key)
 	end
-	for _, key in ipairs({ "enabled", "time", "colors", "health", "health_hide", "rep" }) do
+	for _, key in ipairs({ "enabled", "time", "colors", "health", "health_hide", "rep", "task", "task_sound" }) do
 		o[key] = o[key] and true or false
 	end
 	if not SIZES[o.size] then
@@ -63,6 +65,8 @@ function on_mcm_load()
 			{ id = "health", type = "check", val = 1, def = D.health },
 			{ id = "health_hide", type = "check", val = 1, def = D.health_hide },
 			{ id = "rep", type = "check", val = 1, def = D.rep },
+			{ id = "task", type = "check", val = 1, def = D.task },
+			{ id = "task_sound", type = "check", val = 1, def = D.task_sound },
 		},
 	}
 end

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 – 2026-12-22 – finished tasks
+
+- When all objectives of a task are done, a bar at the bottom of the chat fills, turns green and gets a
+  tick, with a sound. It tells who to return to.
+- Tasks that complete themselves get one too.
+- It takes the place of the game's own "Task updated" or "Task complete" message about the same.
+- MCM: the finished tasks and their sound, each on or off.
+
 ## 0.3.1 – 2026-12-22 – only the parts that matter
 
 - The bars for the parts of the body stay hidden while all parts are whole, also when your health is

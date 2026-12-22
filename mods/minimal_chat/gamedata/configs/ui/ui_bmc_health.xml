@@ -2,7 +2,7 @@
 <w>
 	<!-- Minimal Chat: the health line under the chat (ui_bmc_health.script). The script makes one
 	     label and three bars for each part of the body, and sets their place, size and colour. The
-	     reputation bars (ui_bmc_rep.script) are made of the same. -->
+	     bars in the chat (ui_bmc_rep.script) are made of the same, and the tick. -->
 	<health x="0" y="0" width="1024" height="768">
 		<label x="0" y="0" width="30" height="14">
 			<text font="letterica16" r="190" g="190" b="185" a="255" align="l" vert_align="t"/>
@@ -10,5 +10,8 @@
 		<bar x="0" y="0" width="26" height="3" stretch="1">
 			<texture>ui\bmc_white</texture>
 		</bar>
+		<tick x="0" y="0" width="14" height="14" stretch="1">
+			<texture>ui\bmc_tick</texture>
+		</tick>
 	</health>
 </w>

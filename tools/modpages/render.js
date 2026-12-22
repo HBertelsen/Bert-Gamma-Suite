@@ -280,10 +280,15 @@ function bmcCorner(w, h, k, o) {
 	const I = BMC.icon, r = 0.42 * Math.min(I.w * kx, I.h * ky);
 	const blade = (a) => `<path transform="rotate(${a})" d="M0 0 L${-0.42 * r} ${-0.73 * r} A${0.84 * r} ${0.84 * r} 0 0 1 ${0.42 * r} ${-0.73 * r}Z"/>`;
 	const icon = `<svg style="position:absolute;overflow:visible;left:${(I.x + I.w / 2) * kx}px;top:${y(I.y + I.h / 2)}px" width="1" height="1"><circle r="${r}" fill="#55554f"/><g fill="#d6d6d0">${[60, 180, 300].map(blade).join('')}</g><circle r="${0.2 * r}" fill="#55554f"/></svg>`;
+	// what the addon measured and put after or before a text follows the stand-in font's width here.
+	// The tick has the shape of textures/ui/bmc_tick.dds (tools/make_bmc_assets.py)
+	const after = (p, inner) => text(p.name.x, p.name.y, 270, `<span style="visibility:hidden">${esc(p.name.text)}</span>${inner}`, 'white-space:nowrap');
+	const goal = (p) => text(p.x + p.w - 200, p.y, 200, esc(p.text), `font-size:${15 * k}px;color:rgb(${p.color});white-space:nowrap;text-align:right`);
+	const tick = (p, gap) => `<svg viewBox="0 0 64 64" preserveAspectRatio="none" style="position:absolute;margin-left:${gap * kx}px;width:${p.w * kx}px;height:${p.h * ky}px"><path d="M6.5 34L24 50L57.5 14" fill="none" stroke="rgb(${p.color})" stroke-width="8"/></svg>`;
 	const hud = bar(BMC.health) + bar(BMC.stamina)
 		+ BMC.parts.map((p) => bar(p.bar) + (p.name.shown ? line(p.name, 16) : '')).join('')
-		+ BMC.rows.map((p) => line(p.name, 18) + line(p.delta, 18) + line(p.goal, 15) + bar(p.bar)
-			+ rect(p.change.x, p.change.y, p.change.w, p.change.h, `rgb(${p.change.color})`)).join('')
+		+ BMC.rows.map((p) => line(p.name, 18) + goal(p.goal) + bar(p.bar) + (p.tick ? after(p, tick(p.tick, p.tick.x - p.name.x - p.name.w))
+			: after(p, `<span style="margin-left:${(p.delta.x - p.name.x - p.name.w) * kx}px;color:rgb(${p.delta.color})">${esc(p.delta.text)}</span>`) + rect(p.change.x, p.change.y, p.change.w, p.change.h, `rgb(${p.change.color})`))).join('')
 		+ (o.icon === false ? '' : icon);
 	// this corner of the screen looks at the ground: the scene is moved up until the horizon is near the top
 	const up = 0.8 * h;
@@ -298,7 +303,7 @@ function bmcBanner() {
 		titleSize: 92,
 		titleW: 480,
 		titleTop: 118,
-		sub: "Messages, health and reputation, quietly in the lower left corner.",
+		sub: "Messages, health, tasks and reputation, quietly in the lower left corner.",
 		object: `<div style="position:absolute;left:620px;top:52px;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bmcCorner(600, 336, 1.0, { tree: 0.9, towers: 0.7, icon: false, skip: 1 })}</div>`,
 	});
 }

@@ -60,6 +60,18 @@
 	<string id="ui_mcm_minimal_chat_rep_desc">
 		<text>A bar for some seconds when your reputation or the goodwill of a faction changes, with how far it is to the next step.</text>
 	</string>
+	<string id="ui_mcm_minimal_chat_task">
+		<text>Finished tasks in the chat</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_task_desc">
+		<text>A bar with a tick when all objectives of a task are done, and who to return to. In place of the game's own message about it.</text>
+	</string>
+	<string id="ui_mcm_minimal_chat_task_sound">
+		<text>Sound for finished tasks</text>
+	</string>
+	<string id="st_bmc_return">
+		<text>Return to %s</text>
+	</string>
 	<string id="st_bmc_head">
 		<text>Head</text>
 	</string>

@@ -78,6 +78,7 @@ end
 
 local Static = {}
 function Static:SetTextureColor(c) self.color = c end
+function Static:SetTextureRect(r) self.rect = assert(rawget(r, "x2") and r, "a Frect") end
 local STATIC = class(Static, Wnd)
 
 function E.static(x, y, w, h) return wnd(STATIC, x, y, w, h) end
@@ -189,6 +190,9 @@ function E.boot(o)
 	E.callbacks = {}
 	_G.ui_mcm = { get = function(path) return E.mcm[path:match("^minimal_chat/(.+)$")] end }
 	_G.vector2 = function() return { set = function(self, x, y) self.x, self.y = x, y return self end } end
+	_G.Frect = function()
+		return { set = function(self, a, b, c, d) self.x1, self.y1, self.x2, self.y2 = a, b, c, d return self end }
+	end
 	_G.GetARGB = function(a, r, g, b) return string.format("%d,%d,%d,%d", a, r, g, b) end
 	_G.GetFontLetterica16Russian = function() return "letterica16" end
 	_G.GetFontLetterica18Russian = function() return "letterica18" end

@@ -120,6 +120,10 @@ local function reputation_world(o)
 		assert(id == 0 and WORDS["st_faction_" .. faction], "the engine stops the game for an unknown faction")
 		return G.goodwill[faction] or 0
 	end })
+	if o.no_relations then
+		rawset(_G, "relation_registry", false)
+		rawset(_G, "game_relations", false)
+	end
 	-- a dialog (talk, inventory, PDA) has the keys and the mouse: the exe tells it, and Anomaly's _g
 	_G.level = { top_input_receiver = not o.old_exe and function() return G.dialog end or nil }
 	rawset(_G, "Check_UI", function() return G.dialog end)
@@ -128,6 +132,61 @@ local function reputation_world(o)
 	if not o.no_messages then
 		ActorMenu.get_messages_menu = function() return E.messages end
 	end
+end
+
+-- the game's tasks: task_manager keeps a CGeneralTask for each; stage_complete in its definition is
+-- the stage where it can be handed in. news_manager tells the player, with a beep.
+local function task_world(o)
+	G.goals, G.people, G.news, G.sounds, G.tm = {}, { [0] = { character_name = function() return "Me" end } }, {}, {}, { task_info = {} }
+	local manager = { get_task_manager = function() return G.tm end, task_ini = {
+		r_float_ex = function(_, id, key)
+			assert(key == "stage_complete")
+			return G.goals[id]
+		end } }
+	rawset(_G, "task_manager", not o.no_tasks and manager or false)
+	rawset(_G, "news_manager", { send_task = function(actor, what, tsk)
+		assert(actor == db.actor)
+		G.news[#G.news + 1] = what .. " " .. tsk:get_id()
+		return true
+	end })
+	_G.alife_object = function(id)
+		if id == nil or id >= 65535 then printf("!ALIFE OBJECT ID IS %s!", tostring(id)) return end
+		return G.people[id]
+	end
+	_G.sound_object = setmetatable({ s2d = 2 }, { __call = function(_, name)
+		local f = io.open(H.ROOT .. "/sounds/" .. name:gsub("\\", "/") .. ".ogg", "rb")
+		assert(f, "File not found " .. name):close()
+		return { play = function(_, who, delay, how)
+			assert(who == db.actor and delay == 0 and how == 2)
+			G.sounds[#G.sounds + 1] = name
+		end }
+	end })
+	for id, t in pairs(o.tasks or {}) do G.give(id, t) end
+end
+
+-- t: title, goal (stage_complete), giver (a name), stage
+function G.give(id, t)
+	G.goals[id] = t.goal
+	local who
+	if t.giver then
+		who = #G.people + 1
+		G.people[who] = { character_name = function() return t.giver end }
+	end
+	G.tm.task_info[id] = { id = id, current_title = t.title or id, stage = t.stage or 0, task_giver_id = t.giver_id or who }
+end
+
+local function engine_task(id) return { get_id = function() return id end } end
+function G.stage(id, n) G.tm.task_info[id].stage = n end
+-- check_task, when the title or the text of a task has changed
+function G.updated(id) news_manager.send_task(db.actor, "updated", engine_task(id)) end
+-- bind_stalker_ext.actor_on_task_callback, and then task_manager.task_callback
+function G.complete(id)
+	news_manager.send_task(db.actor, "complete", engine_task(id))
+	G.tm.task_info[id] = nil
+end
+function G.fail(id)
+	news_manager.send_task(db.actor, "fail", engine_task(id))
+	G.tm.task_info[id] = nil
 end
 
 -- a message or a window in the message window, as it is on the screen
@@ -157,6 +216,8 @@ end
 
 -- o.rep, o.goodwill: the values at the start; o.no_messages: an exe without script
 -- access to the message window; o.old_exe: one that does not tell whether a dialog is open;
+-- o.no_relations: no reputation to read;
+-- o.tasks: id -> G.give's t, there when the save is loaded; o.no_tasks: no task manager;
 -- o.mcm: the options; o.no_gamma: Anomaly alone; o.text_mode: the panel as text; o.w, o.h: screen
 function G.boot(o)
 	o = o or {}
@@ -196,6 +257,7 @@ function G.boot(o)
 	end } or false)
 	G.new_level()
 	reputation_world(o)
+	task_world(o)
 	H.unload_all() -- the game loads the scripts anew with each save
 	E.boot({ mcm = o.mcm })
 	ui_bmc_health.on_game_start()

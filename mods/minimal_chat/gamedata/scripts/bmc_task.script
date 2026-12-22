@@ -1,0 +1,66 @@
+--[[
+	Minimal Chat - bmc_task
+	Which tasks are done. Most have a stage where they can be handed in (stage_complete in the task's
+	definition), the game's own sign that every objective is reached; the others are completed by the
+	game when they are. Only reads.
+--]]
+
+-- task -> { goal = its stage_complete, told = true when there is nothing more to tell }. The object,
+-- not its id: a task that is given again is another one.
+local seen = {}
+local completed = {}
+
+function present()
+	return task_manager and task_manager.get_task_manager and task_manager.task_ini and true or false
+end
+
+local function all_done(tsk, s)
+	return tsk.stage == s.goal
+end
+
+-- the name of who gave it, when it is somebody
+local function giver(tsk)
+	local id = tsk.task_giver_id
+	if type(id) ~= "number" or id <= 0 or id >= 65535 then
+		return nil
+	end
+	local ok, name = pcall(function() return alife_object(id):character_name() end)
+	name = ok and name and bmc_text.sender(game.translate_string(name)) or ""
+	return name ~= "" and name or nil
+end
+
+local function item(id, tsk, back)
+	return { id = id, name = bmc_text.sender(game.translate_string(tsk.current_title or "")), back = back }
+end
+
+-- the tasks that were done since the last look: { id, name, back = who to return to }. One that is
+-- done when it is seen for the first time (a save is loaded, it was given with everything in the
+-- bag) is not news.
+function look()
+	local out = completed
+	completed = {}
+	for id, tsk in pairs(task_manager.get_task_manager().task_info) do
+		local s = seen[tsk]
+		if not s then
+			s = { goal = task_manager.task_ini:r_float_ex(id, "stage_complete") }
+			s.told = all_done(tsk, s)
+			seen[tsk] = s
+		elseif not s.told and all_done(tsk, s) then
+			s.told = true
+			out[#out + 1] = item(id, tsk, giver(tsk))
+		end
+	end
+	return out
+end
+
+-- the game completes a task: true when that is news, not when it is handed in
+function complete(id)
+	local tsk = task_manager.get_task_manager().task_info[id]
+	local s = tsk and seen[tsk]
+	if not s or s.told or all_done(tsk, s) then
+		return false
+	end
+	s.told = true
+	completed[#completed + 1] = item(id, tsk)
+	return true
+end

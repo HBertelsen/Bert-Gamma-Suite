@@ -2,22 +2,30 @@
 
 # Minimal Chat
 
-Messages, health and reputation, quietly in the lower left corner.
+Messages, health, tasks and reputation, quietly in the lower left corner.
 
-**[Download 0.3.1](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.3.1/Bert_Minimal_Chat_0.3.1.zip)** (zip for Mod Organizer 2)
+**[Download 0.4.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/minimal_chat-v0.4.0/Bert_Minimal_Chat_0.4.0.zip)** (zip for Mod Organizer 2)
 
 - **Quiet messages.** Sender, time and text. No pictures, no colours.
 - **Quiet health.** Small bars under the chat. Gone when fully healed.
-- **Reputation bars.** See how far it is to the next step.
+- **Satisfying bars.** For finished tasks and changes in reputation.
 
 Needs G.A.M.M.A., or Anomaly 1.5.3 with modded exes. MCM optional. Install with Mod Organizer 2.
 
-![Messages, two reputation bars and the health bars in the lower left corner of the screen](img/mock_chat.png)
+![Messages, a finished task, a reputation bar and the health bars in the lower left corner of the screen](img/mock_chat.png)
 
 <details>
-<summary>Version history (0.3.1 – 2026-12-22 – only the parts that matter)</summary>
+<summary>Version history (0.4.0 – 2026-12-22 – finished tasks)</summary>
 
-**0.3.1 – 2026-12-22 – only the parts that matter** (current)
+**0.4.0 – 2026-12-22 – finished tasks** (current)
+
+- When all objectives of a task are done, a bar at the bottom of the chat fills, turns green and gets a
+  tick, with a sound. It tells who to return to.
+- Tasks that complete themselves get one too.
+- It takes the place of the game's own "Task updated" or "Task complete" message about the same.
+- MCM: the finished tasks and their sound, each on or off.
+
+**0.3.1 – 2026-12-22 – only the parts that matter**
 
 - The bars for the parts of the body stay hidden while all parts are whole, also when your health is
   not full. Hurt one, and they are there.

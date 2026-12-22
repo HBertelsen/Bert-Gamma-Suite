@@ -47,6 +47,12 @@ function T.values_that_make_no_sense_become_usable()
 	H.eq(o.y, 0)
 	mcm({ time = 1 })
 	H.eq(bmc_mcm.opts().time, true, "the exe wants a real boolean for Show")
+	for key, def in pairs(bmc_mcm.DEFAULTS) do
+		if type(def) == "boolean" then
+			mcm({ [key] = 1 })
+			H.eq(bmc_mcm.opts()[key], true, key)
+		end
+	end
 	mcm({ width = 5000 })
 	H.eq(bmc_mcm.opts().width, 450, "the widest")
 end

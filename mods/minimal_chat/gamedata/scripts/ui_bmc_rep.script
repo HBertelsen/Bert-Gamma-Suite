@@ -1,7 +1,8 @@
 --[[
-	Minimal Chat - the reputation bars at the bottom of the chat: when your reputation or a
-	faction's goodwill changes, a bar shows how far it is to the next step, with what was won in
-	green or lost in red. The chat moves up while they are there.
+	Minimal Chat - the bars at the bottom of the chat, which moves up while they are there.
+	Reputation: when yours or a faction's goodwill changes, how far it is to the next step, with what
+	was won in green or lost in red. Tasks: when all objectives are done the bar fills, turns green
+	and gets a tick, with a sound.
 
 	The game has no callback for these changes (the engine makes some of them itself), so the values
 	are read and compared. While a dialog is open nothing is read or shown: what was won in a talk
@@ -12,7 +13,11 @@ REFRESH = 100  -- ms between two looks at the values
 SHOW = 5000    -- ms a bar stays after the last change
 FADE = 250     -- ms to come and to go
 GROW = 600     -- ms for the change to grow out of the bar
+FILL, FULL = 250, 860 -- a finished task: ms until its bar starts to fill and is full (as the sound has it)
+GLINT, TICK = 540, 190 -- and from there: how long it shines, and until the tick is drawn
 ROWS = 4       -- at a time; the others come after them
+
+TICK_PX = 64   -- the size of its texture
 
 -- HUD units (1024 x 768)
 AIR = 7        -- over each row
@@ -22,6 +27,8 @@ WORD_GAP = 5
 GAIN = { 128, 176, 108 } -- r, g, b; the other colours are the chat's and the health line's
 
 HUD = nil
+
+SOUND = "bmc\\task_done"
 
 local function color(c, a)
 	return GetARGB(math.floor(a), c[1], c[2], c[3])
@@ -47,12 +54,25 @@ local function dialog_open()
 	return Check_UI()
 end
 
+-- what has been done since the last look waits in the queue; an error here leaves the reputation
+local look_at_tasks = bmc_chat.guard("finished tasks", function(w)
+	for _, item in ipairs(bmc_task.look()) do
+		table.insert(w.queue, item)
+	end
+end)
+
+local play = bmc_chat.guard("sound", function(w)
+	w.sound = w.sound or sound_object(SOUND)
+	w.sound:play(db.actor, 0, sound_object.s2d)
+end)
+
 class "UIBmcRep" (CUIScriptWnd)
 
 function UIBmcRep:__init() super()
 	self.last, self.next = time_global(), 0
 	self.rows, self.free = {}, {} -- in use, the oldest first; and not
-	self.watched = bmc_rep.watched()
+	self.watched = bmc_rep.present() and bmc_rep.watched() or {}
+	self.queue = {} -- finished tasks without a row yet
 	local xml = CScriptXmlInit()
 	xml:ParseFile("ui_bmc_health.xml")
 	self.box = xml:InitStatic("health", self)
@@ -63,6 +83,7 @@ function UIBmcRep:__init() super()
 		for _, k in ipairs({ "name", "delta", "goal" }) do
 			r[k] = xml:InitTextWnd("health:label", box)
 		end
+		r.tick = xml:InitStatic("health:tick", box)
 		box:Show(false)
 		self.free[i] = r
 	end
@@ -77,10 +98,15 @@ end
 function UIBmcRep:Options()
 	self.screen_w, self.screen_h = device().width, device().height
 	local o = bmc_mcm.opts()
-	if not (o.rep and self.on) then
-		self:Clear()
+	local rep, task = o.rep and bmc_rep.present(), o.task and bmc_task.present()
+	if not (rep and self.rep) then
+		self:ClearReputation()
 	end
-	self.on = o.rep
+	if not (task and self.task) then
+		self:ClearTasks()
+	end
+	self.rep, self.task, self.task_sound = rep, task, o.task_sound
+	self.on = rep or task
 	self.x, self.bottom = bmc_chat.corner(o)
 	self.width = o.width
 
@@ -93,43 +119,81 @@ function UIBmcRep:Options()
 			r.name:AdjustHeightToText()
 			r.goal:AdjustHeightToText()
 			self.line, self.small = r.name:GetHeight(), r.goal:GetHeight()
-			if r.item then
-				self:Words(r)
-			end
 		end
+	end
+	self.tick_w = self.line * (self.screen_h / 768) / (self.screen_w / 1024) -- square on the screen
+	for _, r in ipairs(self.rows) do
+		self:Words(r)
 	end
 	self.row_h = AIR + self.line + BAR_GAP + BAR_H
 	self:Layout()
 end
 
 -- no bars, and what has changed until now is old
-function UIBmcRep:Clear()
+function UIBmcRep:ClearReputation()
 	for i = #self.rows, 1, -1 do
-		self:Stop(i)
+		if self.rows[i].item.steps then
+			self:Stop(i)
+		end
 	end
 	for _, item in ipairs(self.watched) do
 		item.value = item.read()
 		item.from = item.value
 	end
-	raise_chat(0)
+end
+
+function UIBmcRep:ClearTasks()
+	for i = #self.rows, 1, -1 do
+		if not self.rows[i].item.steps then
+			self:Stop(i)
+		end
+	end
+	if bmc_task.present() then
+		look_at_tasks(self)
+	end
+	self.queue = {}
+end
+
+-- does the player see this task as done, now or in a moment?
+function UIBmcRep:Tells(id)
+	for _, r in ipairs(self.rows) do
+		if r.item.id == id then
+			return true
+		end
+	end
+	for _, item in ipairs(self.queue) do
+		if item.id == id then
+			return true
+		end
+	end
+	return false
 end
 
 -------------------------------------------------------------------------------
--- a row
+-- a row: of what is watched (it has steps), or of a finished task
 -------------------------------------------------------------------------------
 
 function UIBmcRep:Start(item)
 	local r = table.remove(self.free)
-	r.item, r.a, r.at = item, 0, item.from
-	item.row = r
+	r.item, r.a, r.t = item, 0, 0
+	r.delta:Show(item.steps ~= nil)
+	r.tick:Show(false)
 	table.insert(self.rows, r)
 	r.box:Show(true)
-	self:Change(r)
+	if item.steps then
+		item.row, r.at = r, item.from
+		self:Change(r)
+	else
+		r.left, r.moves = SHOW, FULL + GLINT
+		self:Words(r)
+	end
 end
 
 function UIBmcRep:Stop(i)
 	local r = table.remove(self.rows, i)
-	r.item.from, r.item.row = r.item.value, nil
+	if r.item.steps then
+		r.item.from, r.item.row = r.item.value, nil
+	end
 	r.item = nil
 	r.box:Show(false)
 	table.insert(self.free, r)
@@ -137,7 +201,7 @@ end
 
 -- a new value: the bar grows to it from where it is, and its time starts again
 function UIBmcRep:Change(r)
-	r.start, r.grow = r.at, 0
+	r.start, r.t, r.moves = r.at, 0, GROW
 	r.left = r.item.value ~= r.item.from and SHOW or 0
 	if r.left > 0 then
 		self:Words(r)
@@ -150,8 +214,28 @@ local function write(w, s)
 	return w:GetWidth()
 end
 
+-- the title, as much of it as leaves room for the tick, and who to return to if that has room too
+function UIBmcRep:TaskWords(r)
+	local room = self.width - WORD_GAP - self.tick_w
+	r.tick_x = WORD_GAP + write(r.name, bmc_text.shorten(r.item.name, function(s) return write(r.name, s) <= room end))
+	local used = r.tick_x + self.tick_w + WORD_GAP
+	local back = r.item.back
+	for _, s in ipairs(back and { string.format(game.translate_string("st_bmc_return"), back), back } or {}) do
+		r.goal_x = self.width - write(r.goal, s)
+		if r.goal_x >= used then
+			r.goal:Show(true)
+			return
+		end
+	end
+	r.goal_x = 0
+	r.goal:Show(false)
+end
+
 function UIBmcRep:Words(r)
 	local item = r.item
+	if not item.steps then
+		return self:TaskWords(r)
+	end
 	local goal
 	r.lo, r.hi, goal = bmc_rep.step(item.steps, item.value)
 	r.delta_x = write(r.name, item.name) + WORD_GAP
@@ -160,26 +244,59 @@ function UIBmcRep:Words(r)
 	r.goal:Show(r.goal_x >= used)
 end
 
+-- where v is on the way from lo to hi: 0 to 1
+local function share(v, lo, hi)
+	return math.max(0, math.min(1, (v - lo) / (hi - lo)))
+end
+
+local function soft(x) -- fast first, then slower
+	return 1 - (1 - x) ^ 3
+end
+
+local function draw_reputation(r, alpha, x, top)
+	local item = r.item
+	local low, high = share(math.min(item.from, r.at), r.lo, r.hi), share(math.max(item.from, r.at), r.lo, r.hi)
+	local change = item.value >= item.from and GAIN or ui_bmc_health.RED
+	ui_bmc_health.part_of(r, r.fill, 0, low)
+	ui_bmc_health.part_of(r, r.temp, low, high)
+	r.fill:SetTextureColor(color(ui_bmc_health.GREY, alpha))
+	r.temp:SetTextureColor(color(change, alpha))
+	place(r.delta, x + r.delta_x, top)
+	r.delta:SetTextColor(color(change, alpha))
+end
+
+-- the bar fills, turns green with a glint, and the tick is drawn from the left
+local function draw_task(r, alpha, x, top, w, h)
+	local full = r.t >= FULL
+	local glint = full and 1 - soft(share(r.t, FULL, FULL + GLINT)) or 0
+	ui_bmc_health.part_of(r, r.fill, 0, soft(share(r.t, FILL, FULL)))
+	ui_bmc_health.part_of(r, r.temp, 0, glint > 0 and 1 or 0)
+	r.fill:SetTextureColor(color(full and GAIN or ui_bmc_health.GREY, alpha))
+	r.temp:SetTextureColor(color(bmc_chat.SENDER, alpha * 0.75 * glint))
+	local drawn = soft(share(r.t, FULL, FULL + TICK))
+	r.tick:Show(drawn > 0)
+	if drawn > 0 then
+		place(r.tick, x + r.tick_x, top)
+		r.tick:SetWndSize(vector2():set(w * drawn, h))
+		r.tick:SetTextureRect(Frect():set(0, 0, TICK_PX * drawn, TICK_PX))
+		r.tick:SetTextureColor(color(GAIN, alpha))
+	end
+end
+
 -- the row stands on y; it is seen when the chat is halfway out of its way
 function UIBmcRep:DrawRow(r, y)
 	local alpha = 255 * math.max(0, 2 * r.a - 1)
-	local function share(v)
-		return math.max(0, math.min(1, (v - r.lo) / (r.hi - r.lo)))
-	end
-	local change = r.item.value >= r.item.from and GAIN or ui_bmc_health.RED
-	ui_bmc_health.place_bar(r, self.x, y - BAR_H, self.width, BAR_H)
-	ui_bmc_health.part_of(r, r.fill, 0, share(math.min(r.item.from, r.at)))
-	ui_bmc_health.part_of(r, r.temp, share(math.min(r.item.from, r.at)), share(math.max(r.item.from, r.at)))
-	r.back:SetTextureColor(color({ 0, 0, 0 }, alpha * 0.45))
-	r.fill:SetTextureColor(color(ui_bmc_health.GREY, alpha))
-	r.temp:SetTextureColor(color(change, alpha))
-
 	local top = y - BAR_H - BAR_GAP - self.line
+	ui_bmc_health.place_bar(r, self.x, y - BAR_H, self.width, BAR_H)
+	r.back:SetTextureColor(color({ 0, 0, 0 }, alpha * 0.45))
+	if r.item.steps then
+		draw_reputation(r, alpha, self.x, top)
+	else
+		draw_task(r, alpha, self.x, top, self.tick_w, self.line)
+	end
 	place(r.name, self.x, top)
-	place(r.delta, self.x + r.delta_x, top)
 	place(r.goal, self.x + r.goal_x, top + (self.line - self.small) * bmc_chat.FOOT)
 	r.name:SetTextColor(color(bmc_chat.SENDER, alpha))
-	r.delta:SetTextColor(color(change, alpha))
 	r.goal:SetTextColor(color(bmc_chat.CLOCK, alpha))
 end
 
@@ -211,7 +328,18 @@ function UIBmcRep:Look()
 	if not seen then
 		return
 	end
-	for _, item in ipairs(self.watched) do
+	if self.task then
+		look_at_tasks(self)
+		if #self.queue > 0 and #self.free > 0 then
+			while #self.queue > 0 and #self.free > 0 do
+				self:Start(table.remove(self.queue, 1))
+			end
+			if self.task_sound then
+				play(self)
+			end
+		end
+	end
+	for _, item in ipairs(self.rep and self.watched or {}) do
 		local v = item.read()
 		if v ~= item.value then
 			item.value = v
@@ -231,11 +359,12 @@ function UIBmcRep:Step(ms)
 		local r = self.rows[i]
 		r.left = r.left - ms
 		local a = r.left > 0 and math.min(1, r.a + ms / FADE) or math.max(0, r.a - ms / FADE)
-		local grow = math.min(1, r.grow + ms / GROW)
-		if a ~= r.a or grow ~= r.grow then
+		if a ~= r.a or r.t < r.moves then
 			moved = true
-			r.a, r.grow = a, grow
-			r.at = r.start + (r.item.value - r.start) * grow
+			r.a, r.t = a, r.t + ms
+			if r.item.steps then
+				r.at = r.start + (r.item.value - r.start) * math.min(1, r.t / GROW)
+			end
 			if a == 0 then
 				self:Stop(i)
 			end
@@ -259,7 +388,7 @@ local function frame(w)
 	end
 end
 
-local update = bmc_chat.guard("reputation bars", function(w)
+local update = bmc_chat.guard("bars in the chat", function(w)
 	if not w.on then
 		return
 	end
@@ -279,11 +408,43 @@ function UIBmcRep:Update()
 end
 
 -------------------------------------------------------------------------------
+-- the game's own message about it ("Task updated", "Task complete"), with a beep in the middle of
+-- the sound: not when a row tells the same
+-------------------------------------------------------------------------------
+
+local told
+local tell = bmc_chat.guard("task messages", function(what, tsk)
+	local w = HUD
+	if not (w and w.on and w.task) then
+		return
+	end
+	if what == "complete" then
+		told = bmc_task.complete(tsk:get_id()) and w.seen
+	elseif what == "updated" then
+		told = w:Tells(tsk:get_id())
+	end
+end)
+
+local function listen()
+	local send = news_manager and news_manager.send_task
+	if not send then
+		return
+	end
+	news_manager.send_task = function(actor, what, tsk, ...)
+		told = false
+		tell(what, tsk)
+		if not told then
+			return send(actor, what, tsk, ...)
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
 -- lifecycle
 -------------------------------------------------------------------------------
 
 function activate()
-	if not HUD and bmc_rep.present() then
+	if not HUD and ActorMenu and ActorMenu.get_messages_menu and (bmc_rep.present() or bmc_task.present()) then
 		HUD = UIBmcRep()
 		get_hud():AddDialogToRender(HUD)
 	end
@@ -306,7 +467,8 @@ end
 
 function on_game_start()
 	local g = bmc_chat.guard
-	RegisterScriptCallback("actor_on_first_update", g("reputation bars start", activate))
-	RegisterScriptCallback("actor_on_net_destroy", g("reputation bars stop", deactivate))
-	RegisterScriptCallback("on_option_change", g("reputation bars options", options_changed))
+	g("task messages", listen)()
+	RegisterScriptCallback("actor_on_first_update", g("bars in the chat start", activate))
+	RegisterScriptCallback("actor_on_net_destroy", g("bars in the chat stop", deactivate))
+	RegisterScriptCallback("on_option_change", g("bars in the chat options", options_changed))
 end

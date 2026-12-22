@@ -43,10 +43,9 @@ function step(steps, v)
 	return steps[i].from, next and next.from or steps.last, (next or steps[i]).name
 end
 
--- can the values be read, and can the chat make room for the bars?
+-- can the values be read?
 function present()
-	return relation_registry and game_relations and game_relations.factions_table
-		and ActorMenu and ActorMenu.get_messages_menu and true or false
+	return relation_registry and game_relations and game_relations.factions_table and true or false
 end
 
 -- everything that is watched, in the order it is shown
