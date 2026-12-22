@@ -243,6 +243,7 @@ function T.test_garbled_file_falls_back_to_bak()
 	-- the game crashed while writing: half a file
 	local path = B().run_file(m.bip_run)
 	E.write(path, "invictus_pra")
+	E.crash()
 	local t = B().read_run(m.bip_run)
 	H.eq(t.deaths, 1, "the previous version")
 	-- the death in the half-written file is lost, so this load is a quickload

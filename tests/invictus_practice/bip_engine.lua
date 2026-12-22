@@ -20,6 +20,10 @@ function E.install(opts)
 	E.opts = opts or {}
 	E.dir = H.fresh_dir("bip")
 	E.changing = false
+	E.alive = true
+	E.in_game = false
+	E.time_ms = 50000
+	_G.time_global = function() return E.time_ms end
 	_G.RegisterScriptCallback = function(name, fn) reg(name, fn, false) end
 	_G.RegisterScriptCallbackPost = (not E.opts.no_post) and function(name, fn) reg(name, fn, true) end or nil
 	_G.UnregisterScriptCallback = function() end
@@ -34,7 +38,10 @@ function E.install(opts)
 		return { update_path = function(_, root, f) assert(root == "$app_data_root$") return E.dir .. f end }
 	end
 	E.name = "Mitya Korol"
-	_G.db = { actor = { character_name = function() return E.name end } }
+	_G.db = { actor = {
+		character_name = function() return E.name end,
+		alive = function() return E.alive end,
+	} }
 	E.new_session()
 end
 
@@ -47,9 +54,34 @@ end
 
 function E.fire(name, ...) SendScriptCallback(name, ...) end
 
-function E.new_game()
-	E.new_session()
+-- the level is left: a load, a level change, quit to the menu
+function E.leave()
+	if E.in_game then E.fire("actor_on_net_destroy", {}) end
+	E.in_game = false
+end
+
+-- the game is gone without leaving the level
+function E.crash() E.in_game = false end
+
+local function enter()
+	E.in_game, E.alive = true, true
+	E.time_ms = E.time_ms + 7000 -- the loading screen
 	E.fire("actor_on_first_update", {}, 0)
+	E.fire("actor_on_update", {}, 0)
+end
+
+function E.new_game()
+	E.leave()
+	E.new_session()
+	enter()
+end
+
+-- time passes in the game, in frames of 100 ms
+function E.play(ms)
+	for _ = 1, ms / 100 do
+		E.time_ms = E.time_ms + 100
+		E.fire("actor_on_update", {}, 100)
+	end
 end
 
 function E.save()
@@ -59,14 +91,16 @@ function E.save()
 end
 
 function E.load(m)
+	E.leave()
 	E.new_session()
 	E.fire("load_state", copy(m))
-	E.fire("actor_on_first_update", {}, 0)
+	enter()
 end
 
 function E.die()
 	local flags = { ret_value = true }
 	E.fire("actor_on_before_death", 0, flags)
+	E.alive = flags.ret_value ~= true
 	return flags
 end
 
