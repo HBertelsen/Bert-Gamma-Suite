@@ -101,6 +101,20 @@ local function add_tab()
 	TAB = pda_dynamic_tabs.register("st_bip_pda_tab", get_ui)
 end
 
+-- The level is left. On a load of the same level the engine keeps its PDA, which may still point
+-- at the page, while Lua starts over and frees it: the PDA would then use a freed window and the
+-- game crashes, which no pcall catches. So the PDA lets go of the page here.
+local function let_go()
+	if not (TAB and get_hud()) then
+		return
+	end
+	local pda = ActorMenu.get_pda_menu()
+	if pda:GetActiveSection() == TAB then
+		pda:SetActiveDialog(nil)
+	end
+end
+
 function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", bip_invictus_practice.guard("PDA tab", add_tab))
+	RegisterScriptCallback("actor_on_net_destroy", bip_invictus_practice.guard("PDA page", let_go))
 end

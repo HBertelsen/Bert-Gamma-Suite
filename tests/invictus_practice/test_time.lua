@@ -78,6 +78,16 @@ function T.test_pause_and_hitches_do_not_count()
 	times_are(7000, 7000, "and the clock goes on")
 end
 
+function T.test_the_loading_screen_does_not_count()
+	E.new_game()
+	times_are(0, 0, "a new game")
+	local m = E.save()
+	for _ = 1, 3 do E.load(m) end
+	times_are(0, 0, "three loads")
+	E.play(1000)
+	times_are(1000, 1000, "and then it counts")
+end
+
 function T.test_level_change_loses_nothing()
 	E.new_game()
 	E.play(12000)

@@ -31,7 +31,7 @@
 		<text>Show the run timer</text>
 	</string>
 	<string id="ui_mcm_invictus_practice_timer_desc">
-		<text>Your play time in this run. It counts only while you play: not menus, pause or loading. The hours go on past 24. Hidden whenever the HUD is.</text>
+		<text>Your play time in this run. It stands still in the main menu, on pause and while loading. The hours go on past 24. Hidden whenever the HUD is.</text>
 	</string>
 	<string id="ui_mcm_invictus_practice_timer_key">
 		<text>Hide or show the timer</text>

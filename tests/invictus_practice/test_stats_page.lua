@@ -83,6 +83,38 @@ function T.test_text_is_set_only_when_it_changes()
 	H.eq(page.rows[4].value.sets, 1, "deaths")
 end
 
+-- the engine's PDA outlives a load on the same level and points at the page Lua freed
+function T.test_loads_after_the_page_was_used()
+	E.new_game()
+	local m = E.save()
+	E.open_tab()
+	E.close_pda()
+	for i = 1, 4 do
+		E.load(m)
+		H.eq(#E.tabs, 1, "load " .. i)
+	end
+	H.eq(E.crashed, nil)
+	E.pda:open()
+	values_are(E.pda.active, "0:00:00", "0:00:00", "0:00:00", "0", "4")
+	H.ok(not H.log_contains("!BIP "), "nothing went wrong")
+end
+
+function T.test_another_tab_is_left_alone()
+	E.new_game()
+	E.pda:open("eptTasks")
+	local other = E.pda.active
+	E.fire("actor_on_net_destroy", {})
+	H.eq(E.pda.active, other)
+end
+
+function T.test_leaving_without_a_game_ui()
+	E.new_game()
+	E.open_tab()
+	E.in_game = false -- the engine's UI is gone before the actor
+	E.fire("actor_on_net_destroy", {})
+	H.eq(E.crashed, nil)
+end
+
 function T.test_without_dynamic_tabs()
 	for _, tabs in ipairs({ false, {} }) do
 		E.install()

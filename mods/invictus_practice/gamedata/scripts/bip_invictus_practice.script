@@ -282,7 +282,8 @@ function load_state(m_data)
 	LOADED = { run = m_data.bip_run, time_ms = m_data.bip_time_ms, transit = m_data.bip_transit }
 end
 
--- every frame: the game's clock stands still while the game is paused or in the main menu
+-- every frame: the game's clock stands still while the game is paused or in the main menu, but
+-- not in the last frames of the loading screen (precache_frame counts them down)
 function on_update()
 	if not CUR then
 		return
@@ -290,7 +291,7 @@ function on_update()
 	local t = time_global()
 	local dt = t - (LAST_T or t)
 	LAST_T = t
-	if dt <= 0 or dt > MAX_FRAME then
+	if dt <= 0 or dt > MAX_FRAME or device().precache_frame > 0 then
 		return
 	end
 	if CUR.died and not (db.actor and db.actor:alive()) then

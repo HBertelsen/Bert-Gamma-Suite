@@ -23,6 +23,10 @@ function E.install(opts)
 	E.alive = true
 	E.in_game = false
 	E.time_ms = 50000
+	E.precache = 0
+	E.crashed = nil
+	E.pda = E.new_pda()
+	_G.device = function() return { precache_frame = E.precache } end
 	_G.time_global = function() return E.time_ms end
 	_G.RegisterScriptCallback = function(name, fn) reg(name, fn, false) end
 	_G.RegisterScriptCallbackPost = (not E.opts.no_post) and function(name, fn) reg(name, fn, true) end or nil
@@ -51,7 +55,8 @@ function E.new_session()
 	H.unload_all()
 	E.normal, E.post = {}, {}
 	E.hud = {}
-	E.tabs, E.page = {}, nil
+	E.tabs = {}
+	E.pda.lua_closed()
 	bip_invictus_practice.on_game_start()
 	ui_bip_stats.on_game_start()
 	ui_bip_timer.on_game_start()
@@ -61,6 +66,7 @@ function E.fire(name, ...) SendScriptCallback(name, ...) end
 
 -- the level is left: a load, a level change, quit to the menu
 function E.leave()
+	if E.pda.shown then E.close_pda() end
 	if E.in_game then E.fire("actor_on_net_destroy", {}) end
 	E.in_game = false
 end
@@ -71,8 +77,16 @@ function E.crash() E.in_game = false end
 local function enter()
 	E.in_game, E.alive = true, true
 	E.time_ms = E.time_ms + 7000 -- the loading screen
+	-- its last frames (Device.dwPrecacheFrame): the actor is there and updates already
+	E.precache = 4
 	E.fire("actor_on_first_update", {}, 0)
+	while E.precache > 0 do
+		E.time_ms = E.time_ms + 400
+		E.fire("actor_on_update", {}, 400)
+		E.precache = E.precache - 1
+	end
 	E.fire("actor_on_update", {}, 0)
+	assert(not E.crashed, E.crashed)
 end
 
 function E.new_game()
@@ -89,7 +103,7 @@ function E.play(ms, frame)
 		E.time_ms = E.time_ms + frame
 		E.fire("actor_on_update", {}, frame)
 		for w in pairs(E.hud) do w:Update() end
-		if E.page then E.page:Update() end
+		if E.pda.shown then E.pda.active:Update() end
 	end
 end
 
@@ -203,6 +217,7 @@ function E.install_ui()
 		_G[f] = function() return f end
 	end
 	_G.get_hud = function()
+		if not E.in_game then return nil end
 		return {
 			AddDialogToRender = function(_, w) E.hud[w] = true end,
 			RemoveDialogToRender = function(_, w) E.hud[w] = nil end,
@@ -212,22 +227,67 @@ function E.install_ui()
 	-- the engine has a PDA only once the level is entered; asking for it earlier crashes the game
 	rawset(_G, "pda_dynamic_tabs", {
 		register = function(caption, get_ui)
-			if not E.in_game then error("the PDA was asked for before it exists (a crash in the game)") end
+			local pda = ActorMenu.get_pda_menu()
 			table.insert(E.tabs, { caption = caption, get_ui = get_ui })
+			pda:RebuildTabs()
 			return "ept_dynamic_" .. #E.tabs
+		end,
+	})
+	rawset(_G, "ActorMenu", {
+		get_pda_menu = function()
+			if not E.in_game then E.crash_to_desktop("the PDA was asked for before it exists") end
+			return E.pda
 		end,
 	})
 	E.mcm = nil
 	rawset(_G, "ui_mcm", nil)
 end
 
--- the player opens the addon's tab in the PDA; E.close_pda closes it
-function E.open_tab()
-	E.page = E.tabs[1].get_ui()
-	return E.page
+-- what no pcall in the game catches; the next E.load or E.new_game fails with it
+function E.crash_to_desktop(why)
+	E.crashed = E.crashed or ("crash to desktop: " .. why)
+	error(E.crashed)
 end
 
-function E.close_pda() E.page = nil end
+-- The engine's PDA (xray-monolith, UIPdaWnd.cpp). It outlives a load on the same level while
+-- Lua starts over, remembers the tab, and keeps a pointer to the page it last asked for.
+function E.new_pda()
+	local tasks = { Show = function() end, Update = function() end }
+	local pda = { section = "eptTasks", active = nil, shown = false }
+	function pda.lua_closed()
+		if pda.active and pda.active ~= tasks then pda.freed = pda.active end
+	end
+	function pda:SetActiveSubdialog(section)
+		if self.active and self.active == self.freed then
+			E.crash_to_desktop("the PDA used a page that Lua has freed")
+		end
+		local tab = E.tabs[tonumber(section:match("^ept_dynamic_(%d+)$"))]
+		self.active = tab and tab.get_ui() or tasks
+		self.section = section
+	end
+	function pda:RebuildTabs()
+		if self.section:find("^ept_dynamic_") then self:SetActiveSubdialog(self.section) end
+	end
+	function pda:GetActiveSection() return self.section end
+	function pda:SetActiveDialog(w) self.active = w end
+	function pda:open(section)
+		self.shown = true
+		self:SetActiveSubdialog(section or self.section)
+	end
+	function pda:close()
+		if self.active then self.active = tasks end
+		self.shown = false
+	end
+	return pda
+end
+
+-- the player opens the addon's tab in the PDA; E.close_pda closes it
+function E.open_tab()
+	E.pda:open("ept_dynamic_1")
+	return E.pda.active
+end
+
+function E.close_pda() E.pda:close() end
 
 -- MCM with these values under invictus_practice/ (a missing one reads as nil)
 function E.install_mcm(values)
