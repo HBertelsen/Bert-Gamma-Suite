@@ -9,7 +9,9 @@ local GREY, AMBER, RED = "255,190,190,185", "255,222,170,84", "255,214,84,66"
 
 local function hud() return ui_bmc_health.HUD end
 local function cell(key) return hud().cells[key] end
-local function line_shown() return E.visible(cell("head").label) end
+local function line_shown() return E.visible(cell("head").back) end
+local function ammo_y() return G.states.m_ui_weapon_cur_ammo.pos.y end
+local function right(w) return w.pos.x + w.w end
 local function hurt(part, to)
 	G.body.health[part or "torso"] = to or 7
 	G.play(200)
@@ -28,25 +30,59 @@ function T.gammas_panel_is_never_seen()
 	H.eq(next(G.seen), nil, "made anew by its key")
 end
 
-function T.every_part_in_one_line_under_the_chat()
+function T.health_and_stamina_left_and_the_parts_right()
 	G.boot()
 	hurt()
 	local msg = E.receive("Wolf", "Hi")
-	local names, x, y = {}, 0, cell("head").label.pos.y
-	for _, key in ipairs(ui_bmc_health.CELLS) do
-		local c = cell(key)
-		names[#names + 1] = c.label.text
-		H.ok(E.visible(c.label), key)
-		H.eq(c.label.pos.y, y, "one line")
-		H.ok(c.label.pos.x >= x, key .. " does not touch the one before")
-		x = c.label.pos.x + c.label.w
-		H.ok(c.back.pos.y >= y + c.label.h, "the bar is under its name")
-		H.eq(c.back.pos.x, c.label.pos.x)
+	local health, stamina = hud().health.back, hud().stamina.back
+	H.ok(health.pos.y > msg.bottom, "under the chat")
+	H.eq(health.pos.x, 15, "at the chat's edge")
+	H.eq(stamina.pos.x, 15)
+	H.eq(stamina.w, health.w)
+	H.ok(stamina.pos.y >= health.pos.y + health.h, "stamina under health")
+	H.ok(stamina.h < health.h, "and thinner")
+	local x = right(health)
+	for _, key in ipairs(bmc_health.PARTS) do
+		local b = cell(key).back
+		H.eq(b.pos.y, health.pos.y, "on the same line")
+		H.ok(b.pos.x > x, key .. " after the one before")
+		H.ok(b.w < health.w / 2, "small")
+		x = right(b)
 	end
-	H.eq(table.concat(names, " "), "Health Head Torso L arm R arm L leg R leg")
-	H.ok(y > msg.bottom, "under the chat")
-	H.ok(cell("head").back.pos.y + cell("head").back.h < 768)
-	H.eq(cell("head").label.font, "letterica16")
+	near(x, 15 + 270, "ends where the chat does")
+	H.eq(#H.log, 0)
+end
+
+function T.a_part_has_its_name_under_it_when_it_is_hurt()
+	G.boot()
+	hurt("torso", 7)
+	H.eq(E.visible(cell("torso").label), true)
+	H.eq(E.visible(cell("head").label), false, "nothing wrong with it")
+	for part in pairs(G.body.health) do G.body.health[part] = 2 end
+	G.play(200)
+	local names, x = {}, 0
+	for _, key in ipairs(bmc_health.PARTS) do
+		local c = cell(key)
+		H.eq(E.visible(c.label), true, key)
+		H.eq(c.label.font, "letterica16")
+		H.eq(c.label.pos.x, c.back.pos.x)
+		H.ok(c.label.pos.y >= c.back.pos.y + c.back.h and c.label.pos.y + c.label.h <= 768)
+		H.ok(c.label.pos.x > x, key .. " does not touch the name before")
+		names[#names + 1], x = c.label.text, right(c.label)
+	end
+	H.eq(table.concat(names, " "), "Head Torso L arm R arm L leg R leg")
+	hurt("torso", 11)
+	H.eq(E.visible(cell("torso").label), false, "healed")
+end
+
+function T.as_wide_as_the_chat_but_never_too_small()
+	for _, width in ipairs({ 200, 270, 450 }) do
+		G.boot({ mcm = { width = width } })
+		hurt()
+		local health, last = hud().health.back, cell("rightleg").back
+		H.ok(health.w >= 60, "room for the health bar: " .. health.w)
+		if width >= 270 then near(right(last), 15 + width) end
+	end
 end
 
 function T.bars_are_as_long_as_the_part_is_whole()
@@ -59,19 +95,20 @@ function T.bars_are_as_long_as_the_part_is_whole()
 	H.eq(E.visible(cell("leftleg").fill), false, "nothing left")
 	db.actor.health = 0.4
 	G.play(200)
-	near(cell("health").fill.w, cell("health").back.w * 0.4)
+	near(hud().health.fill.w, hud().health.back.w * 0.4)
+	H.eq(hud().health.fill.color, AMBER)
 end
 
 function T.colour_tells_how_bad_it_is()
 	G.boot()
 	hurt("torso", 7)
 	hurt("leftleg", 1)
-	H.eq(cell("head").label.color, GREY)
+	H.eq(cell("head").fill.color, GREY)
 	H.eq(cell("torso").label.color, AMBER)
 	H.eq(cell("torso").fill.color, AMBER)
 	H.eq(cell("leftleg").label.color, RED)
 	hurt("leftleg", 5)
-	H.eq(cell("leftleg").label.color, GREY, "healed")
+	H.eq(cell("leftleg").fill.color, GREY, "healed")
 end
 
 function T.health_that_wears_off_is_the_green_part()
@@ -83,6 +120,8 @@ function T.health_that_wears_off_is_the_green_part()
 	near(c.temp.w, c.back.w * 3 / 11)
 	near(c.temp.pos.x, c.fill.pos.x + c.fill.w)
 	H.ok(E.visible(c.temp))
+	hurt("torso", 11)
+	H.eq(E.visible(c.label), true, "full, but not for long")
 end
 
 function T.hovering_a_medicine_shows_what_it_heals()
@@ -156,8 +195,7 @@ function T.radiation_and_psi_only_when_there_is_any()
 	H.eq(hud().rad.color, AMBER, "a third of G.A.M.M.A.'s scale")
 	H.eq(hud().psi.text, "Psi 20%")
 	H.eq(hud().psi.color, RED)
-	local last = cell("rightleg").label
-	H.ok(hud().rad.pos.x > last.pos.x + last.w)
+	H.ok(hud().rad.pos.x > right(cell("rightleg").back))
 	H.ok(hud().psi.pos.x > hud().rad.pos.x + hud().rad.w)
 	db.actor.radiation = 0
 	G.play(200)
@@ -172,32 +210,29 @@ function T.no_psi_before_the_game_has_set_it()
 	H.eq(line_shown(), false, "whatever is in there right after a load")
 end
 
-function T.stamina_line_only_when_not_full()
+function T.stamina_alone_when_healed_and_only_when_used()
 	G.boot()
 	G.play(4000)
-	H.eq(E.visible(hud().stamina), false)
+	H.eq(E.visible(hud().stamina.back), false)
 	db.actor.power = 0.5
 	G.play(200)
-	H.eq(E.visible(hud().stamina), true, "also when healed")
+	H.eq(E.visible(hud().stamina.fill), true)
 	H.eq(line_shown(), false)
-	local last = cell("rightleg").back
-	near(hud().stamina.pos.x, 15)
-	near(hud().stamina.w, (last.pos.x + last.w - 15) / 2, "half of the line")
-	H.ok(hud().stamina.pos.y + hud().stamina.h <= 768)
+	H.eq(E.visible(hud().health.back), false)
+	near(hud().stamina.fill.w, hud().stamina.back.w / 2)
 	db.actor.power = 0.99
 	G.play(200)
-	H.eq(E.visible(hud().stamina), false)
+	H.eq(E.visible(hud().stamina.back), false)
+	hurt()
+	H.eq(E.visible(hud().stamina.back), true, "full, but the rest is there")
 end
 
-function T.fire_mode_and_ammo_first_in_the_line()
+function T.fire_mode_and_ammo_are_off_the_screen()
 	G.boot()
-	hurt()
-	local mode, ammo, first = G.states.m_fire_mode, G.states.m_ui_weapon_cur_ammo, cell("health").label
-	H.eq(mode.pos.y, first.pos.y)
-	H.eq(ammo.pos.y, first.pos.y)
-	near(mode.pos.x + 12 - #"A" * 4 / 2, 16, "at the chat's edge; both are centred in 24 units")
-	H.ok(mode.pos.x + 12 + 2 < ammo.pos.x + 12 - #"200" * 4 / 2)
-	H.ok(ammo.pos.x + 12 + #"200" * 4 / 2 < first.pos.x, "the game shows only what is in the magazine")
+	G.play(4000)
+	H.ok(ammo_y() > 768, "also when healed")
+	H.ok(G.states.m_fire_mode.pos.y > 768)
+	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
 end
 
 function T.switched_off_gives_gammas_panel_back()
@@ -209,11 +244,10 @@ function T.switched_off_gives_gammas_panel_back()
 	H.eq(G.states.m_ui_psy_bar_show, true)
 	H.eq(G.states.m_back.shown, true)
 	H.eq(G.rad.shown, true)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.y, 725)
-	H.eq(G.states.m_fire_mode.pos.x, 14)
+	H.eq(ammo_y(), 725)
+	H.eq(G.states.m_fire_mode.pos.y, 725)
 	H.eq(line_shown(), false)
-	H.eq(E.visible(hud().stamina), false)
+	H.eq(E.visible(hud().stamina.back), false)
 	G.options({ health = true })
 	G.play(200)
 	H.eq(line_shown(), true, "and on again")
@@ -223,21 +257,22 @@ end
 function T.follows_the_chat_and_stays_on_screen()
 	G.boot({ mcm = { x = 40, y = -100 } })
 	hurt()
-	local x, y = cell("health").label.pos.x, cell("health").label.pos.y
+	local health = hud().health.back
+	local x, y = health.pos.x, health.pos.y
 	local bottom = E.receive("Wolf", "Hi").bottom
 	H.eq(bottom, 618)
-	H.ok(y > bottom and y < bottom + 12)
+	H.ok(y > bottom and y < bottom + 15)
 	G.options({ x = 0, y = 0 })
 	G.play(200)
-	H.eq(cell("health").label.pos.x, x - 40)
-	H.eq(cell("health").label.pos.y, y + 100)
+	H.eq(health.pos.x, x - 40)
+	H.eq(health.pos.y, y + 100)
 	G.options({ x = 750, y = 50 })
 	db.actor.radiation, G.psy, db.actor.power = 1, 0.55, 0.5
 	G.play(4000)
 	H.eq(hud().psi.text, "Psi 55%")
 	H.ok(hud().psi.pos.x + hud().psi.w <= 1024, "right edge")
-	H.ok(hud().stamina.pos.y + hud().stamina.h <= 768, "bottom")
-	H.ok(E.receive("Wolf", "Hi").bottom < cell("health").label.pos.y, "the chat is still above it")
+	H.ok(cell("torso").label.pos.y + cell("torso").label.h <= 768, "bottom")
+	H.ok(E.receive("Wolf", "Hi").bottom < health.pos.y, "the chat is still above it")
 end
 
 function T.other_screen_shapes()
@@ -252,18 +287,16 @@ end
 function T.another_resolution_in_the_middle_of_a_level()
 	G.boot()
 	hurt()
-	local x = G.states.m_ui_weapon_cur_ammo.pos.x
-	H.ok(x ~= 64)
 	G.resolution(1680, 1050)
 	G.play(200)
 	G.press_h()
 	G.play(200)
 	H.eq(G.statics.body_health_system.shown, false)
 	H.eq(G.states.m_ui_psy_bar_show, false)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, x, "the new window too")
+	H.ok(ammo_y() > 768, "the new window too")
 	G.options({ health = false })
 	H.eq(G.statics.body_health_system.shown, true)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
+	H.eq(ammo_y(), 725)
 end
 
 function T.ammo_hidden_by_another_addon_stays_hidden()
@@ -271,28 +304,19 @@ function T.ammo_hidden_by_another_addon_stays_hidden()
 	local ammo = G.states.m_ui_weapon_cur_ammo
 	G.ammo_check(true)
 	hurt()
-	H.eq(ammo.pos.x, -64, "hidden before we came")
 	G.ammo_check(false)
 	G.play(200)
-	local x = ammo.pos.x
-	H.ok(x > 0 and x ~= 64, "shown again: in the line")
-	G.ammo_check(true)
-	G.play(200)
-	H.ok(ammo.pos.x < 0, "hidden while in the line")
-	G.ammo_check(false)
-	G.play(200)
-	H.eq(ammo.pos.x, x)
+	H.ok(ammo.pos.y > 768, "shown by it, but not by us")
 	G.ammo_check(true)
 	G.options({ health = false })
-	H.eq(ammo.pos.x, -64)
-	G.ammo_check(false)
-	H.eq(ammo.pos.x, 64, "its own place is not lost")
+	H.eq(ammo.pos.x, -64, "its business")
+	H.eq(ammo.pos.y, 725)
 end
 
 function T.nothing_without_gammas_panel()
 	G.boot({ no_gamma = true })
 	G.play(1000)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
+	H.eq(ammo_y(), 725)
 	H.eq(G.states.m_ui_psy_bar_show, true)
 	H.ok(not hud() or not line_shown())
 	H.eq(#H.log, 0)
@@ -302,7 +326,7 @@ function T.the_panel_as_text_is_left_alone()
 	G.boot({ text_mode = true })
 	hurt()
 	H.ok(not hud() or not line_shown())
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
+	H.eq(ammo_y(), 725)
 	H.eq(G.statics.body_health_system.shown, true)
 end
 
@@ -337,7 +361,7 @@ function T.hidden_with_the_games_hud()
 	G.hud_draw = false
 	G.play(200)
 	H.eq(line_shown(), false)
-	H.eq(E.visible(hud().stamina), false)
+	H.eq(E.visible(hud().stamina.back), false)
 end
 
 function T.an_error_gives_gammas_panel_back()
@@ -347,14 +371,14 @@ function T.an_error_gives_gammas_panel_back()
 	H.eq(#H.log, 1, "logged once")
 	H.ok(H.log_contains("!BMC"))
 	H.eq(G.statics.body_health_system.shown, true)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
+	H.eq(ammo_y(), 725)
 	H.eq(line_shown(), false)
 end
 
 function T.a_new_level_gets_a_new_line()
 	G.boot()
 	hurt()
-	local old, x = hud(), G.states.m_ui_weapon_cur_ammo.pos.x
+	local old = hud()
 	G.leave_level()
 	H.eq(hud(), nil)
 	H.eq(G.rendered[old], nil)
@@ -362,9 +386,9 @@ function T.a_new_level_gets_a_new_line()
 	G.play(200)
 	H.ok(hud() and hud() ~= old)
 	H.eq(line_shown(), true)
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, x, "the level's new windows")
+	H.ok(ammo_y() > 768, "the level's new windows")
 	G.options({ health = false })
-	H.eq(G.states.m_ui_weapon_cur_ammo.pos.x, 64)
+	H.eq(ammo_y(), 725)
 end
 
 return T

@@ -275,12 +275,10 @@ function bmcCorner(w, h, k, o) {
 		`<div style="color:rgb(${m.colors[0]})">${esc(m.sender)}<span style="font-size:${size * 0.83}px;margin-left:${BMC.gap * kx}px;color:rgb(${m.colors[1]})">${esc(m.clock)}</span></div><div style="color:rgb(${m.colors[2]})">${esc(m.text)}</div>`)).join('');
 	const small = (p, inner, color, extra = '') => text(p.x, p.y, 200, inner, `font-size:${16 * k}px;color:${color};white-space:nowrap;${extra}`);
 	const rect = (left, top, width, height, color) => `<div style="position:absolute;left:${left * kx}px;top:${y(top)}px;width:${width * kx}px;height:${height * ky}px;background:${color}"></div>`;
-	const mid = (p, s) => small({ x: p.x + p.w / 2 - 100, y: p.y }, s, 'rgba(220,220,220,.67)', 'text-align:center');
-	const s = BMC.stamina, back = 'rgba(0,0,0,.45)';
-	const hud = mid(BMC.mode, 'A') + mid(BMC.ammo, '30')
-		+ BMC.cells.map((c) => small(c, esc(c.text), `rgb(${c.color})`) + rect(c.bar.x, c.bar.y, c.bar.w, c.bar.h, back) + rect(c.bar.x, c.bar.y, c.fill, c.bar.h, `rgb(${c.color})`)).join('')
-		+ (o.rad === false ? '' : small(BMC.rad, esc(BMC.rad.text), `rgb(${BMC.rad.color})`))
-		+ rect(s.x, s.y, s.full, s.h, back) + rect(s.x, s.y, s.w, s.h, `rgb(${s.color})`);
+	const bar = (b) => rect(b.x, b.y, b.w, b.h, 'rgba(0,0,0,.45)') + rect(b.x, b.y, b.fill, b.h, `rgb(${b.color})`);
+	const hud = bar(BMC.health) + bar(BMC.stamina)
+		+ BMC.parts.map((p) => bar(p.bar) + (p.name.shown ? small(p.name, esc(p.name.text), `rgb(${p.name.color})`) : '')).join('')
+		+ (o.rad === false ? '' : small(BMC.rad, esc(BMC.rad.text), `rgb(${BMC.rad.color})`));
 	// this corner of the screen looks at the ground: the scene is moved up until the horizon is near the top
 	const up = 0.8 * h;
 	return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><div style="position:absolute;left:0;top:${-up}px">${llpScene(w, h + up, '', o)}</div>${chat}${hud}</div>`;

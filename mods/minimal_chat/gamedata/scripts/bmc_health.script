@@ -111,55 +111,35 @@ local function radiation_bar()
 	return ui_sidhud_mcm and ui_sidhud_mcm.HUD
 end
 
--- fire mode and ammo: where the game had them and where we put them, both { x, y }. A window that
--- is not where we left it is a new one (a new level, a new resolution).
-local HOME = {}
+-- Fire mode and ammo: the engine shows them again and again, so they are moved below the screen,
+-- as G.A.M.M.A. does with parts it does not use. Only up and down: AmmoCheck (Mags Redux) turns
+-- the ammo's x around to hide it.
+local AWAY = 9999
+local home = {} -- where they were; a window that is not away is a new one (new level or resolution)
 
-local function at(w, p)
+local function send_away(key, w)
 	local pos = w:GetWndPos()
-	return math.abs(pos.x - p[1]) < 0.5 and math.abs(pos.y - p[2]) < 0.5
-end
-
-local function let_go(key, w)
-	local h, pos = HOME[key], w:GetWndPos()
-	HOME[key] = nil
-	if h and at(w, h.now) then
-		w:SetWndPos(vector2():set(h.was[1], h.was[2]))
-	elseif h and pos.x < 0 and at(w, { -h.now[1], h.now[2] }) then
-		w:SetWndPos(vector2():set(-h.was[1], h.was[2])) -- hidden while we had it, see hold
+	if pos.y ~= AWAY then
+		home[key] = pos.y
+		w:SetWndPos(vector2():set(pos.x, AWAY))
 	end
 end
 
-local function hold(key, w, x, y)
-	local h = HOME[key]
-	local ours = h and at(w, h.now)
-	if not ours and w:GetWndPos().x < 0 then
-		-- AmmoCheck (Mags Redux) hides the ammo by turning its x around, and shows it the same way:
-		-- it is left hidden, at the place it had before us
-		let_go(key, w)
-		return
+local function bring_back(key, w)
+	local pos = w:GetWndPos()
+	if pos.y == AWAY and home[key] then
+		w:SetWndPos(vector2():set(pos.x, home[key]))
 	end
-	if ours then
-		if h.now[1] == x and h.now[2] == y then
-			return
-		end
-	else
-		local pos = w:GetWndPos()
-		h = { was = { pos.x, pos.y } }
-		HOME[key] = h
-	end
-	h.now = { x, y }
-	w:SetWndPos(vector2():set(x, y))
 end
 
--- the parts that are not statics; mode_x and ammo_x are where the two windows start
-function take_over(mode_x, ammo_x, y)
+-- the parts that are not statics
+function take_over()
 	local e = engine_part()
 	if e then
 		e.m_ui_psy_bar_show = false
 		e.m_back:Show(false)
-		hold("mode", e.m_fire_mode, mode_x, y)
-		hold("ammo", e.m_ui_weapon_cur_ammo, ammo_x, y)
+		send_away("mode", e.m_fire_mode)
+		send_away("ammo", e.m_ui_weapon_cur_ammo)
 	end
 	local r = radiation_bar()
 	if r then
@@ -173,8 +153,8 @@ function give_back(names)
 	if e then
 		e.m_ui_psy_bar_show = true
 		e.m_back:Show(true)
-		let_go("mode", e.m_fire_mode)
-		let_go("ammo", e.m_ui_weapon_cur_ammo)
+		bring_back("mode", e.m_fire_mode)
+		bring_back("ammo", e.m_ui_weapon_cur_ammo)
 	end
 	local r = radiation_bar()
 	if r then

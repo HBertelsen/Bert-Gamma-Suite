@@ -1,28 +1,32 @@
 # Minimal Chat 0.2.0: the health line
 
-**Status:** layout 1 of the drafts ("one line under the chat") approved by the owner 2026-12-22, with
-hiding when fully healed.
+**Status:** approved by the owner 2026-12-22: under the chat, hidden when fully healed, without
+ammo; layout 3 of the last drafts (a health bar, a stamina bar and small bars for the parts, all on
+one line).
 
 **Goal:** G.A.M.M.A.'s health panel stands where the chat is. Replace it with one line under the
 chat, and hide that line when nothing is hurt.
 
 ## What the player sees
 
-`A  30   Health Head Torso L arm R arm L leg R leg   Rad 12%  Psi 60%`, a bar under each
-part, and a thin stamina line under it all.
+A health bar with a thin stamina bar under it, then six small bars: head, torso, left arm, right
+arm, left leg, right leg. As wide as the chat. A part's name under its bar when it is hurt.
+Radiation and psi as text after them when there is any.
 
 - Grey above 70 %, amber above 30 %, red below. Radiation on G.A.M.M.A.'s own scale (its bar is
   full at 35 %). Health from medicine that wears off is the green part of a bar.
 - Hovering a medicine in the inventory shows what it would heal, as G.A.M.M.A.'s panel does.
 - Hidden when every part is full without temporary health, general health and psi are full and
-  there is no radiation. Fire mode and ammo stay. Stamina shows only when it is not full.
+  there is no radiation. Stamina then shows alone, when it is not full.
+- Fire mode and ammo are off the screen while the line is on.
 - MCM: the line on/off (off: G.A.M.M.A.'s panel is back at once), hide when healed on/off. Moves
   with the chat's own two sliders.
 
 ## Facts (G.A.M.M.A. and xray-monolith sources)
 
 - The panel picks its set of statics and text or picture once, when a save is loaded.
-- The game writes only the rounds in the magazine. AmmoCheck hides them by turning their x around.
+- The engine shows fire mode and ammo again all the time, so they are moved below the screen; only
+  up and down, since AmmoCheck (Mags Redux) hides the ammo by turning its x around.
 - The panel is `zzz_player_injuries.script`: tables `health`, `maxhp`, `timedhp`, `preview` are
   global in it. It draws with custom statics (`ui_custom_msgs.xml`: `body_health_system`, `bhs_*`,
   suffix `_43` / `_1610` by screen shape). It makes a static that is missing and never shows one
@@ -37,7 +41,7 @@ part, and a thin stamina line under it all.
 
 ## Files
 
-- `bmc_health.script`: reads the values; hides, moves and puts back G.A.M.M.A.'s parts.
+- `bmc_health.script`: reads the values; hides and puts back G.A.M.M.A.'s parts.
 - `ui_bmc_health.script` + `ui_bmc_health.xml` + `textures/ui/bmc_white.dds`: the line.
 - `bmc_mcm.script`, `ui_st_bmc.xml`: options `health`, `health_hide`. `bmc_chat.script`: `corner(o)`
   and `guard(what, fn)` shared.

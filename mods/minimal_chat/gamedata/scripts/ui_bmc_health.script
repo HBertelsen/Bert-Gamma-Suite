@@ -1,20 +1,19 @@
 --[[
-	Minimal Chat - the health line under the chat: fire mode and ammo (the game's own windows), then
-	general health and each part of the body with a bar under its name, radiation and psi when there
-	is any, and a thin stamina line under it all. Hidden when there is nothing to heal.
+	Minimal Chat - the health line under the chat: a bar for general health with a thin one for
+	stamina under it, then a small bar for each part of the body, with its name when it is hurt.
+	Radiation and psi after them when there is any. Hidden when there is nothing to heal.
 --]]
 
 REFRESH = 100     -- ms between two looks at the values
 PSI_WAIT = 3000   -- ms after a load before psi can be trusted
-CELLS = { "health", "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }
 
--- HUD units (1024 x 768), from the line's left edge
-MODE_X, AMMO_X = -9, 8 -- both windows are 24 wide with the text in the middle
-FIRST = 42             -- where the names start
-MIN_CELL, SPACE = 26, 6
-EXTRAS = 100            -- room for radiation and psi after the last part
-UNDER_CHAT = 7
-BAR_GAP, BAR_H, STAMINA_GAP, STAMINA_H = 2, 3, 3, 1.5
+-- HUD units (1024 x 768)
+UNDER_CHAT = 11
+HEALTH_H, STAMINA_GAP, STAMINA_H = 5, 3, 2
+PART_H, NAME_GAP = 3, 1
+SPLIT, GAP = 7, 4   -- before the parts, and between them
+HEALTH_MIN = 60     -- in a narrow chat the line is wider than the chat
+EXTRAS = 110        -- room for radiation and psi after the last part
 
 -- r, g, b
 GREY, AMBER, RED = { 190, 190, 185 }, { 222, 170, 84 }, { 214, 84, 66 }
@@ -31,19 +30,6 @@ function tone(v)
 	return v > 0.7 and GREY or v > 0.3 and AMBER or RED
 end
 
-local function place(w, x, y, width, h)
-	w:SetWndPos(vector2():set(x, y))
-	w:SetWndSize(vector2():set(width, h))
-end
-
--- a bar of `v` (0..1) of `width`; nothing at 0
-local function bar(w, x, y, width, h, v)
-	w:Show(v > 0)
-	if v > 0 then
-		place(w, x, y, width * v, h)
-	end
-end
-
 -- sets the text, only when it is a new one, and gives its width
 local function write(w, s)
 	if w:GetText() ~= s then
@@ -51,6 +37,36 @@ local function write(w, s)
 		w:AdjustWidthToText()
 	end
 	return w:GetWidth()
+end
+
+-- a bar is three windows: the dark back, what is left, and the part of it that wears off
+local function new_bar(xml, parent)
+	local b = {}
+	for _, k in ipairs({ "back", "fill", "temp" }) do
+		b[k] = xml:InitStatic("health:bar", parent)
+	end
+	b.back:SetTextureColor(color({ 0, 0, 0 }, 115))
+	b.temp:SetTextureColor(color(TEMP))
+	b.temp:Show(false)
+	return b
+end
+
+local function place(w, x, y, width, h)
+	w:SetWndPos(vector2():set(x, y))
+	w:SetWndSize(vector2():set(width, h))
+end
+
+local function place_bar(b, x, y, width, h)
+	b.x, b.y, b.w, b.h = x, y, width, h
+	place(b.back, x, y, width, h)
+end
+
+-- shows the share of the bar between from and to in the window w
+local function part_of(b, w, from, to)
+	w:Show(to > from)
+	if to > from then
+		place(w, b.x + b.w * from, b.y, b.w * (to - from), b.h)
+	end
 end
 
 -------------------------------------------------------------------------------
@@ -67,24 +83,19 @@ function UIBmcHealth:__init() super()
 	xml:ParseFile("ui_bmc_health.xml")
 
 	self.line = xml:InitStatic("health", self)
+	self.health = new_bar(xml, self.line)
 	self.cells = {}
-	for _, key in ipairs(CELLS) do
-		local c = { label = xml:InitTextWnd("health:label", self.line) }
-		for _, k in ipairs({ "back", "fill", "temp" }) do
-			c[k] = xml:InitStatic("health:bar", self.line)
-		end
-		c.back:SetTextureColor(color({ 0, 0, 0 }, 115))
-		c.temp:SetTextureColor(color(TEMP))
-		self.cells[key] = c
+	for _, key in ipairs(bmc_health.PARTS) do
+		self.cells[key] = new_bar(xml, self.line)
+		self.cells[key].label = xml:InitTextWnd("health:label", self.line)
 	end
 	self.rad = xml:InitTextWnd("health:label", self.line)
 	self.psi = xml:InitTextWnd("health:label", self.line)
 
+	-- on its own: it is also seen when the rest is hidden
 	self.stamina_box = xml:InitStatic("health", self)
-	self.stamina_back = xml:InitStatic("health:bar", self.stamina_box)
-	self.stamina = xml:InitStatic("health:bar", self.stamina_box)
-	self.stamina_back:SetTextureColor(color({ 0, 0, 0 }, 115))
-	self.stamina:SetTextureColor(color(STAMINA))
+	self.stamina = new_bar(xml, self.stamina_box)
+	self.stamina.fill:SetTextureColor(color(STAMINA))
 
 	self.line:Show(false)
 	self.stamina_box:Show(false)
@@ -108,31 +119,32 @@ function UIBmcHealth:Options()
 		return
 	end
 
-	local cell_w = MIN_CELL
-	for _, key in ipairs(CELLS) do
+	-- half of the line for the parts, or more when their names need it
+	local n = #bmc_health.PARTS
+	local part_w = (o.width - SPLIT) / 2 / n - GAP
+	for _, key in ipairs(bmc_health.PARTS) do
 		local label = self.cells[key].label
 		label:SetText("") -- so it is measured again
-		cell_w = math.max(cell_w, write(label, game.translate_string("st_bmc_" .. key)))
+		part_w = math.max(part_w, write(label, game.translate_string("st_bmc_" .. key)))
 		label:AdjustHeightToText()
 	end
-	local label_h = self.cells.health.label:GetHeight()
-	local step = cell_w + SPACE
+	local parts = n * (part_w + GAP) - GAP
+	local health_w = math.max(HEALTH_MIN, o.width - SPLIT - parts)
 
 	local x, bottom = bmc_chat.corner(o)
 	local y = bottom + UNDER_CHAT
-	x = math.max(0, math.min(x, 1024 - FIRST - #CELLS * step - EXTRAS))
-	self.x, self.y = x, y
-	self.bar_y, self.bar_w = y + label_h + BAR_GAP, cell_w
-	self.stamina_y = self.bar_y + BAR_H + STAMINA_GAP
-	for i, key in ipairs(CELLS) do
+	x = math.max(0, math.min(x, 1024 - health_w - SPLIT - parts - EXTRAS))
+	place_bar(self.health, x, y, health_w, HEALTH_H)
+	place_bar(self.stamina, x, y + HEALTH_H + STAMINA_GAP, health_w, STAMINA_H)
+	x = x + health_w + SPLIT
+	for _, key in ipairs(bmc_health.PARTS) do
 		local c = self.cells[key]
-		c.x = x + FIRST + (i - 1) * step
-		c.label:SetWndPos(vector2():set(c.x, y))
-		place(c.back, c.x, self.bar_y, cell_w, BAR_H)
+		place_bar(c, x, y, part_w, PART_H)
+		c.label:SetWndPos(vector2():set(x, y + PART_H + NAME_GAP))
+		x = x + part_w + GAP
 	end
-	self.after = x + FIRST + #CELLS * step
-	self.width = FIRST + #CELLS * step - SPACE
-	place(self.stamina_back, x, self.stamina_y, self.width, STAMINA_H)
+	self.after = x - GAP + SPLIT
+	self.after_y = y + (HEALTH_H - self.cells.head.label:GetHeight()) / 2
 end
 
 -- the line away, and G.A.M.M.A.'s panel back
@@ -143,48 +155,43 @@ function UIBmcHealth:Off()
 	bmc_health.give_back(self.names)
 end
 
-function UIBmcHealth:Cell(key, solid, temp)
-	local c = self.cells[key]
-	local col = color(tone(solid + temp))
-	c.label:SetTextColor(col)
-	c.fill:SetTextureColor(col)
-	bar(c.fill, c.x, self.bar_y, self.bar_w, BAR_H, solid)
-	bar(c.temp, c.x + self.bar_w * solid, self.bar_y, self.bar_w, BAR_H, temp)
-end
-
 -- radiation or psi at x, when there is any; gives where the next one starts
 function UIBmcHealth:Extra(w, x, on, text, percent, good)
 	w:Show(on)
 	if not on then
 		return x
 	end
-	w:SetWndPos(vector2():set(x, self.y))
+	w:SetWndPos(vector2():set(x, self.after_y))
 	w:SetTextColor(color(tone(good)))
-	return x + write(w, string.format("%s %d%%", game.translate_string(text), percent * 100 + 0.5)) + SPACE
+	return x + write(w, string.format("%s %d%%", game.translate_string(text), percent * 100 + 0.5)) + SPLIT
 end
 
 function UIBmcHealth:Refresh()
 	if device().width ~= self.screen_w or device().height ~= self.screen_h then
 		self:Options()
 	end
-	bmc_health.take_over(self.x + MODE_X, self.x + AMMO_X, self.y)
+	bmc_health.take_over()
 	local v = bmc_health.values(time_global() >= self.psi_from)
 	local hud = db.actor:alive() and get_console_cmd(1, "hud_draw") and true or false
-
-	local tired = hud and v.stamina < bmc_health.STAMINA_FULL
-	self.stamina_box:Show(tired)
-	if tired then
-		bar(self.stamina, self.x, self.stamina_y, self.width, STAMINA_H, v.stamina)
-	end
-
 	local show = hud and not (self.hide and v.healed)
+
+	self.stamina_box:Show(show or hud and v.stamina < bmc_health.STAMINA_FULL)
+	part_of(self.stamina, self.stamina.fill, 0, v.stamina)
+
 	self.line:Show(show)
 	if not show then
 		return
 	end
-	self:Cell("health", v.health, 0)
+	part_of(self.health, self.health.fill, 0, v.health)
+	self.health.fill:SetTextureColor(color(tone(v.health)))
 	for _, key in ipairs(bmc_health.PARTS) do
-		self:Cell(key, v[key].solid, v[key].temp)
+		local c, solid, all = self.cells[key], v[key].solid, v[key].solid + v[key].temp
+		local col = color(tone(all))
+		part_of(c, c.fill, 0, solid)
+		part_of(c, c.temp, solid, all)
+		c.fill:SetTextureColor(col)
+		c.label:SetTextColor(col)
+		c.label:Show(solid < bmc_health.FULL)
 	end
 	local none = 1 - bmc_health.FULL
 	local x = self:Extra(self.rad, self.after, v.radiation >= none, "st_bmc_rad", v.radiation,

@@ -22,21 +22,26 @@ PDA: there you still find every message with its picture.
 
 ## The health line
 
-G.A.M.M.A.'s health panel stands where the chat is, so it is replaced by one line under the chat:
+G.A.M.M.A.'s health panel stands where the chat is, so it is replaced by one line of bars under the
+chat:
 
 ```
-A  30   Health  Head  Torso  L arm  R arm  L leg  R leg   Rad 12%
-        ======  ====  ===    ====   =====  =      =====
+====================      ====  ===-  ====  ====  =---  ====   Rad 12%
+------------                    Torso             L leg
 ```
 
-- First fire mode and ammo, then general health and each part of the body with a bar under it. Grey
-  above 70 %, amber above 30 %, red below. L and R are your own left and right.
+- To the left your health, with your stamina as a thin line under it.
+- To the right a small bar for each part of the body, always in this order: head, torso, left arm,
+  right arm, left leg, right leg. A part shows its name when it is hurt. L and R are your own left
+  and right.
+- Grey above 70 %, amber above 30 %, red below.
 - The green part of a bar is health from medicine that wears off again. Hover a medicine in the
   inventory to see what it would heal, as in G.A.M.M.A.'s panel.
-- Radiation and psi are shown when there is any. A thin line at the bottom is your stamina, shown
-  when it is not full. Radiation is coloured by G.A.M.M.A.'s own scale, which ends at 35 %.
-- **Hidden when you are fully healed:** every part full with nothing that wears off, general health
-  full, no radiation or psi damage. Fire mode and ammo stay.
+- Radiation and psi are shown when there is any. Radiation is coloured by G.A.M.M.A.'s own scale,
+  which ends at 35 %.
+- **Hidden when you are fully healed:** every part full with nothing that wears off, health full, no
+  radiation or psi damage. Only the stamina line shows then, while you use stamina.
+- The ammo counter and the fire mode, which stood in the same corner, are hidden too.
 
 It needs G.A.M.M.A.'s health panel (Medications Balance). Without it, or with that panel set to text
 (its MCM option), the addon leaves everything there as it is.
@@ -67,7 +72,7 @@ Changes to the messages show on the next message, changes to the health line at 
 | Move sideways | 0 (moves the health line too) |
 | Move up (-) or down (+) | 0 (moves the health line too; with it on, 15 is the lowest) |
 | Keep colours in the text | off (on: for example the rarity colours of Lightweight Loot Popups) |
-| Health line under the chat | on (off: G.A.M.M.A.'s panel is back) |
+| Health line under the chat | on (off: G.A.M.M.A.'s panel and ammo counter are back) |
 | Hide it when fully healed | on |
 
 ## Good to know
@@ -76,11 +81,10 @@ Changes to the messages show on the next message, changes to the health line at 
   font of this kind.
 - A very long sender name is cut with `..` so the clock has room.
 - There is no panel behind the text, so it is harder to read on snow or a bright sky.
-- While the health line is on it hides G.A.M.M.A.'s health panel, radiation bar and psi bar and the
-  frame behind the ammo, and moves fire mode and ammo. No game file is changed: switch the line off
+- While the health line is on it hides G.A.M.M.A.'s health panel, radiation bar and psi bar, the ammo
+  counter with its frame, and the fire mode. No game file is changed: switch the line off
   in MCM or remove the addon, and all of it is as before.
 - The key that changes G.A.M.M.A.'s panel (H) does nothing you can see while the line is on.
-- If another addon hides the ammo counter (AmmoCheck in Mags Redux), it stays hidden.
 - After a load it takes three seconds before psi damage can show.
 - With colours in the text on, a coloured name at the end of a line can break in the middle of a
   word. That is how the game wraps coloured text.

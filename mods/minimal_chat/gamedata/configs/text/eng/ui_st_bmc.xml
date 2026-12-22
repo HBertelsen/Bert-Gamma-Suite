@@ -46,16 +46,13 @@
 		<text>Health line under the chat</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_health_desc">
-		<text>In place of G.A.M.M.A.'s health panel. Off: the panel is back.</text>
+		<text>In place of G.A.M.M.A.'s health panel and ammo counter. Off: they are back.</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_health_hide">
 		<text>Hide it when fully healed</text>
 	</string>
 	<string id="ui_mcm_minimal_chat_health_hide_desc">
-		<text>Fire mode and ammo stay. Health that wears off does not count as healed.</text>
-	</string>
-	<string id="st_bmc_health">
-		<text>Health</text>
+		<text>Health that wears off does not count as healed.</text>
 	</string>
 	<string id="st_bmc_head">
 		<text>Head</text>
