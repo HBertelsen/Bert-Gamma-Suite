@@ -167,22 +167,31 @@ function T.test_the_backgrounds_are_frames()
 	for _, n in ipairs({ "page:head", "page:body", "page:grid" }) do H.eq(kind[n], "InitFrame", n) end
 end
 
-function T.test_every_number_has_a_cell_with_its_explanation()
+function T.test_every_number_has_a_cell()
 	E.new_game()
 	local page = E.open_tab()
 	for i, r in ipairs(page.rows) do
-		local last = 0
-		for _, k in ipairs({ "label", "value", "hint" }) do
+		for _, k in ipairs({ "label", "value" }) do
 			local w = r[k]
 			H.eq(w.parent, r.cell, k .. " " .. i)
 			H.eq(w.x, 0)
 			H.eq(w.w, r.cell.w, "as wide as the cell, so it is centred")
-			H.ok(w.y >= last, k .. " is under the one before")
-			last = w.y + w.h
 		end
-		H.ok(last <= r.cell.h, "inside the cell")
-		H.ok(#(r.hint:GetText() or "") > 0 and not r.hint:GetText():find("^st_"), "hint " .. i .. " has a text")
+		H.ok(r.value.y >= r.label.y + r.label.h, "the number is under its label")
+		local above, below = r.label.y, r.cell.h - r.value.y - r.value.h
+		H.ok(above >= 0 and math.abs(above - below) <= 2, "in the middle of the cell")
 	end
+end
+
+-- the owner wants the numbers alone: a label and a number per cell, no sentence
+function T.test_nothing_but_labels_and_numbers()
+	E.new_game()
+	local page = E.open_tab()
+	local n = 0
+	for _, w in ipairs(E.made) do
+		for _, r in ipairs(page.rows) do if w.parent == r.cell then n = n + 1 end end
+	end
+	H.eq(n, 2 * #page.rows)
 end
 
 function T.test_the_lines_fit_the_cells()

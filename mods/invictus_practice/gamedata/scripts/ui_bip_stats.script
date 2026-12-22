@@ -7,7 +7,7 @@
 
 REFRESH = 200 -- ms between two looks at the numbers
 
--- one cell each: its node in the XML, and its texts st_bip_<name> and st_bip_<name>_hint
+-- one cell each: its node in the XML, and its label st_bip_<name>
 local CELLS = { "run_time", "real_time", "replayed", "deaths", "quickloads" }
 
 -- the number in every cell, in the order of CELLS
@@ -40,9 +40,8 @@ function UIBipStats:__init() super()
 			w:SetWndSize(vector2():set(cell:GetWidth(), w:GetHeight()))
 			return w
 		end
-		local r = { cell = cell, label = text("label"), value = text("value"), hint = text("hint") }
+		local r = { cell = cell, label = text("label"), value = text("value") }
 		r.label:SetText(game.translate_string("st_bip_" .. name))
-		r.hint:SetText(game.translate_string("st_bip_" .. name .. "_hint"))
 		self.rows[i] = r
 	end
 end

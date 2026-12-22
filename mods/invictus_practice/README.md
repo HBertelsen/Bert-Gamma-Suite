@@ -92,7 +92,6 @@ save from before the update starts the run time at 0 again.
 
 ## Limits
 
-- The PDA page's look is checked outside the game, against the layout of the PDA's own pages.
 - The PDA page needs modded exes with dynamic PDA tabs, as in current G.A.M.M.A. Without them
   there is no page; the timer and the counts work.
 - The page has one layout for 4:3 and 16:9.

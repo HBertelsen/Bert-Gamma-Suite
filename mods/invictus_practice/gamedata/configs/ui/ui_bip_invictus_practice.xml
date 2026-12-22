@@ -16,7 +16,7 @@
 	</timer>
 	<!-- the page in the PDA (ui_bip_stats.script), built like the PDA's own pages: the two frames,
 	     the title and the grid are where the Guide has them (pda_encyclopedia_16.xml). One cell per
-	     number; the script puts a label, a value and a hint in each, as wide as the cell. -->
+	     number; the script puts a label and a value in each, as wide as the cell. -->
 	<page x="0" y="0" width="819" height="768">
 		<head x="28" y="41" width="764" height="90" stretch="1">
 			<texture>ui_inGame2_pda_buttons_background</texture>
@@ -27,45 +27,42 @@
 		<title x="28" y="100" width="764" height="30">
 			<text font="letterica18" r="170" g="170" b="170" align="c" vert_align="c">st_bip_page_title</text>
 		</title>
-		<grid x="42" y="162" width="738" height="300" stretch="1">
+		<grid x="42" y="162" width="738" height="220" stretch="1">
 			<auto_frameline x="0" y="0" width="738" height="1" vertical="0">
 				<texture>ui_inGame2_pda_line_horizontal</texture>
 			</auto_frameline>
-			<auto_frameline x="0" y="150" width="738" height="1" vertical="0">
+			<auto_frameline x="0" y="110" width="738" height="1" vertical="0">
 				<texture>ui_inGame2_pda_line_horizontal</texture>
 			</auto_frameline>
-			<auto_frameline x="0" y="300" width="738" height="1" vertical="0">
+			<auto_frameline x="0" y="220" width="738" height="1" vertical="0">
 				<texture>ui_inGame2_pda_line_horizontal</texture>
 			</auto_frameline>
-			<auto_frameline x="0" y="1" width="1" height="299" vertical="1">
+			<auto_frameline x="0" y="1" width="1" height="219" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="246" y="1" width="1" height="149" vertical="1">
+			<auto_frameline x="246" y="1" width="1" height="109" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="492" y="1" width="1" height="149" vertical="1">
+			<auto_frameline x="492" y="1" width="1" height="109" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="369" y="151" width="1" height="149" vertical="1">
+			<auto_frameline x="369" y="111" width="1" height="109" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="738" y="1" width="1" height="299" vertical="1">
+			<auto_frameline x="738" y="1" width="1" height="219" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
 		</grid>
-		<run_time x="42" y="162" width="246" height="150"/>
-		<real_time x="288" y="162" width="246" height="150"/>
-		<replayed x="534" y="162" width="246" height="150"/>
-		<deaths x="42" y="312" width="369" height="150"/>
-		<quickloads x="411" y="312" width="369" height="150"/>
-		<label x="0" y="22" width="246" height="24">
+		<run_time x="42" y="162" width="246" height="110"/>
+		<real_time x="288" y="162" width="246" height="110"/>
+		<replayed x="534" y="162" width="246" height="110"/>
+		<deaths x="42" y="272" width="369" height="110"/>
+		<quickloads x="411" y="272" width="369" height="110"/>
+		<label x="0" y="18" width="246" height="24">
 			<text font="letterica18" r="220" g="220" b="220" align="c" vert_align="c"/>
 		</label>
-		<value x="0" y="52" width="246" height="44">
+		<value x="0" y="46" width="246" height="44">
 			<text font="graffiti32" r="255" g="255" b="255" align="c" vert_align="c"/>
 		</value>
-		<hint x="0" y="104" width="246" height="22">
-			<text font="letterica16" r="150" g="150" b="150" align="c" vert_align="c"/>
-		</hint>
 	</page>
 </w>

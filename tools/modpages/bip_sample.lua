@@ -41,8 +41,8 @@ end
 local function cells_of(list)
 	local cells = {}
 	for _, r in ipairs(list) do
-		cells[#cells + 1] = string.format('{"box":%s,"label":%s,"value":%s,"hint":%s,"lbox":%s,"vbox":%s,"hbox":%s}',
-			box(r.cell), q(r.label:GetText()), q(r.value:GetText()), q(r.hint:GetText()), box(r.label), box(r.value), box(r.hint))
+		cells[#cells + 1] = string.format('{"box":%s,"label":%s,"value":%s,"lbox":%s,"vbox":%s}',
+			box(r.cell), q(r.label:GetText()), q(r.value:GetText()), box(r.label), box(r.value))
 	end
 	return table.concat(cells, ",")
 end
@@ -53,6 +53,7 @@ local function lines_of(path)
 end
 local clock = ui_bip_timer.HUD.clock
 local page = E.open_tab()
-print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"lines":[%s],"cells":[%s]}}',
+print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"frames":[%s,%s],"lines":[%s],"cells":[%s]}}',
 	rows_of(ui_bip_inventory.rows_for(gui)), table.concat(panel, ","), q(clock:GetText()), box(clock),
-	q(H.tr("st_bip_page_title")), box(E.node("page:title")), lines_of("page:grid"), cells_of(page.rows)))
+	q(H.tr("st_bip_page_title")), box(E.node("page:title")),
+	box(E.node("page:head")), box(E.node("page:body")), lines_of("page:grid"), cells_of(page.rows)))

@@ -204,7 +204,7 @@ function bipPanel(k) {
 // The page in the PDA: the addon's title, lines, cells and texts at their places, in PDA units
 // (1024 x 768 over a 16:9 screen, so a unit is wider than it is high). The PDA's own caption, tabs
 // and clock around it are drawn after a screenshot of G.A.M.M.A.'s PDA.
-const PDA = { x: 28, y: 46, w: 764, h: 436, bg: '#0d0f1b', line: '#4a4c57' };
+const PDA = { x: 22, y: 38, w: 776, h: 366, bg: '#1f2223', gap: '#161a1b', line: '#4a4d4e' };
 function bipPda(kx) {
 	const P = BIP.page, ky = kx * 0.75;
 	const at = (b, o = { x: 0, y: 0 }) => `left:${(b.x + o.x - PDA.x) * kx}px;top:${(b.y + o.y - PDA.y) * ky}px;width:${b.w * kx}px;height:${b.h * ky}px`;
@@ -215,10 +215,11 @@ function bipPda(kx) {
 		const b = { x: 208 + i * 69, y: 57, w: 64, h: 27 }, on = i === a.length - 1;
 		return `<div style="position:absolute;${at(b)};transform:skewX(-28deg);border:1px solid ${on ? '#b9bbc4' : '#5d5f69'};background:${on ? 'rgba(255,255,255,.1)' : 'none'}"></div>` + txt(b, s, 10.4, on ? '#fff' : '#c8c8c8');
 	}).join('');
-	return `<div style="position:relative;width:${PDA.w * kx}px;height:${PDA.h * ky}px;background:${PDA.bg};overflow:hidden">
+	return `<div style="position:relative;width:${PDA.w * kx}px;height:${PDA.h * ky}px;background:${PDA.gap};overflow:hidden">
+		${P.frames.map((f) => `<div style="position:absolute;${at(f)};background:${PDA.bg};border:1px solid #3f4242;border-radius:3px"></div>`).join('')}
 		${txt({ x: 39, y: 57, w: 100, h: 27 }, 'Practice', 10.4, '#aaa', undefined, 'left')}${tabs}${txt({ x: 740, y: 57, w: 36, h: 27 }, '08:26', 11.8, '#dcdcdc', undefined, 'right')}
 		${txt(P.tbox, P.title, 11.8, '#aaa')}${P.lines.map(line).join('')}
-		${P.cells.map((c) => txt(c.lbox, c.label, 11.8, '#dcdcdc', c.box) + txt(c.vbox, c.value, 20.5, '#fff', c.box) + txt(c.hbox, c.hint, 10.4, '#969696', c.box)).join('')}</div>`;
+		${P.cells.map((c) => txt(c.lbox, c.label, 11.8, '#dcdcdc', c.box) + txt(c.vbox, c.value, 20.5, '#fff', c.box)).join('')}</div>`;
 }
 
 function bipBanner() {
