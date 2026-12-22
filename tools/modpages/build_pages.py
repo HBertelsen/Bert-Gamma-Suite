@@ -179,12 +179,12 @@ REPO = "https://github.com/HBertelsen/Bert-Gamma-Suite"
 MODS = {
     "invictus_practice": {
         "title": "Invictus Practice",
-        "short": "Practise Invictus on a normal save: your deaths and quickloads, counted.",
-        "points": [("In the inventory", "Deaths and quickloads under your name and faction."),
-                   ("Honest count", "Loading an older save never takes it back."),
-                   ("Lightweight", "One script. Nothing runs every frame.")],
+        "short": "Practise Invictus on a normal save, with a run timer and your deaths counted.",
+        "points": [("Run timer", "Play time on the HUD. Rolls back with your save."),
+                   ("Real play time", "Never rolls back. Shown in the PDA."),
+                   ("Deaths and quickloads", "Counted in the inventory, kept outside the save.")],
         "needs": "G.A.M.M.A. or Anomaly 1.5.3.",
-        "image": ("mock_inventory.png", "Deaths and quickloads in the inventory's player panel"),
+        "image": ("mock_timer.png", "The run timer on the HUD, and the page in the PDA"),
     },
     "loot_popups": {
         "title": "Lightweight Loot Popups",

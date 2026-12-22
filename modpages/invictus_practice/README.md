@@ -2,22 +2,30 @@
 
 # Invictus Practice
 
-Practise Invictus on a normal save: your deaths and quickloads, counted.
+Practise Invictus on a normal save, with a run timer and your deaths counted.
 
-**[Download 0.1.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/invictus_practice-v0.1.0/Bert_Invictus_Practice_0.1.0.zip)** (zip for Mod Organizer 2)
+**[Download 0.2.0](https://github.com/HBertelsen/Bert-Gamma-Suite/releases/download/invictus_practice-v0.2.0/Bert_Invictus_Practice_0.2.0.zip)** (zip for Mod Organizer 2)
 
-- **In the inventory.** Deaths and quickloads under your name and faction.
-- **Honest count.** Loading an older save never takes it back.
-- **Lightweight.** One script. Nothing runs every frame.
+- **Run timer.** Play time on the HUD. Rolls back with your save.
+- **Real play time.** Never rolls back. Shown in the PDA.
+- **Deaths and quickloads.** Counted in the inventory, kept outside the save.
 
 Needs G.A.M.M.A. or Anomaly 1.5.3. Install with Mod Organizer 2.
 
-![Deaths and quickloads in the inventory's player panel](img/mock_inventory.png)
+![The run timer on the HUD, and the page in the PDA](img/mock_timer.png)
 
 <details>
-<summary>Version history (0.1.0 – 2026-12-20 – first release)</summary>
+<summary>Version history (0.2.0 – 2026-12-22 – run timer)</summary>
 
-**0.1.0 – 2026-12-20 – first release** (current)
+**0.2.0 – 2026-12-22 – run timer** (current)
+
+- Run timer on the HUD. Loading a save takes it back to that save's time.
+- New page in the PDA, under Practice: run time, real play time, replayed time, deaths and
+  quickloads. The real play time never goes back.
+- MCM: hide the timer, a hotkey, corner, nudge, size, seconds and colour.
+- Runs already going keep their deaths and quickloads. Both times start at 0.
+
+**0.1.0 – 2026-12-20 – first release**
 
 - Counts your deaths and quickloads in each playthrough.
 - Shown in the inventory, under your name and faction.

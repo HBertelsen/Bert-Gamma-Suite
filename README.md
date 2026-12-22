@@ -5,7 +5,7 @@ A collection of mods for Stalker G.A.M.M.A. by Bert
 
 | Mod | What it does | Page |
 |---|---|---|
-| **Invictus Practice** 0.1.0 | Practise Invictus on a normal save: counts your deaths and quickloads in each playthrough and shows them in the inventory, under your name and faction. The count is kept outside the save, so loading an older save never takes it back. | [mod page](modpages/invictus_practice/README.md), [details](mods/invictus_practice/README.md) |
+| **Invictus Practice** 0.2.0 | Practise Invictus on a normal save: a run timer on the HUD that rolls back with your save, and a page in the PDA with the time you really played, deaths and quickloads. The counts are kept outside the save, so loading an older save never takes them back. | [mod page](modpages/invictus_practice/README.md), [details](mods/invictus_practice/README.md) |
 | **Lightweight Loot Popups** 1.4.0 | See what you looted: each item with its icon and count as a short popup, or as one PDA chat message per loot that looks like the game's own *Item received:* messages. Disassembled and field-stripped items show with their parts. Names are coloured by rarity. | [mod page](modpages/loot_popups/README.md), [details](mods/loot_popups/README.md) |
 
 ## Development

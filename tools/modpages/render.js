@@ -170,8 +170,9 @@ function llpPdaMock() {
 }
 
 // ---------------------------------------------------------------------------
-// Invictus Practice: the inventory's player panel with the addon's rows, at the places and
-// with the text the addon gave them (luajit tools/modpages/bip_sample.lua > bip_sample.json).
+// Invictus Practice: the clock on the HUD, the page in the PDA and the rows in the inventory's
+// player panel, at the places and with the text the addon gave them
+// (luajit tools/modpages/bip_sample.lua > bip_sample.json).
 // Coordinates are the game's 1024x768 UI units, drawn at scale k.
 // ---------------------------------------------------------------------------
 
@@ -179,14 +180,13 @@ const BIP = JSON.parse(fs.readFileSync(path.join(__dirname, 'bip_sample.json'), 
 const BIP_GREY = '#a7a596';
 const BIP_FIRE = '#e8833a';
 
-function bipPanel(k, rowsOnly = false) {
+function bipPanel(k) {
 	const P = BIP.panel;
 	const at = (b, extra = '') => `position:absolute;left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px;${extra}`;
 	const txt = (b, s, size, color, align = 'left', weight = 400) =>
 		`<div class="narrow" style="${at(b)}font-size:${size * k}px;line-height:${b.h * k}px;color:${color};text-align:${align};font-weight:${weight};white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.7)">${esc(s)}</div>`;
 	// both columns in the game's ui_3 grey, as the addon's XML draws them
 	const rows = BIP.rows.map((r) => txt(r.lbox, r.label, 11.5, BIP_GREY) + txt(r.vbox, r.value, 11.5, BIP_GREY, 'right')).join('');
-	if (rowsOnly) return rows;
 	const cells = [];
 	for (let y = 119; y + 38 <= 330; y += 41) for (let x = 14; x + 38 <= 360; x += 41)
 		cells.push(`<div style="position:absolute;left:${x * k}px;top:${y * k}px;width:${38 * k}px;height:${38 * k}px;background:rgba(0,0,0,.28);border:1px solid #3a3933"></div>`);
@@ -201,8 +201,17 @@ function bipPanel(k, rowsOnly = false) {
 		${rows}`;
 }
 
+// the page in the PDA: the addon's rows at their places, from (0, 0) of the page
+function bipPage(k) {
+	const P = BIP.page;
+	const txt = (b, s, size, color, align = 'left', weight = 400) =>
+		`<div class="narrow" style="position:absolute;left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px;font-size:${size * k}px;line-height:${b.h * k}px;color:${color};text-align:${align};font-weight:${weight};white-space:nowrap">${esc(s)}</div>`;
+	return txt(P.tbox, P.title, 21, '#e6c88c', 'left', 700)
+		+ P.rows.map((r) => txt(r.lbox, r.label, 17, '#969696') + txt(r.vbox, r.value, 17, '#e1e1da', 'right')).join('');
+}
+
 function bipBanner() {
-	const k = 3.4, h = 48;
+	const k = 1.12, w = 424, h = 246;
 	return bannerShell({
 		bg: '#211f1b',
 		ink: '#efe9dd',
@@ -210,10 +219,21 @@ function bipBanner() {
 		titleSize: 84,
 		titleW: 560,
 		titleTop: 110,
-		sub: 'Practise Invictus on a normal save. Your deaths and quickloads, counted in the inventory.',
-		object: `<div style="position:absolute;left:720px;top:${(440 - h * k) / 2}px;width:${134 * k}px;height:${h * k}px;background:#24231f;border:1px solid #4b483f;border-left:4px solid ${BIP_FIRE};box-shadow:-16px 20px 0 rgba(0,0,0,.28);overflow:hidden">
-			<div style="position:absolute;left:${-6 * k}px;top:${-61 * k}px">${bipPanel(k, true)}</div></div>`,
+		sub: 'Practise Invictus on a normal save, with a run timer and your deaths and quickloads counted.',
+		object: `<div style="position:absolute;left:720px;top:${(440 - h * k) / 2}px;width:${w * k}px;height:${h * k}px;background:#24231f;border:1px solid #4b483f;border-left:4px solid ${BIP_FIRE};box-shadow:-16px 20px 0 rgba(0,0,0,.28);overflow:hidden">${bipPage(k)}</div>`,
 	});
+}
+
+// The clock in the top right corner of the HUD, and the page in the PDA.
+function bipTimerMock() {
+	const w = 592, h = 340, k = 2, C = BIP.clock.box;
+	const clock = `<div class="narrow" style="position:absolute;right:${(1024 - C.x - C.w) * k}px;top:${C.y * k}px;font-size:${16 * k}px;line-height:${C.h * k}px;color:rgba(205,205,200,.9)">${esc(BIP.clock.text)}</div>`;
+	const head = (s) => `<div class="narrow" style="font-weight:700;font-size:21px;color:#e6c88c;margin-bottom:12px">${s}</div>`;
+	return `<div id="shot" style="position:relative;width:${W}px;height:480px;background:#151512">
+		<div style="position:absolute;left:32px;top:28px">${head('On the HUD')}${llpScene(w, h, clock, { tree: 0.12, towers: 0.42 })}</div>
+		<div style="position:absolute;left:${W - 32 - w}px;top:28px">${head('In the PDA, under Practice')}
+			<div style="position:relative;width:${w}px;height:${h}px;background:linear-gradient(180deg,#2c2b26,#1d1c19);border:1px solid #4b483f;overflow:hidden">${bipPage(1.36)}</div></div>
+		<div class="mocknote">Mockup from the addon's real output. Fonts, the scene and the PDA's look are stand-ins.</div></div>`;
 }
 
 function bipInventoryMock() {
@@ -228,7 +248,7 @@ function bipInventoryMock() {
 
 const JOBS = {
 	invictus_practice: [
-		['banner.png', bipBanner], ['mock_inventory.png', bipInventoryMock],
+		['banner.png', bipBanner], ['mock_timer.png', bipTimerMock], ['mock_inventory.png', bipInventoryMock],
 	],
 	loot_popups: [
 		['banner.png', llpBanner], ['mock_popup.png', llpPopupMock], ['mock_pda.png', llpPdaMock],

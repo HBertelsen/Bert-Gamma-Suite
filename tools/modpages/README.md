@@ -7,8 +7,8 @@ their images.
    Loot Popups in its test engine through one looted body and records what it shows, so the
    pictures carry the addon's real output. Likewise
    `luajit tools/modpages/bip_sample.lua > tools/modpages/bip_sample.json` runs Invictus
-   Practice through 14 quickloads and 3 deaths and records the two inventory lines (text and
-   place in G.A.M.M.A.'s player panel).
+   Practice through some hours with 14 quickloads and 3 deaths and records the clock, the PDA
+   page and the two inventory lines (text and place).
 2. `tools/modpages/fetch_fonts.sh` – downloads the fonts (PT Sans Narrow, PT Serif, Marck
    Script, Neucha; all SIL Open Font License) into `tools/modpages/.fonts/`.
 3. `node tools/modpages/render.js` – renders banners, UI mockups and screenshot placeholders
