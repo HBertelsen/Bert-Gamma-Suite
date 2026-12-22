@@ -1,0 +1,183 @@
+--[[
+	Minimal Chat - bmc_health
+	What the health line shows, and G.A.M.M.A.'s own panel in the lower left corner that the line
+	stands in for: hidden while the line is on, back as it was when it is not.
+
+	The panel is G.A.M.M.A.'s body health script (zzz_player_injuries). It keeps the health of each
+	part in tables that other scripts can read, and draws with the HUD's named statics. It makes a
+	static that is missing and never shows a hidden one, so hiding them is enough. Radiation is a
+	bar of ui_sidhud_mcm; psi, fire mode and ammo are the engine's.
+--]]
+
+PARTS = { "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }
+
+FULL = 0.995        -- shown as 100 %
+STAMINA_FULL = 0.98 -- it is never quite full while you walk
+RADIATION_MAX = 0.35 -- where G.A.M.M.A.'s radiation bar is full
+
+-------------------------------------------------------------------------------
+-- the values
+-------------------------------------------------------------------------------
+
+-- is G.A.M.M.A.'s panel there, and not as text (an option of its own)? It settles this once, when
+-- a save is loaded, and so do we; the game loads the scripts anew with each save.
+local there
+function present()
+	if there == nil then
+		local p, m = zzz_player_injuries, zzz_player_injuries_mcm
+		local text = m and m.get_config and m.get_config("TEXT_BASED_PATCH")
+		there = p and p.health and p.maxhp and p.timedhp and p.preview and not text and true or false
+	end
+	return there
+end
+
+local function share(v)
+	v = tonumber(v) or 0
+	return v > 0 and math.min(v, 1) or 0
+end
+
+-- 0..1, or 1 (nothing to show) before arszi_psy has given it a value
+local function psi(known)
+	local v = known and db.actor:cast_Actor():conditions():GetPsyBar()
+	return v and v >= 0 and v <= 1 and v or 1
+end
+
+-- everything as a share of full. For a part: solid, and temp for the health from medicine that
+-- wears off; both as they would be with the medicine under the cursor in the inventory. healed is
+-- how it is now.
+function values(psi_known)
+	local p = zzz_player_injuries
+	local v = { health = share(db.actor.health), stamina = share(db.actor.power),
+		radiation = share(db.actor.radiation), psi = psi(psi_known) }
+	v.healed = v.health >= FULL and v.psi >= FULL and v.radiation < 1 - FULL
+	for _, k in ipairs(PARTS) do
+		local max = p.maxhp[k]
+		if p.health[k] < max or p.timedhp[k] > 0 then
+			v.healed = false
+		end
+		local all = share((p.preview.health[k] or p.health[k]) / max)
+		local temp = math.min(all, share((p.preview.bonus[k] or p.timedhp[k]) / max))
+		v[k] = { solid = all - temp, temp = temp }
+	end
+	return v
+end
+
+-------------------------------------------------------------------------------
+-- G.A.M.M.A.'s panel
+-------------------------------------------------------------------------------
+
+local STATICS = { "body_health_system", "bhs_stamina_bar", "bhs_health_bar", "bhs_stamina_bar_bg", "bhs_health_bar_bg" }
+for _, k in ipairs(PARTS) do
+	for _, kind in ipairs({ "_bar", "_bar_green", "_bar_bg" }) do
+		table.insert(STATICS, "bhs_health_" .. k .. kind)
+	end
+end
+
+-- the panel has a set of statics for each screen shape. It takes the nearest shape when a save is
+-- loaded and keeps it, also when the resolution changes: ask once.
+local SHAPES = { _43 = 1.3333, _1610 = 1.56, [""] = 1.7777 }
+
+function static_names()
+	local shape = device().width / device().height
+	local suffix, off = "", 999
+	for s, v in pairs(SHAPES) do
+		if math.abs(shape - v) < off then
+			suffix, off = s, math.abs(shape - v)
+		end
+	end
+	local names = {}
+	for i, n in ipairs(STATICS) do
+		names[i] = n .. suffix
+	end
+	return names
+end
+
+function show_statics(names, on)
+	local hud = get_hud()
+	for i = 1, #names do
+		local s = hud:GetCustomStatic(names[i])
+		if s then
+			s:wnd():Show(on)
+		end
+	end
+end
+
+local function engine_part()
+	local m = ActorMenu.get_maingame()
+	return m and m.m_ui_hud_states
+end
+
+local function radiation_bar()
+	return ui_sidhud_mcm and ui_sidhud_mcm.HUD
+end
+
+-- fire mode and ammo: where the game had them and where we put them, both { x, y }. A window that
+-- is not where we left it is a new one (a new level, a new resolution).
+local HOME = {}
+
+local function at(w, p)
+	local pos = w:GetWndPos()
+	return math.abs(pos.x - p[1]) < 0.5 and math.abs(pos.y - p[2]) < 0.5
+end
+
+local function let_go(key, w)
+	local h, pos = HOME[key], w:GetWndPos()
+	HOME[key] = nil
+	if h and at(w, h.now) then
+		w:SetWndPos(vector2():set(h.was[1], h.was[2]))
+	elseif h and pos.x < 0 and at(w, { -h.now[1], h.now[2] }) then
+		w:SetWndPos(vector2():set(-h.was[1], h.was[2])) -- hidden while we had it, see hold
+	end
+end
+
+local function hold(key, w, x, y)
+	local h = HOME[key]
+	local ours = h and at(w, h.now)
+	if not ours and w:GetWndPos().x < 0 then
+		-- AmmoCheck (Mags Redux) hides the ammo by turning its x around, and shows it the same way:
+		-- it is left hidden, at the place it had before us
+		let_go(key, w)
+		return
+	end
+	if ours then
+		if h.now[1] == x and h.now[2] == y then
+			return
+		end
+	else
+		local pos = w:GetWndPos()
+		h = { was = { pos.x, pos.y } }
+		HOME[key] = h
+	end
+	h.now = { x, y }
+	w:SetWndPos(vector2():set(x, y))
+end
+
+-- the parts that are not statics; mode_x and ammo_x are where the two windows start
+function take_over(mode_x, ammo_x, y)
+	local e = engine_part()
+	if e then
+		e.m_ui_psy_bar_show = false
+		e.m_back:Show(false)
+		hold("mode", e.m_fire_mode, mode_x, y)
+		hold("ammo", e.m_ui_weapon_cur_ammo, ammo_x, y)
+	end
+	local r = radiation_bar()
+	if r then
+		r.radhealthwindow:Show(false)
+	end
+end
+
+function give_back(names)
+	show_statics(names, true)
+	local e = engine_part()
+	if e then
+		e.m_ui_psy_bar_show = true
+		e.m_back:Show(true)
+		let_go("mode", e.m_fire_mode)
+		let_go("ammo", e.m_ui_weapon_cur_ammo)
+	end
+	local r = radiation_bar()
+	if r then
+		r:Refresh() -- as the player has it in its options
+	end
+end

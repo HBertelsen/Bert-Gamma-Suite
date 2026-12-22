@@ -1,6 +1,6 @@
-# Minimal Chat – the game's messages as quiet grey text
+# Minimal Chat – messages and health as quiet grey text
 
-*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.1.0.*
+*A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.2.0.*
 
 Every message the game shows on the left side (stalker chatter, tasks, items received, messages
 from other addons) becomes small grey text in the lower left corner:
@@ -15,11 +15,31 @@ Medkit x2
 ```
 
 The sender, a small clock, and the text under them, in the same font and grey as the run timer in
-Invictus Practice. No picture, no panel, no other colours. The newest message is at the bottom,
-just above G.A.M.M.A.'s ammo counter.
+Invictus Practice. No picture, no panel, no other colours. The newest message is at the bottom.
 
 How long a message stays, its sound and its fade are the game's own. So is the message log in the
 PDA: there you still find every message with its picture.
+
+## The health line
+
+G.A.M.M.A.'s health panel stands where the chat is, so it is replaced by one line under the chat:
+
+```
+A  30   Health  Head  Torso  L arm  R arm  L leg  R leg   Rad 12%
+        ======  ====  ===    ====   =====  =      =====
+```
+
+- First fire mode and ammo, then general health and each part of the body with a bar under it. Grey
+  above 70 %, amber above 30 %, red below. L and R are your own left and right.
+- The green part of a bar is health from medicine that wears off again. Hover a medicine in the
+  inventory to see what it would heal, as in G.A.M.M.A.'s panel.
+- Radiation and psi are shown when there is any. A thin line at the bottom is your stamina, shown
+  when it is not full. Radiation is coloured by G.A.M.M.A.'s own scale, which ends at 35 %.
+- **Hidden when you are fully healed:** every part full with nothing that wears off, general health
+  full, no radiation or psi damage. Fire mode and ammo stay.
+
+It needs G.A.M.M.A.'s health panel (Medications Balance). Without it, or with that panel set to text
+(its MCM option), the addon leaves everything there as it is.
 
 ## Requirements
 
@@ -36,7 +56,7 @@ existing save.
 
 ## MCM options
 
-Changes show on the next message.
+Changes to the messages show on the next message, changes to the health line at once.
 
 | Option | Default |
 |---|---|
@@ -44,9 +64,11 @@ Changes show on the next message.
 | Show the time | on |
 | Text size | medium (small, medium, large) |
 | Width | 270 (200–450; the screen is 1024 wide) |
-| Move sideways | 0 |
-| Move up (-) or down (+) | 0 |
+| Move sideways | 0 (moves the health line too) |
+| Move up (-) or down (+) | 0 (moves the health line too; with it on, 15 is the lowest) |
 | Keep colours in the text | off (on: for example the rarity colours of Lightweight Loot Popups) |
+| Health line under the chat | on (off: G.A.M.M.A.'s panel is back) |
+| Hide it when fully healed | on |
 
 ## Good to know
 
@@ -54,12 +76,16 @@ Changes show on the next message.
   font of this kind.
 - A very long sender name is cut with `..` so the clock has room.
 - There is no panel behind the text, so it is harder to read on snow or a bright sky.
-- G.A.M.M.A. has a thin psi bar a little higher up on the left. Many messages at once can cross it;
-  move the chat in MCM if that bothers you.
+- While the health line is on it hides G.A.M.M.A.'s health panel, radiation bar and psi bar and the
+  frame behind the ammo, and moves fire mode and ammo. No game file is changed: switch the line off
+  in MCM or remove the addon, and all of it is as before.
+- The key that changes G.A.M.M.A.'s panel (H) does nothing you can see while the line is on.
+- If another addon hides the ammo counter (AmmoCheck in Mags Redux), it stays hidden.
+- After a load it takes three seconds before psi damage can show.
 - With colours in the text on, a coloured name at the end of a line can break in the middle of a
   word. That is how the game wraps coloured text.
 - Dialogs, hints and subtitles are not changed.
-- Errors are logged with `!BMC` and the message is shown anyway.
+- Errors are logged with `!BMC`. The message is shown anyway, and G.A.M.M.A.'s panel comes back.
 
 ## Uninstall
 
@@ -68,4 +94,5 @@ Remove the addon. Nothing is stored in your save.
 ## For modders
 
 `bmc_chat.script` restyles each message in `on_news_received` and moves the game's own list
-(`CUIGameLog`). Tests: `luajit tests/minimal_chat/run_tests.lua`.
+(`CUIGameLog`). `bmc_health.script` reads the health from `zzz_player_injuries` and hides that
+script's statics; `ui_bmc_health.script` draws the line. Tests: `luajit tests/minimal_chat/run_tests.lua`.

@@ -261,8 +261,8 @@ function bipInventoryMock() {
 
 // ---------------------------------------------------------------------------
 // Minimal Chat: the lower left corner of the screen, with the texts, colours and places the addon
-// gave them (luajit tools/modpages/bmc_sample.lua > bmc_sample.json). Font, scene and the ammo
-// counter are stand-ins.
+// gave them (luajit tools/modpages/bmc_sample.lua > bmc_sample.json). Font and scene are
+// stand-ins.
 // ---------------------------------------------------------------------------
 
 const BMC = JSON.parse(fs.readFileSync(path.join(__dirname, 'bmc_sample.json'), 'utf8'));
@@ -273,8 +273,14 @@ function bmcCorner(w, h, k, o) {
 	const text = (left, top, width, inner, extra = '') => `<div style="position:absolute;left:${left * kx}px;top:${y(top)}px;width:${width * kx}px;font:400 ${size}px/${BMC.line * ky}px 'Chakra Petch',sans-serif;${extra}">${inner}</div>`;
 	const chat = BMC.messages.map((m) => text(BMC.x, m.top, BMC.width,
 		`<div style="color:rgb(${m.colors[0]})">${esc(m.sender)}<span style="font-size:${size * 0.83}px;margin-left:${BMC.gap * kx}px;color:rgb(${m.colors[1]})">${esc(m.clock)}</span></div><div style="color:rgb(${m.colors[2]})">${esc(m.text)}</div>`)).join('');
-	const ammo = ['A', 14, 24, '30/120', 56, 40];
-	const hud = [0, 3].map((i) => text(ammo[i + 1], 728, ammo[i + 2], ammo[i], `text-align:center;font-size:${16 * k}px;color:rgba(220,220,220,.67)`)).join('');
+	const small = (p, inner, color, extra = '') => text(p.x, p.y, 200, inner, `font-size:${16 * k}px;color:${color};white-space:nowrap;${extra}`);
+	const rect = (left, top, width, height, color) => `<div style="position:absolute;left:${left * kx}px;top:${y(top)}px;width:${width * kx}px;height:${height * ky}px;background:${color}"></div>`;
+	const mid = (p, s) => small({ x: p.x + p.w / 2 - 100, y: p.y }, s, 'rgba(220,220,220,.67)', 'text-align:center');
+	const s = BMC.stamina, back = 'rgba(0,0,0,.45)';
+	const hud = mid(BMC.mode, 'A') + mid(BMC.ammo, '30')
+		+ BMC.cells.map((c) => small(c, esc(c.text), `rgb(${c.color})`) + rect(c.bar.x, c.bar.y, c.bar.w, c.bar.h, back) + rect(c.bar.x, c.bar.y, c.fill, c.bar.h, `rgb(${c.color})`)).join('')
+		+ (o.rad === false ? '' : small(BMC.rad, esc(BMC.rad.text), `rgb(${BMC.rad.color})`))
+		+ rect(s.x, s.y, s.full, s.h, back) + rect(s.x, s.y, s.w, s.h, `rgb(${s.color})`);
 	// this corner of the screen looks at the ground: the scene is moved up until the horizon is near the top
 	const up = 0.8 * h;
 	return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><div style="position:absolute;left:0;top:${-up}px">${llpScene(w, h + up, '', o)}</div>${chat}${hud}</div>`;
@@ -288,14 +294,14 @@ function bmcBanner() {
 		titleSize: 92,
 		titleW: 480,
 		titleTop: 118,
-		sub: "The game's messages as small grey text in the lower left corner.",
-		object: `<div style="position:absolute;left:620px;top:52px;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bmcCorner(600, 336, 1.05, { tree: 0.9, towers: 0.7 })}</div>`,
+		sub: "Messages and health as quiet grey text in the lower left corner.",
+		object: `<div style="position:absolute;left:620px;top:52px;box-shadow:-16px 20px 0 rgba(0,0,0,.28)">${bmcCorner(600, 336, 1.0, { tree: 0.9, towers: 0.7, rad: false })}</div>`,
 	});
 }
 
 function bmcMock() {
 	return `<div id="shot" style="position:relative;width:${W}px">${bmcCorner(W, 540, 1.35, { tree: 0.72, towers: 0.84 })}
-		<div class="mocknote">Mockup from the addon's real output. Font, scene and the ammo counter are stand-ins.</div></div>`;
+		<div class="mocknote">Mockup from the addon's real output. Font and scene are stand-ins.</div></div>`;
 }
 
 const JOBS = {

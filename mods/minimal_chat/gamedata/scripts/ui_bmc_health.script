@@ -1,0 +1,253 @@
+--[[
+	Minimal Chat - the health line under the chat: fire mode and ammo (the game's own windows), then
+	general health and each part of the body with a bar under its name, radiation and psi when there
+	is any, and a thin stamina line under it all. Hidden when there is nothing to heal.
+--]]
+
+REFRESH = 100     -- ms between two looks at the values
+PSI_WAIT = 3000   -- ms after a load before psi can be trusted
+CELLS = { "health", "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }
+
+-- HUD units (1024 x 768), from the line's left edge
+MODE_X, AMMO_X = -9, 8 -- both windows are 24 wide with the text in the middle
+FIRST = 42             -- where the names start
+MIN_CELL, SPACE = 26, 6
+EXTRAS = 100            -- room for radiation and psi after the last part
+UNDER_CHAT = 7
+BAR_GAP, BAR_H, STAMINA_GAP, STAMINA_H = 2, 3, 3, 1.5
+
+-- r, g, b
+GREY, AMBER, RED = { 190, 190, 185 }, { 222, 170, 84 }, { 214, 84, 66 }
+TEMP = { 96, 150, 84 }     -- health that wears off
+STAMINA = { 205, 205, 200 }
+
+HUD = nil
+
+local function color(c, a)
+	return GetARGB(a or 255, c[1], c[2], c[3])
+end
+
+function tone(v)
+	return v > 0.7 and GREY or v > 0.3 and AMBER or RED
+end
+
+local function place(w, x, y, width, h)
+	w:SetWndPos(vector2():set(x, y))
+	w:SetWndSize(vector2():set(width, h))
+end
+
+-- a bar of `v` (0..1) of `width`; nothing at 0
+local function bar(w, x, y, width, h, v)
+	w:Show(v > 0)
+	if v > 0 then
+		place(w, x, y, width * v, h)
+	end
+end
+
+-- sets the text, only when it is a new one, and gives its width
+local function write(w, s)
+	if w:GetText() ~= s then
+		w:SetText(s)
+		w:AdjustWidthToText()
+	end
+	return w:GetWidth()
+end
+
+-------------------------------------------------------------------------------
+-- the window
+-------------------------------------------------------------------------------
+
+class "UIBmcHealth" (CUIScriptWnd)
+
+function UIBmcHealth:__init() super()
+	self.next = 0
+	self.psi_from = time_global() + PSI_WAIT
+	self.names = bmc_health.static_names()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_bmc_health.xml")
+
+	self.line = xml:InitStatic("health", self)
+	self.cells = {}
+	for _, key in ipairs(CELLS) do
+		local c = { label = xml:InitTextWnd("health:label", self.line) }
+		for _, k in ipairs({ "back", "fill", "temp" }) do
+			c[k] = xml:InitStatic("health:bar", self.line)
+		end
+		c.back:SetTextureColor(color({ 0, 0, 0 }, 115))
+		c.temp:SetTextureColor(color(TEMP))
+		self.cells[key] = c
+	end
+	self.rad = xml:InitTextWnd("health:label", self.line)
+	self.psi = xml:InitTextWnd("health:label", self.line)
+
+	self.stamina_box = xml:InitStatic("health", self)
+	self.stamina_back = xml:InitStatic("health:bar", self.stamina_box)
+	self.stamina = xml:InitStatic("health:bar", self.stamina_box)
+	self.stamina_back:SetTextureColor(color({ 0, 0, 0 }, 115))
+	self.stamina:SetTextureColor(color(STAMINA))
+
+	self.line:Show(false)
+	self.stamina_box:Show(false)
+	self:Options()
+end
+
+function UIBmcHealth:__finalize()
+end
+
+-- reads the options and lays the line out; called at start, when they change and when the
+-- resolution does (the text gets another width)
+function UIBmcHealth:Options()
+	self.screen_w, self.screen_h = device().width, device().height
+	local o = bmc_mcm.opts()
+	local on = o.health and bmc_health.present()
+	if self.on and not on then
+		self:Off()
+	end
+	self.on, self.hide, self.next = on, o.health_hide, 0
+	if not on then
+		return
+	end
+
+	local cell_w = MIN_CELL
+	for _, key in ipairs(CELLS) do
+		local label = self.cells[key].label
+		label:SetText("") -- so it is measured again
+		cell_w = math.max(cell_w, write(label, game.translate_string("st_bmc_" .. key)))
+		label:AdjustHeightToText()
+	end
+	local label_h = self.cells.health.label:GetHeight()
+	local step = cell_w + SPACE
+
+	local x, bottom = bmc_chat.corner(o)
+	local y = bottom + UNDER_CHAT
+	x = math.max(0, math.min(x, 1024 - FIRST - #CELLS * step - EXTRAS))
+	self.x, self.y = x, y
+	self.bar_y, self.bar_w = y + label_h + BAR_GAP, cell_w
+	self.stamina_y = self.bar_y + BAR_H + STAMINA_GAP
+	for i, key in ipairs(CELLS) do
+		local c = self.cells[key]
+		c.x = x + FIRST + (i - 1) * step
+		c.label:SetWndPos(vector2():set(c.x, y))
+		place(c.back, c.x, self.bar_y, cell_w, BAR_H)
+	end
+	self.after = x + FIRST + #CELLS * step
+	self.width = FIRST + #CELLS * step - SPACE
+	place(self.stamina_back, x, self.stamina_y, self.width, STAMINA_H)
+end
+
+-- the line away, and G.A.M.M.A.'s panel back
+function UIBmcHealth:Off()
+	self.on = false
+	self.line:Show(false)
+	self.stamina_box:Show(false)
+	bmc_health.give_back(self.names)
+end
+
+function UIBmcHealth:Cell(key, solid, temp)
+	local c = self.cells[key]
+	local col = color(tone(solid + temp))
+	c.label:SetTextColor(col)
+	c.fill:SetTextureColor(col)
+	bar(c.fill, c.x, self.bar_y, self.bar_w, BAR_H, solid)
+	bar(c.temp, c.x + self.bar_w * solid, self.bar_y, self.bar_w, BAR_H, temp)
+end
+
+-- radiation or psi at x, when there is any; gives where the next one starts
+function UIBmcHealth:Extra(w, x, on, text, percent, good)
+	w:Show(on)
+	if not on then
+		return x
+	end
+	w:SetWndPos(vector2():set(x, self.y))
+	w:SetTextColor(color(tone(good)))
+	return x + write(w, string.format("%s %d%%", game.translate_string(text), percent * 100 + 0.5)) + SPACE
+end
+
+function UIBmcHealth:Refresh()
+	if device().width ~= self.screen_w or device().height ~= self.screen_h then
+		self:Options()
+	end
+	bmc_health.take_over(self.x + MODE_X, self.x + AMMO_X, self.y)
+	local v = bmc_health.values(time_global() >= self.psi_from)
+	local hud = db.actor:alive() and get_console_cmd(1, "hud_draw") and true or false
+
+	local tired = hud and v.stamina < bmc_health.STAMINA_FULL
+	self.stamina_box:Show(tired)
+	if tired then
+		bar(self.stamina, self.x, self.stamina_y, self.width, STAMINA_H, v.stamina)
+	end
+
+	local show = hud and not (self.hide and v.healed)
+	self.line:Show(show)
+	if not show then
+		return
+	end
+	self:Cell("health", v.health, 0)
+	for _, key in ipairs(bmc_health.PARTS) do
+		self:Cell(key, v[key].solid, v[key].temp)
+	end
+	local none = 1 - bmc_health.FULL
+	local x = self:Extra(self.rad, self.after, v.radiation >= none, "st_bmc_rad", v.radiation,
+		1 - v.radiation / bmc_health.RADIATION_MAX)
+	self:Extra(self.psi, x, v.psi < bmc_health.FULL, "st_bmc_psi", v.psi, v.psi)
+end
+
+-- G.A.M.M.A. makes the parts of its panel one by one after a load, and all anew with its key: they
+-- are hidden every frame, so none is seen
+local function frame(w)
+	bmc_health.show_statics(w.names, false)
+	local t = time_global()
+	if t >= w.next then
+		w.next = t + REFRESH
+		w:Refresh()
+	end
+end
+
+local update = bmc_chat.guard("health line", function(w)
+	if not w.on then
+		return
+	end
+	local ok, err = pcall(frame, w)
+	if not ok then
+		w:Off()
+		error(err, 0)
+	end
+end)
+
+-- the engine calls this every frame
+function UIBmcHealth:Update()
+	CUIScriptWnd.Update(self)
+	update(self)
+end
+
+-------------------------------------------------------------------------------
+-- lifecycle
+-------------------------------------------------------------------------------
+
+function activate()
+	if not HUD and bmc_health.present() then
+		HUD = UIBmcHealth()
+		get_hud():AddDialogToRender(HUD)
+	end
+end
+
+function deactivate()
+	local w = HUD
+	HUD = nil
+	if w then
+		get_hud():RemoveDialogToRender(w)
+	end
+end
+
+local function options_changed()
+	if HUD then
+		HUD:Options()
+	end
+end
+
+function on_game_start()
+	local g = bmc_chat.guard
+	RegisterScriptCallback("actor_on_first_update", g("health line start", activate))
+	RegisterScriptCallback("actor_on_net_destroy", g("health line stop", deactivate))
+	RegisterScriptCallback("on_option_change", g("health line options", options_changed))
+end

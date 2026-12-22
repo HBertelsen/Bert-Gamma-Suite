@@ -76,6 +76,43 @@ local function wnd(meta, x, y, w, h, more)
 	return setmetatable(o, meta)
 end
 
+local Static = {}
+function Static:SetTextureColor(c) self.color = c end
+local STATIC = class(Static, Wnd)
+
+function E.static(x, y, w, h) return wnd(STATIC, x, y, w, h) end
+function E.text(x, y, w, h, font) return wnd(TEXT, x, y, w, h, { font = font, text = "" }) end
+
+-- CScriptXmlInit: only nodes that are in the addon's file; a child of a hidden window is not seen
+function E.make_xml()
+	local paths
+	local function init(make)
+		return function(_, path, parent)
+			assert(paths[path], "not in the XML: " .. path)
+			local w = make(0, 0, 10, 10, "letterica16")
+			w.parent = parent
+			return w
+		end
+	end
+	return {
+		ParseFile = function(_, name)
+			local f = assert(io.open(H.ROOT .. "/configs/ui/" .. name, "rb"))
+			paths = require("ui_mock").xml_paths(f:read("*a"))
+			f:close()
+		end,
+		InitStatic = init(E.static),
+		InitTextWnd = init(E.text),
+	}
+end
+
+function E.visible(w)
+	while w do
+		if rawget(w, "shown") == false then return false end
+		w = rawget(w, "parent")
+	end
+	return true
+end
+
 ---------------------------------------------------------------------------
 -- a level: a new list from messages_window.xml
 ---------------------------------------------------------------------------

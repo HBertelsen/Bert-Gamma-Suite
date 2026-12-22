@@ -13,6 +13,7 @@
 -- HUD units (1024 x 768)
 X = 15
 BOTTOM = 718   -- G.A.M.M.A.'s fire mode and ammo start at 725
+ABOVE_HEALTH = 733 -- the lowest it can be with room for the health line under it
 TOP = 3        -- air over each message, on top of the list's own 3
 GAP = 5        -- between the sender and the clock
 FOOT = 0.8     -- where the letters stand in a line: this part of its height
@@ -117,6 +118,12 @@ local function ours(list)
 	return HOME and math.abs(p.x - HOME.now_x) < 0.5 and math.abs(p.y - HOME.now_y) < 0.5
 end
 
+-- the left edge and the bottom of the chat; the health line stands under it
+function corner(o)
+	local lowest = o.health and bmc_health.present() and ABOVE_HEALTH or 768
+	return math.max(0, math.min(1024 - o.width, X + o.x)), math.min(lowest, BOTTOM + o.y)
+end
+
 -- puts the list in the corner, from the top of the screen down to where the newest message ends:
 -- the game removes a message that does not fit inside its list. need is the height of the new
 -- message; one that is higher than the room over a raised chat gets it below.
@@ -125,9 +132,9 @@ function place(list, need, o)
 		local p = list:GetWndPos()
 		HOME = { x = p.x, y = p.y, w = list:GetWidth(), h = list:GetHeight() }
 	end
-	local bottom = math.min(768, math.max(BOTTOM + o.y, need + 10))
-	HOME.now_x = math.max(0, math.min(1024 - o.width, X + o.x))
-	HOME.now_y = 0
+	local x, bottom = corner(o)
+	bottom = math.min(768, math.max(bottom, need + 10))
+	HOME.now_x, HOME.now_y = x, 0
 	move(list, HOME.now_x, HOME.now_y)
 	resize(list, math.max(HOME.w, o.width), bottom)
 end
@@ -154,13 +161,15 @@ local function on_news(item, time, caption, msg, icon, list)
 	place(list, style(item, time, caption, msg, icon, o), o)
 end
 
--- an error is logged once, and the game carries on with the message as it is
-local last_error
-local function guarded(...)
-	local ok, err = pcall(on_news, ...)
-	if not ok and err ~= last_error then
-		last_error = err
-		printf("!BMC message: %s", tostring(err))
+-- the game carries on without the feature; an error that comes again and again is logged once
+function guard(what, fn)
+	local last
+	return function(...)
+		local ok, err = pcall(fn, ...)
+		if not ok and err ~= last then
+			last = err
+			printf("!BMC %s: %s", what, tostring(err))
+		end
 	end
 end
 
@@ -172,6 +181,6 @@ end
 
 function on_game_start()
 	if has_callback() then
-		RegisterScriptCallback("on_news_received", guarded)
+		RegisterScriptCallback("on_news_received", guard("message", on_news))
 	end
 end

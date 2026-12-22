@@ -10,6 +10,8 @@ DEFAULTS = {
 	x = 0,            -- nudge from the lower left corner
 	y = 0,
 	colors = false,   -- keep the colour codes in the text
+	health = true,    -- the health line in place of G.A.M.M.A.'s panel
+	health_hide = true, -- only when there is something to heal
 }
 
 WIDTH_MIN, WIDTH_MAX = 200, 450
@@ -31,7 +33,7 @@ function opts()
 	for key in pairs(DEFAULTS) do
 		o[key] = get(key)
 	end
-	for _, key in ipairs({ "enabled", "time", "colors" }) do
+	for _, key in ipairs({ "enabled", "time", "colors", "health", "health_hide" }) do
 		o[key] = o[key] and true or false
 	end
 	if not SIZES[o.size] then
@@ -57,6 +59,8 @@ function on_mcm_load()
 			{ id = "x", type = "track", val = 2, min = -14, max = 750, step = 2, def = D.x },
 			{ id = "y", type = "track", val = 2, min = -450, max = 50, step = 2, def = D.y },
 			{ id = "colors", type = "check", val = 1, def = D.colors },
+			{ id = "health", type = "check", val = 1, def = D.health },
+			{ id = "health_hide", type = "check", val = 1, def = D.health_hide },
 		},
 	}
 end

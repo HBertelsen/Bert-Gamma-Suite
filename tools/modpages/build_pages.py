@@ -197,12 +197,12 @@ MODS = {
     },
     "minimal_chat": {
         "title": "Minimal Chat",
-        "short": "The game's messages as small grey text in the lower left corner.",
-        "points": [("Out of the way", "Just above your ammo. No pictures, no colours."),
-                   ("Still complete", "Every message, with the sender and the time."),
-                   ("Your choice", "Text size, width and place in MCM.")],
+        "short": "Messages and health as quiet grey text in the lower left corner.",
+        "points": [("Quiet messages", "Sender, time and text. No pictures, no colours."),
+                   ("One line of health", "Under the chat. Gone when you are fully healed."),
+                   ("Your choice", "Text size, place and each part in MCM.")],
         "needs": "G.A.M.M.A., or Anomaly 1.5.3 with modded exes. MCM optional.",
-        "image": ("mock_chat.png", "Four messages in the lower left corner of the screen"),
+        "image": ("mock_chat.png", "Four messages and the health line in the lower left corner of the screen"),
     },
 }
 
