@@ -48,11 +48,68 @@ function E.install(opts)
 	end
 	E.install_ui()
 	E.name = "Mitya Korol"
+	-- the C runtime of the game counts os.clock() from the start of the process
+	E.started = os.time()
+	os.clock = function() return os.time() - E.started end
+	E.level = "l01_escape"
+	_G.level = { name = function() return E.level end }
 	_G.db = { actor = {
 		character_name = function() return E.name end,
 		alive = function() return E.alive end,
+		id = function() return 0 end,
+		bleeding = 0,
+		radiation = 0,
 	} }
+	E.install_hits()
 	E.new_session()
+end
+
+-- who and what can hit the player, as _g.script, the creatures' ltx and the game's texts have it
+function E.install_hits()
+	_G.hit = { burn = 0, shock = 1, chemical_burn = 2, radiation = 3, telepatic = 4, wound = 5, fire_wound = 6,
+		strike = 7, explosion = 8, light_burn = 11 }
+	for _, f in ipairs({ "IsStalker", "IsMonster", "IsAnomaly", "IsHelicopter" }) do
+		_G[f] = function(o) return o.is == f end
+	end
+	local INI = {
+		bloodsucker_strong = { class = "SM_BLOOD" },
+		psysucker_normal = { class = "SM_BLOOD", kind = "SM_PSYSUCKER" },
+		new_beast = { class = "SM_NEW" },
+	}
+	_G.ini_sys = { r_string_ex = function(_, sec, key) return INI[sec] and INI[sec][key] end }
+	E.surge, E.psy_storm = false, false
+	rawset(_G, "surge_manager", { is_started = function() return E.surge end })
+	rawset(_G, "psi_storm_manager", { is_started = function() return E.psy_storm end })
+	for id, text in pairs({ l01_escape = "Cordon", l02_garbage = "Garbage", st_faction_bandit = "Bandit",
+		st_faction_greh = "Sin", encyclopedia_mutants_bloodsucker = "Bloodsucker",
+		encyclopedia_mutants_psysucker = "Psysucker" }) do
+		H.strings[id] = text
+	end
+end
+
+local function object(is, t)
+	t.is = is
+	function t:id() return 4711 end
+	function t:section() return self.sec end
+	function t:character_community() return self.community end
+	return t
+end
+function E.npc(community) return object("IsStalker", { community = community }) end
+function E.mutant(sec) return object("IsMonster", { sec = sec }) end
+function E.anomaly() return object("IsAnomaly", {}) end
+function E.helicopter() return object("IsHelicopter", {}) end
+function E.thing() return object("nothing special", {}) end
+
+-- a hit on the player; without `who` it is the player's own (a fall, an emission). G.A.M.M.A.'s
+-- damage balancer has taken the power and may have cancelled the hit before the addon sees it.
+function E.hit(kind, who)
+	E.fire("actor_on_before_hit", { type = hit[kind], power = 0, draftsman = who or db.actor }, 0, { ret_value = false })
+end
+
+-- the game is closed; what is loaded next runs in a new process
+function E.restart_game()
+	E.leave()
+	E.started = E.started + 3600
 end
 
 -- the game runs on_game_start of every script file there is
@@ -132,9 +189,10 @@ function E.load(m)
 	enter()
 end
 
-function E.die()
+-- the engine names whoever hit last, also when that was hours ago
+function E.die(who_id)
 	local flags = { ret_value = true }
-	E.fire("actor_on_before_death", 0, flags)
+	E.fire("actor_on_before_death", who_id or 0, flags)
 	E.alive = flags.ret_value ~= true
 	return flags
 end
@@ -229,6 +287,18 @@ function E.install_ui()
 	end
 	_G.CScriptXmlInit = function()
 		local x = { InitTextWnd = init("InitTextWnd"), InitStatic = init("InitStatic"), InitFrame = init("InitFrame") }
+		local scroll = init("InitScrollView")
+		function x:InitScrollView(path, parent)
+			local o = scroll(self, path, parent)
+			o.items = {}
+			function o:AddWindow(w, auto_delete)
+				assert(auto_delete == true, "else nobody frees the row")
+				w.parent = self
+				table.insert(self.items, w)
+			end
+			function o:Clear() self.items = {} end
+			return o
+		end
 		function x:ParseFile(f) self.file = f end
 		return x
 	end

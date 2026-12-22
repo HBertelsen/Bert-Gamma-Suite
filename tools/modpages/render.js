@@ -204,7 +204,7 @@ function bipPanel(k) {
 // The page in the PDA: the addon's title, lines, cells and texts at their places, in PDA units
 // (1024 x 768 over a 16:9 screen, so a unit is wider than it is high). The PDA's own caption, tabs
 // and clock around it are drawn after a screenshot of G.A.M.M.A.'s PDA.
-const PDA = { x: 22, y: 38, w: 776, h: 366, bg: '#1f2223', gap: '#161a1b', line: '#4a4d4e' };
+const PDA = { x: 22, y: 38, w: 776, h: 472, bg: '#1f2223', gap: '#161a1b', line: '#4a4d4e' };
 function bipPda(kx) {
 	const P = BIP.page, ky = kx * 0.75;
 	const at = (b, o = { x: 0, y: 0 }) => `left:${(b.x + o.x - PDA.x) * kx}px;top:${(b.y + o.y - PDA.y) * ky}px;width:${b.w * kx}px;height:${b.h * ky}px`;
@@ -219,7 +219,8 @@ function bipPda(kx) {
 		${P.frames.map((f) => `<div style="position:absolute;${at(f)};background:${PDA.bg};border:1px solid #3f4242;border-radius:3px"></div>`).join('')}
 		${txt({ x: 39, y: 57, w: 100, h: 27 }, 'Practice', 10.4, '#aaa', undefined, 'left')}${tabs}${txt({ x: 740, y: 57, w: 36, h: 27 }, '08:26', 11.8, '#dcdcdc', undefined, 'right')}
 		${txt(P.tbox, P.title, 11.8, '#aaa')}${P.lines.map(line).join('')}
-		${P.cells.map((c) => txt(c.lbox, c.label, 11.8, '#dcdcdc', c.box) + txt(c.vbox, c.value, 20.5, '#fff', c.box)).join('')}</div>`;
+		${P.cells.map((c) => txt(c.lbox, c.label, 11.8, '#dcdcdc', c.box) + txt(c.vbox, c.value, 20.5, '#fff', c.box)).join('')}
+		${txt(P.log.tbox, P.log.title, 11.8, '#dcdcdc')}${P.log.rows.flat().map((t, i) => txt(t.box, t.text, 10.8, i % 3 ? '#aaa' : '#fff', P.log.box)).join('')}</div>`;
 }
 
 function bipBanner() {

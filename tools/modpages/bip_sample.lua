@@ -13,11 +13,29 @@ E.install()
 local gui = E.gamma_gui()
 rawset(_G, "ui_inventory", { GUI = gui })
 E.new_game()
-E.play(21012000, 4000)
-local m = E.save()
-for i = 1, 17 do
-	E.play(i == 17 and 745000 or 720000, 5000)
-	if i > 14 then E.die() end
+H.strings.l03_agroprom = "Agroprom"
+
+-- on to `at` seconds of run time and save; then `lost` seconds more, a death, and back
+local at = 0
+local function go_on(to, lost, level, kind, who)
+	E.play((to - at) * 1000, 1000)
+	at = to
+	local m = E.save()
+	if lost then
+		E.play(lost * 1000, 1000)
+		E.level = level
+		E.hit(kind, who)
+		E.die()
+		E.load(m)
+	end
+	return m
+end
+go_on(2100, 122, "l01_escape", "chemical_burn", E.anomaly())
+go_on(7200, 644, "l03_agroprom", "wound", E.mutant("bloodsucker_strong"))
+go_on(16800, 680, "l02_garbage", "fire_wound", E.npc("bandit"))
+local m = go_on(21012)
+for i = 1, 14 do
+	E.play(i == 14 and 783000 or 772000, 1000)
 	E.load(m)
 end
 E.play(200)
@@ -51,9 +69,24 @@ local function lines_of(path)
 	for _, l in ipairs(E.lines(path)) do lines[#lines + 1] = box(l) end
 	return table.concat(lines, ",")
 end
+local function log_of(list)
+	local rows = {}
+	for i, row in ipairs(list) do
+		local texts = {}
+		for _, w in ipairs(E.made) do
+			if w.parent == row then
+				texts[#texts + 1] = string.format('{"text":%s,"box":%s}', q(w:GetText()),
+					box({ x = w.x, y = (i - 1) * row.h + w.y, w = w.w, h = w.h }))
+			end
+		end
+		rows[#rows + 1] = "[" .. table.concat(texts, ",") .. "]"
+	end
+	return table.concat(rows, ",")
+end
 local clock = ui_bip_timer.HUD.clock
 local page = E.open_tab()
-print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"frames":[%s,%s],"lines":[%s],"cells":[%s]}}',
+print(string.format('{"rows":[%s],"panel":{%s},"clock":{"text":%s,"box":%s},"page":{"title":%s,"tbox":%s,"frames":[%s,%s],"lines":[%s],"cells":[%s],"log":{"title":%s,"tbox":%s,"box":%s,"rows":[%s]}}}',
 	rows_of(ui_bip_inventory.rows_for(gui)), table.concat(panel, ","), q(clock:GetText()), box(clock),
 	q(H.tr("st_bip_page_title")), box(E.node("page:title")),
-	box(E.node("page:head")), box(E.node("page:body")), lines_of("page:grid"), cells_of(page.rows)))
+	box(E.node("page:head")), box(E.node("page:body")), lines_of("page:grid"), cells_of(page.rows),
+	q(page.log_title:GetText()), box(page.log_title), box(page.log), log_of(page.log.items)))

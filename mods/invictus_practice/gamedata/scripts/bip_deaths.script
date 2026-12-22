@@ -1,0 +1,106 @@
+--[[
+	Invictus Practice - what killed the player, for the death log.
+
+	The engine's own answer is the last one who hit, however long ago, and it misses the
+	hits G.A.M.M.A.'s damage balancer cancels to take the health itself (psy, fire, acid,
+	electricity). So this script remembers the last hit on the player, whatever other mods do with
+	it, and blames that for a minute. After that it is the emission, the bleeding or the radiation.
+
+	A cause is the id of a text: a faction or a mutant from the game's own texts, or st_bip_by_*.
+--]]
+
+BLAME = 60000 -- ms
+
+-- the name of a mutant in the game's Guide, by the kind in its ltx, or else its class
+local MUTANTS = {
+	AI_FLE_G = "flesh", SM_BLOOD = "bloodsucker", SM_BOARW = "boar", SM_BURER = "burer", SM_CAT_S = "cat",
+	SM_CHIMS = "chimera", SM_CONTR = "controller", SM_DOG_F = "psydog", SM_DOG_P = "psydog",
+	SM_DOG_S = "blind_dog", SM_FLESH = "flesh", SM_GIANT = "pseudogiant", SM_IZLOM = "fracture",
+	SM_KARLIK = "karlik", SM_LURKER = "lurker", SM_POLTER_G = "poltergeist", SM_POLTR = "poltergeist",
+	SM_PSEUDO_G = "pseudogeist", SM_PSYSUCKER = "psysucker", SM_PYRO_G = "pyrogeist", SM_P_DOG = "pseudodog",
+	SM_RAT = "rat", SM_SNORK = "snork", SM_TUSHK = "tushkano", SM_ZOMBI = "zombie",
+}
+
+-- what the kinds of damage are called when nobody is to blame
+local DAMAGE = {
+	burn = "fire", light_burn = "fire", shock = "electricity", chemical_burn = "acid", telepatic = "psy",
+	explosion = "explosion",
+}
+
+local HIT = nil -- the last hit: { t, by }
+
+-- id when the game has a text for it (the engine gives the id back when not), else other
+local function named(id, other)
+	return game.translate_string(id) ~= id and id or other
+end
+
+local function storm()
+	if surge_manager and surge_manager.is_started() then
+		return "st_bip_by_emission"
+	end
+	if psi_storm_manager and psi_storm_manager.is_started() then
+		return "st_bip_by_psy_storm"
+	end
+end
+
+local function by_damage(kind)
+	for name, by in pairs(DAMAGE) do
+		if kind == hit[name] then
+			return "st_bip_by_" .. by
+		end
+	end
+	return "st_bip_by_unknown"
+end
+
+local function by_hit(shit)
+	local who, kind = shit.draftsman, shit.type
+	if not who or who:id() == db.actor:id() then
+		-- falls, own grenades, and emissions and psy-storms, which hit in the player's name
+		if kind == hit.strike then
+			return "st_bip_by_fall"
+		end
+		return kind ~= hit.explosion and storm() or by_damage(kind)
+	end
+	if IsStalker(who) then
+		local faction = who:character_community():gsub("_npc$", "")
+		return named("st_faction_" .. faction, "st_bip_by_stalker")
+	end
+	if IsMonster(who) then
+		local sec = who:section()
+		local mutant = MUTANTS[ini_sys:r_string_ex(sec, "kind") or ini_sys:r_string_ex(sec, "class")]
+		return named("encyclopedia_mutants_" .. tostring(mutant), "st_bip_by_mutant")
+	end
+	if IsHelicopter(who) then
+		return "st_bip_by_helicopter"
+	end
+	if IsAnomaly(who) and kind ~= hit.explosion then -- a landmine is a zone too
+		return "st_bip_by_anomaly"
+	end
+	return kind == hit.strike and "st_bip_by_object" or by_damage(kind)
+end
+
+-- radiation does no harm at once; what it adds up to is seen in cause()
+function on_before_hit(shit)
+	if shit.type ~= hit.radiation then
+		HIT = { t = time_global(), by = by_hit(shit) }
+	end
+end
+
+function cause()
+	if HIT and time_global() - HIT.t <= BLAME then
+		return HIT.by
+	end
+	local by = storm() -- an emission can also kill by script, without a hit
+	if by then
+		return by
+	end
+	local bleeding, radiation = db.actor.bleeding, db.actor.radiation
+	if bleeding > 0 and bleeding >= radiation then
+		return "st_bip_by_bleeding"
+	end
+	return radiation > 0 and "st_bip_by_radiation" or "st_bip_by_unknown"
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_before_hit", bip_invictus_practice.guard("hit", on_before_hit))
+end

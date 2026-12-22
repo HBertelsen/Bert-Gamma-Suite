@@ -21,6 +21,57 @@
 	<string id="st_bip_replayed">
 		<text>Replayed</text>
 	</string>
+	<string id="st_bip_best_streak">
+		<text>Best streak</text>
+	</string>
+	<string id="st_bip_by_stalker">
+		<text>Stalker</text>
+	</string>
+	<string id="st_bip_by_mutant">
+		<text>Mutant</text>
+	</string>
+	<string id="st_bip_by_anomaly">
+		<text>Anomaly</text>
+	</string>
+	<string id="st_bip_by_helicopter">
+		<text>Helicopter</text>
+	</string>
+	<string id="st_bip_by_object">
+		<text>Flying object</text>
+	</string>
+	<string id="st_bip_by_fall">
+		<text>Fall</text>
+	</string>
+	<string id="st_bip_by_explosion">
+		<text>Explosion</text>
+	</string>
+	<string id="st_bip_by_fire">
+		<text>Fire</text>
+	</string>
+	<string id="st_bip_by_electricity">
+		<text>Electricity</text>
+	</string>
+	<string id="st_bip_by_acid">
+		<text>Acid</text>
+	</string>
+	<string id="st_bip_by_psy">
+		<text>Psy</text>
+	</string>
+	<string id="st_bip_by_emission">
+		<text>Emission</text>
+	</string>
+	<string id="st_bip_by_psy_storm">
+		<text>Psy-storm</text>
+	</string>
+	<string id="st_bip_by_bleeding">
+		<text>Bleeding</text>
+	</string>
+	<string id="st_bip_by_radiation">
+		<text>Radiation</text>
+	</string>
+	<string id="st_bip_by_unknown">
+		<text>Unknown</text>
+	</string>
 	<string id="ui_mcm_menu_invictus_practice">
 		<text>Invictus Practice</text>
 	</string>

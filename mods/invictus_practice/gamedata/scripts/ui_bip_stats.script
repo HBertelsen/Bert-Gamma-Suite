@@ -1,14 +1,14 @@
 --[[
 	Invictus Practice - the page in the PDA (tab "Practice"): the run time, the real play time,
-	the difference, deaths and quickloads. It only reads bip_invictus_practice.script and works
-	only while the engine shows it. Needs modded exes with dynamic PDA tabs; without them there
-	is no page.
+	the difference, deaths, quickloads and the best streak, and under them the death log. It only
+	reads bip_invictus_practice.script and works only while the engine shows it. Needs modded
+	exes with dynamic PDA tabs; without them there is no page.
 --]]
 
 REFRESH = 200 -- ms between two looks at the numbers
 
 -- one cell each: its node in the XML, and its label st_bip_<name>
-local CELLS = { "run_time", "real_time", "replayed", "deaths", "quickloads" }
+local CELLS = { "run_time", "real_time", "replayed", "deaths", "quickloads", "best_streak" }
 
 -- the number in every cell, in the order of CELLS
 local function values()
@@ -17,7 +17,8 @@ local function values()
 	local deaths, quickloads = core.counts()
 	-- in whole seconds, so the three times add up as shown
 	local replayed = (math.floor(played / 1000) - math.floor(run / 1000)) * 1000
-	return { core.clock(run), core.clock(played), core.clock(replayed), tostring(deaths), tostring(quickloads) }
+	return { core.clock(run), core.clock(played), core.clock(replayed), tostring(deaths), tostring(quickloads),
+		core.clock(core.best_streak()) }
 end
 
 class "UIBipStats" (CUIScriptWnd)
@@ -44,6 +45,11 @@ function UIBipStats:__init() super()
 		r.label:SetText(game.translate_string("st_bip_" .. name))
 		self.rows[i] = r
 	end
+	self.xml = xml
+	self.log_title = xml:InitTextWnd("page:log_title", page)
+	self.log_title:Show(false)
+	self.log = xml:InitScrollView("page:log", page)
+	self.logged = 0
 end
 
 function UIBipStats:__finalize()
@@ -56,6 +62,26 @@ function UIBipStats:Refresh()
 			r.value:SetText(v)
 			r.text = v
 		end
+	end
+	local log = bip_invictus_practice.death_log()
+	if #log ~= self.logged then
+		self:ShowLog(log)
+		self.logged = #log
+	end
+end
+
+-- the newest death first; the list frees its rows
+function UIBipStats:ShowLog(log)
+	self.log_title:SetText(game.translate_string("st_bip_deaths"))
+	self.log_title:Show(true)
+	self.log:Clear()
+	for i = #log, 1, -1 do
+		local d = log[i]
+		local row = self.xml:InitStatic("page:entry", nil)
+		self.xml:InitTextWnd("page:when", row):SetText(bip_invictus_practice.clock(d.ms))
+		self.xml:InitTextWnd("page:where", row):SetText(game.translate_string(d.level))
+		self.xml:InitTextWnd("page:by", row):SetText(game.translate_string(d.by))
+		self.log:AddWindow(row, true)
 	end
 end
 

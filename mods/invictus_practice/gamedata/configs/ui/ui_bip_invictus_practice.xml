@@ -16,7 +16,8 @@
 	</timer>
 	<!-- the page in the PDA (ui_bip_stats.script), built like the PDA's own pages: the two frames,
 	     the title and the grid are where the Guide has them (pda_encyclopedia_16.xml). One cell per
-	     number; the script puts a label and a value in each, as wide as the cell. -->
+	     number; the script puts a label and a value in each, as wide as the cell. Under them the
+	     death log: a list that scrolls, with one entry per death in the same three columns. -->
 	<page x="0" y="0" width="819" height="768">
 		<head x="28" y="41" width="764" height="90" stretch="1">
 			<texture>ui_inGame2_pda_buttons_background</texture>
@@ -40,13 +41,10 @@
 			<auto_frameline x="0" y="1" width="1" height="219" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="246" y="1" width="1" height="109" vertical="1">
+			<auto_frameline x="246" y="1" width="1" height="219" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
-			<auto_frameline x="492" y="1" width="1" height="109" vertical="1">
-				<texture>ui_inGame2_pda_line_vertical</texture>
-			</auto_frameline>
-			<auto_frameline x="369" y="111" width="1" height="109" vertical="1">
+			<auto_frameline x="492" y="1" width="1" height="219" vertical="1">
 				<texture>ui_inGame2_pda_line_vertical</texture>
 			</auto_frameline>
 			<auto_frameline x="738" y="1" width="1" height="219" vertical="1">
@@ -56,13 +54,28 @@
 		<run_time x="42" y="162" width="246" height="110"/>
 		<real_time x="288" y="162" width="246" height="110"/>
 		<replayed x="534" y="162" width="246" height="110"/>
-		<deaths x="42" y="272" width="369" height="110"/>
-		<quickloads x="411" y="272" width="369" height="110"/>
+		<deaths x="42" y="272" width="246" height="110"/>
+		<quickloads x="288" y="272" width="246" height="110"/>
+		<best_streak x="534" y="272" width="246" height="110"/>
 		<label x="0" y="18" width="246" height="24">
 			<text font="letterica18" r="220" g="220" b="220" align="c" vert_align="c"/>
 		</label>
 		<value x="0" y="46" width="246" height="44">
 			<text font="graffiti32" r="255" g="255" b="255" align="c" vert_align="c"/>
 		</value>
+		<log_title x="42" y="396" width="738" height="24">
+			<text font="letterica18" r="220" g="220" b="220" align="c" vert_align="c"/>
+		</log_title>
+		<log x="42" y="424" width="738" height="264" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="0" always_show_scroll="0"/>
+		<entry x="0" y="0" width="738" height="24"/>
+		<when x="0" y="0" width="246" height="24">
+			<text font="letterica16" r="255" g="255" b="255" align="c" vert_align="c"/>
+		</when>
+		<where x="246" y="0" width="246" height="24">
+			<text font="letterica16" r="170" g="170" b="170" align="c" vert_align="c"/>
+		</where>
+		<by x="492" y="0" width="246" height="24">
+			<text font="letterica16" r="170" g="170" b="170" align="c" vert_align="c"/>
+		</by>
 	</page>
 </w>

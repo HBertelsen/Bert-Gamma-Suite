@@ -1,5 +1,6 @@
 --[[
-	Invictus Practice - counts deaths, quickloads and play time for each playthrough.
+	Invictus Practice - counts deaths, quickloads and play time for each playthrough, and keeps
+	a log of the deaths.
 
 	The counts live on disk, not in the save, so loading an older save never takes them back:
 		$app_data_root$/invictus_practice_<run id>.txt
@@ -12,9 +13,12 @@
 	            after a death is the death's reload; a level change is not a load.
 	Run time:   play time that rolls back with the save, as it lives there (bip_time_ms).
 	Real time:  all play time in this run, on disk (played_ms). Never less than the run time.
+	Streak:     real time since the last death or quickload; the best one is kept. Closing the
+	            game does not end it: a load in a new process goes on where the last one stopped.
+	Death log:  the run time, the level and the cause (bip_deaths.script) of every death.
 
 	This script only counts. The numbers are shown by ui_bip_timer.script (the run time on the
-	HUD), ui_bip_stats.script (all of them in the PDA) and ui_bip_inventory.script (deaths and
+	HUD), ui_bip_stats.script (everything, in the PDA) and ui_bip_inventory.script (deaths and
 	quickloads in the inventory).
 
 	Files are written with io.open only (the game's Lua cannot delete or rename files): the
@@ -29,9 +33,10 @@ OLDER_HEADER = "invictus_practice_older_saves 1"
 OLDER_FILE = "invictus_practice_older_saves.txt"
 
 MAX_FRAME = 5000 -- ms; a longer gap between two frames is a hitch, not play
+SAME_PROCESS = 10 -- s; two start times this close are the same start
 
 local RUN_ID = nil -- the run being played
-local CUR = nil    -- its counts: { deaths, quickloads, played_ms, died, transit }
+local CUR = nil    -- its counts, as zeros() makes them
 local RUN_MS = 0   -- the run time
 local LAST_T = nil -- the game's clock at the last frame
 local LOADED = nil -- what load_state found in the save
@@ -44,7 +49,7 @@ local function log(fmt, ...)
 end
 
 local function zeros()
-	return { deaths = 0, quickloads = 0, played_ms = 0, died = false }
+	return { deaths = 0, quickloads = 0, played_ms = 0, streak_ms = 0, best_ms = 0, session = 0, died = false, log = {} }
 end
 
 -- a whole number from 0 up; anything else is 0
@@ -151,8 +156,13 @@ function read_run(id)
 		return t
 	end
 	for k, v in s:gmatch("([%w_]+)=([^\r\n]*)") do
-		if k == "deaths" or k == "quickloads" or k == "played_ms" then
+		if type(t[k]) == "number" then
 			t[k] = count(v)
+		elseif k == "death" then
+			local ms, where, by = v:match("^(%d+) (%S+) (%S+)$")
+			if ms then
+				t.log[#t.log + 1] = { ms = tonumber(ms), level = where, by = by }
+			end
 		elseif k == "died" then
 			t.died = v == "1"
 		elseif k == "transit" and v ~= "" then
@@ -162,9 +172,19 @@ function read_run(id)
 	return t
 end
 
+-- when the game was started, in seconds: os.clock() counts from there in the game's C runtime
+local function process()
+	return os.time() - math.floor(os.clock())
+end
+
 local function serialize(t)
 	local L = { HEADER, "deaths=" .. t.deaths, "quickloads=" .. t.quickloads,
-		"played_ms=" .. string.format("%d", t.played_ms), "died=" .. (t.died and 1 or 0) }
+		string.format("played_ms=%d", t.played_ms), string.format("streak_ms=%d", t.streak_ms),
+		string.format("best_ms=%d", t.best_ms), string.format("session=%d", process()),
+		"died=" .. (t.died and 1 or 0) }
+	for _, d in ipairs(t.log) do
+		L[#L + 1] = string.format("death=%d %s %s", d.ms, d.level, d.by)
+	end
 	if t.transit then
 		L[#L + 1] = "transit=" .. t.transit
 	end
@@ -240,6 +260,16 @@ function times()
 	return RUN_MS, CUR.played_ms
 end
 
+-- the longest real time without dying or quickloading, in milliseconds
+function best_streak()
+	return CUR and CUR.best_ms or 0
+end
+
+-- every death, the oldest first: { ms = run time, level = its name, by = the cause's text id }
+function death_log()
+	return CUR and CUR.log or {}
+end
+
 -- 5:50:12, or 5:50 when seconds is false; the hours go on past 24
 function clock(ms, seconds)
 	local s = math.floor(ms / 1000)
@@ -254,7 +284,17 @@ local function new_id()
 	return string.format("%d_%04d", os.time(), math.random(0, 9999))
 end
 
-function on_before_death(who_id, flags)
+-- one word for the log; an error on the way must not lose the death itself
+local function word(name, fn)
+	local ok, v = pcall(fn)
+	if ok and type(v) == "string" and v ~= "" then
+		return (v:gsub("%s", "_"))
+	end
+	log("%s: %s", name, tostring(v))
+	return "st_bip_by_unknown"
+end
+
+function on_before_death(_, flags)
 	if type(flags) ~= "table" or flags.ret_value ~= true then
 		return -- the engine kills only when ret_value is still true: another mod kept the actor alive
 	end
@@ -263,6 +303,12 @@ function on_before_death(who_id, flags)
 	end
 	CUR.deaths = CUR.deaths + 1
 	CUR.died = true
+	CUR.streak_ms = 0
+	CUR.log[#CUR.log + 1] = {
+		ms = RUN_MS,
+		level = word("level", function() return level.name() end),
+		by = word("cause", function() return bip_deaths.cause() end),
+	}
 	write_run(RUN_ID, CUR)
 end
 
@@ -303,6 +349,10 @@ function on_update()
 	end
 	RUN_MS = RUN_MS + dt
 	CUR.played_ms = CUR.played_ms + dt
+	CUR.streak_ms = CUR.streak_ms + dt
+	if CUR.streak_ms > CUR.best_ms then
+		CUR.best_ms = CUR.streak_ms
+	end
 end
 
 -- the level is left (a load, a level change, quit to the menu): keep the time since the last write
@@ -338,6 +388,9 @@ function on_first_update()
 		CUR.died = false
 	else
 		CUR.quickloads = CUR.quickloads + 1
+		if math.abs(process() - CUR.session) <= SAME_PROCESS then
+			CUR.streak_ms = 0
+		end
 	end
 	CUR.transit = nil
 	write_run(RUN_ID, CUR)

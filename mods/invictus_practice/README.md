@@ -3,8 +3,8 @@
 *A G.A.M.M.A. / S.T.A.L.K.E.R. Anomaly 1.5.3 addon by Bert. Version 0.2.0.*
 
 Practise for an Invictus run on a normal save, so a death does not mean starting over. The
-addon keeps score: how long the run takes, how many times it would have ended, and how often
-you reloaded.
+addon keeps score: how long the run takes, how many times it would have ended and what ended
+it, how often you reloaded, and how long you last without either.
 
 ## Where it shows
 
@@ -18,11 +18,18 @@ hides its own HUD (inventory, PDA, talking, scopes).
 +-----------------+-----------------+-----------------+
 |    Run time     | Real play time  |    Replayed     |
 |     5:50:12     |     9:14:37     |     3:24:25     |
-+-----------------+--------+--------+-----------------+
-|          Deaths          |        Quickloads        |
-|             3            |            14            |
-+--------------------------+--------------------------+
++-----------------+-----------------+-----------------+
+|     Deaths      |   Quickloads    |   Best streak   |
+|        3        |       14        |     2:51:20     |
++-----------------+-----------------+-----------------+
+                         Deaths
+      4:51:20            Garbage           Bandit
+      2:10:44           Agroprom         Bloodsucker
+      0:37:02            Cordon            Anomaly
 ```
+
+The list has every death, the newest first: the run time, the map and what killed you. It
+scrolls when it is long.
 
 **In the inventory:** deaths and quickloads under your name and faction, also when you loot or
 trade.
@@ -38,6 +45,12 @@ trade.
   another mod prevents (you live on) is not counted.
 - **Quickloads:** every load of a save from this playthrough that does not follow a death:
   F9, from the menu, or after restarting the game.
+- **Best streak:** the longest you have played without dying or quickloading, in real play
+  time. Changing level does not end it, and neither does closing the game (or a crash) and
+  loading a save the next time you start it, although that load still counts as a quickload.
+- **What killed you:** whoever or whatever hit you last within the minute before you died, so
+  bleeding out from a bandit's bullet is the bandit's. Otherwise the emission or psy-storm, your
+  bleeding or the radiation. Stalkers are shown by faction.
 - **Not counted as quickloads:** the load right after a death (that is the death's reload),
   level changes (the game saves and loads by itself when you travel between areas), and starting
   a new game.
@@ -77,8 +90,8 @@ the new count with 1 quickload, and the real play time at that save's run time.
 ## Lightweight
 
 Every frame the addon only adds the time since the last one. The timer's text is looked at five
-times a second, the PDA page only while it is open. Everything else runs when you die, load,
-save or open the inventory.
+times a second, the PDA page only while it is open. Everything else runs when you are hit, die,
+load, save or open the inventory.
 
 ## Install
 
@@ -87,14 +100,17 @@ game files. Safe to add mid-run: your saves from before the install share one co
 character, starting at 0. Safe to remove: the count files stay in `appdata` until you delete
 them.
 
-**Updating from 0.1.0:** your deaths and quickloads go on. Both times start at 0, and loading a
-save from before the update starts the run time at 0 again.
+**Updating from 0.1.0:** your deaths and quickloads go on. The times and the best streak start
+at 0, the list has only deaths from now on, and loading a save from before the update starts the
+run time at 0 again.
 
 ## Limits
 
 - The PDA page needs modded exes with dynamic PDA tabs, as in current G.A.M.M.A. Without them
   there is no page; the timer and the counts work.
 - The page has one layout for 4:3 and 16:9.
+- What killed you is the last hit, so it can be wrong when several things hurt you at once. It
+  says Unknown for what the game does not tell, such as hunger, thirst and some scripted deaths.
 - After a crash the real play time lacks the time since you last saved, died, loaded or changed
   level.
 - The inventory lines are laid out for G.A.M.M.A.'s inventory. On plain Anomaly in 4:3 the
@@ -105,7 +121,8 @@ save from before the update starts the run time at 0 again.
   A mod that prevents deaths in that same late tier and runs after this addon can make a
   prevented death count; on exes without that tier, any mod that prevents deaths can.
 - Inventory mods that replace the player panel: the counting still runs, but nothing shows there.
-- The texts are in English only.
+- The texts are in English only, except the names of factions, mutants and maps, which are the
+  game's own.
 
 ## Changes other UI sees
 
